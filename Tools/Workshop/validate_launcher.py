@@ -1,0 +1,554 @@
+"""Check the checked-in launcher and catalog without requiring Xcode."""
+
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+ROOT = Path(__file__).resolve().parents[2]
+EDITOR = ROOT / "UnityProject/Assets/Editor"
+WORKSHOP_INDEX_URLS = {
+    "github": "https://raw.githubusercontent.com/LuZW5732/prosto-ios-modmarket/main/workshop-index.json",
+    "mirror": "https://cdn.jsdelivr.net/gh/LuZW5732/prosto-ios-modmarket@main/workshop-index.json",
+}
+ABI = {
+    "PSLauncherReadRuntimeStatus": ("void", "int*,int*,int*"),
+    "PSLauncherModState": ("int", "constchar*"),
+    "PSLauncherMirrorMod": ("void", "constchar*,int"),
+    "PSLauncherProbeEnabled": ("int", "void"),
+}
+
+# Match comments and literals before looking for Objective-C or C++ tokens.
+NON_CODE = re.compile(r'//[^\r\n]*|/\*[\s\S]*?\*/|"(?:\\[\s\S]|[^"\\])*"|'
+                      r"'(?:\\[\s\S]|[^'\\])*'")
+IOS16 = re.compile(
+    r"\b(?:UIWindowSceneGeometryPreferencesIOS|requestGeometryUpdateWithPreferences|"
+    r"setNeedsUpdateOfSupportedInterfaceOrientations)\b"
+)
+IOS14 = re.compile(r"\b(?:UTType|uniformTypeIdentifiers|initForOpeningContentTypes|"
+                   r"initForExportingURLs|UIListContentConfiguration|UICollectionViewListCell)\b")
+IOS15 = re.compile(r"\b(?:UIButtonConfiguration|UISheetPresentationController|"
+                   r"sheetPresentationController|scrollEdgeAppearance)\b")
+AVAILABILITY = re.compile(
+    r"\bif\s*\(\s*@available\s*\(\s*iOS\s+(\d+(?:\.\d+)*)\s*,\s*\*\s*\)\s*\)\s*"
+)
+
+
+def mask(source, keep_literals=False):
+    def replace(match):
+        token = match.group()
+        if keep_literals and not token.startswith(("//", "/*")):
+            return token
+        return re.sub(r"[^\r\n]", " ", token)
+
+    return NON_CODE.sub(replace, source)
+
+
+def balanced_delimiters(code, errors):
+    opening = {"(": ")", "[": "]", "{": "}"}
+    stack = []
+    pairs = {}
+    for match in re.finditer(r"[(){}\[\]]", code):
+        token = match.group()
+        if token in opening:
+            stack.append((token, match.start()))
+        elif stack and opening[stack[-1][0]] == token:
+            _, start = stack.pop()
+            pairs[start] = match.start()
+        else:
+            errors.append(f"Launcher: mismatched {token} at line {code.count(chr(10), 0, match.start()) + 1}")
+            return pairs
+    if stack:
+        errors.append("Launcher: unclosed delimiter")
+    return pairs
+
+
+def check_objc_blocks(code, errors):
+    block = None
+    for match in re.finditer(r"@(interface|implementation|protocol|end)\b", code):
+        directive = match.group(1)
+        if directive == "protocol" and re.match(
+            r"\s*(?:\(|\w+(?:\s*,\s*\w+)*\s*;)", code[match.end():]
+        ):
+            continue
+        if directive == "end":
+            if block is None:
+                errors.append("Launcher: @end without an Objective-C block")
+            block = None
+        else:
+            if block is not None:
+                errors.append(f"Launcher: @{directive} before closing @{block}")
+            block = directive
+    if block is not None:
+        errors.append(f"Launcher: missing @end for @{block}")
+
+
+def check_abi(source, code, errors):
+    for name, expected in ABI.items():
+        declaration = re.compile(
+            rf'\bextern\s+"C"\s+(\w+)\s+{name}\s*\(([^()]*)\)\s*\{{'
+        )
+        signatures = []
+        for match in declaration.finditer(source):
+            if not code.startswith("extern", match.start()):
+                continue
+            arg_types = []
+            for argument in match.group(2).split(","):
+                argument = re.sub(r"(\*|\s)\s*[A-Za-z_]\w*\s*$", r"\1", argument.strip())
+                arg_types.append(re.sub(r"\s+", "", argument))
+            signatures.append((match.group(1), ",".join(arg_types)))
+        if signatures != [expected]:
+            errors.append(f"Launcher: expected one extern C definition for {name} with signature {expected}")
+
+
+def availability_ranges(code, pairs):
+    ranges = []
+    for guard in AVAILABILITY.finditer(code):
+        start = guard.end()
+        end = pairs.get(start) if code[start:start + 1] == "{" else None
+        if end is None:
+            # A single guarded statement can contain nested messages or blocks.
+            end = start
+            while end < len(code) and code[end] not in ";}":
+                end = pairs.get(end, end) + 1
+        components = [int(component) for component in guard.group(1).split(".")]
+        while len(components) > 1 and components[-1] == 0:
+            components.pop()
+        ranges.append((start, end, tuple(components)))
+    return ranges
+
+
+def check_rotation_handoff(code, pairs, errors):
+    delegate = re.search(
+        r"-\s*\(\s*UIInterfaceOrientationMask\s*\)\s*application\s*:[^{;]*"
+        r"\bsupportedInterfaceOrientationsForWindow\s*:[^{;]*\{", code
+    )
+    if delegate:
+        start = delegate.end() - 1
+        body = code[start + 1:pairs.get(start, start)]
+    else:
+        body = ""
+    for mask_name in ("Landscape", "All", "AllButUpsideDown"):
+        if not re.search(rf"\bUIInterfaceOrientationMask{mask_name}\b", body):
+            errors.append(f"Launcher: orientation delegate must handle mask {mask_name}")
+
+    handoff = re.search(r"-\s*\(\s*void\s*\)\s*launchGame\s*:[^{;]*\{", code)
+    if handoff:
+        start = handoff.end() - 1
+        body = code[start + 1:pairs.get(start, start)]
+    else:
+        body = ""
+    for action, subject in (
+        (r"\brequestGeometryUpdateWithPreferences\s*:", "an iOS 16 geometry request"),
+        (r"\battemptRotationToDeviceOrientation\b", "an iOS 13–15 fallback rotation"),
+        (r"\[\s*super\s+startUnity\s*:", "the Unity start call"),
+    ):
+        if not re.search(action, body):
+            errors.append(f"Launcher: launchGame is missing {subject}")
+
+
+def method_body(source, code, pairs, signature):
+    match = re.search(signature + r"[^;{}]*\{", code)
+    if not match:
+        return ""
+    start = match.end() - 1
+    return source[start + 1:pairs.get(start, start)]
+
+
+def require_patterns(section, requirements, label, errors):
+    for pattern, subject in requirements:
+        if not re.search(pattern, section, re.DOTALL):
+            errors.append(f"Launcher: {label} is missing {subject}")
+
+
+def check_workshop_refresh(source, code, pairs, errors):
+    active_sources = method_body(source, code, pairs, r"\bPSWorkshopActiveSources\s*\(")
+    for name, url in WORKSHOP_INDEX_URLS.items():
+        if not re.search(rf'\b{name}\s*=\s*@"{re.escape(url)}"\s*;', active_sources):
+            errors.append(f"Launcher: Workshop source plan must use {url}")
+    require_patterns(active_sources, (
+        (r"@\[\s*mirror\s*,\s*github\s*\]", "the mirror and GitHub fallback order"),
+        (r"\bPSWorkshopSourceGitHub\b[^{}]*\{[^{}]*@\[\s*github\s*\]", "GitHub-only mode"),
+        (r"\bPSWorkshopSourceCustom\b[^{}]*\{.*?\bPSWorkshopURL\s*\(\s*custom\s*\).*?"
+         r"@\[\s*custom\s*\]", "HTTPS custom-source mode"),
+    ), "Workshop source plan", errors)
+    refresh = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*refresh\b")
+    require_patterns(refresh, (
+        (r"\bsources\s*=\s*PSWorkshopActiveSources\s*\(", "the shared Workshop source plan"),
+        (r"\bloadIndexFrom\s*:\s*sources\b[^;]*\bat\s*:\s*0\s*\]", "the initial source request"),
+    ), "index refresh", errors)
+    connection = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*testConnection\s*:")
+    require_patterns(connection, (
+        (r"\bPSWorkshopActiveSources\s*\(", "the shared Workshop source plan"),
+        (r"\bsources\s+enumerateObjectsUsingBlock\s*:", "a check of each configured source"),
+        (r"\bPSDecodeWorkshop\s*\(", "validation of each source's index"),
+    ), "Workshop connection test", errors)
+    load = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*loadIndexFrom\b")
+    require_patterns(load, (
+        (r"\bif\s*\(\s*!\s*entries\s*\)\s*\{[^{}]*\bloadIndexFrom\s*:\s*sources\b"
+         r"[^;]*\bat\s*:\s*index\s*\+\s*1\s*\]", "fallback on an unavailable or invalid index"),
+    ), "index loader", errors)
+
+
+def check_workshop_mode(source, code, pairs, errors):
+    uses_webpage = method_body(source, code, pairs, r"\bPSWorkshopUsesWebpage\s*\(")
+    download_page = method_body(source, code, pairs, r"\bPSWorkshopDownloadPageURL\s*\(")
+    source_url = method_body(source, code, pairs, r"\bPSWorkshopSourceURL\s*\(")
+    require_patterns(uses_webpage, (
+        (r'\b(\w+)\s*=\s*entry\[@"downloadMode"\]\s*;\s*if\s*\(\s*\1\s*\)\s*'
+         r'return\s*\[\s*\1\s+isEqualToString\s*:\s*@"webpage"\s*\]', "the explicit download mode override"),
+        (r'\[\s*entry\[@"downloadUrls"\]\s+count\s*\]\s*==\s*0\s*&&\s*'
+         r'PSWorkshopDownloadPageURL\s*\(\s*entry\s*\)\s*!=\s*nil',
+         "webpage mode by default when a page exists and ZIP mirrors are absent"),
+    ), "Workshop download mode", errors)
+    require_patterns(download_page, (
+        (r'@"downloadPageUrl"[^;]*\?\s*:\s*PSWorkshopSourceURL\s*\(', "fallback to the source URL"),
+    ), "Workshop download page", errors)
+    require_patterns(source_url, (
+        (r'@"sourceUrl"[^;]*\?\s*:\s*PSWorkshopURL\s*\(\s*entry\[@"steamWorkshopUrl"\]',
+         "fallback to the legacy Steam Workshop URL"),
+    ), "Workshop source URL", errors)
+
+
+def implementation(source, name):
+    match = re.search(rf"@implementation\s+{name}\b(.*?)@end\b", source, re.DOTALL)
+    return match.group(1) if match else ""
+
+
+def check_workshop_controls(source, code, pairs, errors):
+    stats_url = method_body(code, code, pairs, r"\bPSWorkshopStatsURL\s*\(")
+    require_patterns(stats_url, (
+        (r"\bPSWorkshopURL\s*\(", "the shared HTTPS URL validation"),
+        (r"if\s*\([^;]*\burl\.query\b[^;]*\)\s*return\s+nil", "a query check"),
+        (r"if\s*\([^;]*\burl\.fragment\b[^;]*\)\s*return\s+nil", "a fragment check"),
+        (r"\bport\.integerValue\s*>\s*0\b[^;]*\bport\.integerValue\s*<=\s*65535\b", "valid TCP port bounds"),
+    ), "Workshop stats base URL validation", errors)
+    count_check = method_body(source, code, pairs, r"\bPSWorkshopCountIsValid\s*\(")
+    require_patterns(count_check, (
+        (r"\bCFGetTypeID\s*\([^;]*==\s*CFNumberGetTypeID\s*\(", "a numeric type check that excludes booleans"),
+        (r"!\s*CFNumberIsFloatType\s*\(", "a floating-point rejection"),
+        (r"\bcompare\s*:\s*@0\s*\]\s*!=\s*NSOrderedAscending\b", "a zero lower bound"),
+        (r"\bcompare\s*:\s*@\(\s*LLONG_MAX\s*\)\s*\]\s*!=\s*NSOrderedDescending\b", "a signed 64-bit upper bound"),
+    ), "Workshop statistic validation", errors)
+    decoder = method_body(source, code, pairs, r"\bPSDecodeWorkshop\s*\(")
+    require_patterns(decoder, (
+        (r'root\[@"statsApiUrl"\][^;]*;[^;]*\bPSWorkshopStatsURL\s*\(', "stats base URL validation"),
+        (r'for\s*\([^;{}]*@\[[^\]]*@"downloadCount"[^\]]*@"feedbackCount"[^\]]*\][^{}]*\{'
+         r'[^{}]*!\s*PSWorkshopCountIsValid\s*\(', "download and feedback count validation"),
+    ), "Workshop index decoder", errors)
+
+    store = implementation(code, "PSWorkshopStore")
+    for selector in (
+        "downloadCountForEntry", "feedbackCountForEntry", "hasFeedbackForEntry",
+        "isFeedbackPendingForEntry", "feedbackNoteForEntry", "toggleFeedbackForEntry",
+        "reportDownloadForEntry",
+    ):
+        require_patterns(store, (
+            (rf"(?m)^\s*-\s*\([^\r\n()]+\)\s*{selector}\s*:[^;{{]*\{{", f"the {selector}: method"),
+        ), "Workshop store", errors)
+
+    card = implementation(code, "PSWorkshopCard")
+    detail = implementation(code, "PSWorkshopDetailViewController")
+    require_patterns(card, (
+        (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
+        (r"\bupdateMetricsForEntry\s*:[^;{}]*\bstore\s*:[^;{}]*\{[^{}]*\bdownloadCountForEntry\s*:"
+         r"[^{}]*\bfeedbackCountForEntry\s*:", "the metrics update using both store counts"),
+    ), "Workshop card", errors)
+    require_patterns(detail, (
+        (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
+        (r"\btoggleFeedbackForEntry\s*:", "the feedback toggle"),
+        (r"\bhasFeedbackForEntry\s*:.*?\bvoted\s*\?\s*UIColor\.systemGreenColor\b",
+         "the green feedback-selected state"),
+    ), "Workshop detail", errors)
+    title_row = method_body(code, code, pairs, r"\bPSWorkshopTitleRow\s*\(")
+    require_patterns(title_row, (
+        (r"\bPSWorkshopUpdateStatusPill\s*\(", "the verification status pill"),
+        (r"\bpill\s+setContentCompressionResistancePriority\s*:\s*UILayoutPriorityRequired\b",
+         "compression resistance for the status pill"),
+    ), "Workshop title row", errors)
+
+    workshop = implementation(code, "PSWorkshopViewController")
+    require_patterns(code, (
+        (r"NS_ENUM\s*\(\s*NSInteger\s*,\s*PSWorkshopSort\s*\)\s*\{\s*PSWorkshopSortDefault\s*,\s*"
+         r"PSWorkshopSortDownloads\s*,\s*PSWorkshopSortFeedback\s*,?\s*\}", "default, download and feedback sort modes in display order"),
+    ), "Workshop sort modes", errors)
+    require_patterns(workshop, (
+        (r"@selector\s*\(\s*sortPressed\s*:?\s*\)", "the sort control action"),
+        (r"\bPSWorkshopSortFeedback\b", "feedback-count sorting"),
+        (r"\bNSSortStable\b", "stable sorting"),
+        (r"\bupdateMetricsForEntry\s*:[^;]*\bstore\s*:", "updating card metrics from the store"),
+    ), "Workshop list", errors)
+    refresh_entries = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*refreshEntries\b")
+    require_patterns(refresh_entries, (
+        (r"\b_visibleEntries\s*=\s*_sort\s*==\s*PSWorkshopSortDefault\s*\?\s*\[matches\s+copy\]",
+         "catalog order under default sorting"),
+    ), "Workshop list", errors)
+    sort_labels = method_body(source, code, pairs, r"\bPSWorkshopSortTitles\s*\(")
+    require_patterns(sort_labels, (
+        (r'@\[\s*@"默认"\s*,\s*@"下载量"\s*,\s*@"自测可用"\s*\]', "all three sort mode labels in enum order"),
+    ), "Workshop sort mode labels", errors)
+    sort_button = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*updateSortButton\b")
+    require_patterns(sort_button, (
+        (r'@"排序：%@"\s*,\s*PSWorkshopSortTitles\s*\(\s*\)\s*\[\s*_sort\s*\]', "the current sort mode in the button title"),
+    ), "Workshop sort button", errors)
+    sort_action = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*sortPressed\b")
+    require_patterns(sort_action, (
+        (r"\bUIAlertControllerStyleActionSheet\b", "the sort action sheet"),
+        (r"\bpopoverPresentationController\.sourceView\s*=\s*_sortButton\b", "the sort button popover anchor"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=\s*_sortButton\.bounds\b", "the sort button popover bounds"),
+    ), "Workshop sort action", errors)
+    for metric in ("download", "feedback"):
+        require_patterns(workshop, (
+            (rf"\b(\w+)\s*=\s*@\(\[store\s+{metric}CountForEntry\s*:\s*first\s*\]\);.*?"
+             rf"\b(\w+)\s*=\s*@\(\[store\s+{metric}CountForEntry\s*:\s*second\s*\]\);.*?"
+             r"\[\s*\2\s+compare\s*:\s*\1\s*\]", f"descending {metric} counts"),
+        ), "Workshop list", errors)
+
+    settings = implementation(source, "PSSettingsViewController")
+    require_patterns(settings, (
+        (r"\[\s*self\s+confirmCacheClear\s*:", "the cache confirmation action"),
+        (r"\btestRepository\b.*?\btestConnection\s*:", "the Workshop connectivity test"),
+        (r"\beditSourceURL\b", "the custom source editor"),
+    ), "launcher settings", errors)
+    cache_confirmation = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*confirmCacheClear\s*:")
+    require_patterns(cache_confirmation, (
+        (r"\bUIAlertActionStyleDestructive\b.*?\bself\.store\s+clearCache\s*:", "index cache cleanup after confirmation"),
+        (r"\bPSImageLoader\.sharedLoader\s+clearCache\s*:", "preview cache cleanup"),
+        (r'@"port-mod-diagnostics\.txt"', "cleanup of the mod diagnostics log"),
+        (r'@"ModImports/result\.txt"|@"ModImports"[^;]*@"result\.txt"', "cleanup of the import result log"),
+    ), "launcher cache confirmation", errors)
+    loader = implementation(code, "PSImageLoader")
+    require_patterns(loader, (
+        (r"\bclearCache\s*:[^{}]*\{[^;]*\+\+\s*_cacheGeneration\b[^}]*\bremoveAllObjects\b"
+         r"[^}]*\bPSRemoveCachedFile\s*\(", "cache eviction and invalidation of in-flight preview requests"),
+    ), "preview image loader", errors)
+
+
+def check_workshop_preview(source, code, pairs, errors):
+    cache_key = method_body(code, code, pairs, r"\bPSWorkshopPreviewCacheKey\s*\(")
+    require_patterns(cache_key, (
+        (r"\babsoluteString\b.*?\bCC_SHA256\s*\(", "SHA-256 of the preview URL"),
+    ), "preview cache key", errors)
+    url_check = method_body(source, code, pairs, r"\bPSWorkshopURL\s*\(")
+    require_patterns(url_check, (
+        (r'\bscheme\b[^;]*@"https"[^;]*\bhost\b', "an HTTPS scheme and host check"),
+        (r"!\s*\w+\.(?:user|percentEncodedUser)\b", "a credentials check"),
+    ), "Workshop URL validation", errors)
+    loader = implementation(source, "PSImageLoader")
+    require_patterns(loader, (
+        (r"\bNSCache\b[^;]*\*\s*(\w+)\s*;.*?\b\1\s+objectForKey:.*?\b\1\s+setObject:",
+         "memory cache reads and writes"),
+        (r'\bNSCachesDirectory\b[^;]*@"workshop-previews"', "the preview caches directory"),
+        (r"\bephemeralSessionConfiguration\b", "an ephemeral session"),
+        (r"\btimeoutIntervalForRequest\s*=\s*8(?:\.0+)?\s*;", "an eight-second request timeout"),
+        (r"\btimeoutIntervalForResource\s*=\s*8(?:\.0+)?\s*;", "an eight-second resource timeout"),
+        (r"\bwillPerformHTTPRedirection\b[^{}]*\{\s*\w+\s*\(\s*PSWorkshopURL\s*\("
+         r"\s*request\.URL\.absoluteString\s*\)\s*\?\s*request\s*:\s*nil", "the HTTPS redirect check"),
+        (r"\bif\s*\(\s*!\s*PSWorkshopURL\s*\(\s*url\.absoluteString\s*\)", "the initial HTTPS check"),
+        (r"\bPSWorkshopPreviewCacheKey\s*\(\s*url\s*\)", "the URL-derived cache key"),
+        (r"\bdownloadTaskWithURL\s*:\s*url\b.*?\bPSWorkshopURL\s*\(\s*\w+\.URL\.absoluteString",
+         "the final response HTTPS check"),
+        (r"\bPSWorkshopPreviewImage\s*\(\s*PSWorkshopPreviewData\s*\(", "decoding from disk cache"),
+        (r"\b(\w+)\s*=\s*PSWorkshopPreviewImage\s*\(\s*data\s*\)\s*;\s*"
+         r"@synchronized\s*\(\s*self\s*\)\s*\{\s*if\s*\(\s*\w+\s*==\s*self->_cacheGeneration\s*&&\s*\1\b"
+         r"[^{}]*\{[^{}]*\bwriteToURL\s*:[^;]*\bNSDataWritingAtomic\b",
+         "decoding and checking cache generation before an atomic disk write"),
+    ), "preview image loader", errors)
+    preview = implementation(source, "PSWorkshopPreviewView")
+    require_patterns(preview, (
+        (r'@"previewUrl".*?@"previewUrls"', "primary URL followed by mirror URLs"),
+        (r"\b_representedURL\s*=\s*nil\s*;[^;]*\b_previewRequest\s*=.*?"
+         r"\bself\.image\s*=.*?\bloadPreviewAtIndex\s*:\s*0\b", "resetting the placeholder when the URLs change"),
+        (r"\b_previewRequest\s*!=\s*request\b[^;]*!\s*\[[^;]*\b_representedURL\s+isEqual\s*:\s*url\s*\]"
+         r"[^;]*\breturn\s*;.*?\bpreview\.image\s*=\s*image\b", "reuse guards before assigning an image"),
+        (r"\bloadPreviewAtIndex\s*:\s*index\s*\+\s*1\b", "preview mirror fallback"),
+    ), "preview view", errors)
+
+
+def check_launcher(source, errors):
+    code = mask(source)
+    pairs = balanced_delimiters(code, errors)
+    check_objc_blocks(code, errors)
+    check_abi(mask(source, keep_literals=True), code, errors)
+    last_end = code.rfind("@end")
+    if last_end != -1 and code[last_end + 4:].strip():
+        errors.append("Launcher: unexpected tokens after the final @end")
+    conditionals = []
+    for match in re.finditer(r"(?m)^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b", code):
+        directive = match.group(1)
+        if directive in ("if", "ifdef", "ifndef"):
+            conditionals.append(False)
+        elif not conditionals or (directive != "endif" and conditionals[-1]):
+            errors.append(f"Launcher: unexpected #{directive}")
+        elif directive == "endif":
+            conditionals.pop()
+        elif directive == "else":
+            conditionals[-1] = True
+    if conditionals:
+        errors.append("Launcher: unterminated preprocessor conditional")
+    check_rotation_handoff(code, pairs, errors)
+    literals = mask(source, keep_literals=True)
+    check_workshop_refresh(literals, code, pairs, errors)
+    check_workshop_mode(literals, code, pairs, errors)
+    check_workshop_preview(literals, code, pairs, errors)
+    check_workshop_controls(literals, code, pairs, errors)
+    ranges = availability_ranges(code, pairs)
+    for symbols, minimum in ((IOS16, 16), (IOS15, 15), (IOS14, 14)):
+        for match in symbols.finditer(code):
+            enclosing = [version for start, end, version in ranges if start <= match.start() < end]
+            if minimum == 16 and (16,) not in enclosing:
+                errors.append(f"Launcher: {match.group()} needs an iOS 16.0 availability guard")
+            elif minimum < 16 and not any(version >= (minimum,) for version in enclosing):
+                errors.append(f"Launcher: {match.group()} needs an iOS {minimum} availability guard")
+
+    # UIKit accepts an item/anchor or a source view with a source rect.
+    if re.search(r"\bUIActivityViewController\b", code):
+        popover = re.search(r"\bpopoverPresentationController\b", code)
+        item = re.search(r"\b(?:(?:barButtonItem|sourceItem)\s*=|set(?:BarButtonItem|SourceItem)\s*:)", code)
+        view = re.search(r"\b(?:sourceView\s*=|setSourceView\s*:)", code)
+        rect = re.search(r"\b(?:sourceRect\s*=|setSourceRect\s*:)", code)
+        if not popover or not (item or (view and rect)):
+            errors.append("Launcher: activity share sheet needs an iPad popover anchor")
+    else:
+        errors.append("Launcher: missing activity share sheet")
+
+
+def check_export(source, errors):
+    source = mask(source, keep_literals=True)
+    write = re.search(r"\bplist\.WriteToFile\s*\(", source)
+    setup = source[:write.start()] if write else ""
+    for key, ipad in (("UISupportedInterfaceOrientations", "false"),
+                      ("UISupportedInterfaceOrientations~ipad", "true")):
+        if not re.search(
+            rf'\bEnsureLauncherOrientations\s*\([^;]*"{key}"\s*,\s*(?:ipad\s*:\s*)?{ipad}\s*\);',
+            setup,
+        ):
+            errors.append(f"Export: {key} must be configured with ipad={ipad} before the plist is written")
+    for orientation in ("Portrait", "LandscapeLeft", "LandscapeRight", "PortraitUpsideDown"):
+        if f'"UIInterfaceOrientation{orientation}"' not in source:
+            errors.append(f"Export: missing UIInterfaceOrientation{orientation}")
+
+    settings = ROOT / "UnityProject/ProjectSettings/ProjectSettings.asset"
+    target = re.search(r"(?m)^\s*iOSTargetOSVersionString:[ \t]*(\d+)", settings.read_text(encoding="utf-8"))
+    if target and int(target.group(1)) > 13:
+        errors.append("Export: the Unity deployment target excludes iOS 13")
+    for target in re.finditer(r'"IPHONEOS_DEPLOYMENT_TARGET"\s*,\s*"(\d+)(?:\.\d+)*"', source):
+        if int(target.group(1)) > 13:
+            errors.append("Export: the Xcode deployment target excludes iOS 13")
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def https_url(value):
+    if not nonempty(value) or re.search(r"\s", value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return parsed.scheme == "https" and bool(parsed.hostname) and parsed.username is None
+    except ValueError:
+        return False
+
+
+def stats_api_url(value):
+    if value == "":
+        return True
+    if not https_url(value) or re.search(r'[?#"<>\\^`{|}\x00-\x1f\x7f]|%(?![0-9a-fA-F]{2})', value):
+        return False
+    parsed = urlsplit(value)
+    if not re.fullmatch(r"(?:\[[^\[\]]+\]|[^:\[\]]+)(?::[0-9]+)?", parsed.netloc):
+        return False
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    return port is None or port > 0
+
+
+def check_catalog(catalog, errors):
+    if (not isinstance(catalog, dict) or type(catalog.get("schemaVersion")) is not int
+            or catalog["schemaVersion"] != 1 or not isinstance(catalog.get("mods"), list)):
+        errors.append("Catalog: expected schemaVersion 1 and a mods array")
+        return
+
+    if "statsApiUrl" in catalog and not stats_api_url(catalog["statsApiUrl"]):
+        errors.append("Catalog: statsApiUrl must be empty or an HTTPS base URL without credentials, query, or fragment")
+
+    ids = set()
+    filenames = set()
+    for index, entry in enumerate(catalog["mods"]):
+        label = f"Catalog: mods[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        for field in ("name", "author", "summary", "description"):
+            if not nonempty(entry.get(field)):
+                errors.append(f"{label}.{field} must be a nonempty string")
+        for field in ("version", "downloadNotice", "testGuide"):
+            if field in entry and not isinstance(entry[field], str):
+                errors.append(f"{label}.{field} must be a string")
+        for field, seen in (("id", ids), ("filename", filenames)):
+            value = entry.get(field)
+            if nonempty(value):
+                key = value.casefold()
+                if key in seen:
+                    errors.append(f"{label}.{field} duplicates {value!r}")
+                seen.add(key)
+        status = entry.get("status")
+        if status not in ("verified", "testing"):
+            errors.append(f"{label}.status must be verified or testing")
+        for field in ("sizeBytes", "feedbackCount", "downloadCount"):
+            value = entry.get(field)
+            if field in entry and (type(value) is not int or not 0 <= value <= 2**63 - 1):
+                errors.append(f"{label}.{field} must be a nonnegative 64-bit signed integer")
+        urls = entry.get("downloadUrls")
+        for field, pattern, requirement in (
+            ("id", r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}", "be a valid mod ID of up to 64 characters"),
+            ("filename", r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}\.[zZ][iI][pP]", "be a simple .zip basename"),
+            ("minPortRev", r"[0-9]+\.[0-9]+", "have two numeric revision components"),
+        ):
+            if field == "filename" and field not in entry and not (isinstance(urls, list) and urls):
+                continue
+            value = entry.get(field)
+            if not isinstance(value, str) or not re.fullmatch(pattern, value):
+                errors.append(f"{label}.{field} must {requirement}")
+        for field in ("downloadUrls", "previewUrls"):
+            if field in entry and (
+                not isinstance(entry[field], list) or not all(https_url(url) for url in entry[field])
+            ):
+                errors.append(f"{label}.{field} must be an array of HTTPS URLs")
+        for field in ("previewUrl", "sourceUrl", "steamWorkshopUrl", "downloadPageUrl"):
+            if field in entry and not https_url(entry[field]):
+                errors.append(f"{label}.{field} must be an HTTPS URL")
+        if "downloadMode" in entry and entry["downloadMode"] not in ("direct", "webpage"):
+            errors.append(f"{label}.downloadMode must be direct or webpage")
+        if "sha256" in entry:
+            sha256 = entry["sha256"]
+            if not isinstance(sha256, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", sha256):
+                errors.append(f"{label}.sha256 must have 64 hex digits")
+        if "conflicts" in entry:
+            conflicts = entry["conflicts"]
+            if not isinstance(conflicts, list) or not all(isinstance(item, str) for item in conflicts):
+                errors.append(f"{label}.conflicts must be an array of strings")
+
+
+def main():
+    errors = []
+    try:
+        index = Path(__file__).with_name("workshop-index.json")
+        check_catalog(json.loads(index.read_text(encoding="utf-8")), errors)
+        check_launcher((EDITOR / "PSLauncher.mm.txt").read_text(encoding="utf-8"), errors)
+        check_export((EDITOR / "PortIosExport.cs").read_text(encoding="utf-8"), errors)
+    except (OSError, ValueError) as exc:
+        errors.append(str(exc))
+    for error in errors:
+        print(error)
+    if not errors:
+        print("Workshop catalog and launcher static checks passed.")
+    return bool(errors)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "statsApiUrl": "https://modstats.sakurakouji-luna.com",
+  "mods": [
+    {
+      "id": "dbfoxtw.exchange-preview",
+      "feedbackCount": 0,
+      "downloadCount": 0,
+      "name": "交易所预览 Exchange Preview（目录示例）",
+      "author": "dbfoxtw",
+      "version": "2.1.1",
+      "status": "verified",
+      "summary": "在清理前预览地下交易所的兑换结果。",
+      "description": "此目录示例已核对作者 GitHub 发布附件中的 ZIP 直链和公开的 SHA-256 值。iOS 真机兼容性仍待验证。",
+      "minPortRev": "13.2",
+      "sourceUrl": "https://github.com/dbfoxtw/probably-stolen-mods/releases/tag/exchange-preview-v2.1.1",
+      "previewUrl": "https://images.steamusercontent.com/ugc/11483481835292657368/55FD4E23619C3ABDF2F74AC2DB93751EC2A5E401/",
+      "previewUrls": [
+        "https://images.steamusercontent.com/ugc/16059284968844629278/AA3E7D6AB2AEC054BB47791F7EB35A2AEC1250F7/"
+      ],
+      "downloadMode": "direct",
+      "filename": "ProbablyStolen-ExchangePreview-2.1.1.zip",
+      "downloadUrls": [
+        "https://github.com/dbfoxtw/probably-stolen-mods/releases/download/exchange-preview-v2.1.1/ProbablyStolen-ExchangePreview-2.1.1.zip"
+      ],
+      "sha256": "398f7eac5d3f6753f547deb99e15ced6ea17982cc68048bc0ebbe5ce37dcc18f"
+    },
+    {
+      "id": "dbfoxtw.close-all-windows",
+      "feedbackCount": 0,
+      "downloadCount": 0,
+      "name": "一键关闭所有窗口 Close All Windows",
+      "author": "dbfoxtw",
+      "version": "2.0.0",
+      "status": "testing",
+      "summary": "用快捷键关闭容器和机器窗口，并保留已锁定的窗口。",
+      "description": "ZIP 来自作者的 GitHub Releases。作者发布说明适用于桌面正式版 100-REV1，iOS 运行情况仍待验证。",
+      "minPortRev": "13.2",
+      "sourceUrl": "https://github.com/dbfoxtw/probably-stolen-mods/releases/tag/close-all-windows-v2.0.0",
+      "downloadMode": "direct",
+      "filename": "ProbablyStolen-CloseAllWindows-2.0.0.zip",
+      "downloadUrls": [
+        "https://github.com/dbfoxtw/probably-stolen-mods/releases/download/close-all-windows-v2.0.0/ProbablyStolen-CloseAllWindows-2.0.0.zip"
+      ],
+      "sha256": "0d9f95d4b08317d4a5bbc071973d805ca3c5fe9a4be7ca67b0284c7dfb00817c",
+      "testGuide": "记录设备型号、iOS 和移植版本。用测试存档打开容器与机器窗口，测试锁头和批量关闭。如果快捷键无法从设备触发，记录输入方式与实际表现。停用后重启，确认测试存档仍可读取。"
+    },
+    {
+      "id": "SmartInventorySort",
+      "feedbackCount": 0,
+      "downloadCount": 0,
+      "name": "智能物品排序 Smart Inventory Sort",
+      "author": "xzqute",
+      "status": "testing",
+      "summary": "提供标准和紧凑排序、分类排布与批量转移。",
+      "description": "作者在 Nexus Mods 提供桌面版模组文件和安装说明，iOS 兼容性仍待验证。",
+      "minPortRev": "13.2",
+      "sourceUrl": "https://www.nexusmods.com/probablystolen/mods/1368",
+      "downloadMode": "webpage",
+      "downloadPageUrl": "https://www.nexusmods.com/probablystolen/mods/1368",
+      "downloadNotice": "在 Nexus Mods 页面打开 Files，选择作者提供的手动下载。网站可能要求登录。"
+    }
+  ]
+}

@@ -1,10 +1,18 @@
 #import <UIKit/UIKit.h>
+#import <CommonCrypto/CommonDigest.h>
+#import <CoreFoundation/CoreFoundation.h>
 #import <TargetConditionals.h>
 #import <errno.h>
+#import <limits.h>
+#import <math.h>
 #import <sys/mman.h>
 #import <sys/sysctl.h>
 #import <unistd.h>
 #import "UnityAppController.h"
+
+#ifndef PS_BUNDLED_WORKSHOP_BASE64
+#define PS_BUNDLED_WORKSHOP_BASE64 @""
+#endif
 
 enum PSRuntimePreference {
     PSRuntimeAutomatic = 0,
@@ -90,150 +98,1196 @@ static BOOL PSHasZipExtension(NSURL *url) {
     return [url.pathExtension.lowercaseString isEqualToString:@"zip"];
 }
 
-@interface PSLaunchSettings : UITableViewController <UIDocumentPickerDelegate>
-@property(nonatomic, copy) void (^play)(void);
-@property(nonatomic, copy) NSArray<NSURL *> *mods;
+static NSString *const PSVersion = @"VERSION 100-REV13.2";
+static NSString *const PSPortRevision = @"13.2";
+static NSString *const PSCommunity = @"QQ频道：iOS深空当铺\niOS杀戮尖塔2q群：1087477769";
+static NSString *const PSFilesChanged = @"PSLauncherFilesChanged";
+static NSString *const PSRuntimeChanged = @"PSLauncherRuntimeChanged";
+static NSString *const PSWorkshopChanged = @"PSWorkshopChanged";
+static NSString *const PSWorkshopProgress = @"PSWorkshopProgress";
+static NSString *const PSSourceKey = @"port.launcher.workshop.source";
+static NSString *const PSCustomURLKey = @"port.launcher.workshop.customURL";
+static NSString *const PSWorkshopDeviceIdKey = @"port.launcher.deviceId";
+static NSString *const PSWorkshopFeedbackModsKey = @"port.launcher.workshop.feedbackMods";
+
+static NSURL *PSDocumentsFile(NSString *name) {
+    return [[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject
+            URLByAppendingPathComponent:name];
+}
+
+static NSArray<NSURL *> *PSChildren(NSURL *folder, BOOL directories) {
+    NSArray *urls = [NSFileManager.defaultManager contentsOfDirectoryAtURL:folder
+                                             includingPropertiesForKeys:@[NSURLIsDirectoryKey, NSURLIsRegularFileKey, NSURLIsSymbolicLinkKey]
+                                                                options:NSDirectoryEnumerationSkipsHiddenFiles error:NULL];
+    NSMutableArray<NSURL *> *result = [NSMutableArray array];
+    for (NSURL *url in urls) {
+        NSNumber *matches = nil;
+        NSNumber *symlink = nil;
+        [url getResourceValue:&matches forKey:(directories ? NSURLIsDirectoryKey : NSURLIsRegularFileKey) error:NULL];
+        [url getResourceValue:&symlink forKey:NSURLIsSymbolicLinkKey error:NULL];
+        if (matches.boolValue && !symlink.boolValue && (directories || PSHasZipExtension(url))) [result addObject:url];
+    }
+    return [result sortedArrayUsingComparator:^NSComparisonResult(NSURL *a, NSURL *b) {
+        return [a.lastPathComponent localizedStandardCompare:b.lastPathComponent];
+    }];
+}
+
+@interface PSModManifestReader : NSObject <NSXMLParserDelegate>
+@property(nonatomic, readonly) NSDictionary<NSString *, NSString *> *fields;
+- (instancetype)initWithFolder:(NSURL *)folder;
 @end
 
-@implementation PSLaunchSettings
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = @"深空当铺 · 启动设置";
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"进入游戏" style:UIBarButtonItemStyleDone target:self action:@selector(startGame)];
-    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshOnActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
-    [self refresh];
+@implementation PSModManifestReader {
+    NSMutableDictionary<NSString *, NSString *> *_fields;
+    NSMutableString *_value;
+    NSUInteger _depth;
 }
-- (void)startGame { if (self.play) self.play(); }
-- (void)refreshOnActive:(NSNotification *)note { [self refresh]; }
-- (void)refresh {
-    PSRefreshJitMemory();
-    NSArray *queued = [NSFileManager.defaultManager contentsOfDirectoryAtURL:PSZipInbox() includingPropertiesForKeys:@[NSURLIsRegularFileKey] options:NSDirectoryEnumerationSkipsHiddenFiles error:NULL];
-    NSMutableArray<NSURL *> *list = [NSMutableArray array];
-    for (NSURL *url in queued) {
-        if (!PSHasZipExtension(url)) continue;
-        NSNumber *regular = nil;
-        [url getResourceValue:&regular forKey:NSURLIsRegularFileKey error:NULL];
-        if (regular.boolValue) [list addObject:url];
+- (instancetype)initWithFolder:(NSURL *)folder {
+    if ((self = [super init])) {
+        _fields = [NSMutableDictionary dictionary];
+        NSXMLParser *parser = [[NSXMLParser alloc] initWithContentsOfURL:[folder URLByAppendingPathComponent:@"manifest.xml"]];
+        parser.shouldResolveExternalEntities = NO;
+        parser.delegate = self;
+        if (![parser parse]) [_fields removeAllObjects];
     }
-    self.mods = [list sortedArrayUsingComparator:^NSComparisonResult(NSURL *a, NSURL *b) {return [a.lastPathComponent localizedStandardCompare:b.lastPathComponent];}];
-    [self.tableView reloadData];
+    return self;
 }
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)table {return 3;}
-- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section {
-    return section == 0 ? 4 : section == 1 ? 2 : 1 + self.mods.count;
+- (NSDictionary<NSString *, NSString *> *)fields { return [_fields copy]; }
+- (void)parser:(NSXMLParser *)parser didStartElement:(NSString *)name namespaceURI:(NSString *)uri
+ qualifiedName:(NSString *)qualified attributes:(NSDictionary<NSString *, NSString *> *)attributes {
+    ++_depth;
+    if (_depth == 2 && [@[@"ID", @"Name", @"Version", @"ModVersion"] containsObject:name]) _value = [NSMutableString string];
 }
-- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section {
-    return @[@"运行模式",@"内置模组",@"外部模组"][section];
-}
-- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
-    if (section == 0) {
-#if PROSTO_INTERP
-        NSString *mapping = @"未检测";
-        switch (PSJitMemory) {
-            case PSJitMemoryNotChecked:
-                if (PSPreferredRuntime() == PSRuntimeInterpreter) mapping = @"已跳过（优先免 JIT）";
-                break;
-            case PSJitMemoryMapped:
-                mapping = @"映射成功，尚未验证生成代码执行";
-                break;
-            case PSJitMemoryUnavailable:
-                mapping = [NSString stringWithFormat:@"不可用（errno %d）", PSJitMemoryError];
-                break;
-            case PSJitMemoryUnsupported:
-                mapping = @"当前环境不支持";
-                break;
+- (void)parser:(NSXMLParser *)parser foundCharacters:(NSString *)string { [_value appendString:string]; }
+- (void)parser:(NSXMLParser *)parser didEndElement:(NSString *)name namespaceURI:(NSString *)uri qualifiedName:(NSString *)qualified {
+    if (_depth == 2 && _value) {
+        NSString *value = [_value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if ([name isEqualToString:@"ModVersion"] && value.length) {
+            _fields[@"Version"] = value;
+        } else if (![name isEqualToString:@"Version"] || !_fields[@"Version"].length) {
+            _fields[name] = value;
         }
-        NSString *backend = @"免 JIT 解释器（实验）";
+        _value = nil;
+    }
+    --_depth;
+}
+@end
+
+static NSString *PSRuntimeMapping(void) {
+#if PROSTO_INTERP
+    switch (PSJitMemory) {
+        case PSJitMemoryMapped: return @"映射成功，尚未验证生成代码执行";
+        case PSJitMemoryUnavailable: return [NSString stringWithFormat:@"不可用（errno %d）", PSJitMemoryError];
+        case PSJitMemoryUnsupported: return @"当前环境不支持";
+        case PSJitMemoryNotChecked:
+            return PSPreferredRuntime() == PSRuntimeInterpreter ? @"已跳过（优先免 JIT）" : @"未检测";
+    }
+    return @"未检测";
 #else
-        NSString *mapping = @"已跳过（此版本仅支持内置模组）";
-        NSString *backend = @"此版本仅支持 IL2CPP 内置模组";
+    return @"已跳过（此版本仅支持内置模组）";
 #endif
-        return [NSString stringWithFormat:@"调试器：%@\nMAP_JIT：%@\n运行时：%@\nJIT 后端开发中。", PSAttachStatus(), mapping, backend];
+}
+
+static NSString *PSRuntimeBackend(void) {
+#if PROSTO_INTERP
+    return @"免 JIT 解释器（实验）";
+#else
+    return @"此版本仅支持 IL2CPP 内置模组";
+#endif
+}
+
+static void PSRefreshRuntime(void) {
+    PSRefreshJitMemory();
+    [NSNotificationCenter.defaultCenter postNotificationName:PSRuntimeChanged object:nil];
+}
+
+static void PSAlert(UIViewController *controller, NSString *title, NSString *message) {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleCancel handler:nil]];
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+static UILabel *PSLabel(NSString *text, UIFontTextStyle style, UIColor *color) {
+    UILabel *label = [[UILabel alloc] init];
+    label.text = text;
+    label.font = [UIFont preferredFontForTextStyle:style];
+    label.adjustsFontForContentSizeCategory = YES;
+    label.textColor = color;
+    label.numberOfLines = 0;
+    return label;
+}
+
+API_AVAILABLE(ios(13.0))
+static UIButton *PSButton(NSString *title, NSString *symbol, id target, SEL action, BOOL prominent) {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+    button.titleLabel.adjustsFontForContentSizeCategory = YES;
+    button.titleLabel.adjustsFontSizeToFitWidth = YES;
+    button.titleLabel.minimumScaleFactor = 0.65;
+    [button setTitle:title forState:UIControlStateNormal];
+    if (symbol.length) [button setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
+    button.titleEdgeInsets = UIEdgeInsetsMake(0, 4, 0, -4);
+    button.contentEdgeInsets = UIEdgeInsetsMake(6, 10, 6, 10);
+    button.layer.cornerRadius = 12;
+    if (prominent) {
+        button.backgroundColor = UIColor.systemBlueColor;
+        button.tintColor = UIColor.whiteColor;
+        [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    } else {
+        button.tintColor = UIColor.systemBlueColor;
     }
-    if (section == 2) {
-        NSString *result = [NSString stringWithContentsOfURL:[PSZipInbox() URLByAppendingPathComponent:@"result.txt"] encoding:NSUTF8StringEncoding error:NULL];
-        NSString *help = @"进入游戏时安装 ZIP。在游戏模组菜单查看，或用“文件”管理 Mods 下的模组目录。";
-        return result.length ? [help stringByAppendingFormat:@"\n%@",result] : help;
+    NSLayoutConstraint *tapHeight = [button.heightAnchor constraintGreaterThanOrEqualToConstant:44];
+    tapHeight.priority = UILayoutPriorityRequired - 1;
+    tapHeight.active = YES;
+    [button addTarget:target action:action forControlEvents:UIControlEventTouchUpInside];
+    return button;
+}
+
+static void PSPin(UIView *view, UILayoutGuide *guide, CGFloat inset) {
+    view.translatesAutoresizingMaskIntoConstraints = NO;
+    [NSLayoutConstraint activateConstraints:@[
+        [view.leadingAnchor constraintEqualToAnchor:guide.leadingAnchor constant:inset],
+        [view.trailingAnchor constraintEqualToAnchor:guide.trailingAnchor constant:-inset],
+        [view.topAnchor constraintEqualToAnchor:guide.topAnchor constant:inset],
+        [view.bottomAnchor constraintEqualToAnchor:guide.bottomAnchor constant:-inset]
+    ]];
+}
+
+typedef NSDictionary<NSString *, id> PSWorkshopEntry;
+typedef NS_ENUM(NSInteger, PSWorkshopSource) {
+    PSWorkshopSourceMirror, PSWorkshopSourceGitHub, PSWorkshopSourceCustom,
+};
+
+static NSURL *PSWorkshopURL(NSString *text) {
+    if (![text isKindOfClass:NSString.class] ||
+        [text rangeOfCharacterFromSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].location != NSNotFound) return nil;
+    NSURL *url = [NSURLComponents componentsWithString:text].URL;
+    return [url.scheme.lowercaseString isEqualToString:@"https"] && url.host.length && !url.user && !url.password ? url : nil;
+}
+
+static NSURL *PSWorkshopStatsURL(NSString *text) {
+    NSURL *url = PSWorkshopURL(text);
+    if (!url || url.query || url.fragment) return nil;
+    NSNumber *port = url.port;
+    return !port || (port.integerValue > 0 && port.integerValue <= 65535) ? url : nil;
+}
+
+static PSWorkshopSource PSPreferredWorkshopSource(void) {
+    NSInteger source = [NSUserDefaults.standardUserDefaults integerForKey:PSSourceKey];
+    return source == PSWorkshopSourceGitHub || source == PSWorkshopSourceCustom ?
+        (PSWorkshopSource)source : PSWorkshopSourceMirror;
+}
+
+static NSArray<NSString *> *PSWorkshopActiveSources(NSArray<NSString *> **labels) {
+    NSString *github = @"https://raw.githubusercontent.com/LuZW5732/prosto-ios-modmarket/main/workshop-index.json";
+    NSString *mirror = @"https://cdn.jsdelivr.net/gh/LuZW5732/prosto-ios-modmarket@main/workshop-index.json";
+    PSWorkshopSource mode = PSPreferredWorkshopSource();
+    if (mode == PSWorkshopSourceGitHub) {
+        *labels = @[@"GitHub"];
+        return @[github];
     }
+    if (mode == PSWorkshopSourceCustom) {
+        *labels = @[@"自定义源"];
+        NSString *custom = [NSUserDefaults.standardUserDefaults stringForKey:PSCustomURLKey];
+        if (PSWorkshopURL(custom)) return @[custom];
+        return @[];
+    }
+    *labels = @[@"国内镜像", @"GitHub"];
+    return @[mirror, github];
+}
+
+@interface PSWorkshopHTTPSDelegate : NSObject <NSURLSessionTaskDelegate>
+@end
+
+@implementation PSWorkshopHTTPSDelegate
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
+    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
+             completionHandler:(void (^)(NSURLRequest *))completionHandler {
+    BOOL canRedirect = [task.originalRequest.HTTPMethod isEqualToString:@"GET"] &&
+                       PSWorkshopURL(request.URL.absoluteString);
+    completionHandler(canRedirect ? request : nil);
+}
+@end
+
+static BOOL PSWorkshopCompatible(PSWorkshopEntry *entry) {
+    return [entry[@"minPortRev"] compare:PSPortRevision options:NSNumericSearch] != NSOrderedDescending;
+}
+
+static NSURL *PSWorkshopSourceURL(PSWorkshopEntry *entry) {
+    return PSWorkshopURL(entry[@"sourceUrl"]) ?: PSWorkshopURL(entry[@"steamWorkshopUrl"]);
+}
+
+static NSURL *PSWorkshopDownloadPageURL(PSWorkshopEntry *entry) {
+    return PSWorkshopURL(entry[@"downloadPageUrl"]) ?: PSWorkshopSourceURL(entry);
+}
+
+static BOOL PSWorkshopUsesWebpage(PSWorkshopEntry *entry) {
+    NSString *mode = entry[@"downloadMode"];
+    if (mode) return [mode isEqualToString:@"webpage"];
+    return [entry[@"downloadUrls"] count] == 0 && PSWorkshopDownloadPageURL(entry) != nil;
+}
+
+@interface PSWorkshopStore : NSObject <NSURLSessionDownloadDelegate>
+@property(nonatomic, copy, readonly) NSArray<PSWorkshopEntry *> *entries;
+@property(nonatomic, copy, readonly) NSString *status;
+@property(nonatomic, readonly, getter=isRefreshing) BOOL refreshing;
+- (void)refresh;
+- (BOOL)clearCache:(NSError **)error;
+- (void)testConnection:(void (^)(NSString *result))completion;
+- (long long)downloadCountForEntry:(PSWorkshopEntry *)entry;
+- (long long)feedbackCountForEntry:(PSWorkshopEntry *)entry;
+- (BOOL)hasFeedbackForEntry:(PSWorkshopEntry *)entry;
+- (BOOL)isFeedbackPendingForEntry:(PSWorkshopEntry *)entry;
+- (NSString *)feedbackNoteForEntry:(PSWorkshopEntry *)entry;
+- (void)toggleFeedbackForEntry:(PSWorkshopEntry *)entry;
+- (void)reportDownloadForEntry:(PSWorkshopEntry *)entry;
+- (NSString *)actionTitleForEntry:(PSWorkshopEntry *)entry;
+- (BOOL)canDownloadEntry:(PSWorkshopEntry *)entry;
+- (BOOL)canTransferEntry:(PSWorkshopEntry *)entry;
+- (BOOL)isDownloadingEntry:(PSWorkshopEntry *)entry;
+- (float)progressForEntry:(PSWorkshopEntry *)entry;
+- (void)downloadEntry:(PSWorkshopEntry *)entry;
+- (void)cancelEntry:(PSWorkshopEntry *)entry;
+- (NSString *)downloadErrorForEntry:(PSWorkshopEntry *)entry;
+- (void)reloadLocalState;
+- (void)stop;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSHomeViewController : UIViewController
+@property(nonatomic, copy) void (^play)(void);
+@property(nonatomic, copy) void (^openWorkshop)(void);
+@property(nonatomic, copy) void (^importZip)(void);
+@property(nonatomic) BOOL showsLaunchButton;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSWorkshopViewController : UIViewController
+@property(nonatomic, strong) PSWorkshopStore *store;
+@property(nonatomic) NSInteger columns;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSWorkshopDetailViewController : UIViewController
+@property(nonatomic, strong) PSWorkshopStore *store;
+@property(nonatomic, copy) PSWorkshopEntry *entry;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSLibraryViewController : UITableViewController <UIDocumentPickerDelegate>
+- (void)pickZip;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSSettingsViewController : UITableViewController
+@property(nonatomic, strong) PSWorkshopStore *store;
+@end
+
+// The store and UI state are main-thread owned. Download verification runs on the session delegate queue.
+static NSURL *PSWorkshopCacheURL(void) {
+    return [[NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject
+            URLByAppendingPathComponent:@"workshop-index.json"];
+}
+
+static BOOL PSWorkshopText(id value) {
+    return [value isKindOfClass:NSString.class] &&
+        [[value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] length] > 0;
+}
+
+static BOOL PSWorkshopCountIsValid(id value) {
+    return [value isKindOfClass:NSNumber.class] && CFGetTypeID((__bridge CFTypeRef)value) == CFNumberGetTypeID() &&
+        !CFNumberIsFloatType((__bridge CFNumberRef)value) && [value compare:@0] != NSOrderedAscending &&
+        [value compare:@(LLONG_MAX)] != NSOrderedDescending;
+}
+
+static BOOL PSRemoveCachedFile(NSURL *url, NSError **error) {
+    NSError *removeError = nil;
+    if ([NSFileManager.defaultManager removeItemAtURL:url error:&removeError] ||
+        ([removeError.domain isEqual:NSCocoaErrorDomain] &&
+         (removeError.code == NSFileNoSuchFileError || removeError.code == NSFileReadNoSuchFileError))) return YES;
+    if (error) *error = removeError;
+    return NO;
+}
+
+static NSArray<PSWorkshopEntry *> *PSDecodeWorkshop(NSData *data, NSURL **statsApiURL) {
+    if (!data.length || data.length > 2 * 1024 * 1024) return nil;
+    id root = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+    if (![root isKindOfClass:NSDictionary.class]) return nil;
+    NSNumber *schema = root[@"schemaVersion"];
+    if (![schema isKindOfClass:NSNumber.class] || CFGetTypeID((__bridge CFTypeRef)schema) != CFNumberGetTypeID() ||
+        CFNumberIsFloatType((__bridge CFNumberRef)schema) || ![schema isEqual:@1] || ![root[@"mods"] isKindOfClass:NSArray.class]) return nil;
+    id stats = root[@"statsApiUrl"];
+    NSURL *statsURL = PSWorkshopStatsURL(stats);
+    if (stats && ![stats isEqual:@""] && !statsURL) return nil;
+    NSMutableSet *ids = [NSMutableSet set];
+    NSMutableSet *files = [NSMutableSet set];
+    NSCharacterSet *hex = [NSCharacterSet characterSetWithCharactersInString:@"0123456789abcdefABCDEF"];
+    for (id candidate in root[@"mods"]) {
+        if (![candidate isKindOfClass:NSDictionary.class]) return nil;
+        PSWorkshopEntry *entry = candidate;
+        for (NSString *key in @[@"id", @"name", @"author", @"status", @"summary", @"description", @"minPortRev"]) {
+            if (!PSWorkshopText(entry[key])) return nil;
+        }
+        for (NSString *key in @[@"version", @"downloadNotice", @"testGuide"]) {
+            if (entry[key] && ![entry[key] isKindOfClass:NSString.class]) return nil;
+        }
+        if ([entry[@"id"] rangeOfString:@"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\\z" options:NSRegularExpressionSearch].location == NSNotFound ||
+            [entry[@"minPortRev"] rangeOfString:@"^[0-9]+\\.[0-9]+\\z" options:NSRegularExpressionSearch].location == NSNotFound) return nil;
+        for (NSString *key in @[@"downloadUrls", @"previewUrls"]) {
+            id addresses = entry[key];
+            if (addresses && ![addresses isKindOfClass:NSArray.class]) return nil;
+            for (id address in addresses) if (!PSWorkshopURL(address)) return nil;
+        }
+        for (NSString *key in @[@"sourceUrl", @"steamWorkshopUrl", @"downloadPageUrl", @"previewUrl"]) {
+            if (entry[key] && !PSWorkshopURL(entry[key])) return nil;
+        }
+        id mode = entry[@"downloadMode"];
+        if (mode && ![@[@"direct", @"webpage"] containsObject:mode]) return nil;
+
+        id filename = entry[@"filename"];
+        if (filename || [entry[@"downloadUrls"] count]) {
+            if (![filename isKindOfClass:NSString.class] ||
+                [filename rangeOfString:@"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}\\.[zZ][iI][pP]\\z" options:NSRegularExpressionSearch].location == NSNotFound) return nil;
+            NSString *key = [filename lowercaseString];
+            if ([files containsObject:key]) return nil;
+            [files addObject:key];
+        }
+        NSString *identifier = [entry[@"id"] lowercaseString];
+        if ([ids containsObject:identifier]) return nil;
+        [ids addObject:identifier];
+        if (![@[@"verified", @"testing"] containsObject:entry[@"status"]]) return nil;
+        for (NSString *key in @[@"sizeBytes", @"downloadCount", @"feedbackCount"]) {
+            if (entry[key] && !PSWorkshopCountIsValid(entry[key])) return nil;
+        }
+        NSString *hash = entry[@"sha256"];
+        if (hash && (![hash isKindOfClass:NSString.class] || hash.length != 64 ||
+                     [hash rangeOfCharacterFromSet:hex.invertedSet].location != NSNotFound)) return nil;
+        id conflicts = entry[@"conflicts"];
+        if (conflicts && ![conflicts isKindOfClass:NSArray.class]) return nil;
+        for (id conflict in conflicts) if (![conflict isKindOfClass:NSString.class]) return nil;
+    }
+    if (statsApiURL) *statsApiURL = statsURL;
+    return root[@"mods"];
+}
+
+static NSURL *PSCreateZipStage(NSError **error) {
+    NSURL *folder = PSZipInbox();
+    if (![NSFileManager.defaultManager createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:nil error:error]) return nil;
+    // Hidden staging names never match the Unity ZIP queue.
+    return [folder URLByAppendingPathComponent:[@"." stringByAppendingString:NSUUID.UUID.UUIDString]];
+}
+
+static BOOL PSZipLooksValid(NSFileHandle *file) {
+    NSData *header = [file readDataOfLength:4];
+    const uint8_t *bytes = (const uint8_t *)header.bytes;
+    return header.length == 4 && bytes[0] == 'P' && bytes[1] == 'K' &&
+           ((bytes[2] == 3 && bytes[3] == 4) || (bytes[2] == 5 && bytes[3] == 6));
+}
+
+static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
+    NSFileHandle *file = [NSFileHandle fileHandleForReadingFromURL:url error:NULL];
+    if (!file) return NO;
+    BOOL valid = NO;
+    @try {
+        valid = PSZipLooksValid(file);
+        if (valid && expectedHash.length) {
+            [file seekToFileOffset:0];
+            CC_SHA256_CTX context;
+            CC_SHA256_Init(&context);
+            for (;;) {
+                @autoreleasepool {
+                    NSData *chunk = [file readDataOfLength:64 * 1024];
+                    if (!chunk.length) break;
+                    CC_SHA256_Update(&context, chunk.bytes, (CC_LONG)chunk.length);
+                }
+            }
+            unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+            CC_SHA256_Final(digest, &context);
+            NSMutableString *actual = [NSMutableString stringWithCapacity:64];
+            for (unsigned char byte : digest) [actual appendFormat:@"%02x", (unsigned int)byte];
+            valid = [actual isEqualToString:expectedHash.lowercaseString];
+        }
+    } @catch (NSException *exception) {
+        valid = NO;
+    } @finally {
+        [file closeFile];
+    }
+    return valid;
+}
+
+@interface PSWorkshopDownload : NSObject
+@property(nonatomic, copy) PSWorkshopEntry *entry;
+@property(nonatomic, strong) NSURLSessionDownloadTask *task;
+@property(nonatomic) NSUInteger nextMirror;
+@property(nonatomic) float progress;
+@end
+@implementation PSWorkshopDownload
+@end
+
+@implementation PSWorkshopStore {
+    NSURLSession *_indexSession;
+    NSURLSession *_downloadSession;
+    NSURLSessionDataTask *_indexTask;
+    NSMutableDictionary<NSString *, PSWorkshopDownload *> *_downloads;
+    NSMutableDictionary<NSString *, NSString *> *_errors;
+    NSArray<PSWorkshopEntry *> *_bundledEntries;
+    NSDictionary<NSString *, PSWorkshopEntry *> *_entriesById;
+    NSURL *_bundledStatsURL;
+    NSURL *_statsURL;
+    NSString *_deviceId;
+    NSUInteger _statsGeneration;
+    NSUInteger _statsRevision;
+    NSMutableDictionary<NSString *, NSNumber *> *_downloadCounts;
+    NSMutableDictionary<NSString *, NSNumber *> *_feedbackCounts;
+    NSMutableSet<NSString *> *_feedbackMods;
+    NSMutableDictionary<NSString *, NSNumber *> *_pendingFeedback;
+    NSMutableDictionary<NSString *, NSString *> *_feedbackErrors;
+    NSSet<NSString *> *_installed;
+    NSSet<NSString *> *_queued;
+}
+
+- (instancetype)init {
+    if ((self = [super init])) {
+        NSURLSessionConfiguration *configuration = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        configuration.timeoutIntervalForRequest = 8;
+        configuration.timeoutIntervalForResource = 8;
+        configuration.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+        _indexSession = [NSURLSession sessionWithConfiguration:configuration
+            delegate:[[PSWorkshopHTTPSDelegate alloc] init] delegateQueue:nil];
+        _downloads = [NSMutableDictionary dictionary];
+        _errors = [NSMutableDictionary dictionary];
+        _downloadCounts = [NSMutableDictionary dictionary];
+        _feedbackCounts = [NSMutableDictionary dictionary];
+        NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+        _deviceId = [defaults stringForKey:PSWorkshopDeviceIdKey];
+        if (!_deviceId.length) {
+            _deviceId = NSUUID.UUID.UUIDString;
+            [defaults setObject:_deviceId forKey:PSWorkshopDeviceIdKey];
+        }
+        _feedbackMods = [NSMutableSet setWithArray:[defaults arrayForKey:PSWorkshopFeedbackModsKey] ?: @[]];
+        _pendingFeedback = [NSMutableDictionary dictionary];
+        _feedbackErrors = [NSMutableDictionary dictionary];
+        NSData *bundledIndex = [[NSData alloc] initWithBase64EncodedString:PS_BUNDLED_WORKSHOP_BASE64 options:0];
+        NSURL *bundledStatsURL = nil;
+        _bundledEntries = PSDecodeWorkshop(bundledIndex, &bundledStatsURL) ?: @[];
+        _bundledStatsURL = bundledStatsURL;
+        NSURL *cachedStatsURL = nil;
+        NSArray *cache = PSDecodeWorkshop([NSData dataWithContentsOfURL:PSWorkshopCacheURL()], &cachedStatsURL);
+        [self useEntries:cache ?: _bundledEntries statsURL:cache ? cachedStatsURL : _bundledStatsURL];
+        _status = cache ? @"本地缓存" : (_bundledEntries.count ? @"随包索引" : @"尚未获取索引");
+        [self reloadLocalState];
+    }
+    return self;
+}
+
+- (void)notify { [NSNotificationCenter.defaultCenter postNotificationName:PSWorkshopChanged object:self]; }
+
+- (void)useEntries:(NSArray<PSWorkshopEntry *> *)entries statsURL:(NSURL *)url {
+    _entries = entries;
+    NSMutableDictionary<NSString *, PSWorkshopEntry *> *entriesById = [NSMutableDictionary dictionaryWithCapacity:entries.count];
+    for (PSWorkshopEntry *entry in entries) entriesById[[entry[@"id"] lowercaseString]] = entry;
+    _entriesById = [entriesById copy];
+    if (_statsURL == url || [_statsURL isEqual:url]) return;
+    _statsURL = url;
+    ++_statsGeneration;
+    [_downloadCounts removeAllObjects];
+    [_feedbackCounts removeAllObjects];
+    [_feedbackErrors removeAllObjects];
+}
+
+- (void)requestStatsPath:(NSString *)path payload:(NSDictionary *)payload
+              completion:(void (^)(NSDictionary *result))completion {
+    NSURL *url = [_statsURL URLByAppendingPathComponent:path];
+    if (!PSWorkshopStatsURL(url.absoluteString)) return;
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    request.timeoutInterval = 8;
+    if (payload) {
+        request.HTTPMethod = @"POST";
+        [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+        request.HTTPBody = [NSJSONSerialization dataWithJSONObject:payload options:0 error:NULL];
+    }
+    [[_indexSession dataTaskWithRequest:request
+        completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+        id result = nil;
+        if (!error && PSWorkshopStatsURL(http.URL.absoluteString) && http.statusCode >= 200 && http.statusCode < 300 &&
+            data.length && data.length <= 2 * 1024 * 1024) {
+            result = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ completion([result isKindOfClass:NSDictionary.class] ? result : nil); });
+    }] resume];
+}
+
+- (void)refreshStats {
+    if (!_statsURL) return;
+    NSUInteger generation = _statsGeneration;
+    NSUInteger revision = ++_statsRevision;
+    [self requestStatsPath:@"v1/stats" payload:nil completion:^(NSDictionary *result) {
+        if (generation != self->_statsGeneration || revision != self->_statsRevision) return;
+        NSDictionary *mods = result[@"mods"];
+        if (![mods isKindOfClass:NSDictionary.class]) return;
+        for (NSString *identifier in mods) {
+            NSString *key = identifier.lowercaseString;
+            NSDictionary *counts = mods[identifier];
+            if (![counts isKindOfClass:NSDictionary.class]) continue;
+            if (PSWorkshopCountIsValid(counts[@"downloadCount"])) self->_downloadCounts[key] = counts[@"downloadCount"];
+            if (!self->_pendingFeedback[key] && PSWorkshopCountIsValid(counts[@"feedbackCount"])) {
+                self->_feedbackCounts[key] = counts[@"feedbackCount"];
+            }
+        }
+        [self notify];
+    }];
+}
+
+- (long long)downloadCountForEntry:(PSWorkshopEntry *)entry {
+    NSString *key = [entry[@"id"] lowercaseString];
+    PSWorkshopEntry *current = _entriesById[key] ?: entry;
+    return [(_downloadCounts[key] ?: current[@"downloadCount"]) longLongValue];
+}
+
+- (long long)feedbackCountForEntry:(PSWorkshopEntry *)entry {
+    NSString *key = [entry[@"id"] lowercaseString];
+    PSWorkshopEntry *current = _entriesById[key] ?: entry;
+    long long count = [(_feedbackCounts[key] ?: current[@"feedbackCount"]) longLongValue];
+    NSNumber *pending = _pendingFeedback[key];
+    if (pending && !pending.boolValue) return MAX(0LL, count - 1);
+    if ((pending.boolValue || (!_statsURL && [_feedbackMods containsObject:key])) && count < LLONG_MAX) return count + 1;
+    return count;
+}
+
+- (BOOL)hasFeedbackForEntry:(PSWorkshopEntry *)entry {
+    NSString *key = [entry[@"id"] lowercaseString];
+    NSNumber *pending = _pendingFeedback[key];
+    return pending ? pending.boolValue : [_feedbackMods containsObject:key];
+}
+
+- (BOOL)isFeedbackPendingForEntry:(PSWorkshopEntry *)entry {
+    return _pendingFeedback[[entry[@"id"] lowercaseString]] != nil;
+}
+
+- (NSString *)feedbackNoteForEntry:(PSWorkshopEntry *)entry {
+    return _statsURL ? _feedbackErrors[[entry[@"id"] lowercaseString]] : @"统计服务未配置，当前仅在本机记录反馈";
+}
+
+- (void)saveFeedback:(BOOL)voted forKey:(NSString *)key {
+    if (voted) [_feedbackMods addObject:key];
+    else [_feedbackMods removeObject:key];
+    [NSUserDefaults.standardUserDefaults setObject:_feedbackMods.allObjects forKey:PSWorkshopFeedbackModsKey];
+}
+
+- (void)updateDownloadCount:(id)count forKey:(NSString *)key {
+    // Overlapping requests can complete in reverse order.
+    if (PSWorkshopCountIsValid(count) && (!_downloadCounts[key] || [count compare:_downloadCounts[key]] != NSOrderedAscending)) {
+        _downloadCounts[key] = count;
+    }
+}
+
+- (void)toggleFeedbackForEntry:(PSWorkshopEntry *)entry {
+    NSString *key = [entry[@"id"] lowercaseString];
+    if (_pendingFeedback[key]) return;
+    BOOL voted = ![self hasFeedbackForEntry:entry];
+    if (!_statsURL) {
+        [self saveFeedback:voted forKey:key];
+        [self notify];
+        return;
+    }
+    [_feedbackErrors removeObjectForKey:key];
+    _pendingFeedback[key] = @(voted);
+    NSUInteger generation = _statsGeneration;
+    ++_statsRevision;
+    [self notify];
+    [self requestStatsPath:@"v1/feedback" payload:@{@"modId": key, @"deviceId": _deviceId,
+            @"action": voted ? @"add" : @"remove"} completion:^(NSDictionary *result) {
+        [self->_pendingFeedback removeObjectForKey:key];
+        if (generation == self->_statsGeneration) ++self->_statsRevision;
+        if (PSWorkshopCountIsValid(result[@"feedbackCount"]) && PSWorkshopCountIsValid(result[@"downloadCount"])) {
+            [self saveFeedback:voted forKey:key];
+            if (generation == self->_statsGeneration) {
+                self->_feedbackCounts[key] = result[@"feedbackCount"];
+                [self updateDownloadCount:result[@"downloadCount"] forKey:key];
+            }
+        } else if (generation == self->_statsGeneration) {
+            self->_feedbackErrors[key] = @"反馈提交失败，请重试。";
+        }
+        [self notify];
+    }];
+}
+
+- (void)reportDownloadForEntry:(PSWorkshopEntry *)entry {
+    if (!_statsURL) return;
+    NSString *key = [entry[@"id"] lowercaseString];
+    NSUInteger generation = _statsGeneration;
+    ++_statsRevision;
+    [self requestStatsPath:@"v1/download" payload:@{@"modId": key, @"deviceId": _deviceId}
+        completion:^(NSDictionary *result) {
+        if (generation != self->_statsGeneration || !PSWorkshopCountIsValid(result[@"downloadCount"])) return;
+        ++self->_statsRevision;
+        [self updateDownloadCount:result[@"downloadCount"] forKey:key];
+        [self notify];
+    }];
+}
+
+- (void)refresh {
+    [_indexTask cancel];
+    _indexTask = nil;
+    NSArray<NSString *> *labels = nil;
+    NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
+    if (!sources.count) {
+        _refreshing = NO;
+        _status = _entries.count ? @"自定义源未设置 · 显示现有索引" : @"请在设置中填写 HTTPS 自定义源";
+        [self notify];
+        return;
+    }
+    _refreshing = YES;
+    [self loadIndexFrom:sources labels:labels at:0];
+}
+
+- (void)loadIndexFrom:(NSArray<NSString *> *)sources labels:(NSArray<NSString *> *)labels at:(NSUInteger)index {
+    if (index >= sources.count) {
+        _refreshing = NO;
+        _status = _entries.count ? @"刷新失败 · 显示现有索引" : @"索引暂不可用 · 可继续启动游戏";
+        [self notify];
+        [self refreshStats];
+        return;
+    }
+    _status = [NSString stringWithFormat:@"正在刷新 · %@", labels[index]];
+    __weak PSWorkshopStore *weakSelf = self;
+    __block __weak NSURLSessionDataTask *weakTask;
+    NSURLSessionDataTask *task = [_indexSession dataTaskWithURL:PSWorkshopURL(sources[index])
+        completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
+        NSURL *statsURL = nil;
+        NSArray *entries = !error && [http isKindOfClass:NSHTTPURLResponse.class] && PSWorkshopURL(http.URL.absoluteString) &&
+            http.statusCode >= 200 && http.statusCode < 300 ? PSDecodeWorkshop(data, &statsURL) : nil;
+        NSURLSessionDataTask *finished = weakTask;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            PSWorkshopStore *store = weakSelf;
+            if (!store || !finished || store->_indexTask != finished) return;
+            store->_indexTask = nil;
+            if (!entries) {
+                [store loadIndexFrom:sources labels:labels at:index + 1];
+                return;
+            }
+            [store useEntries:entries statsURL:statsURL];
+            store->_refreshing = NO;
+            BOOL cached = [data writeToURL:PSWorkshopCacheURL() options:NSDataWritingAtomic error:NULL];
+            store->_status = [NSString stringWithFormat:@"%@ · %@", labels[index], cached ? @"已缓存" : @"缓存写入失败"];
+            [store notify];
+            [store refreshStats];
+        });
+    }];
+    weakTask = task;
+    _indexTask = task;
+    [task resume];
+    [self notify];
+}
+
+- (BOOL)clearCache:(NSError **)error {
+    [_indexTask cancel];
+    _indexTask = nil;
+    _refreshing = NO;
+    if (!PSRemoveCachedFile(PSWorkshopCacheURL(), error)) {
+        _status = @"无法清除索引缓存";
+        [self notify];
+        return NO;
+    }
+    [self useEntries:_bundledEntries statsURL:_bundledStatsURL];
+    _status = _bundledEntries.count ? @"缓存已清除 · 随包索引" : @"缓存已清除";
+    [self notify];
+    return YES;
+}
+
+- (void)testConnection:(void (^)(NSString *result))completion {
+    NSArray<NSString *> *labels = nil;
+    NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
+    if (!sources.count) {
+        completion(@"请先填写有效的 HTTPS 仓库地址。");
+        return;
+    }
+    NSMutableArray<NSString *> *results = [NSMutableArray arrayWithArray:labels];
+    dispatch_group_t tests = dispatch_group_create();
+    [sources enumerateObjectsUsingBlock:^(NSString *address, NSUInteger index, BOOL *stop) {
+        dispatch_group_enter(tests);
+        NSTimeInterval start = NSProcessInfo.processInfo.systemUptime;
+        [[self->_indexSession dataTaskWithURL:PSWorkshopURL(address)
+            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            long long milliseconds = llround((NSProcessInfo.processInfo.systemUptime - start) * 1000);
+            NSHTTPURLResponse *http = [response isKindOfClass:NSHTTPURLResponse.class] ? (NSHTTPURLResponse *)response : nil;
+            NSString *reason = nil;
+            NSArray *entries = nil;
+            if (error) reason = error.localizedDescription;
+            else if (!http || !PSWorkshopURL(http.URL.absoluteString)) reason = @"无有效的 HTTPS 响应";
+            else if (http.statusCode < 200 || http.statusCode >= 300) reason = @"仓库返回错误状态";
+            else if (!(entries = PSDecodeWorkshop(data, NULL))) reason = @"索引格式无效";
+            NSString *status = http ? [NSString stringWithFormat:@"，HTTP %ld", (long)http.statusCode] : @"";
+            NSString *line = reason ?
+                [NSString stringWithFormat:@"连接失败：%@（%lld ms%@）\n%@", labels[index], milliseconds, status, reason] :
+                [NSString stringWithFormat:@"连接成功：%@（%lld ms%@，共 %lu 个模组）", labels[index], milliseconds, status,
+                    (unsigned long)entries.count];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                results[index] = line;
+                dispatch_group_leave(tests);
+            });
+        }] resume];
+    }];
+    dispatch_group_notify(tests, dispatch_get_main_queue(), ^{ completion([results componentsJoinedByString:@"\n\n"]); });
+}
+
+- (void)reloadLocalState {
+    NSMutableSet *installed = [NSMutableSet set];
+    for (NSURL *folder in PSChildren(PSDocumentsFile(@"Mods"), YES)) {
+        NSString *identifier = [[[PSModManifestReader alloc] initWithFolder:folder] fields][@"ID"];
+        if (identifier.length) [installed addObject:identifier.lowercaseString];
+    }
+    NSMutableSet *queued = [NSMutableSet set];
+    for (NSURL *url in PSChildren(PSZipInbox(), NO)) [queued addObject:url.lastPathComponent.lowercaseString];
+    _installed = installed;
+    _queued = queued;
+    [self notify];
+}
+
+- (BOOL)isDownloadingEntry:(PSWorkshopEntry *)entry { return _downloads[[entry[@"id"] lowercaseString]] != nil; }
+- (float)progressForEntry:(PSWorkshopEntry *)entry { return _downloads[[entry[@"id"] lowercaseString]].progress; }
+- (NSString *)downloadErrorForEntry:(PSWorkshopEntry *)entry { return _errors[[entry[@"id"] lowercaseString]]; }
+- (BOOL)isInstalled:(PSWorkshopEntry *)entry { return [_installed containsObject:[entry[@"id"] lowercaseString]]; }
+- (BOOL)isQueued:(PSWorkshopEntry *)entry {
+    NSString *filename = entry[@"filename"];
+    return filename.length && [_queued containsObject:filename.lowercaseString];
+}
+- (NSString *)actionTitleForEntry:(PSWorkshopEntry *)entry {
+    if ([self isDownloadingEntry:entry]) {
+        float progress = [self progressForEntry:entry];
+        return progress < 0 ? @"下载中…" : [NSString stringWithFormat:@"下载中 %.0f%%", progress * 100];
+    }
+    if ([self isInstalled:entry]) return @"已安装";
+    if ([self isQueued:entry]) return @"等待安装";
+    if (!PSWorkshopCompatible(entry)) return @"需更新";
+    if (PSWorkshopUsesWebpage(entry)) return PSWorkshopDownloadPageURL(entry) ? @"前往下载" : @"暂无下载";
+    return [entry[@"downloadUrls"] count] ? @"下载" : @"暂无下载";
+}
+- (BOOL)canDownloadEntry:(PSWorkshopEntry *)entry {
+    return !PSWorkshopUsesWebpage(entry) && PSWorkshopCompatible(entry) && [entry[@"downloadUrls"] count] && ![self isInstalled:entry] &&
+           ![self isQueued:entry] && ![self isDownloadingEntry:entry];
+}
+- (BOOL)canTransferEntry:(PSWorkshopEntry *)entry {
+    if ([self isDownloadingEntry:entry]) return YES;
+    if (!PSWorkshopUsesWebpage(entry)) return [self canDownloadEntry:entry];
+    return PSWorkshopCompatible(entry) && ![self isInstalled:entry] && ![self isQueued:entry] &&
+           PSWorkshopDownloadPageURL(entry) != nil;
+}
+- (void)downloadEntry:(PSWorkshopEntry *)entry {
+    if (![self canDownloadEntry:entry]) return;
+    if (!_downloadSession) {
+        NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        config.timeoutIntervalForRequest = 8;
+        _downloadSession = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:nil];
+    }
+    NSString *key = [entry[@"id"] lowercaseString];
+    [_errors removeObjectForKey:key];
+    PSWorkshopDownload *download = [[PSWorkshopDownload alloc] init];
+    download.entry = entry;
+    _downloads[key] = download;
+    [self startNextMirror:download errorMessage:nil];
+    [self reportDownloadForEntry:entry];
+}
+
+- (void)startNextMirror:(PSWorkshopDownload *)download errorMessage:(NSString *)message {
+    NSArray<NSString *> *urls = download.entry[@"downloadUrls"];
+    if (download.nextMirror >= urls.count) {
+        NSString *key = [download.entry[@"id"] lowercaseString];
+        [_downloads removeObjectForKey:key];
+        _errors[key] = message ?: @"所有下载源均不可用。";
+    } else {
+        NSString *url = urls[download.nextMirror++];
+        download.progress = -1;
+        download.task = [_downloadSession downloadTaskWithURL:PSWorkshopURL(url)];
+        // A task's immutable copy stays associated with that attempt on the delegate queue.
+        download.task.taskDescription = download.entry[@"sha256"] ?: @"";
+        [download.task resume];
+    }
+    [self notify];
+}
+
+- (PSWorkshopDownload *)downloadForTask:(NSURLSessionTask *)task {
+    for (PSWorkshopDownload *download in _downloads.allValues) if (download.task == task) return download;
     return nil;
 }
-- (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)path {
-    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
-    NSInteger row = path.row;
-    if (path.section == 0) {
-        cell.textLabel.text = @[@"自动",@"优先免 JIT 解释器",@"优先 JIT",@"重新检测"][row];
-        if (row == PSPreferredRuntime()) cell.accessoryType = UITableViewCellAccessoryCheckmark;
-        return cell;
-    }
-    if (path.section == 2 && row == 0) {
-        cell.textLabel.text = @"导入模组 ZIP…";
-        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-        return cell;
-    }
-    if (path.section == 2) {
-        cell.textLabel.text = self.mods[row-1].lastPathComponent;
-        cell.detailTextLabel.text = @"等待安装";
-        cell.selectionStyle = UITableViewCellSelectionStyleNone;
-        return cell;
-    }
-    NSString *identifier = @[@"item_details",@"smart_inventory_arrange"][row];
-    cell.textLabel.text = @[@"Item Details",@"Smart Inventory Arrange"][row];
-    NSString *key = PSModKey(identifier);
-    NSNumber *value = [NSUserDefaults.standardUserDefaults objectForKey:key];
-    // Older installs keep their ES3 preference until the user explicitly chooses.
-    if (!value) cell.detailTextLabel.text = @"沿用游戏设置";
-    else cell.detailTextLabel.text = value.boolValue ? @"已启用" : @"已停用";
-    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-    return cell;
+
+- (void)cancelEntry:(PSWorkshopEntry *)entry {
+    NSString *key = [entry[@"id"] lowercaseString];
+    [_downloads[key].task cancel];
+    [_downloads removeObjectForKey:key];
+    [self notify];
 }
-- (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)path {
-    [table deselectRowAtIndexPath:path animated:YES];
-    if (path.section == 0) {
-        if (path.row <= PSRuntimeJit) {
-            [NSUserDefaults.standardUserDefaults setInteger:path.row forKey:PSRuntimePreferenceKey];
+
+- (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task
+     didWriteData:(int64_t)written totalBytesWritten:(int64_t)total totalBytesExpectedToWrite:(int64_t)expected {
+    if (expected <= 0) return;
+    float progress = MIN(1.0, (double)total / expected);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        PSWorkshopDownload *download = [self downloadForTask:task];
+        if (download && (progress == 1 || progress - download.progress >= 0.01f)) {
+            download.progress = progress;
+            [NSNotificationCenter.defaultCenter postNotificationName:PSWorkshopProgress object:self userInfo:@{@"id": download.entry[@"id"]}];
         }
-        PSRefreshJitMemory();
-        [table reloadSections:[NSIndexSet indexSetWithIndex:0] withRowAnimation:UITableViewRowAnimationNone];
-        return;
-    }
-    if (path.section == 2) {
-        if (path.row != 0) return;
-        UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.zip-archive"] inMode:UIDocumentPickerModeImport];
-        picker.delegate = self;
-        [self presentViewController:picker animated:YES completion:nil];
-        return;
-    }
-    NSString *name = @[@"item_details",@"smart_inventory_arrange"][path.row];
-    NSString *key = PSModKey(name);
-    UIAlertController *menu = [UIAlertController alertControllerWithTitle:name message:nil preferredStyle:UIAlertControllerStyleAlert];
-    for (NSString *label in @[@"启用",@"停用"]) {
-        [menu addAction:[UIAlertAction actionWithTitle:label style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
-            [NSUserDefaults.standardUserDefaults setBool:[label isEqualToString:@"启用"] forKey:key];
-            [self.tableView reloadData];
-        }]];
-    }
-    [menu addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
-    [self presentViewController:menu animated:YES completion:nil];
+    });
 }
-- (void)documentPicker:(UIDocumentPickerViewController *)picker didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    NSURL *url = urls.firstObject;
-    if (!url) return;
-    NSError *error = nil;
+
+- (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task didFinishDownloadingToURL:(NSURL *)location {
+    NSHTTPURLResponse *response = (NSHTTPURLResponse *)task.response;
     NSString *message = nil;
-    if (!PSHasZipExtension(url)) message = @"请选择模组 ZIP。";
-    else {
-        NSFileManager *fm = NSFileManager.defaultManager;
-        NSURL *folder = PSZipInbox();
-        if (![fm createDirectoryAtURL:folder withIntermediateDirectories:YES attributes:nil error:&error] ||
-            ![fm copyItemAtURL:url toURL:[folder URLByAppendingPathComponent:url.lastPathComponent] error:&error])
-            message = error.localizedDescription;
+    NSURL *stage = nil;
+    NSError *error = nil;
+    if (![response isKindOfClass:NSHTTPURLResponse.class] || response.statusCode != 200 || !PSWorkshopURL(response.URL.absoluteString)) {
+        message = @"下载源未返回 ZIP 文件。";
+    } else if (!PSVerifyDownload(location, task.taskDescription)) {
+        message = @"ZIP 格式或 SHA-256 校验失败。";
+    } else {
+        stage = PSCreateZipStage(&error);
+        if (!stage || ![NSFileManager.defaultManager moveItemAtURL:location toURL:stage error:&error]) message = error.localizedDescription;
     }
-    [self refresh];
-    if (message) {
-        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"导入失败" message:message preferredStyle:UIAlertControllerStyleAlert];
-        [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
-        dispatch_async(dispatch_get_main_queue(), ^{ [self presentViewController:alert animated:YES completion:nil]; });
+    dispatch_async(dispatch_get_main_queue(), ^{
+        PSWorkshopDownload *download = [self downloadForTask:task];
+        NSURL *destination = download ? [PSZipInbox() URLByAppendingPathComponent:download.entry[@"filename"]] : nil;
+        if (download && message) {
+            [self startNextMirror:download errorMessage:message];
+        } else if (download) {
+            NSError *publishError = nil;
+            // Final rename happens within ModImports and never replaces an existing ZIP.
+            NSString *key = [download.entry[@"id"] lowercaseString];
+            [_downloads removeObjectForKey:key];
+            if (![NSFileManager.defaultManager moveItemAtURL:stage toURL:destination error:&publishError]) {
+                _errors[key] = publishError.localizedDescription;
+                [self notify];
+            } else {
+                [NSNotificationCenter.defaultCenter postNotificationName:PSFilesChanged object:nil];
+            }
+        }
+        if (stage) [NSFileManager.defaultManager removeItemAtURL:stage error:NULL];
+    });
+}
+
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task didCompleteWithError:(NSError *)error {
+    if (!error) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        PSWorkshopDownload *download = [self downloadForTask:task];
+        if (download) [self startNextMirror:download errorMessage:error.localizedDescription];
+    });
+}
+
+- (void)stop {
+    [_indexSession invalidateAndCancel];
+    _indexTask = nil;
+    [_downloads removeAllObjects];
+    [_downloadSession invalidateAndCancel];
+    _downloadSession = nil;
+}
+@end
+
+
+API_AVAILABLE(ios(13.0))
+@interface PSLauncherRootController : UIViewController <UITabBarDelegate, UINavigationControllerDelegate>
+@property(nonatomic, copy) void (^play)(void);
+@property(nonatomic) BOOL launching;
+- (void)prepareToLaunch;
+@end
+
+@implementation PSLauncherRootController {
+    PSWorkshopStore *_store;
+    PSHomeViewController *_home;
+    PSWorkshopViewController *_workshop;
+    PSLibraryViewController *_library;
+    PSSettingsViewController *_settings;
+    NSArray<UINavigationController *> *_pages;
+    NSArray<UIButton *> *_choices;
+    NSArray<UILabel *> *_badges;
+    UIView *_tabBackground;
+    UITabBar *_tabBar;
+    UIView *_sidebar;
+    UIButton *_sidebarLaunch;
+    UIView *_content;
+    NSLayoutConstraint *_sidebarWidth;
+    NSLayoutConstraint *_contentWithSidebar;
+    NSLayoutConstraint *_contentFullWidth;
+    NSLayoutConstraint *_contentWithTabs;
+    NSLayoutConstraint *_contentFullHeight;
+    NSInteger _selected;
+    BOOL _laidOutShell;
+    BOOL _usesTabs;
+    BOOL _openedWorkshop;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    _store = [[PSWorkshopStore alloc] init];
+    _home = [[PSHomeViewController alloc] init];
+    _workshop = [[PSWorkshopViewController alloc] init];
+    _workshop.store = _store;
+    _workshop.columns = 1;
+    _library = [[PSLibraryViewController alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    _settings = [[PSSettingsViewController alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    _settings.store = _store;
+
+    NSArray<UIViewController *> *controllers = @[_home, _workshop, _library, _settings];
+    NSArray *titles = @[@"主页", @"工坊", @"模组", @"设置"];
+    NSArray *symbols = @[@"house", @"square.grid.2x2", @"shippingbox", @"gear"];
+    NSMutableArray *pages = [NSMutableArray array];
+    NSMutableArray *items = [NSMutableArray array];
+    for (NSUInteger index = 0; index < controllers.count; ++index) {
+        UIViewController *page = controllers[index];
+        page.title = titles[index];
+        UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:page];
+        if (index > 0) navigation.delegate = self;
+        [pages addObject:navigation];
+        [items addObject:[[UITabBarItem alloc] initWithTitle:titles[index] image:[UIImage systemImageNamed:symbols[index]] tag:index]];
     }
+    _pages = [pages copy];
+
+    __weak PSLauncherRootController *weakSelf = self;
+    _home.play = ^{ [weakSelf startGame]; };
+    _home.openWorkshop = ^{ [weakSelf selectPage:1]; };
+    _home.importZip = ^{
+        PSLauncherRootController *root = weakSelf;
+        if (!root) return;
+        [root selectPage:2];
+        [root->_library pickZip];
+    };
+
+    _content = [[UIView alloc] init];
+    _content.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:_content];
+
+    _tabBackground = [[UIView alloc] init];
+    _tabBackground.translatesAutoresizingMaskIntoConstraints = NO;
+    _tabBackground.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+    [self.view addSubview:_tabBackground];
+    _tabBar = [[UITabBar alloc] init];
+    _tabBar.translatesAutoresizingMaskIntoConstraints = NO;
+    _tabBar.delegate = self;
+    _tabBar.items = items;
+    _tabBar.selectedItem = items.firstObject;
+    UITabBarAppearance *appearance = [[UITabBarAppearance alloc] init];
+    [appearance configureWithOpaqueBackground];
+    appearance.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+    appearance.shadowColor = UIColor.separatorColor;
+    _tabBar.standardAppearance = appearance;
+    if (@available(iOS 15.0, *)) _tabBar.scrollEdgeAppearance = appearance;
+    [_tabBackground addSubview:_tabBar];
+
+    [self buildSidebarWithTitles:titles symbols:symbols];
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    _sidebarWidth = [_sidebar.trailingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:184];
+    _contentWithSidebar = [_content.leadingAnchor constraintEqualToAnchor:_sidebar.trailingAnchor];
+    _contentFullWidth = [_content.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor];
+    _contentWithTabs = [_content.bottomAnchor constraintEqualToAnchor:_tabBar.topAnchor];
+    _contentFullHeight = [_content.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor];
+    [NSLayoutConstraint activateConstraints:@[
+        [_content.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [_content.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [_sidebar.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [_sidebar.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [_sidebar.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        _sidebarWidth,
+        [_tabBackground.topAnchor constraintEqualToAnchor:_tabBar.topAnchor],
+        [_tabBackground.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [_tabBackground.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [_tabBackground.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [_tabBar.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
+        [_tabBar.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+        [_tabBar.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+        [_tabBar.heightAnchor constraintEqualToConstant:49]
+    ]];
+    [self updateShellForSize:self.view.bounds.size];
+    _selected = NSNotFound;
+    [self selectPage:0];
+
+    NSNotificationCenter *notifications = NSNotificationCenter.defaultCenter;
+    [notifications addObserver:self selector:@selector(becameActive:) name:UIApplicationDidBecomeActiveNotification object:nil];
+    [notifications addObserver:self selector:@selector(filesChanged:) name:PSFilesChanged object:nil];
+    [notifications addObserver:self selector:@selector(workshopChanged:) name:PSWorkshopChanged object:_store];
+    PSRefreshRuntime();
+}
+
+- (void)buildSidebarWithTitles:(NSArray<NSString *> *)titles symbols:(NSArray<NSString *> *)symbols {
+    _sidebar = [[UIView alloc] init];
+    _sidebar.translatesAutoresizingMaskIntoConstraints = NO;
+    _sidebar.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+    [self.view addSubview:_sidebar];
+
+    UIView *separator = [[UIView alloc] init];
+    separator.translatesAutoresizingMaskIntoConstraints = NO;
+    separator.backgroundColor = UIColor.separatorColor;
+    [_sidebar addSubview:separator];
+    UIScrollView *scroll = [[UIScrollView alloc] init];
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [_sidebar addSubview:scroll];
+    UIStackView *menu = [[UIStackView alloc] init];
+    menu.axis = UILayoutConstraintAxisVertical;
+    menu.spacing = 3;
+    UILabel *title = PSLabel(@"深空当铺", UIFontTextStyleTitle2, UIColor.labelColor);
+    [menu addArrangedSubview:title];
+    UILabel *version = PSLabel(PSVersion, UIFontTextStyleCaption2, UIColor.secondaryLabelColor);
+    [menu addArrangedSubview:version];
+    [menu setCustomSpacing:8 afterView:version];
+    NSMutableArray *choices = [NSMutableArray array];
+    NSMutableArray *badges = [NSMutableArray array];
+    for (NSUInteger index = 0; index < titles.count; ++index) {
+        UIButton *button = PSButton(titles[index], symbols[index], self, @selector(selectSidebarItem:), NO);
+        button.tag = index;
+        button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+        UILabel *badge = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+        badge.textAlignment = NSTextAlignmentRight;
+        [badge setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[button, badge]];
+        row.alignment = UIStackViewAlignmentCenter;
+        row.spacing = 6;
+        [menu addArrangedSubview:row];
+        [choices addObject:button];
+        [badges addObject:badge];
+    }
+    _choices = [choices copy];
+    _badges = [badges copy];
+    [scroll addSubview:menu];
+    PSPin(menu, scroll.contentLayoutGuide, 0);
+
+    _sidebarLaunch = PSButton(@"启动游戏", @"play.fill", self, @selector(startGame), YES);
+    _sidebarLaunch.translatesAutoresizingMaskIntoConstraints = NO;
+    [_sidebar addSubview:_sidebarLaunch];
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [separator.trailingAnchor constraintEqualToAnchor:_sidebar.trailingAnchor],
+        [separator.topAnchor constraintEqualToAnchor:_sidebar.topAnchor],
+        [separator.bottomAnchor constraintEqualToAnchor:_sidebar.bottomAnchor],
+        [separator.widthAnchor constraintEqualToConstant:1.0 / UIScreen.mainScreen.scale],
+        [scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:12],
+        [scroll.trailingAnchor constraintEqualToAnchor:_sidebar.trailingAnchor constant:-12],
+        [scroll.topAnchor constraintEqualToAnchor:safe.topAnchor constant:4],
+        [scroll.bottomAnchor constraintEqualToAnchor:_sidebarLaunch.topAnchor constant:-4],
+        [menu.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor],
+        [_sidebarLaunch.leadingAnchor constraintEqualToAnchor:scroll.leadingAnchor],
+        [_sidebarLaunch.trailingAnchor constraintEqualToAnchor:scroll.trailingAnchor],
+        [_sidebarLaunch.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-6]
+    ]];
+}
+
+- (void)updateShellForSize:(CGSize)size {
+    BOOL pad = self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad;
+    BOOL portrait = size.width < size.height;
+    BOOL tabs = !pad && portrait;
+    CGFloat sidebarWidth = pad ? (portrait ? 220 : 260) : 184;
+    // Keep content usable in an iPad multitasking window.
+    if (pad && size.width > 0 && size.width < 550) sidebarWidth = MIN(sidebarWidth, size.width * 0.38);
+    _sidebarWidth.constant = sidebarWidth;
+    _workshop.columns = pad ? (portrait ? 2 : 3) : (portrait ? 1 : 2);
+    if (_laidOutShell && tabs == _usesTabs) return;
+    _laidOutShell = YES;
+    _usesTabs = tabs;
+    [NSLayoutConstraint deactivateConstraints:@[_contentWithSidebar, _contentFullWidth, _contentWithTabs, _contentFullHeight]];
+    [NSLayoutConstraint activateConstraints:tabs ? @[_contentFullWidth, _contentWithTabs] : @[_contentWithSidebar, _contentFullHeight]];
+    _sidebar.hidden = tabs;
+    _tabBackground.hidden = !tabs;
+    _home.showsLaunchButton = tabs;
+    for (NSUInteger index = 1; index < _pages.count; ++index) {
+        [self updateLaunchItem:_pages[index].topViewController];
+    }
+}
+
+- (void)updateLaunchItem:(UIViewController *)controller {
+    controller.navigationItem.rightBarButtonItem = _usesTabs ?
+        [[UIBarButtonItem alloc] initWithTitle:@"启动" style:UIBarButtonItemStyleDone target:self action:@selector(startGame)] : nil;
+}
+
+- (void)navigationController:(UINavigationController *)navigation willShowViewController:(UIViewController *)controller
+                     animated:(BOOL)animated {
+    [self updateLaunchItem:controller];
+}
+
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator {
+    [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
+    [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+        [self updateShellForSize:size];
+        [self.view layoutIfNeeded];
+    } completion:nil];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self updateShellForSize:self.view.bounds.size];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    if (self.isViewLoaded) [self updateShellForSize:self.view.bounds.size];
+}
+
+- (void)tabBar:(UITabBar *)tabBar didSelectItem:(UITabBarItem *)item { [self selectPage:item.tag]; }
+- (void)selectSidebarItem:(UIButton *)button { [self selectPage:button.tag]; }
+
+- (void)selectPage:(NSInteger)index {
+    if (index != _selected) {
+        BOOL visible = self.view.window != nil;
+        if (_selected != NSNotFound) {
+            UINavigationController *old = _pages[_selected];
+            [old willMoveToParentViewController:nil];
+            if (visible) [old beginAppearanceTransition:NO animated:NO];
+            [old.view removeFromSuperview];
+            if (visible) [old endAppearanceTransition];
+            [old removeFromParentViewController];
+        }
+        _selected = index;
+        UINavigationController *page = _pages[index];
+        [self addChildViewController:page];
+        if (visible) [page beginAppearanceTransition:YES animated:NO];
+        UIView *view = page.view;
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [_content addSubview:page.view];
+        [NSLayoutConstraint activateConstraints:@[
+            [view.topAnchor constraintEqualToAnchor:_content.topAnchor],
+            [view.bottomAnchor constraintEqualToAnchor:_content.bottomAnchor],
+            [view.leadingAnchor constraintEqualToAnchor:_content.leadingAnchor],
+            [view.trailingAnchor constraintEqualToAnchor:_content.trailingAnchor]
+        ]];
+        [page didMoveToParentViewController:self];
+        if (visible) [page endAppearanceTransition];
+        _tabBar.selectedItem = _tabBar.items[index];
+        for (UIButton *button in _choices) {
+            BOOL selected = button.tag == index;
+            button.backgroundColor = selected ? UIColor.tertiarySystemFillColor : UIColor.clearColor;
+            button.accessibilityTraits = selected ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton;
+        }
+    }
+    [self updateBadges];
+    if (index == 1 && !_openedWorkshop) {
+        _openedWorkshop = YES;
+        [_store refresh];
+    }
+}
+
+- (void)updateBadges {
+    NSUInteger count = PSChildren(PSZipInbox(), NO).count;
+    _badges[1].text = _store.entries.count ? [NSString stringWithFormat:@"%lu", (unsigned long)_store.entries.count] : nil;
+    _badges[2].text = count ? [NSString stringWithFormat:@"%lu", (unsigned long)count] : nil;
+    _tabBar.items[2].badgeValue = _badges[2].text;
+}
+
+- (void)filesChanged:(NSNotification *)note { [_store reloadLocalState]; }
+- (void)workshopChanged:(NSNotification *)note { [self updateBadges]; }
+- (void)becameActive:(NSNotification *)note {
+    PSRefreshRuntime();
+    [NSNotificationCenter.defaultCenter postNotificationName:PSFilesChanged object:nil];
+}
+- (void)startGame { if (self.play) self.play(); }
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    if (self.launching) return UIInterfaceOrientationMaskLandscape;
+    return self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad ?
+        UIInterfaceOrientationMaskAll : UIInterfaceOrientationMaskAllButUpsideDown;
+}
+
+- (void)prepareToLaunch {
+    self.launching = YES;
+    [_store stop];
 }
 @end
 
@@ -244,32 +1298,1515 @@ static BOOL PSHasZipExtension(NSURL *url) {
 @interface PSLauncherAppController : UnityAppController
 @property(nonatomic, strong) UIWindow *launcherWindow;
 @property(nonatomic) BOOL gameStarted;
+- (void)launchGame:(UIApplication *)application;
 @end
 
 @implementation PSLauncherAppController
+- (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window {
+    if (self.gameStarted) return UIInterfaceOrientationMaskLandscape;
+    UIUserInterfaceIdiom idiom = window ? window.traitCollection.userInterfaceIdiom : UIDevice.currentDevice.userInterfaceIdiom;
+    return idiom == UIUserInterfaceIdiomPad ? UIInterfaceOrientationMaskAll : UIInterfaceOrientationMaskAllButUpsideDown;
+}
+
 - (void)startUnity:(UIApplication *)application {
     if (self.gameStarted || self.launcherWindow) return;
-    PSLaunchSettings *settings = [[PSLaunchSettings alloc] initWithStyle:UITableViewStyleGrouped];
-    UIWindow *window;
     if (@available(iOS 13.0, *)) {
+        PSLauncherRootController *root = [[PSLauncherRootController alloc] init];
         UIWindowScene *scene = self.window.windowScene;
-        window = scene ? [[UIWindow alloc] initWithWindowScene:scene] : [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
-    } else window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
-    self.launcherWindow = window;
-    window.rootViewController = [[UINavigationController alloc] initWithRootViewController:settings];
-    window.windowLevel = UIWindowLevelNormal + 1;
-    __weak PSLauncherAppController *weakSelf = self;
-    settings.play = ^{ [weakSelf launchGame:application]; };
-    [window makeKeyAndVisible];
+        UIWindow *window = scene ? [[UIWindow alloc] initWithWindowScene:scene] :
+            [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
+        self.launcherWindow = window;
+        window.rootViewController = root;
+        window.windowLevel = UIWindowLevelNormal + 1;
+        __weak PSLauncherAppController *weakSelf = self;
+        root.play = ^{ [weakSelf launchGame:application]; };
+        [window makeKeyAndVisible];
+    } else {
+        [self launchGame:application];
+    }
 }
+
 - (void)launchGame:(UIApplication *)application {
     if (self.gameStarted) return;
     PSRefreshJitMemory();
     self.gameStarted = YES;
+    if (@available(iOS 13.0, *)) {
+        PSLauncherRootController *root = (PSLauncherRootController *)self.launcherWindow.rootViewController;
+        [root prepareToLaunch];
+    }
+    if (@available(iOS 16.0, *)) {
+        [self.launcherWindow.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+        UIWindowScene *scene = self.launcherWindow.windowScene ?: self.window.windowScene;
+        if (scene) {
+            UIWindowSceneGeometryPreferencesIOS *geometry = [[UIWindowSceneGeometryPreferencesIOS alloc]
+                initWithInterfaceOrientations:UIInterfaceOrientationMaskLandscape];
+            [scene requestGeometryUpdateWithPreferences:geometry errorHandler:^(NSError *error) {
+                NSLog(@"Launcher landscape geometry request: %@", error.localizedDescription);
+            }];
+        } else {
+            [UIViewController attemptRotationToDeviceOrientation];
+        }
+    } else {
+        [UIViewController attemptRotationToDeviceOrientation];
+    }
     self.launcherWindow.hidden = YES;
     self.launcherWindow = nil;
     [self.window makeKeyAndVisible];
     [super startUnity:application];
+    if (@available(iOS 16.0, *)) {
+        [self.window.rootViewController setNeedsUpdateOfSupportedInterfaceOrientations];
+    }
 }
 @end
+
 IMPL_APP_CONTROLLER_SUBCLASS(PSLauncherAppController)
+
+// MARK: Launcher pages
+
+static UIStackView *PSPageStack(void) {
+    UIStackView *stack = [[UIStackView alloc] init];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 10;
+    return stack;
+}
+
+static UIScrollView *PSPageScroll(UIView *parent, UIStackView *stack) {
+    UIScrollView *scroll = [[UIScrollView alloc] init];
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    scroll.alwaysBounceVertical = YES;
+    [parent addSubview:scroll];
+    [scroll addSubview:stack];
+    PSPin(stack, scroll.contentLayoutGuide, 16);
+    [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-32].active = YES;
+    return scroll;
+}
+
+static NSArray<NSString *> *PSRuntimeChoices(void) {
+    return @[@"自动", @"优先免 JIT 解释器", @"优先 JIT"];
+}
+
+static NSString *PSFileSize(long long bytes) {
+    return bytes > 0 ? [NSByteCountFormatter stringFromByteCount:bytes countStyle:NSByteCountFormatterCountStyleFile] : @"大小未知";
+}
+
+static void PSObserve(id observer, SEL selector, NSString *name, id object) {
+    [NSNotificationCenter.defaultCenter addObserver:observer selector:selector name:name object:object];
+}
+
+API_AVAILABLE(ios(13.0))
+static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle style) {
+    UILabel *label = PSLabel(text, style, UIColor.labelColor);
+    label.accessibilityTraits |= UIAccessibilityTraitHeader;
+    [stack addArrangedSubview:label];
+    return label;
+}
+
+@implementation PSHomeViewController {
+    UIStackView *_layout;
+    UIButton *_launch;
+    NSArray<UIStackView *> *_summaryRows;
+    NSArray<UILabel *> *_summary;
+}
+
+@synthesize showsLaunchButton = _showsLaunchButton;
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    _layout = PSPageStack();
+    _layout.spacing = 0;
+    [self.view addSubview:_layout];
+    PSPin(_layout, self.view.safeAreaLayoutGuide, 0);
+
+    UIStackView *content = PSPageStack();
+    [self addScrollContent:content];
+    PSAddHeading(content, @"深空当铺", UIFontTextStyleLargeTitle);
+    UIView *versionBadge = [[UIView alloc] init];
+    versionBadge.layer.cornerRadius = 8;
+    versionBadge.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+    UILabel *version = PSLabel(PSVersion, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+    [versionBadge addSubview:version];
+    PSPin(version, versionBadge.layoutMarginsGuide, 0);
+    UIStackView *versionRow = [[UIStackView alloc] initWithArrangedSubviews:@[versionBadge, [[UIView alloc] init]]];
+    [content addArrangedSubview:versionRow];
+
+    NSMutableArray<UILabel *> *values = [NSMutableArray array];
+    NSMutableArray<UIStackView *> *rows = [NSMutableArray array];
+    UIStackView *row = nil;
+    for (NSString *name in @[@"运行模式偏好", @"MAP_JIT", @"已安装外部模组", @"待安装 ZIP"]) {
+        if (values.count % 2 == 0) {
+            row = PSPageStack();
+            [rows addObject:row];
+            [content addArrangedSubview:row];
+        }
+        UIView *card = [[UIView alloc] init];
+        card.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+        card.layer.cornerRadius = 12;
+        UIStackView *labels = PSPageStack();
+        labels.spacing = 3;
+        [labels addArrangedSubview:PSLabel(name, UIFontTextStyleCaption1, UIColor.secondaryLabelColor)];
+        UILabel *value = PSLabel(nil, UIFontTextStyleBody, UIColor.labelColor);
+        [values addObject:value];
+        [labels addArrangedSubview:value];
+        [card addSubview:labels];
+        PSPin(labels, card.layoutMarginsGuide, 4);
+        [row addArrangedSubview:card];
+    }
+    _summaryRows = [rows copy];
+    _summary = [values copy];
+    [content addArrangedSubview:PSButton(@"浏览工坊", @"square.grid.2x2", self, @selector(browseWorkshop), NO)];
+    [content addArrangedSubview:PSButton(@"导入 ZIP", @"square.and.arrow.down", self, @selector(chooseZip), NO)];
+    [content addArrangedSubview:PSLabel(PSCommunity, UIFontTextStyleFootnote, UIColor.secondaryLabelColor)];
+    [content addArrangedSubview:PSButton(@"复制 QQ 社区信息", @"doc.on.doc", self, @selector(copyCommunity), NO)];
+
+    _launch = PSButton(@"启动游戏", @"play.fill", self, @selector(startGame), YES);
+    [_layout addArrangedSubview:_launch];
+    _layout.layoutMargins = UIEdgeInsetsMake(0, 16, 8, 16);
+    _layout.layoutMarginsRelativeArrangement = YES;
+    _launch.hidden = !self.showsLaunchButton;
+
+    PSObserve(self, @selector(updateSummary:), PSRuntimeChanged, nil);
+    PSObserve(self, @selector(updateSummary:), PSFilesChanged, nil);
+    [self updateSummary:nil];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    BOOL sideBySide = self.view.safeAreaLayoutGuide.layoutFrame.size.width >= 380 &&
+        !UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory);
+    UILayoutConstraintAxis axis = sideBySide ? UILayoutConstraintAxisHorizontal : UILayoutConstraintAxisVertical;
+    for (UIStackView *row in _summaryRows) {
+        if (row.axis == axis) continue;
+        row.axis = axis;
+        row.distribution = sideBySide ? UIStackViewDistributionFillEqually : UIStackViewDistributionFill;
+    }
+}
+
+- (void)addScrollContent:(UIStackView *)content {
+    UIView *container = [[UIView alloc] init];
+    [_layout addArrangedSubview:container];
+    UIScrollView *scroll = PSPageScroll(container, content);
+    PSPin(scroll, container.layoutMarginsGuide, -8);
+    scroll.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+}
+
+- (void)setShowsLaunchButton:(BOOL)showsLaunchButton {
+    _showsLaunchButton = showsLaunchButton;
+    _launch.hidden = !showsLaunchButton;
+}
+
+- (void)updateSummary:(NSNotification *)note {
+    _summary[0].text = PSRuntimeChoices()[PSPreferredRuntime()];
+    _summary[1].text = PSRuntimeMapping();
+    _summary[2].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSDocumentsFile(@"Mods"), YES).count];
+    _summary[3].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSZipInbox(), NO).count];
+}
+
+- (void)browseWorkshop { if (self.openWorkshop) self.openWorkshop(); }
+- (void)chooseZip { if (self.importZip) self.importZip(); }
+- (void)copyCommunity {
+    UIPasteboard.generalPasteboard.string = PSCommunity;
+    PSAlert(self, @"已复制", nil);
+}
+- (void)startGame { if (self.play) self.play(); }
+@end
+
+static BOOL PSWorkshopVerified(PSWorkshopEntry *entry) {
+    return [entry[@"status"] isEqualToString:@"verified"];
+}
+
+static NSString *PSWorkshopPreviewCacheKey(NSURL *url) {
+    NSData *address = [url.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
+    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(address.bytes, (CC_LONG)address.length, digest);
+    NSMutableString *key = [NSMutableString stringWithCapacity:2 * sizeof(digest)];
+    for (size_t i = 0; i < sizeof(digest); ++i) [key appendFormat:@"%02x", (unsigned int)digest[i]];
+    return key;
+}
+
+static NSData *PSWorkshopPreviewData(NSURL *file) {
+    NSNumber *size = nil;
+    if (![file getResourceValue:&size forKey:NSURLFileSizeKey error:NULL] ||
+        size.unsignedLongLongValue > 6 * 1024 * 1024) return nil;
+    return [NSData dataWithContentsOfURL:file];
+}
+
+static UIImage *PSWorkshopPreviewImage(NSData *data) {
+    if (!data.length) return nil;
+    UIImage *image = [UIImage imageWithData:data];
+    if (!image.CGImage) return nil;
+    size_t width = CGImageGetWidth(image.CGImage);
+    size_t height = CGImageGetHeight(image.CGImage);
+    return width <= 4096 && height <= 4096 && width * height <= 8 * 1024 * 1024 ? image : nil;
+}
+
+@interface PSImageLoader : NSObject <NSURLSessionTaskDelegate>
++ (instancetype)sharedLoader;
+- (void)loadURL:(NSURL *)url completion:(void (^)(UIImage *image))completion;
+- (BOOL)clearCache:(NSError **)error;
+@end
+
+@implementation PSImageLoader {
+    NSCache<NSString *, UIImage *> *_images;
+    NSURL *_directory;
+    NSURLSession *_session;
+    NSUInteger _cacheGeneration;
+}
+
++ (instancetype)sharedLoader {
+    static PSImageLoader *loader;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ loader = [[self alloc] init]; });
+    return loader;
+}
+
+- (instancetype)init {
+    if ((self = [super init])) {
+        _images = [[NSCache alloc] init];
+        _images.totalCostLimit = 32 * 1024 * 1024;
+        _directory = [[NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject
+                     URLByAppendingPathComponent:@"workshop-previews" isDirectory:YES];
+        NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+        config.timeoutIntervalForRequest = 8;
+        config.timeoutIntervalForResource = 8;
+        config.URLCache = nil;
+        config.HTTPCookieStorage = nil;
+        _session = [NSURLSession sessionWithConfiguration:config delegate:self delegateQueue:nil];
+    }
+    return self;
+}
+
+- (void)URLSession:(NSURLSession *)session task:(NSURLSessionTask *)task
+    willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLRequest *)request
+             completionHandler:(void (^)(NSURLRequest *))completionHandler {
+    completionHandler(PSWorkshopURL(request.URL.absoluteString) ? request : nil);
+}
+
+- (BOOL)clearCache:(NSError **)error {
+    @synchronized (self) {
+        ++_cacheGeneration;
+        [_images removeAllObjects];
+        return PSRemoveCachedFile(_directory, error);
+    }
+}
+
+- (void)loadURL:(NSURL *)url completion:(void (^)(UIImage *image))completion {
+    if (!PSWorkshopURL(url.absoluteString)) {
+        completion(nil);
+        return;
+    }
+    NSString *key = PSWorkshopPreviewCacheKey(url);
+    NSUInteger generation = _cacheGeneration;
+    UIImage *cached = [_images objectForKey:key];
+    if (cached) {
+        completion(cached);
+        return;
+    }
+    NSURL *file = [_directory URLByAppendingPathComponent:key isDirectory:NO];
+    void (^finish)(UIImage *) = ^(UIImage *image) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (generation != self->_cacheGeneration) return;
+            if (image) {
+                NSUInteger cost = CGImageGetBytesPerRow(image.CGImage) * CGImageGetHeight(image.CGImage);
+                [self->_images setObject:image forKey:key cost:cost];
+            }
+            completion(image);
+        });
+    };
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        UIImage *diskImage = PSWorkshopPreviewImage(PSWorkshopPreviewData(file));
+        if (diskImage) {
+            finish(diskImage);
+            return;
+        }
+        NSURLSessionDownloadTask *task = [self->_session downloadTaskWithURL:url
+            completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
+                NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
+                if (error || !location || ![http isKindOfClass:NSHTTPURLResponse.class] ||
+                    http.statusCode != 200 || !PSWorkshopURL(http.URL.absoluteString)) {
+                    finish(nil);
+                    return;
+                }
+                NSData *data = PSWorkshopPreviewData(location);
+                UIImage *image = PSWorkshopPreviewImage(data);
+                @synchronized (self) {
+                    if (generation == self->_cacheGeneration && image && file &&
+                        [NSFileManager.defaultManager createDirectoryAtURL:self->_directory
+                            withIntermediateDirectories:YES attributes:nil error:NULL]) {
+                        [data writeToURL:file options:NSDataWritingAtomic error:NULL];
+                    }
+                }
+                finish(image);
+            }];
+        [task resume];
+    });
+}
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSWorkshopPreviewView : UIImageView
+- (void)showEntry:(PSWorkshopEntry *)entry;
+@end
+
+@implementation PSWorkshopPreviewView {
+    NSArray<NSURL *> *_previewURLs;
+    NSURL *_representedURL;
+    NSObject *_previewRequest;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        self.layer.cornerRadius = 10;
+        self.clipsToBounds = YES;
+        self.backgroundColor = UIColor.tertiarySystemFillColor;
+        self.tintColor = UIColor.tertiaryLabelColor;
+        self.isAccessibilityElement = NO;
+        [self showEntry:nil];
+    }
+    return self;
+}
+
+- (CGSize)intrinsicContentSize {
+    return CGSizeMake(UIViewNoIntrinsicMetric, UIViewNoIntrinsicMetric);
+}
+
+- (void)showEntry:(PSWorkshopEntry *)entry {
+    NSMutableOrderedSet<NSURL *> *urls = [NSMutableOrderedSet orderedSet];
+    NSURL *primary = PSWorkshopURL(entry[@"previewUrl"]);
+    if (primary) [urls addObject:primary];
+    for (NSString *address in entry[@"previewUrls"]) {
+        NSURL *url = PSWorkshopURL(address);
+        if (url) [urls addObject:url];
+    }
+    if ([_previewURLs isEqualToArray:urls.array]) return;
+    _previewURLs = [urls.array copy];
+    _representedURL = nil;
+    _previewRequest = [[NSObject alloc] init];
+    self.contentMode = UIViewContentModeCenter;
+    UIImageSymbolConfiguration *symbol = [UIImageSymbolConfiguration configurationWithPointSize:24];
+    self.image = [UIImage systemImageNamed:@"puzzlepiece.extension" withConfiguration:symbol] ?:
+                 [UIImage systemImageNamed:@"square.grid.2x2" withConfiguration:symbol];
+    [self loadPreviewAtIndex:0];
+}
+
+- (void)loadPreviewAtIndex:(NSUInteger)index {
+    if (index >= _previewURLs.count) return;
+    NSURL *url = _previewURLs[index];
+    _representedURL = url;
+    NSObject *request = _previewRequest;
+    __weak PSWorkshopPreviewView *weakSelf = self;
+    [PSImageLoader.sharedLoader loadURL:url completion:^(UIImage *image) {
+        PSWorkshopPreviewView *preview = weakSelf;
+        if (!preview || preview->_previewRequest != request || ![preview->_representedURL isEqual:url]) return;
+        if (image) {
+            preview.contentMode = UIViewContentModeScaleAspectFill;
+            preview.image = image;
+        } else {
+            [preview loadPreviewAtIndex:index + 1];
+        }
+    }];
+}
+@end
+
+static void PSWorkshopOpenSource(PSWorkshopEntry *entry) {
+    NSURL *url = PSWorkshopSourceURL(entry);
+    if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+}
+
+static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry) {
+    if (![store canTransferEntry:entry]) return;
+    if ([store isDownloadingEntry:entry]) {
+        [store cancelEntry:entry];
+        return;
+    }
+    if (!PSWorkshopUsesWebpage(entry)) {
+        [store downloadEntry:entry];
+        return;
+    }
+    NSURL *url = PSWorkshopDownloadPageURL(entry);
+    NSString *message = @"此下载站点可能需要在网页上验证或登录。请在 Safari 中下载 ZIP，再回到启动器，从「模组」标签页导入。";
+    if (PSWorkshopText(entry[@"downloadNotice"])) {
+        message = [message stringByAppendingFormat:@"\n\n%@", entry[@"downloadNotice"]];
+    }
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"网页下载"
+        message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"打开网页" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [store reportDownloadForEntry:entry];
+        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+    }]];
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+@interface PSWorkshopStatusPill : UILabel
+@end
+
+@implementation PSWorkshopStatusPill
+- (CGSize)intrinsicContentSize {
+    CGSize size = [super intrinsicContentSize];
+    return CGSizeMake(size.width + 12, size.height + 4);
+}
+
+- (void)drawTextInRect:(CGRect)rect {
+    [super drawTextInRect:CGRectInset(rect, 6, 2)];
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    self.layer.cornerRadius = CGRectGetHeight(self.bounds) / 2;
+}
+@end
+
+static void PSWorkshopUpdateStatusPill(UILabel *pill, PSWorkshopEntry *entry) {
+    BOOL verified = PSWorkshopVerified(entry);
+    pill.text = verified ? @"可用" : @"待测";
+    pill.textColor = verified ? UIColor.systemGreenColor : UIColor.secondaryLabelColor;
+    pill.backgroundColor = verified ? [UIColor.systemGreenColor colorWithAlphaComponent:0.14] : UIColor.tertiarySystemFillColor;
+}
+
+static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, PSWorkshopEntry *entry) {
+    UILabel *pill = [[PSWorkshopStatusPill alloc] init];
+    pill.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
+    pill.adjustsFontForContentSizeCategory = YES;
+    pill.textAlignment = NSTextAlignmentCenter;
+    pill.clipsToBounds = YES;
+    [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [pill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    PSWorkshopUpdateStatusPill(pill, entry);
+    if (statusPill) *statusPill = pill;
+
+    [title setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+    UIView *remainder = [[UIView alloc] init];
+    remainder.isAccessibilityElement = NO;
+    [remainder.widthAnchor constraintGreaterThanOrEqualToConstant:0].active = YES;
+    [remainder.heightAnchor constraintEqualToConstant:0].active = YES;
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[title, pill, remainder]];
+    row.alignment = UIStackViewAlignmentTop;
+    row.spacing = 6;
+    [row setCustomSpacing:0 afterView:pill];
+    return row;
+}
+
+static NSString *PSWorkshopVersion(PSWorkshopEntry *entry) {
+    return PSWorkshopText(entry[@"version"]) ? [NSString stringWithFormat:@"v%@", entry[@"version"]] : nil;
+}
+
+static NSString *PSWorkshopRequirement(PSWorkshopEntry *entry) {
+    return [NSString stringWithFormat:@"需要移植 REV %@", entry[@"minPortRev"]];
+}
+
+API_AVAILABLE(ios(13.0))
+@interface PSWorkshopCard : UICollectionViewCell
+@property(nonatomic, copy) void (^openDetail)(void);
+@property(nonatomic, copy) void (^transfer)(void);
+- (void)showEntry:(PSWorkshopEntry *)entry loadPreview:(BOOL)loadPreview;
+- (void)updateMetricsForEntry:(PSWorkshopEntry *)entry store:(PSWorkshopStore *)store;
+- (void)updateTransferForEntry:(PSWorkshopEntry *)entry store:(PSWorkshopStore *)store;
+- (void)updateFontsForTraits:(UITraitCollection *)traits;
+- (CGFloat)heightForWidth:(CGFloat)width;
+@end
+
+@interface PSWorkshopCardContent : UIStackView
+@property(nonatomic, copy) void (^openDetail)(void);
+@end
+
+@implementation PSWorkshopCardContent
+- (BOOL)accessibilityActivate {
+    if (!self.openDetail) return NO;
+    self.openDetail();
+    return YES;
+}
+@end
+
+static UIButton *PSWorkshopSourceButton(id target, SEL action) {
+    UIButton *button = PSButton(nil, @"arrow.up.right.square", target, action, NO);
+    button.accessibilityLabel = @"打开原始网址";
+    button.contentEdgeInsets = UIEdgeInsetsZero;
+    NSLayoutConstraint *width = [button.widthAnchor constraintEqualToConstant:44];
+    width.priority = UILayoutPriorityRequired - 1;
+    width.active = YES;
+    [button.heightAnchor constraintEqualToConstant:44].active = YES;
+    return button;
+}
+
+static UIButton *PSWorkshopTransferButton(id target, SEL action) {
+    UIButton *button = PSButton(nil, nil, target, action, YES);
+    button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    button.titleEdgeInsets = UIEdgeInsetsZero;
+    [button setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+    return button;
+}
+
+static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
+                                     PSWorkshopEntry *entry, PSWorkshopStore *store) {
+    BOOL downloading = [store isDownloadingEntry:entry];
+    BOOL enabled = [store canTransferEntry:entry];
+    [button setTitle:[store actionTitleForEntry:entry] forState:UIControlStateNormal];
+    button.accessibilityHint = downloading ? @"轻点两下取消下载" : nil;
+    button.enabled = enabled;
+    button.alpha = enabled ? 1 : 0.55;
+    progress.hidden = !downloading;
+    progress.progress = MAX(0, [store progressForEntry:entry]);
+}
+
+@interface PSWorkshopCard () <UIGestureRecognizerDelegate>
+@end
+
+@implementation PSWorkshopCard {
+    UIStackView *_stack;
+    PSWorkshopCardContent *_details;
+    PSWorkshopPreviewView *_preview;
+    UILabel *_name;
+    UILabel *_statusPill;
+    UILabel *_version;
+    UILabel *_summary;
+    UILabel *_metrics;
+    UIButton *_transferButton;
+    UIButton *_sourceButton;
+    UIProgressView *_progress;
+    PSWorkshopEntry *_entry;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    if ((self = [super initWithFrame:frame])) {
+        self.contentView.layer.cornerRadius = 14;
+        self.contentView.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+        self.isAccessibilityElement = NO;
+        _stack = PSPageStack();
+        _stack.spacing = 6;
+        _stack.layoutMarginsRelativeArrangement = YES;
+        _stack.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(10, 10, 10, 10);
+        _stack.insetsLayoutMarginsFromSafeArea = NO;
+        _details = [[PSWorkshopCardContent alloc] init];
+        _details.axis = UILayoutConstraintAxisVertical;
+        _details.spacing = 4;
+        _details.isAccessibilityElement = YES;
+        _details.accessibilityTraits = UIAccessibilityTraitButton;
+        _details.accessibilityHint = @"查看工坊详情";
+        _preview = [[PSWorkshopPreviewView alloc] initWithFrame:CGRectZero];
+        _preview.layer.cornerRadius = 8;
+        [_preview.heightAnchor constraintEqualToAnchor:_preview.widthAnchor multiplier:0.50].active = YES;
+        [_details addArrangedSubview:_preview];
+        _name = PSLabel(nil, UIFontTextStyleHeadline, UIColor.labelColor);
+        UILabel *statusPill = nil;
+        [_details addArrangedSubview:PSWorkshopTitleRow(_name, &statusPill, nil)];
+        _statusPill = statusPill;
+        _version = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+        _version.numberOfLines = 1;
+        _summary = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.labelColor);
+        _summary.numberOfLines = 2;
+        _metrics = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+        for (UIView *view in @[_version, _summary, _metrics]) [_details addArrangedSubview:view];
+        [_stack addArrangedSubview:_details];
+
+        _transferButton = PSWorkshopTransferButton(self, @selector(transferPressed));
+        _sourceButton = PSWorkshopSourceButton(self, @selector(sourcePressed));
+        UIStackView *actions = [[UIStackView alloc] initWithArrangedSubviews:@[_transferButton, _sourceButton]];
+        actions.alignment = UIStackViewAlignmentCenter;
+        actions.spacing = 4;
+        [_stack addArrangedSubview:actions];
+
+        _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
+        _progress.isAccessibilityElement = NO;
+        UIView *progressSlot = [[UIView alloc] init];
+        progressSlot.insetsLayoutMarginsFromSafeArea = NO;
+        progressSlot.layoutMargins = UIEdgeInsetsZero;
+        [progressSlot.heightAnchor constraintEqualToConstant:3].active = YES;
+        [progressSlot addSubview:_progress];
+        PSPin(_progress, progressSlot.layoutMarginsGuide, 0);
+        [_stack addArrangedSubview:progressSlot];
+
+        [self.contentView addSubview:_stack];
+        _stack.translatesAutoresizingMaskIntoConstraints = NO;
+        [NSLayoutConstraint activateConstraints:@[
+            [_stack.leadingAnchor constraintEqualToAnchor:self.contentView.leadingAnchor],
+            [_stack.trailingAnchor constraintEqualToAnchor:self.contentView.trailingAnchor],
+            [_stack.topAnchor constraintEqualToAnchor:self.contentView.topAnchor],
+            [_stack.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor],
+        ]];
+        UITapGestureRecognizer *tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(detailPressed)];
+        tap.delegate = self;
+        [self.contentView addGestureRecognizer:tap];
+    }
+    return self;
+}
+
+- (void)prepareForReuse {
+    [super prepareForReuse];
+    [_preview showEntry:nil];
+    _entry = nil;
+    self.openDetail = nil;
+    self.transfer = nil;
+}
+
+- (void)setOpenDetail:(void (^)(void))openDetail { _details.openDetail = openDetail; }
+- (void (^)(void))openDetail { return _details.openDetail; }
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gestureRecognizer shouldReceiveTouch:(UITouch *)touch {
+    for (UIView *view = touch.view; view && view != self.contentView; view = view.superview) {
+        if ([view isKindOfClass:UIControl.class]) return NO;
+    }
+    return YES;
+}
+
+- (void)detailPressed { if (self.openDetail) self.openDetail(); }
+- (void)transferPressed { if (self.transfer) self.transfer(); }
+- (void)sourcePressed { PSWorkshopOpenSource(_entry); }
+
+- (void)showEntry:(PSWorkshopEntry *)entry loadPreview:(BOOL)loadPreview {
+    _entry = entry;
+    if (loadPreview) [_preview showEntry:entry];
+    _name.text = entry[@"name"];
+    PSWorkshopUpdateStatusPill(_statusPill, entry);
+    _version.text = PSWorkshopVersion(entry);
+    _version.hidden = !_version.text.length;
+    _summary.text = entry[@"summary"];
+    _sourceButton.hidden = PSWorkshopSourceURL(entry) == nil;
+    self.accessibilityElements = _sourceButton.hidden ? @[_details, _transferButton] :
+        @[_details, _transferButton, _sourceButton];
+}
+
+- (void)updateMetricsForEntry:(PSWorkshopEntry *)entry store:(PSWorkshopStore *)store {
+    long long downloads = [store downloadCountForEntry:entry];
+    long long feedback = [store feedbackCountForEntry:entry];
+    _metrics.text = [NSString stringWithFormat:@"下载 %lld · 自测可用 %lld", downloads, feedback];
+    NSMutableArray<NSString *> *accessibility = [NSMutableArray array];
+    for (UILabel *label in @[_name, _statusPill, _version, _summary]) {
+        if (label.text.length) [accessibility addObject:label.text];
+    }
+    [accessibility addObject:[NSString stringWithFormat:@"下载量 %lld，自测反馈可用用户数 %lld", downloads, feedback]];
+    _details.accessibilityLabel = [accessibility componentsJoinedByString:@"，"];
+}
+
+- (void)updateTransferForEntry:(PSWorkshopEntry *)entry store:(PSWorkshopStore *)store {
+    PSWorkshopUpdateTransfer(_transferButton, _progress, entry, store);
+}
+
+- (void)updateFontsForTraits:(UITraitCollection *)traits {
+    _name.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline compatibleWithTraitCollection:traits];
+    _statusPill.font = _version.font = _metrics.font =
+        [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1 compatibleWithTraitCollection:traits];
+    _summary.font = _transferButton.titleLabel.font =
+        [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline compatibleWithTraitCollection:traits];
+}
+
+- (CGFloat)heightForWidth:(CGFloat)width {
+    CGSize fitting = [_stack systemLayoutSizeFittingSize:CGSizeMake(width, UILayoutFittingCompressedSize.height)
+                         withHorizontalFittingPriority:UILayoutPriorityRequired
+                               verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+    return ceil(fitting.height);
+}
+@end
+
+typedef NS_ENUM(NSInteger, PSWorkshopSort) {
+    PSWorkshopSortDefault,
+    PSWorkshopSortDownloads,
+    PSWorkshopSortFeedback,
+};
+
+static NSArray<NSString *> *PSWorkshopSortTitles(void) {
+    return @[@"默认", @"下载量", @"自测可用"];
+}
+
+@interface PSWorkshopViewController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UISearchBarDelegate>
+- (void)openDetailForEntry:(PSWorkshopEntry *)entry;
+@end
+
+@implementation PSWorkshopViewController {
+    UICollectionView *_collection;
+    UIStackView *_controls;
+    UISegmentedControl *_filter;
+    UISearchBar *_search;
+    UIButton *_sortButton;
+    PSWorkshopSort _sort;
+    UILabel *_status;
+    UIButton *_refresh;
+    PSWorkshopCard *_sizingCard;
+    NSArray<PSWorkshopEntry *> *_visibleEntries;
+    CGFloat _lastWidth;
+}
+
+@synthesize columns = _columns;
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    UICollectionViewFlowLayout *flow = [[UICollectionViewFlowLayout alloc] init];
+    flow.minimumLineSpacing = 12;
+    flow.minimumInteritemSpacing = 12;
+    flow.sectionInset = UIEdgeInsetsMake(0, 16, 16, 16);
+    _collection = [[UICollectionView alloc] initWithFrame:CGRectZero collectionViewLayout:flow];
+    _collection.backgroundColor = UIColor.clearColor;
+    _collection.allowsSelection = NO;
+    _collection.keyboardDismissMode = UIScrollViewKeyboardDismissModeOnDrag;
+    _collection.alwaysBounceVertical = YES;
+    _collection.dataSource = self;
+    _collection.delegate = self;
+    [_collection registerClass:PSWorkshopCard.class forCellWithReuseIdentifier:@"WorkshopCard"];
+    _sizingCard = [[PSWorkshopCard alloc] initWithFrame:CGRectZero];
+    [_sizingCard updateFontsForTraits:self.traitCollection];
+    _controls = PSPageStack();
+    _controls.spacing = 6;
+    _filter = [[UISegmentedControl alloc] initWithItems:@[@"全部", @"可用", @"待测"]];
+    _filter.selectedSegmentIndex = 0;
+    [_filter addTarget:self action:@selector(filterChanged) forControlEvents:UIControlEventValueChanged];
+    _sortButton = PSButton(nil, @"arrow.up.arrow.down", self, @selector(sortPressed), NO);
+    _sortButton.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    [self updateSortButton];
+    [_sortButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    UIStackView *filterRow = [[UIStackView alloc] initWithArrangedSubviews:@[_filter, _sortButton]];
+    filterRow.alignment = UIStackViewAlignmentCenter;
+    filterRow.spacing = 8;
+    [_controls addArrangedSubview:filterRow];
+    _search = [[UISearchBar alloc] init];
+    _search.searchBarStyle = UISearchBarStyleMinimal;
+    _search.placeholder = @"名称、作者或模组 ID";
+    _search.delegate = self;
+    [_controls addArrangedSubview:_search];
+    _status = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+    _refresh = PSButton(@"刷新索引", @"arrow.clockwise", self, @selector(refreshIndex), NO);
+    [_refresh setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    UIStackView *sourceRow = [[UIStackView alloc] initWithArrangedSubviews:@[_status, _refresh]];
+    sourceRow.alignment = UIStackViewAlignmentCenter;
+    sourceRow.spacing = 8;
+    [_controls addArrangedSubview:sourceRow];
+
+    UIView *toolbar = [[UIView alloc] init];
+    [toolbar addSubview:_controls];
+    PSPin(_controls, toolbar.layoutMarginsGuide, 0);
+    UIStackView *layout = [[UIStackView alloc] initWithArrangedSubviews:@[toolbar, _collection]];
+    layout.axis = UILayoutConstraintAxisVertical;
+    [self.view addSubview:layout];
+    PSPin(layout, self.view.safeAreaLayoutGuide, 0);
+
+    PSObserve(self, @selector(storeChanged:), PSWorkshopChanged, self.store);
+    PSObserve(self, @selector(progressChanged:), PSWorkshopProgress, self.store);
+    [self refreshEntries];
+}
+
+- (void)setColumns:(NSInteger)columns {
+    if (_columns == columns) return;
+    _columns = columns;
+    [_collection.collectionViewLayout invalidateLayout];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    CGFloat width = _collection.bounds.size.width;
+    if (width != _lastWidth) {
+        _lastWidth = width;
+        [_collection.collectionViewLayout invalidateLayout];
+    }
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    [_sizingCard updateFontsForTraits:self.traitCollection];
+    [_collection.collectionViewLayout invalidateLayout];
+}
+
+- (void)refreshEntries {
+    NSMutableArray<PSWorkshopEntry *> *matches = [NSMutableArray array];
+    NSString *query = [_search.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    for (PSWorkshopEntry *entry in self.store.entries) {
+        if ((_filter.selectedSegmentIndex == 1 && !PSWorkshopVerified(entry)) ||
+            (_filter.selectedSegmentIndex == 2 && PSWorkshopVerified(entry))) continue;
+        NSString *searchable = [NSString stringWithFormat:@"%@ %@ %@", entry[@"name"], entry[@"author"], entry[@"id"]];
+        if (query.length && ![searchable localizedCaseInsensitiveContainsString:query]) continue;
+        [matches addObject:entry];
+    }
+    PSWorkshopStore *store = self.store;
+    BOOL byFeedback = _sort == PSWorkshopSortFeedback;
+    _visibleEntries = _sort == PSWorkshopSortDefault ? [matches copy] :
+        [matches sortedArrayWithOptions:NSSortStable usingComparator:^NSComparisonResult(PSWorkshopEntry *first, PSWorkshopEntry *second) {
+            NSNumber *firstDownloads = @([store downloadCountForEntry:first]);
+            NSNumber *secondDownloads = @([store downloadCountForEntry:second]);
+            NSNumber *firstFeedback = @([store feedbackCountForEntry:first]);
+            NSNumber *secondFeedback = @([store feedbackCountForEntry:second]);
+            NSComparisonResult downloads = [secondDownloads compare:firstDownloads];
+            NSComparisonResult feedback = [secondFeedback compare:firstFeedback];
+            if (byFeedback) return feedback == NSOrderedSame ? downloads : feedback;
+            return downloads == NSOrderedSame ? feedback : downloads;
+        }];
+    _status.text = _visibleEntries.count || self.store.isRefreshing ? self.store.status :
+        [self.store.status stringByAppendingString:self.store.entries.count ? @"\n没有匹配的模组" : @"\n暂无模组条目"];
+    _refresh.enabled = !self.store.isRefreshing;
+    [_collection reloadData];
+}
+
+- (void)storeChanged:(NSNotification *)note { [self refreshEntries]; }
+- (void)progressChanged:(NSNotification *)note {
+    for (NSIndexPath *indexPath in _collection.indexPathsForVisibleItems) {
+        if (indexPath.item >= _visibleEntries.count) continue;
+        PSWorkshopCard *cell = (PSWorkshopCard *)[_collection cellForItemAtIndexPath:indexPath];
+        [cell updateTransferForEntry:_visibleEntries[indexPath.item] store:self.store];
+    }
+}
+- (void)filterChanged { [_search resignFirstResponder]; [self refreshEntries]; }
+
+- (void)updateSortButton {
+    NSString *title = [NSString stringWithFormat:@"排序：%@", PSWorkshopSortTitles()[_sort]];
+    [_sortButton setTitle:title forState:UIControlStateNormal];
+}
+
+- (void)sortPressed {
+    [_search resignFirstResponder];
+    UIAlertController *options = [UIAlertController alertControllerWithTitle:@"排序"
+        message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    NSArray<NSString *> *titles = PSWorkshopSortTitles();
+    __weak PSWorkshopViewController *weakSelf = self;
+    for (NSUInteger index = 0; index < titles.count; ++index) {
+        PSWorkshopSort sort = (PSWorkshopSort)index;
+        NSString *title = titles[sort];
+        NSString *actionTitle = _sort == sort ? [title stringByAppendingString:@"（当前）"] : title;
+        [options addAction:[UIAlertAction actionWithTitle:actionTitle style:UIAlertActionStyleDefault
+                                                  handler:^(UIAlertAction *action) {
+            PSWorkshopViewController *controller = weakSelf;
+            if (!controller) return;
+            controller->_sort = sort;
+            [controller updateSortButton];
+            [controller refreshEntries];
+        }]];
+    }
+    [options addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    options.popoverPresentationController.sourceView = _sortButton;
+    options.popoverPresentationController.sourceRect = _sortButton.bounds;
+    [self presentViewController:options animated:YES completion:nil];
+}
+
+- (void)refreshIndex { [_search resignFirstResponder]; [self.store refresh]; }
+- (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText { [self refreshEntries]; }
+- (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar { [searchBar resignFirstResponder]; }
+
+- (NSInteger)collectionView:(UICollectionView *)collection numberOfItemsInSection:(NSInteger)section {
+    return _visibleEntries.count;
+}
+
+- (__kindof UICollectionViewCell *)collectionView:(UICollectionView *)collection cellForItemAtIndexPath:(NSIndexPath *)path {
+    PSWorkshopCard *card = [collection dequeueReusableCellWithReuseIdentifier:@"WorkshopCard" forIndexPath:path];
+    PSWorkshopEntry *entry = _visibleEntries[path.item];
+    [card showEntry:entry loadPreview:YES];
+    [card updateMetricsForEntry:entry store:self.store];
+    [card updateTransferForEntry:entry store:self.store];
+    __weak PSWorkshopViewController *weakSelf = self;
+    card.openDetail = ^{ [weakSelf openDetailForEntry:entry]; };
+    card.transfer = ^{
+        PSWorkshopViewController *controller = weakSelf;
+        if (controller) PSWorkshopTransfer(controller, controller.store, entry);
+    };
+    return card;
+}
+
+- (CGSize)collectionView:(UICollectionView *)collection layout:(UICollectionViewLayout *)layout sizeForItemAtIndexPath:(NSIndexPath *)path {
+    CGFloat usableWidth = MAX(1, collection.bounds.size.width - 32);
+    BOOL accessibilitySize = UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory);
+    NSInteger allowedColumns = MAX(1, (NSInteger)floor((usableWidth + 12) / 158));
+    NSInteger columns = accessibilitySize ? 1 : MAX(1, MIN(self.columns, allowedColumns));
+    CGFloat width = floor((usableWidth - (columns - 1) * 12) / columns);
+    PSWorkshopEntry *entry = _visibleEntries[path.item];
+    [_sizingCard showEntry:entry loadPreview:NO];
+    [_sizingCard updateMetricsForEntry:entry store:self.store];
+    [_sizingCard updateTransferForEntry:entry store:self.store];
+    CGFloat height = [_sizingCard heightForWidth:width];
+    return CGSizeMake(width, height);
+}
+
+- (void)openDetailForEntry:(PSWorkshopEntry *)entry {
+    [_search resignFirstResponder];
+    PSWorkshopDetailViewController *detail = [[PSWorkshopDetailViewController alloc] init];
+    detail.store = self.store;
+    detail.entry = entry;
+    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
+        UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:detail];
+        navigation.modalPresentationStyle = UIModalPresentationFormSheet;
+        [self presentViewController:navigation animated:YES completion:nil];
+    } else {
+        [self.navigationController pushViewController:detail animated:YES];
+    }
+}
+@end
+
+@implementation PSWorkshopDetailViewController {
+    UIStackView *_content;
+    UIButton *_transfer;
+    UIProgressView *_progress;
+    UILabel *_failure;
+    UILabel *_metrics;
+    UILabel *_feedbackNote;
+    UIButton *_feedback;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"工坊详情";
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    _content = PSPageStack();
+    _content.spacing = 12;
+    UIScrollView *scroll = PSPageScroll(self.view, _content);
+    PSPin(scroll, self.view.safeAreaLayoutGuide, 0);
+    scroll.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+
+    PSWorkshopPreviewView *preview = [[PSWorkshopPreviewView alloc] initWithFrame:CGRectZero];
+    preview.layer.cornerRadius = 12;
+    NSLayoutConstraint *bannerRatio = [preview.heightAnchor constraintEqualToAnchor:preview.widthAnchor multiplier:0.50];
+    bannerRatio.priority = UILayoutPriorityRequired - 1;
+    bannerRatio.active = YES;
+    [preview.heightAnchor constraintLessThanOrEqualToConstant:260].active = YES;
+    [_content addArrangedSubview:preview];
+    [preview showEntry:self.entry];
+
+    UILabel *name = PSLabel(self.entry[@"name"], UIFontTextStyleTitle1, UIColor.labelColor);
+    name.accessibilityTraits |= UIAccessibilityTraitHeader;
+    [_content addArrangedSubview:PSWorkshopTitleRow(name, NULL, self.entry)];
+    NSMutableArray<NSString *> *metadata = [NSMutableArray arrayWithArray:@[
+        [NSString stringWithFormat:@"作者：%@", self.entry[@"author"]],
+        [NSString stringWithFormat:@"模组 ID：%@", self.entry[@"id"]],
+        PSWorkshopRequirement(self.entry),
+    ]];
+    NSString *version = PSWorkshopVersion(self.entry);
+    if (version) [metadata addObject:[NSString stringWithFormat:@"版本：%@", version]];
+    NSString *filename = self.entry[@"filename"];
+    if (PSWorkshopText(filename)) [metadata addObject:[NSString stringWithFormat:@"文件名：%@", filename]];
+    NSNumber *size = self.entry[@"sizeBytes"];
+    if (size) [metadata addObject:[NSString stringWithFormat:@"下载大小：%@", PSFileSize(size.longLongValue)]];
+    [_content addArrangedSubview:PSLabel([metadata componentsJoinedByString:@"\n"], UIFontTextStyleSubheadline,
+                                        UIColor.secondaryLabelColor)];
+    if (!PSWorkshopCompatible(self.entry)) {
+        [_content addArrangedSubview:PSLabel(@"当前移植版本不满足要求。", UIFontTextStyleFootnote, UIColor.systemOrangeColor)];
+    }
+    _transfer = PSWorkshopTransferButton(self, @selector(transferPressed));
+    UIStackView *actions = [[UIStackView alloc] initWithArrangedSubviews:@[_transfer]];
+    actions.alignment = UIStackViewAlignmentCenter;
+    actions.spacing = 8;
+    if (PSWorkshopSourceURL(self.entry)) {
+        [actions addArrangedSubview:PSWorkshopSourceButton(self, @selector(sourcePressed))];
+    }
+    [_content addArrangedSubview:actions];
+    _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
+    _progress.isAccessibilityElement = NO;
+    [_content addArrangedSubview:_progress];
+    _failure = PSLabel(nil, UIFontTextStyleFootnote, UIColor.systemRedColor);
+    [_content addArrangedSubview:_failure];
+
+    _metrics = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor);
+    [_content addArrangedSubview:_metrics];
+    _feedback = PSButton(nil, nil, self, @selector(feedbackPressed), YES);
+    [_content addArrangedSubview:_feedback];
+    _feedbackNote = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+    [_content addArrangedSubview:_feedbackNote];
+
+    PSAddHeading(_content, @"说明", UIFontTextStyleHeadline);
+    [_content addArrangedSubview:PSLabel(self.entry[@"description"], UIFontTextStyleBody, UIColor.labelColor)];
+    NSString *guide = self.entry[@"testGuide"];
+    if (PSWorkshopText(guide)) {
+        PSAddHeading(_content, @"测试指南", UIFontTextStyleHeadline);
+        [_content addArrangedSubview:PSLabel(guide, UIFontTextStyleBody, UIColor.labelColor)];
+    }
+    NSArray<NSString *> *conflicts = self.entry[@"conflicts"];
+    if (conflicts.count) {
+        PSAddHeading(_content, @"冲突", UIFontTextStyleHeadline);
+        [_content addArrangedSubview:PSLabel([conflicts componentsJoinedByString:@"\n"], UIFontTextStyleBody, UIColor.labelColor)];
+    }
+    if (self.navigationController.viewControllers.firstObject == self) {
+        self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose
+                                                                                              target:self action:@selector(closeDetail)];
+    }
+
+    PSObserve(self, @selector(workshopChanged:), PSWorkshopChanged, self.store);
+    PSObserve(self, @selector(updateTransfer:), PSWorkshopProgress, self.store);
+    [self workshopChanged:nil];
+}
+
+- (void)workshopChanged:(NSNotification *)note {
+    [self updateTransfer:note];
+    BOOL voted = [self.store hasFeedbackForEntry:self.entry];
+    BOOL pending = [self.store isFeedbackPendingForEntry:self.entry];
+    _metrics.text = [NSString stringWithFormat:@"下载量：%lld\n自测反馈可用用户数：%lld",
+        [self.store downloadCountForEntry:self.entry], [self.store feedbackCountForEntry:self.entry]];
+    [_feedback setTitle:voted ? @"已反馈可用（点击取消）" : @"自测可用 (+1)" forState:UIControlStateNormal];
+    [_feedback setImage:[UIImage systemImageNamed:voted ? @"checkmark.seal.fill" : @"hand.thumbsup"]
+               forState:UIControlStateNormal];
+    _feedback.backgroundColor = voted ? UIColor.systemGreenColor : UIColor.systemBlueColor;
+    _feedback.selected = voted;
+    _feedback.enabled = !pending;
+    _feedback.alpha = pending ? 0.55 : 1;
+    _feedbackNote.text = pending ? @"正在提交反馈…" : [self.store feedbackNoteForEntry:self.entry];
+    _feedbackNote.hidden = !_feedbackNote.text.length;
+}
+
+- (void)feedbackPressed {
+    [self.store toggleFeedbackForEntry:self.entry];
+}
+
+- (void)updateTransfer:(NSNotification *)note {
+    PSWorkshopUpdateTransfer(_transfer, _progress, self.entry, self.store);
+    _failure.text = [self.store downloadErrorForEntry:self.entry];
+    _failure.hidden = !_failure.text.length;
+}
+
+- (void)transferPressed {
+    PSWorkshopTransfer(self, self.store, self.entry);
+}
+
+- (void)sourcePressed { PSWorkshopOpenSource(self.entry); }
+
+- (void)closeDetail { [self dismissViewControllerAnimated:YES completion:nil]; }
+@end
+
+static UITableViewCell *PSPageCell(UITableView *table, NSString *title, NSString *detail, UITableViewCellAccessoryType accessory) {
+    static NSString *const reuse = @"LauncherPageCell";
+    UITableViewCell *cell = [table dequeueReusableCellWithIdentifier:reuse];
+    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:reuse];
+    cell.textLabel.text = title;
+    cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    cell.textLabel.adjustsFontForContentSizeCategory = YES;
+    cell.textLabel.numberOfLines = 0;
+    cell.detailTextLabel.text = detail;
+    cell.detailTextLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    cell.detailTextLabel.adjustsFontForContentSizeCategory = YES;
+    cell.detailTextLabel.numberOfLines = 0;
+    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    cell.accessoryView = nil;
+    cell.accessoryType = accessory;
+    cell.selectionStyle = accessory == UITableViewCellAccessoryNone ? UITableViewCellSelectionStyleNone : UITableViewCellSelectionStyleDefault;
+    return cell;
+}
+
+static NSArray<NSString *> *PSBuiltInModIDs(void) {
+    return @[@"item_details", @"smart_inventory_arrange"];
+}
+
+static void PSNotifyFilesChanged(void) {
+    [NSNotificationCenter.defaultCenter postNotificationName:PSFilesChanged object:nil];
+}
+
+@implementation PSLibraryViewController {
+    NSArray<NSURL *> *_pending;
+    NSArray<NSURL *> *_installed;
+    BOOL _importing;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
+    self.tableView.estimatedRowHeight = 54;
+    PSObserve(self, @selector(filesChanged:), PSFilesChanged, nil);
+    [self filesChanged:nil];
+}
+
+- (void)filesChanged:(NSNotification *)note {
+    _pending = PSChildren(PSZipInbox(), NO);
+    _installed = PSChildren(PSDocumentsFile(@"Mods"), YES);
+    [self.tableView reloadData];
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 3; }
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    if (section == 0) return PSBuiltInModIDs().count;
+    if (section == 1) return 1 + _pending.count;
+    return _installed.count;
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    return @[@"内置模组", @"待安装 ZIP", @"已安装外部模组"][section];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
+    if (section == 0) return @"选择模组的启动偏好。";
+    if (section == 2) return _installed.count ? @"向左滑动或轻点一项可移除模组。" : @"暂无已安装的外部模组。";
+    NSString *result = [NSString stringWithContentsOfURL:[PSZipInbox() URLByAppendingPathComponent:@"result.txt"]
+                                               encoding:NSUTF8StringEncoding error:NULL];
+    result = [result stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    NSString *hint = @"启动游戏后处理待安装 ZIP。向左滑动可删除待安装文件。";
+    return result.length ? [NSString stringWithFormat:@"%@\n\n上次导入结果\n%@", hint, result] : hint;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
+    if (path.section == 0) {
+        NSString *modID = PSBuiltInModIDs()[path.row];
+        NSString *title = @[@"物品详情", @"智能库存整理"][path.row];
+        NSString *state = @"沿用游戏设置";
+        NSNumber *stored = [NSUserDefaults.standardUserDefaults objectForKey:PSModKey(modID)];
+        if (stored) state = stored.boolValue ? @"启用" : @"停用";
+        return PSPageCell(tableView, title, state, UITableViewCellAccessoryDisclosureIndicator);
+    }
+    if (path.section == 1) {
+        if (!path.row) return PSPageCell(tableView, @"从文件导入 ZIP", nil, UITableViewCellAccessoryDisclosureIndicator);
+        NSURL *file = _pending[path.row - 1];
+        NSNumber *size = nil;
+        [file getResourceValue:&size forKey:NSURLFileSizeKey error:NULL];
+        return PSPageCell(tableView, file.lastPathComponent, PSFileSize(size.longLongValue), UITableViewCellAccessoryNone);
+    }
+    NSURL *folder = _installed[path.row];
+    NSDictionary<NSString *, NSString *> *fields = [[PSModManifestReader alloc] initWithFolder:folder].fields;
+    NSString *title = fields[@"Name"].length ? fields[@"Name"] : folder.lastPathComponent;
+    NSString *identifier = fields[@"ID"].length ? fields[@"ID"] : folder.lastPathComponent;
+    NSString *detail = fields[@"Version"].length ? [NSString stringWithFormat:@"%@ · v%@", identifier, fields[@"Version"]] : identifier;
+    return PSPageCell(tableView, title, detail, UITableViewCellAccessoryDisclosureIndicator);
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
+    [tableView deselectRowAtIndexPath:path animated:YES];
+    if (path.section == 0) {
+        NSString *key = PSModKey(PSBuiltInModIDs()[path.row]);
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"内置模组偏好" message:nil preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+        [alert addAction:[UIAlertAction actionWithTitle:@"沿用游戏设置" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:key];
+            PSNotifyFilesChanged();
+        }]];
+        NSArray<NSString *> *options = @[@"停用", @"启用"];
+        for (NSUInteger index = 0; index < options.count; ++index) {
+            [alert addAction:[UIAlertAction actionWithTitle:options[index] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                [NSUserDefaults.standardUserDefaults setInteger:index forKey:key];
+                PSNotifyFilesChanged();
+            }]];
+        }
+        [self presentViewController:alert animated:YES completion:nil];
+    } else if (path.section == 1 && path.row == 0) {
+        [self pickZip];
+    } else if (path.section == 2) {
+        [self confirmRemovalOfMod:_installed[path.row]];
+    }
+}
+
+- (void)confirmRemovalOfMod:(NSURL *)folder {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"移除外部模组？" message:folder.lastPathComponent
+                                                           preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"移除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        [self deleteModFile:folder];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView trailingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)path {
+    BOOL pending = path.section == 1 && path.row > 0;
+    if (!pending && path.section != 2) return nil;
+    NSURL *file = pending ? _pending[path.row - 1] : _installed[path.row];
+    UIContextualAction *remove = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleDestructive title:@"删除"
+        handler:^(UIContextualAction *action, UIView *view, void (^completion)(BOOL)) {
+            if (pending) {
+                completion(NO);
+                [self deleteModFile:file];
+            }
+            else {
+                completion(NO);
+                [self confirmRemovalOfMod:file];
+            }
+        }];
+    UISwipeActionsConfiguration *swipe = [UISwipeActionsConfiguration configurationWithActions:@[remove]];
+    swipe.performsFirstActionWithFullSwipe = pending;
+    return swipe;
+}
+
+- (BOOL)deleteModFile:(NSURL *)url {
+    NSError *error = nil;
+    if ([NSFileManager.defaultManager removeItemAtURL:url error:&error]) {
+        PSNotifyFilesChanged();
+        return YES;
+    }
+    PSAlert(self, @"删除失败", error.localizedDescription);
+    return NO;
+}
+
+- (void)pickZip {
+    if (_importing || self.presentedViewController) return;
+    UIDocumentPickerViewController *picker;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.zip-archive"] inMode:UIDocumentPickerModeImport];
+#pragma clang diagnostic pop
+    picker.delegate = self;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    NSURL *picked = urls.firstObject;
+    if (!picked || _importing) return;
+    if (!PSHasZipExtension(picked)) {
+        PSAlert(self, @"导入失败", @"请选择 ZIP 文件。");
+        return;
+    }
+    _importing = YES;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSError *error = nil;
+        NSFileManager *manager = NSFileManager.defaultManager;
+        NSURL *stage = PSCreateZipStage(&error);
+        NSURL *destination = [PSZipInbox() URLByAppendingPathComponent:picked.lastPathComponent];
+        BOOL accessing = [picked startAccessingSecurityScopedResource];
+        BOOL copied = stage && [manager copyItemAtURL:picked toURL:stage error:&error];
+        if (accessing) [picked stopAccessingSecurityScopedResource];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSError *publishError = error;
+            BOOL moved = copied && [manager moveItemAtURL:stage toURL:destination error:&publishError];
+            if (!moved && stage) [manager removeItemAtURL:stage error:NULL];
+            self->_importing = NO;
+            if (moved) PSNotifyFilesChanged();
+            else if (self.viewIfLoaded.window) {
+                NSString *message = publishError.code == NSFileWriteFileExistsError ?
+                    @"待安装列表已有同名 ZIP。" : publishError.localizedDescription;
+                PSAlert(self, @"导入失败", message);
+            }
+        });
+    });
+}
+@end
+
+static NSArray<NSString *> *PSWorkshopSources(void) {
+    return @[@"国内镜像优先", @"GitHub", @"自定义 HTTPS"];
+}
+
+@implementation PSSettingsViewController {
+    NSString *_sourceURLError;
+    NSString *_repositoryTestResult;
+    BOOL _testingRepository;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
+    self.tableView.estimatedRowHeight = 54;
+    PSObserve(self, @selector(settingsChanged:), PSRuntimeChanged, nil);
+    PSObserve(self, @selector(settingsChanged:), PSWorkshopChanged, self.store);
+    PSObserve(self, @selector(settingsChanged:), PSFilesChanged, nil);
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self.tableView reloadData];
+}
+
+- (void)settingsChanged:(NSNotification *)note { [self.tableView reloadData]; }
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 4; }
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return section == 0 || section == 3 ? 2 : 3;
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    return @[@"运行环境", @"模组诊断", @"模组仓库", @"清除缓存"][section];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
+    if (section == 0) return [NSString stringWithFormat:@"调试器：%@\nMAP_JIT：%@\n运行时：%@\nJIT 后端开发中。",
+                               PSAttachStatus(), PSRuntimeMapping(), PSRuntimeBackend()];
+    if (section == 2) return self.store.status;
+    return section == 1 ? @"启动游戏后按此设置记录模组诊断。" : nil;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
+    const UITableViewCellAccessoryType disclosure = UITableViewCellAccessoryDisclosureIndicator;
+    if (path.section == 0) {
+        return path.row ? PSPageCell(tableView, @"重新检测运行环境", nil, disclosure) :
+            PSPageCell(tableView, @"首选运行模式", PSRuntimeChoices()[PSPreferredRuntime()], disclosure);
+    }
+    if (path.section == 1) {
+        if (!path.row) {
+            UITableViewCell *cell = PSPageCell(tableView, @"记录模组诊断", nil, UITableViewCellAccessoryNone);
+            UISwitch *toggle = [[UISwitch alloc] init];
+            toggle.on = [NSFileManager.defaultManager fileExistsAtPath:PSDocumentsFile(@"port-mod-diagnostics.enable").path];
+            toggle.accessibilityLabel = @"记录模组诊断";
+            [toggle addTarget:self action:@selector(changeDiagnostics:) forControlEvents:UIControlEventValueChanged];
+            cell.accessoryView = toggle;
+            return cell;
+        }
+        NSNumber *size = nil;
+        BOOL hasLog = [PSDocumentsFile(@"port-mod-diagnostics.txt") getResourceValue:&size forKey:NSURLFileSizeKey error:NULL];
+        NSString *status = !hasLog ? @"尚无日志" : size.longLongValue ? PSFileSize(size.longLongValue) : @"日志为空";
+        return PSPageCell(tableView, path.row == 1 ? @"查看日志" : @"分享日志", path.row == 1 ? status : nil,
+                          hasLog ? disclosure : UITableViewCellAccessoryNone);
+    }
+
+    if (path.section == 3) {
+        return PSPageCell(tableView, path.row == 0 ? @"清除模组市场缓存" : @"清除游戏启动日志", nil, disclosure);
+    }
+    if (path.row == 0) {
+        NSArray<NSString *> *labels = nil;
+        NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
+        NSString *mode = PSWorkshopSources()[PSPreferredWorkshopSource()];
+        NSString *active = [NSString stringWithFormat:@"%@\n%@", mode,
+            sources.count ? [sources componentsJoinedByString:@"\n"] : @"未设置地址"];
+        return PSPageCell(tableView, @"索引来源", active, disclosure);
+    }
+    if (path.row == 1) {
+        NSString *url = [NSUserDefaults.standardUserDefaults stringForKey:PSCustomURLKey];
+        return PSPageCell(tableView, @"修改模组仓库地址", _sourceURLError ?: (url.length ? url : @"未设置自定义 HTTPS 地址"), disclosure);
+    }
+    return PSPageCell(tableView, @"测试仓库连通性", _testingRepository ? @"正在测试…" : _repositoryTestResult,
+                      _testingRepository ? UITableViewCellAccessoryNone : disclosure);
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
+    [tableView deselectRowAtIndexPath:path animated:YES];
+    if (path.section == 0) {
+        if (path.row == 0) [self chooseRuntime];
+        else PSRefreshRuntime();
+        return;
+    }
+    if (path.section == 1) {
+        if (path.row == 1) [self viewLog];
+        if (path.row == 2) [self shareLogFromCell:[tableView cellForRowAtIndexPath:path]];
+        return;
+    }
+    if (path.section == 3) {
+        [self confirmCacheClear:path.row == 0];
+        return;
+    }
+    if (path.row == 0) [self chooseSource];
+    if (path.row == 1) [self editSourceURL];
+    if (path.row == 2) [self testRepository];
+}
+
+- (void)confirmCacheClear:(BOOL)workshop {
+    NSString *title = workshop ? @"清除模组市场缓存" : @"清除游戏启动日志";
+    NSString *message = workshop ? @"清除已缓存的索引和预览图片。" : @"清除模组诊断日志和导入结果。";
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"清除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        NSError *firstError = nil;
+        NSError *secondError = nil;
+        BOOL firstRemoved, secondRemoved;
+        if (workshop) {
+            secondRemoved = [PSImageLoader.sharedLoader clearCache:&secondError];
+            firstRemoved = [self.store clearCache:&firstError];
+        } else {
+            firstRemoved = PSRemoveCachedFile(PSDocumentsFile(@"port-mod-diagnostics.txt"), &firstError);
+            secondRemoved = PSRemoveCachedFile(PSDocumentsFile(@"ModImports/result.txt"), &secondError);
+        }
+        [self.tableView reloadData];
+        BOOL success = firstRemoved && secondRemoved;
+        NSString *result = workshop ? @"已清除索引和预览图片。" : @"已清除模组诊断日志和导入结果。";
+        PSAlert(self, success ? @"已清除" : @"清除失败", success ? result : (firstError ?: secondError).localizedDescription);
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)testRepository {
+    if (_testingRepository) return;
+    NSArray<NSString *> *labels = nil;
+    NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
+    _testingRepository = YES;
+    [self.tableView reloadData];
+    [self.store testConnection:^(NSString *result) {
+        NSArray<NSString *> *currentLabels = nil;
+        BOOL current = [sources isEqualToArray:PSWorkshopActiveSources(&currentLabels)];
+        self->_testingRepository = NO;
+        self->_repositoryTestResult = current ? result : nil;
+        [self.tableView reloadData];
+        if (current && self.view.window && !self.presentedViewController) PSAlert(self, @"仓库连通性", result);
+    }];
+}
+
+- (void)chooseRuntime {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"首选运行模式" message:nil preferredStyle:UIAlertControllerStyleAlert];
+    NSArray<NSString *> *choices = PSRuntimeChoices();
+    for (NSUInteger index = 0; index < choices.count; ++index) {
+        [alert addAction:[UIAlertAction actionWithTitle:choices[index] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults setInteger:index forKey:PSRuntimePreferenceKey];
+            PSRefreshRuntime();
+        }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)changeDiagnostics:(UISwitch *)toggle {
+    NSURL *url = PSDocumentsFile(@"port-mod-diagnostics.enable");
+    NSError *error = nil;
+    BOOL changed = toggle.on ? [NSData.data writeToURL:url options:NSDataWritingAtomic error:&error] :
+        [NSFileManager.defaultManager removeItemAtURL:url error:&error];
+    if (!changed) {
+        toggle.on = [NSFileManager.defaultManager fileExistsAtPath:url.path];
+        PSAlert(self, @"无法更改诊断设置", error.localizedDescription);
+    }
+}
+
+- (BOOL)hasLog {
+    return [NSFileManager.defaultManager fileExistsAtPath:PSDocumentsFile(@"port-mod-diagnostics.txt").path];
+}
+
+- (void)viewLog {
+    if (![self hasLog]) return;
+    NSError *error = nil;
+    NSString *log = [NSString stringWithContentsOfURL:PSDocumentsFile(@"port-mod-diagnostics.txt") encoding:NSUTF8StringEncoding error:&error];
+    if (!log) {
+        PSAlert(self, @"无法打开日志", error.localizedDescription);
+        return;
+    }
+    UIViewController *viewer = [[UIViewController alloc] init];
+    viewer.title = @"模组诊断日志";
+    viewer.view.backgroundColor = UIColor.systemBackgroundColor;
+    UITextView *text = [[UITextView alloc] init];
+    text.editable = NO;
+    text.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    text.adjustsFontForContentSizeCategory = YES;
+    text.text = log.length ? log : @"日志为空";
+    [viewer.view addSubview:text];
+    PSPin(text, viewer.view.safeAreaLayoutGuide, 8);
+    [self.navigationController pushViewController:viewer animated:YES];
+}
+
+- (void)shareLogFromCell:(UITableViewCell *)cell {
+    if (![self hasLog]) return;
+    UIActivityViewController *activity = [[UIActivityViewController alloc]
+        initWithActivityItems:@[PSDocumentsFile(@"port-mod-diagnostics.txt")] applicationActivities:nil];
+    UIView *anchor = cell ?: self.tableView;
+    activity.popoverPresentationController.sourceView = anchor;
+    activity.popoverPresentationController.sourceRect = anchor.bounds;
+    [self presentViewController:activity animated:YES completion:nil];
+}
+
+- (void)chooseSource {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"工坊索引来源" message:nil preferredStyle:UIAlertControllerStyleAlert];
+    NSArray<NSString *> *sources = PSWorkshopSources();
+    for (NSUInteger index = 0; index < sources.count; ++index) {
+        [alert addAction:[UIAlertAction actionWithTitle:sources[index] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+            if (index != PSPreferredWorkshopSource()) {
+                [defaults setInteger:index forKey:PSSourceKey];
+                self->_repositoryTestResult = nil;
+                [self.store refresh];
+            }
+        }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)editSourceURL {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"修改模组仓库地址" message:@"输入工坊索引 JSON 文件的 HTTPS 地址。"
+                                                           preferredStyle:UIAlertControllerStyleAlert];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.keyboardType = UIKeyboardTypeURL;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+        field.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+        field.placeholder = @"https://";
+        field.text = [defaults stringForKey:PSCustomURLKey];
+    }];
+    UITextField *field = alert.textFields.firstObject;
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *input = [field.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSURL *validated = PSWorkshopURL(input);
+        if (!validated) {
+            self->_sourceURLError = @"请填写有效的 HTTPS 地址";
+            [self.tableView reloadData];
+            return;
+        }
+        NSString *previous = [defaults stringForKey:PSCustomURLKey];
+        BOOL changed = ![previous isEqualToString:validated.absoluteString];
+        if (changed) [defaults setObject:validated.absoluteString forKey:PSCustomURLKey];
+        self->_sourceURLError = nil;
+        if (changed && PSPreferredWorkshopSource() == PSWorkshopSourceCustom) {
+            self->_repositoryTestResult = nil;
+            [self.store refresh];
+        } else {
+            [self.tableView reloadData];
+        }
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+@end
