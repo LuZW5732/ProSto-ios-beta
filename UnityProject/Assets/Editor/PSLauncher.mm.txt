@@ -470,11 +470,89 @@ static BOOL PSWorkshopUsesWebpage(PSWorkshopEntry *entry) {
     return [entry[@"downloadUrls"] count] == 0 && PSWorkshopDownloadPageURL(entry) != nil;
 }
 
+static BOOL PSWorkshopIsSteamWebpage(PSWorkshopEntry *entry) {
+    return PSWorkshopUsesWebpage(entry) &&
+        [PSWorkshopDownloadPageURL(entry).host.lowercaseString containsString:@"steamcommunity.com"];
+}
+
+typedef NS_ENUM(NSInteger, PSWorkshopSort) {
+    PSWorkshopSortDefault,
+    PSWorkshopSortDownloads,
+    PSWorkshopSortFeedback,
+    PSWorkshopSortSteamPopularity,
+    PSWorkshopSortSteamDownloads,
+    PSWorkshopSortNexusPopularity,
+    PSWorkshopSortNexusDownloads,
+};
+
+static BOOL PSWorkshopSortIsSteam(PSWorkshopSort sort) {
+    return sort == PSWorkshopSortSteamPopularity || sort == PSWorkshopSortSteamDownloads;
+}
+
+static BOOL PSWorkshopSortIsExternal(PSWorkshopSort sort) {
+    return PSWorkshopSortIsSteam(sort) || sort == PSWorkshopSortNexusPopularity || sort == PSWorkshopSortNexusDownloads;
+}
+
+static BOOL PSWorkshopIsNumericId(NSString *identifier) {
+    return identifier.length && [identifier rangeOfString:@"^[0-9]+\\z" options:NSRegularExpressionSearch].location != NSNotFound;
+}
+
+static NSString *PSWorkshopSteamWorkshopId(PSWorkshopEntry *entry) {
+    for (NSString *key in @[@"sourceUrl", @"steamWorkshopUrl", @"downloadPageUrl"]) {
+        NSURL *url = PSWorkshopURL(entry[key]);
+        if (![url.host.lowercaseString isEqualToString:@"steamcommunity.com"]) continue;
+        NSURLComponents *components = [NSURLComponents componentsWithURL:url resolvingAgainstBaseURL:NO];
+        NSString *path = components.path.lowercaseString;
+        if (![path isEqualToString:@"/sharedfiles/filedetails/"] && ![path isEqualToString:@"/sharedfiles/filedetails"]) continue;
+        for (NSURLQueryItem *item in components.queryItems) {
+            if ([item.name isEqualToString:@"id"] && PSWorkshopIsNumericId(item.value)) return item.value;
+        }
+    }
+    return nil;
+}
+
+static NSString *PSWorkshopNexusModId(PSWorkshopEntry *entry) {
+    static NSRegularExpression *regex;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"^/probablystolen/mods/([0-9]+)(?:/|\\z)"
+            options:NSRegularExpressionCaseInsensitive error:NULL];
+    });
+    for (NSString *key in @[@"sourceUrl", @"downloadPageUrl"]) {
+        NSURL *url = PSWorkshopURL(entry[key]);
+        if (![@[@"nexusmods.com", @"www.nexusmods.com"] containsObject:url.host.lowercaseString ?: @""]) continue;
+        NSString *path = url.path;
+        NSTextCheckingResult *match = [regex firstMatchInString:path options:0 range:NSMakeRange(0, path.length)];
+        if (match) return [path substringWithRange:[match rangeAtIndex:1]];
+    }
+    return nil;
+}
+
+static NSArray<NSString *> *PSWorkshopParseSteamWorkshopIds(NSString *html) {
+    static NSRegularExpression *regex;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"sharedfiles/filedetails/\\?id=([0-9]+)"
+            options:0 error:NULL];
+    });
+    NSMutableOrderedSet<NSString *> *ids = [NSMutableOrderedSet orderedSet];
+    for (NSTextCheckingResult *match in [regex matchesInString:html options:0 range:NSMakeRange(0, html.length)]) {
+        [ids addObject:[html substringWithRange:[match rangeAtIndex:1]]];
+    }
+    return ids.array;
+}
+
 @interface PSWorkshopStore : NSObject <NSURLSessionDownloadDelegate>
 @property(nonatomic, copy, readonly) NSArray<PSWorkshopEntry *> *entries;
 @property(nonatomic, copy, readonly) NSString *status;
 @property(nonatomic, readonly, getter=isRefreshing) BOOL refreshing;
 - (void)refresh;
+- (void)ensureLiveRankingForSort:(PSWorkshopSort)sort force:(BOOL)force;
+- (NSInteger)liveRankForEntry:(PSWorkshopEntry *)entry sort:(PSWorkshopSort)sort;
+- (NSString *)liveRankingStatusForSort:(PSWorkshopSort)sort;
+- (long long)effectiveNexusPopularityForEntry:(PSWorkshopEntry *)entry;
+- (long long)effectiveNexusDownloadsForEntry:(PSWorkshopEntry *)entry;
+- (long long)effectiveCountForEntry:(PSWorkshopEntry *)entry key:(NSString *)key;
 - (BOOL)clearCache:(NSError **)error;
 - (void)testConnection:(void (^)(NSString *result))completion;
 - (long long)downloadCountForEntry:(PSWorkshopEntry *)entry;
@@ -545,6 +623,17 @@ static BOOL PSWorkshopCountIsValid(id value) {
         [value compare:@(LLONG_MAX)] != NSOrderedDescending;
 }
 
+static long long PSWorkshopOptionalCount(PSWorkshopEntry *entry, NSString *key) {
+    return PSWorkshopCountIsValid(entry[key]) ? [entry[key] longLongValue] : 0;
+}
+
+static NSString *PSWorkshopCompactCount(long long count) {
+    if (count < 10000) return [NSString stringWithFormat:@"%lld", count];
+    long long tenths = count / 1000 + (count % 1000 >= 500);
+    if (tenths % 10 == 0) return [NSString stringWithFormat:@"%lld万", tenths / 10];
+    return [NSString stringWithFormat:@"%lld.%lld万", tenths / 10, tenths % 10];
+}
+
 static BOOL PSRemoveCachedFile(NSURL *url, NSError **error) {
     NSError *removeError = nil;
     if ([NSFileManager.defaultManager removeItemAtURL:url error:&removeError] ||
@@ -601,7 +690,8 @@ static NSArray<PSWorkshopEntry *> *PSDecodeWorkshop(NSData *data, NSURL **statsA
         if ([ids containsObject:identifier]) return nil;
         [ids addObject:identifier];
         if (![@[@"verified", @"testing"] containsObject:entry[@"status"]]) return nil;
-        for (NSString *key in @[@"sizeBytes", @"downloadCount", @"feedbackCount"]) {
+        for (NSString *key in @[@"sizeBytes", @"downloadCount", @"feedbackCount",
+                                @"steamPopularity", @"steamDownloads", @"nexusPopularity", @"nexusDownloads"]) {
             if (entry[key] && !PSWorkshopCountIsValid(entry[key])) return nil;
         }
         NSString *hash = entry[@"sha256"];
@@ -671,10 +761,36 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
 @implementation PSWorkshopDownload
 @end
 
+@interface PSWorkshopLiveRanking : NSObject
+@property(nonatomic, copy) NSDictionary<NSString *, NSNumber *> *ranksById;
+@property(nonatomic, copy) NSDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *metricsById;
+@property(nonatomic, copy) NSString *status;
+@property(nonatomic) NSTimeInterval updatedAt;
+@property(nonatomic) BOOL loading;
+@property(nonatomic) BOOL failed;
+@end
+
+@implementation PSWorkshopLiveRanking
+@end
+
+static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error) {
+    if (error || ![response isKindOfClass:NSHTTPURLResponse.class]) return NO;
+    NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
+    return http.statusCode >= 200 && http.statusCode < 300;
+}
+
+@interface PSWorkshopStore ()
+- (void)cancelLiveRankingFetch;
+@end
+
 @implementation PSWorkshopStore {
     NSURLSession *_indexSession;
     NSURLSession *_downloadSession;
     NSURLSessionDataTask *_indexTask;
+    NSMutableDictionary<NSNumber *, PSWorkshopLiveRanking *> *_liveRankings;
+    NSMutableArray<NSURLSessionDataTask *> *_liveRankingTasks;
+    NSNumber *_loadingLiveRankingSort;
+    NSUInteger _liveRankingGeneration;
     NSMutableDictionary<NSString *, PSWorkshopDownload *> *_downloads;
     NSMutableDictionary<NSString *, NSString *> *_errors;
     NSArray<PSWorkshopEntry *> *_bundledEntries;
@@ -701,6 +817,8 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
         configuration.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
         _indexSession = [NSURLSession sessionWithConfiguration:configuration
             delegate:[[PSWorkshopHTTPSDelegate alloc] init] delegateQueue:nil];
+        _liveRankings = [NSMutableDictionary dictionary];
+        _liveRankingTasks = [NSMutableArray array];
         _downloads = [NSMutableDictionary dictionary];
         _errors = [NSMutableDictionary dictionary];
         _downloadCounts = [NSMutableDictionary dictionary];
@@ -728,6 +846,177 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
 }
 
 - (void)notify { [NSNotificationCenter.defaultCenter postNotificationName:PSWorkshopChanged object:self]; }
+
+- (void)cancelLiveRankingFetch {
+    ++_liveRankingGeneration;
+    for (NSURLSessionDataTask *task in _liveRankingTasks) [task cancel];
+    [_liveRankingTasks removeAllObjects];
+    if (_loadingLiveRankingSort) _liveRankings[_loadingLiveRankingSort].loading = NO;
+    _loadingLiveRankingSort = nil;
+}
+
+- (void)fetchSteamRankingForSort:(PSWorkshopSort)sort
+                     completion:(void (^)(NSDictionary<NSString *, NSNumber *> *, NSDictionary *))completion {
+    NSString *order = sort == PSWorkshopSortSteamPopularity ? @"trend" : @"totaluniquesubscribers";
+    NSString *days = sort == PSWorkshopSortSteamPopularity ? @"&days=90" : @"";
+    dispatch_group_t requests = dispatch_group_create();
+    NSMutableDictionary<NSNumber *, NSArray<NSString *> *> *pages = [NSMutableDictionary dictionary];
+    for (NSUInteger page = 1; page <= 2; ++page) {
+        NSString *address = [NSString stringWithFormat:@"https://steamcommunity.com/workshop/browse/?appid=4348910&browsesort=%@&section=readytouseitems%@&numperpage=30&p=%lu",
+            order, days, (unsigned long)page];
+        dispatch_group_enter(requests);
+        NSURLSessionDataTask *task = [_indexSession dataTaskWithURL:[NSURL URLWithString:address]
+            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            NSString *html = PSWorkshopRankingResponseOK(response, error) && data.length
+                ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+            NSArray<NSString *> *ids = html ? PSWorkshopParseSteamWorkshopIds(html) : nil;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (ids) pages[@(page)] = ids;
+                dispatch_group_leave(requests);
+            });
+        }];
+        [_liveRankingTasks addObject:task];
+        [task resume];
+    }
+    dispatch_group_notify(requests, dispatch_get_main_queue(), ^{
+        // Page 2 can be empty, but a failed request cannot establish the full ranking.
+        if (!pages[@1].count || !pages[@2]) {
+            completion(nil, nil);
+            return;
+        }
+        NSMutableDictionary<NSString *, NSNumber *> *ranks = [NSMutableDictionary dictionary];
+        for (NSString *identifier in [pages[@1] arrayByAddingObjectsFromArray:pages[@2]]) {
+            if (!ranks[identifier]) ranks[identifier] = @(ranks.count + 1);
+        }
+        completion(ranks, nil);
+    });
+}
+
+- (void)fetchNexusRankingForSort:(PSWorkshopSort)sort
+                     completion:(void (^)(NSDictionary<NSString *, NSNumber *> *, NSDictionary *))completion {
+    NSString *field = sort == PSWorkshopSortNexusPopularity ? @"endorsements" : @"downloads";
+    NSString *query = [NSString stringWithFormat:@"query { mods(filter: { gameDomainName: [{ value: \"probablystolen\", op: EQUALS }] }, sort: [{ %@: { direction: DESC } }], count: 100) { nodes { modId name endorsements downloads } } }", field];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.nexusmods.com/v2/graphql"]];
+    request.HTTPMethod = @"POST";
+    request.timeoutInterval = 8;
+    [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    request.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{@"query": query} options:0 error:NULL];
+    NSURLSessionDataTask *task = [_indexSession dataTaskWithRequest:request
+        completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        id root = PSWorkshopRankingResponseOK(response, error) && data.length
+            ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;
+        id payload = [root isKindOfClass:NSDictionary.class] ? root[@"data"] : nil;
+        id mods = [payload isKindOfClass:NSDictionary.class] ? payload[@"mods"] : nil;
+        id nodes = [mods isKindOfClass:NSDictionary.class] ? mods[@"nodes"] : nil;
+        NSMutableDictionary<NSString *, NSNumber *> *ranks = [NSMutableDictionary dictionary];
+        NSMutableDictionary<NSString *, NSDictionary<NSString *, NSNumber *> *> *metrics = [NSMutableDictionary dictionary];
+        if ([nodes isKindOfClass:NSArray.class]) {
+            for (id node in nodes) {
+                if (![node isKindOfClass:NSDictionary.class]) continue;
+                id modId = node[@"modId"];
+                NSString *identifier = [modId isKindOfClass:NSString.class] ? modId :
+                    (PSWorkshopCountIsValid(modId) ? [modId stringValue] : nil);
+                if (!PSWorkshopIsNumericId(identifier) || ranks[identifier]) continue;
+                ranks[identifier] = @(ranks.count + 1);
+                NSMutableDictionary<NSString *, NSNumber *> *counts = [NSMutableDictionary dictionary];
+                if (PSWorkshopCountIsValid(node[@"endorsements"])) counts[@"nexusPopularity"] = node[@"endorsements"];
+                if (PSWorkshopCountIsValid(node[@"downloads"])) counts[@"nexusDownloads"] = node[@"downloads"];
+                if (counts.count) metrics[identifier] = counts;
+            }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ completion(ranks, metrics); });
+    }];
+    [_liveRankingTasks addObject:task];
+    [task resume];
+}
+
+- (void)ensureLiveRankingForSort:(PSWorkshopSort)sort force:(BOOL)force {
+    if (!PSWorkshopSortIsExternal(sort)) return;
+    NSNumber *key = @(sort);
+    PSWorkshopLiveRanking *ranking = _liveRankings[key];
+    if (!force && ranking.loading) return;
+    if (_loadingLiveRankingSort) [self cancelLiveRankingFetch];
+    if (!force && !ranking.loading && !ranking.failed && ranking.ranksById.count &&
+        NSProcessInfo.processInfo.systemUptime - ranking.updatedAt < 300.0) return;
+
+    if (!ranking) {
+        ranking = [[PSWorkshopLiveRanking alloc] init];
+        _liveRankings[key] = ranking;
+    }
+    BOOL steam = PSWorkshopSortIsSteam(sort);
+    BOOL byDownloads = sort == PSWorkshopSortSteamDownloads || sort == PSWorkshopSortNexusDownloads;
+    ranking.status = [NSString stringWithFormat:@"%@ 实时%@", steam ? @"Steam" : @"N站", byDownloads ? @"下载" : @"热度"];
+    ranking.loading = YES;
+    _loadingLiveRankingSort = key;
+    NSUInteger generation = ++_liveRankingGeneration;
+    __weak PSWorkshopStore *weakSelf = self;
+    void (^completion)(NSDictionary<NSString *, NSNumber *> *, NSDictionary *) = ^(NSDictionary<NSString *, NSNumber *> *ranks, NSDictionary *metrics) {
+        PSWorkshopStore *store = weakSelf;
+        if (!store || store->_liveRankingGeneration != generation) return;
+        [store->_liveRankingTasks removeAllObjects];
+        store->_loadingLiveRankingSort = nil;
+        ranking.loading = NO;
+        ranking.failed = ranks.count == 0;
+        ranking.ranksById = ranks;
+        ranking.metricsById = metrics;
+        ranking.updatedAt = NSProcessInfo.processInfo.systemUptime;
+        [store notify];
+    };
+    if (steam) [self fetchSteamRankingForSort:sort completion:completion];
+    else [self fetchNexusRankingForSort:sort completion:completion];
+    [self notify];
+}
+
+- (NSInteger)liveRankForEntry:(PSWorkshopEntry *)entry sort:(PSWorkshopSort)sort {
+    PSWorkshopLiveRanking *ranking = _liveRankings[@(sort)];
+    if (!ranking.ranksById.count || ranking.loading || ranking.failed) return NSNotFound;
+    NSString *identifier = PSWorkshopSortIsSteam(sort) ? PSWorkshopSteamWorkshopId(entry) : PSWorkshopNexusModId(entry);
+    NSNumber *rank = identifier ? ranking.ranksById[identifier] : nil;
+    return rank ? rank.integerValue : NSNotFound;
+}
+
+- (NSString *)liveRankingStatusForSort:(PSWorkshopSort)sort {
+    PSWorkshopLiveRanking *ranking = _liveRankings[@(sort)];
+    if (ranking.loading) return [NSString stringWithFormat:@"正在获取 %@…", ranking.status];
+    if (ranking.failed) return @"实时排行获取失败 · 使用本地数据";
+    if (!ranking.ranksById.count) return @"实时排行未获取 · 使用本地数据";
+    NSUInteger matches = 0;
+    for (PSWorkshopEntry *entry in _entries) {
+        if ([self liveRankForEntry:entry sort:sort] != NSNotFound) ++matches;
+    }
+    return [NSString stringWithFormat:@"%@（命中 %lu 个模组）", ranking.status, (unsigned long)matches];
+}
+
+- (long long)effectiveNexusCountForEntry:(PSWorkshopEntry *)entry key:(NSString *)key {
+    NSString *identifier = PSWorkshopNexusModId(entry);
+    NSNumber *count = nil;
+    NSTimeInterval updatedAt = 0;
+    if (identifier) {
+        for (NSNumber *sort in @[@(PSWorkshopSortNexusPopularity), @(PSWorkshopSortNexusDownloads)]) {
+            PSWorkshopLiveRanking *ranking = _liveRankings[sort];
+            NSNumber *candidate = ranking.metricsById[identifier][key];
+            if (candidate && ranking.updatedAt >= updatedAt) {
+                count = candidate;
+                updatedAt = ranking.updatedAt;
+            }
+        }
+    }
+    return count ? count.longLongValue : PSWorkshopOptionalCount(entry, key);
+}
+
+- (long long)effectiveNexusPopularityForEntry:(PSWorkshopEntry *)entry {
+    return [self effectiveNexusCountForEntry:entry key:@"nexusPopularity"];
+}
+
+- (long long)effectiveNexusDownloadsForEntry:(PSWorkshopEntry *)entry {
+    return [self effectiveNexusCountForEntry:entry key:@"nexusDownloads"];
+}
+
+- (long long)effectiveCountForEntry:(PSWorkshopEntry *)entry key:(NSString *)key {
+    if ([key isEqualToString:@"nexusPopularity"]) return [self effectiveNexusPopularityForEntry:entry];
+    if ([key isEqualToString:@"nexusDownloads"]) return [self effectiveNexusDownloadsForEntry:entry];
+    return PSWorkshopOptionalCount(entry, key);
+}
 
 - (void)useEntries:(NSArray<PSWorkshopEntry *> *)entries statsURL:(NSURL *)url {
     _entries = entries;
@@ -930,6 +1219,8 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
 }
 
 - (BOOL)clearCache:(NSError **)error {
+    [self cancelLiveRankingFetch];
+    [_liveRankings removeAllObjects];
     [_indexTask cancel];
     _indexTask = nil;
     _refreshing = NO;
@@ -1009,7 +1300,10 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
     if ([self isInstalled:entry]) return @"已安装";
     if ([self isQueued:entry]) return @"等待安装";
     if (!PSWorkshopCompatible(entry)) return @"版本过低";
-    if (PSWorkshopUsesWebpage(entry)) return PSWorkshopDownloadPageURL(entry) ? @"前往下载" : @"暂无下载";
+    if (PSWorkshopUsesWebpage(entry)) {
+        if (!PSWorkshopDownloadPageURL(entry)) return @"暂无下载";
+        return PSWorkshopIsSteamWebpage(entry) ? @"前往工坊" : @"前往下载";
+    }
     return [entry[@"downloadUrls"] count] ? @"下载" : @"暂无下载";
 }
 - (BOOL)canDownloadEntry:(PSWorkshopEntry *)entry {
@@ -1123,6 +1417,7 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
 }
 
 - (void)stop {
+    [self cancelLiveRankingFetch];
     [_indexSession invalidateAndCancel];
     _indexTask = nil;
     [_downloads removeAllObjects];
@@ -2024,14 +2319,17 @@ static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *st
         return;
     }
     NSURL *url = PSWorkshopDownloadPageURL(entry);
-    NSString *message = @"此下载站点可能需要在网页上验证或登录。请在 Safari 中下载 ZIP，再回到启动器，从「模组」标签页导入。";
+    BOOL steam = PSWorkshopIsSteamWebpage(entry);
+    NSString *message = steam
+        ? @"此模组为 Steam 创意工坊独占模组。请在电脑端 Steam 订阅后，将对应工坊目录（steamapps/workshop/content/4348910/<ID>）打包为 ZIP 传至手机，再回到启动器「模组」标签页导入。"
+        : @"此下载站点可能需要在网页上验证或登录。请在 Safari 中下载 ZIP，再回到启动器，从「模组」标签页导入。";
     if (PSWorkshopText(entry[@"downloadNotice"])) {
         message = [message stringByAppendingFormat:@"\n\n%@", entry[@"downloadNotice"]];
     }
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"网页下载"
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:(steam ? @"Steam 创意工坊引导" : @"网页下载")
         message:message preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
-    [alert addAction:[UIAlertAction actionWithTitle:@"打开网页" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    [alert addAction:[UIAlertAction actionWithTitle:(steam ? @"打开工坊页面" : @"打开网页") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         [store reportDownloadForEntry:entry];
         [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
     }]];
@@ -2155,8 +2453,31 @@ static UIView *PSWorkshopCompatBanner(UILabel **outLabel) {
     return box;
 }
 
+static NSArray<NSString *> *PSWorkshopSortTitles(void) {
+    return @[@"默认", @"本端下载量", @"自测可用", @"Steam 热度", @"Steam 最多下载", @"N站热度", @"N站最多下载"];
+}
+
+static NSArray<NSString *> *PSWorkshopSortShortTitles(void) {
+    return @[@"默认", @"本端下载", @"自测可用", @"Steam热度", @"Steam下载", @"N站热度", @"N站下载"];
+}
+
+static NSString *PSWorkshopSourceMetricsText(NSString *source, long long popularity, long long downloads, BOOL active) {
+    if (!popularity && !downloads) {
+        return active ? [NSString stringWithFormat:@"%@ 暂无数据", source] : nil;
+    }
+    NSMutableArray<NSString *> *metrics = [NSMutableArray arrayWithCapacity:2];
+    if (active || popularity) {
+        [metrics addObject:[NSString stringWithFormat:@"热度 %@", PSWorkshopCompactCount(popularity)]];
+    }
+    if (active || downloads) {
+        [metrics addObject:[NSString stringWithFormat:@"下载 %@", PSWorkshopCompactCount(downloads)]];
+    }
+    return [NSString stringWithFormat:@"%@ %@", source, [metrics componentsJoinedByString:@" · "]];
+}
+
 API_AVAILABLE(ios(13.0))
 @interface PSWorkshopCard : UICollectionViewCell
+@property(nonatomic) PSWorkshopSort activeSort;
 @property(nonatomic, copy) void (^openDetail)(void);
 @property(nonatomic, copy) void (^transfer)(void);
 - (void)showEntry:(PSWorkshopEntry *)entry loadPreview:(BOOL)loadPreview;
@@ -2282,6 +2603,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     UIView *_compatBanner;
     UILabel *_compatLabel;
     UILabel *_metrics;
+    UILabel *_sourceMetrics;
     UIButton *_transferButton;
     UIButton *_sourceButton;
     UIProgressView *_progress;
@@ -2323,7 +2645,11 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
         _compatBanner.hidden = YES;
         _metrics = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
         _metrics.numberOfLines = 1;
-        for (UIView *view in @[_version, _summary, _compatBanner, _metrics]) [_details addArrangedSubview:view];
+        _sourceMetrics = PSLabel(nil, UIFontTextStyleCaption2, UIColor.tertiaryLabelColor);
+        _sourceMetrics.numberOfLines = 1;
+        _sourceMetrics.lineBreakMode = NSLineBreakByTruncatingTail;
+        _sourceMetrics.hidden = YES;
+        for (UIView *view in @[_version, _summary, _compatBanner, _metrics, _sourceMetrics]) [_details addArrangedSubview:view];
         [_stack addArrangedSubview:_details];
 
         _transferButton = PSWorkshopTransferButton(self, @selector(transferPressed));
@@ -2410,11 +2736,34 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     long long downloads = [store downloadCountForEntry:entry];
     long long feedback = [store feedbackCountForEntry:entry];
     _metrics.attributedText = PSWorkshopMetricsAttributed(downloads, feedback, _metrics.font);
+    long long steamPopularity = PSWorkshopOptionalCount(entry, @"steamPopularity");
+    long long steamDownloads = PSWorkshopOptionalCount(entry, @"steamDownloads");
+    long long nexusPopularity = [store effectiveNexusPopularityForEntry:entry];
+    long long nexusDownloads = [store effectiveNexusDownloadsForEntry:entry];
+    BOOL steamSort = PSWorkshopSortIsSteam(_activeSort);
+    BOOL nexusSort = _activeSort == PSWorkshopSortNexusPopularity || _activeSort == PSWorkshopSortNexusDownloads;
+    NSInteger rank = PSWorkshopSortIsExternal(_activeSort) ? [store liveRankForEntry:entry sort:_activeSort] : NSNotFound;
+    NSString *steam = PSWorkshopSourceMetricsText(@"Steam", steamPopularity, steamDownloads, steamSort);
+    NSString *nexus = PSWorkshopSourceMetricsText(@"N站", nexusPopularity, nexusDownloads, nexusSort);
+    if (rank != NSNotFound) {
+        BOOL byDownloads = _activeSort == PSWorkshopSortSteamDownloads || _activeSort == PSWorkshopSortNexusDownloads;
+        NSString *source = steamSort ? @"Steam " : @"N站";
+        NSString *metric = byDownloads ? @"下载" : @"热度";
+        NSString *rankText = [NSString stringWithFormat:@"%@%@ #%ld", source, metric, (long)rank];
+        long long count = byDownloads ? nexusDownloads : nexusPopularity;
+        _sourceMetrics.text = nexusSort && count > 0 ?
+            [NSString stringWithFormat:@"%@ · %@", rankText, PSWorkshopCompactCount(count)] : rankText;
+    } else if (steamSort) _sourceMetrics.text = steam;
+    else if (nexusSort) _sourceMetrics.text = nexus;
+    else if (steam && nexus) _sourceMetrics.text = [NSString stringWithFormat:@"%@ · %@", steam, nexus];
+    else _sourceMetrics.text = steam ?: nexus;
+    _sourceMetrics.hidden = !_sourceMetrics.text.length;
     NSMutableArray<NSString *> *accessibility = [NSMutableArray array];
     for (UILabel *label in @[_name, _statusPill, _version, _summary]) {
         if (label.text.length) [accessibility addObject:label.text];
     }
     [accessibility addObject:[NSString stringWithFormat:@"下载量 %lld，自测反馈可用用户数 %lld", downloads, feedback]];
+    if (!_sourceMetrics.hidden) [accessibility addObject:_sourceMetrics.text];
     _details.accessibilityLabel = [accessibility componentsJoinedByString:@"，"];
 }
 
@@ -2426,6 +2775,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     _name.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline compatibleWithTraitCollection:traits];
     UIFont *caption2 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2 compatibleWithTraitCollection:traits];
     _statusPill.font = [UIFont systemFontOfSize:caption2.pointSize weight:UIFontWeightSemibold];
+    _sourceMetrics.font = caption2;
     UIFont *caption1 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1 compatibleWithTraitCollection:traits];
     _version.font = _metrics.font = caption1;
     _compatLabel.font = [UIFont systemFontOfSize:caption1.pointSize weight:UIFontWeightSemibold];
@@ -2441,16 +2791,6 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     return ceil(fitting.height);
 }
 @end
-
-typedef NS_ENUM(NSInteger, PSWorkshopSort) {
-    PSWorkshopSortDefault,
-    PSWorkshopSortDownloads,
-    PSWorkshopSortFeedback,
-};
-
-static NSArray<NSString *> *PSWorkshopSortTitles(void) {
-    return @[@"默认", @"下载量", @"自测可用"];
-}
 
 @interface PSWorkshopViewController () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UISearchBarDelegate>
 - (void)openDetailForEntry:(PSWorkshopEntry *)entry;
@@ -2592,20 +2932,45 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
         [matches addObject:entry];
     }
     PSWorkshopStore *store = self.store;
-    BOOL byFeedback = _sort == PSWorkshopSortFeedback;
-    _visibleEntries = _sort == PSWorkshopSortDefault ? [matches copy] :
+    PSWorkshopSort sort = _sort;
+    BOOL byFeedback = sort == PSWorkshopSortFeedback;
+    NSArray<NSString *> *sourceSortKeys = nil;
+    switch (sort) {
+        case PSWorkshopSortSteamPopularity: sourceSortKeys = @[@"steamPopularity", @"steamDownloads"]; break;
+        case PSWorkshopSortSteamDownloads: sourceSortKeys = @[@"steamDownloads", @"steamPopularity"]; break;
+        case PSWorkshopSortNexusPopularity: sourceSortKeys = @[@"nexusPopularity", @"nexusDownloads"]; break;
+        case PSWorkshopSortNexusDownloads: sourceSortKeys = @[@"nexusDownloads", @"nexusPopularity"]; break;
+        default: break;
+    }
+    _visibleEntries = sort == PSWorkshopSortDefault ? [matches copy] :
         [matches sortedArrayWithOptions:NSSortStable usingComparator:^NSComparisonResult(PSWorkshopEntry *first, PSWorkshopEntry *second) {
+            if (sourceSortKeys) {
+                NSInteger firstRank = [store liveRankForEntry:first sort:sort];
+                NSInteger secondRank = [store liveRankForEntry:second sort:sort];
+                if (firstRank != NSNotFound || secondRank != NSNotFound) {
+                    return [@(firstRank) compare:@(secondRank)];
+                }
+            }
+            for (NSString *key in sourceSortKeys) {
+                NSNumber *firstVal = @([store effectiveCountForEntry:first key:key]);
+                NSNumber *secondVal = @([store effectiveCountForEntry:second key:key]);
+                NSComparisonResult result = [secondVal compare:firstVal];
+                if (result != NSOrderedSame) return result;
+            }
             NSNumber *firstDownloads = @([store downloadCountForEntry:first]);
             NSNumber *secondDownloads = @([store downloadCountForEntry:second]);
+            NSComparisonResult downloads = [secondDownloads compare:firstDownloads];
+            if (sourceSortKeys) return downloads;
             NSNumber *firstFeedback = @([store feedbackCountForEntry:first]);
             NSNumber *secondFeedback = @([store feedbackCountForEntry:second]);
-            NSComparisonResult downloads = [secondDownloads compare:firstDownloads];
             NSComparisonResult feedback = [secondFeedback compare:firstFeedback];
             if (byFeedback) return feedback == NSOrderedSame ? downloads : feedback;
             return downloads == NSOrderedSame ? feedback : downloads;
         }];
-    _status.text = _visibleEntries.count || self.store.isRefreshing ? self.store.status :
-        [self.store.status stringByAppendingString:self.store.entries.count ? @" · 没有匹配的模组" : @" · 暂无模组条目"];
+    NSString *status = PSWorkshopSortIsExternal(sort) ? [store liveRankingStatusForSort:sort] : nil;
+    status = status.length ? status : store.status;
+    _status.text = _visibleEntries.count || store.isRefreshing ? status :
+        [status stringByAppendingString:store.entries.count ? @" · 没有匹配的模组" : @" · 暂无模组条目"];
     _refresh.enabled = !self.store.isRefreshing;
     _refresh.alpha = self.store.isRefreshing ? 0.5 : 1.0;
     if (!self.store.isRefreshing && _refreshControl.isRefreshing) [_refreshControl endRefreshing];
@@ -2623,26 +2988,28 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
 - (void)filterChanged { [_search resignFirstResponder]; [self refreshEntries]; }
 
 - (void)updateSortButton {
-    NSString *title = [NSString stringWithFormat:@"排序：%@", PSWorkshopSortTitles()[_sort]];
-    [_sortButton setTitle:title forState:UIControlStateNormal];
+    [_sortButton setTitle:PSWorkshopSortShortTitles()[_sort] forState:UIControlStateNormal];
+    _sortButton.accessibilityLabel = [NSString stringWithFormat:@"排序：%@", PSWorkshopSortTitles()[_sort]];
 }
 
 - (void)sortPressed {
     [_search resignFirstResponder];
-    UIAlertController *options = [UIAlertController alertControllerWithTitle:@"排序"
+    UIAlertController *options = [UIAlertController alertControllerWithTitle:@"排序方式"
         message:nil preferredStyle:UIAlertControllerStyleActionSheet];
     NSArray<NSString *> *titles = PSWorkshopSortTitles();
     __weak PSWorkshopViewController *weakSelf = self;
     for (NSUInteger index = 0; index < titles.count; ++index) {
         PSWorkshopSort sort = (PSWorkshopSort)index;
         NSString *title = titles[sort];
-        NSString *actionTitle = _sort == sort ? [title stringByAppendingString:@"（当前）"] : title;
+        NSString *actionTitle = _sort == sort ? [@"✓ " stringByAppendingString:title] : title;
         [options addAction:[UIAlertAction actionWithTitle:actionTitle style:UIAlertActionStyleDefault
                                                   handler:^(UIAlertAction *action) {
             PSWorkshopViewController *controller = weakSelf;
             if (!controller) return;
             controller->_sort = sort;
             [controller updateSortButton];
+            if (!PSWorkshopSortIsExternal(sort)) [controller.store cancelLiveRankingFetch];
+            [controller.store ensureLiveRankingForSort:sort force:NO];
             [controller refreshEntries];
         }]];
     }
@@ -2652,7 +3019,11 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     [self presentViewController:options animated:YES completion:nil];
 }
 
-- (void)refreshIndex { [_search resignFirstResponder]; [self.store refresh]; }
+- (void)refreshIndex {
+    [_search resignFirstResponder];
+    if (PSWorkshopSortIsExternal(_sort)) [self.store ensureLiveRankingForSort:_sort force:YES];
+    [self.store refresh];
+}
 - (void)searchBar:(UISearchBar *)searchBar textDidChange:(NSString *)searchText { [self refreshEntries]; }
 - (void)searchBarSearchButtonClicked:(UISearchBar *)searchBar { [searchBar resignFirstResponder]; }
 
@@ -2664,6 +3035,7 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     PSWorkshopCard *card = [collection dequeueReusableCellWithReuseIdentifier:@"WorkshopCard" forIndexPath:path];
     PSWorkshopEntry *entry = _visibleEntries[path.item];
     [card showEntry:entry loadPreview:YES];
+    card.activeSort = _sort;
     [card updateMetricsForEntry:entry store:self.store];
     [card updateTransferForEntry:entry store:self.store];
     __weak PSWorkshopViewController *weakSelf = self;
@@ -2683,6 +3055,7 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     CGFloat width = floor((usableWidth - (columns - 1) * 12) / columns);
     PSWorkshopEntry *entry = _visibleEntries[path.item];
     [_sizingCard showEntry:entry loadPreview:NO];
+    _sizingCard.activeSort = _sort;
     [_sizingCard updateMetricsForEntry:entry store:self.store];
     [_sizingCard updateTransferForEntry:entry store:self.store];
     CGFloat height = [_sizingCard heightForWidth:width];
@@ -2736,8 +3109,73 @@ static PSCardView *PSDetailTextCard(NSString *heading, NSString *body, NSString 
     return card;
 }
 
+API_AVAILABLE(ios(13.0))
+static UIView *PSWorkshopSourceMetricTile(NSString *title, long long count) {
+    UILabel *value = PSLabel([NSString stringWithFormat:@"%lld", count], UIFontTextStyleFootnote, UIColor.labelColor);
+    value.numberOfLines = 1;
+    value.adjustsFontSizeToFitWidth = YES;
+    value.minimumScaleFactor = 0.75;
+    UILabel *caption = PSLabel(title, UIFontTextStyleCaption2, UIColor.secondaryLabelColor);
+    caption.numberOfLines = 1;
+    UIStackView *labels = [[UIStackView alloc] initWithArrangedSubviews:@[value, caption]];
+    labels.axis = UILayoutConstraintAxisVertical;
+    labels.spacing = 2;
+    UIView *tile = [[UIView alloc] init];
+    tile.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(6, 8, 6, 8);
+    tile.insetsLayoutMarginsFromSafeArea = NO;
+    tile.backgroundColor = UIColor.tertiarySystemFillColor;
+    tile.layer.cornerRadius = 10;
+    tile.layer.cornerCurve = kCACornerCurveContinuous;
+    tile.isAccessibilityElement = YES;
+    tile.accessibilityLabel = [NSString stringWithFormat:@"%@ %@", title, value.text];
+    [tile addSubview:labels];
+    PSPin(labels, tile.layoutMarginsGuide, 0);
+    return tile;
+}
+
+API_AVAILABLE(ios(13.0))
+static NSArray<NSNumber *> *PSWorkshopSourceMetricCounts(PSWorkshopEntry *entry, PSWorkshopStore *store) {
+    NSArray<NSString *> *keys = @[@"steamPopularity", @"steamDownloads", @"nexusPopularity", @"nexusDownloads"];
+    NSMutableArray<NSNumber *> *counts = [NSMutableArray arrayWithCapacity:keys.count];
+    for (NSString *key in keys) {
+        [counts addObject:@(MAX(0LL, [store effectiveCountForEntry:entry key:key]))];
+    }
+    return counts;
+}
+
+API_AVAILABLE(ios(13.0))
+static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorkshopStore *store) {
+    NSArray<NSNumber *> *counts = PSWorkshopSourceMetricCounts(entry, store);
+    NSArray<NSString *> *titles = @[@"Steam 热度", @"Steam 下载", @"N站热度", @"N站下载"];
+    NSMutableArray<UIView *> *tiles = [NSMutableArray arrayWithCapacity:counts.count];
+    for (NSUInteger index = 0; index < counts.count; ++index) {
+        long long count = counts[index].longLongValue;
+        if (count > 0) [tiles addObject:PSWorkshopSourceMetricTile(titles[index], count)];
+    }
+    if (!tiles.count) return nil;
+    if (tiles.count == 3) {
+        UIView *spacer = [[UIView alloc] init];
+        spacer.backgroundColor = UIColor.clearColor;
+        [tiles addObject:spacer];
+    }
+    UIStackView *grid = PSPageStack();
+    grid.spacing = 6;
+    for (NSUInteger index = 0; index < tiles.count; index += 2) {
+        NSRange range = NSMakeRange(index, MIN((NSUInteger)2, tiles.count - index));
+        UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:[tiles subarrayWithRange:range]];
+        row.spacing = 6;
+        row.distribution = UIStackViewDistributionFillEqually;
+        [grid addArrangedSubview:row];
+    }
+    return grid;
+}
+
 @implementation PSWorkshopDetailViewController {
     UIStackView *_content;
+    UIStackView *_statsCardStack;
+    NSArray<NSNumber *> *_sourceMetricCounts;
+    UIStackView *_sourceMetricsGrid;
+    UIView *_sourceMetricsSeparator;
     UIButton *_transfer;
     UIProgressView *_progress;
     UILabel *_failure;
@@ -2821,15 +3259,15 @@ static PSCardView *PSDetailTextCard(NSString *heading, NSString *body, NSString 
 
     // Stats & Self-Test Feedback Card
     PSCardView *statsCard = [[PSCardView alloc] initWithCornerRadius:14];
-    UIStackView *statsCardStack = PSPageStack();
-    statsCardStack.spacing = 12;
-    statsCardStack.translatesAutoresizingMaskIntoConstraints = NO;
-    [statsCard addSubview:statsCardStack];
+    _statsCardStack = PSPageStack();
+    _statsCardStack.spacing = 12;
+    _statsCardStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [statsCard addSubview:_statsCardStack];
     [NSLayoutConstraint activateConstraints:@[
-        [statsCardStack.leadingAnchor constraintEqualToAnchor:statsCard.leadingAnchor constant:14],
-        [statsCardStack.trailingAnchor constraintEqualToAnchor:statsCard.trailingAnchor constant:-14],
-        [statsCardStack.topAnchor constraintEqualToAnchor:statsCard.topAnchor constant:14],
-        [statsCardStack.bottomAnchor constraintEqualToAnchor:statsCard.bottomAnchor constant:-14],
+        [_statsCardStack.leadingAnchor constraintEqualToAnchor:statsCard.leadingAnchor constant:14],
+        [_statsCardStack.trailingAnchor constraintEqualToAnchor:statsCard.trailingAnchor constant:-14],
+        [_statsCardStack.topAnchor constraintEqualToAnchor:statsCard.topAnchor constant:14],
+        [_statsCardStack.bottomAnchor constraintEqualToAnchor:statsCard.bottomAnchor constant:-14],
     ]];
 
     _downloadCountLabel = PSLabel(@"0", UIFontTextStyleTitle2, UIColor.labelColor);
@@ -2863,16 +3301,16 @@ static PSCardView *PSDetailTextCard(NSString *heading, NSString *body, NSString 
     metricsRow.alignment = UIStackViewAlignmentFill;
     metricsRow.spacing = 12;
     [dlCol.widthAnchor constraintEqualToAnchor:fbCol.widthAnchor].active = YES;
-    [statsCardStack addArrangedSubview:metricsRow];
+    [_statsCardStack addArrangedSubview:metricsRow];
 
     _feedback = PSButton(nil, nil, self, @selector(feedbackPressed), YES);
     _feedback.layer.cornerRadius = 12;
     _feedback.layer.cornerCurve = kCACornerCurveContinuous;
     [_feedback.heightAnchor constraintGreaterThanOrEqualToConstant:46].active = YES;
-    [statsCardStack addArrangedSubview:_feedback];
+    [_statsCardStack addArrangedSubview:_feedback];
     _feedbackNote = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
     _feedbackNote.textAlignment = NSTextAlignmentCenter;
-    [statsCardStack addArrangedSubview:_feedbackNote];
+    [_statsCardStack addArrangedSubview:_feedbackNote];
     [_content addArrangedSubview:statsCard];
 
     // Description Card
@@ -2896,8 +3334,25 @@ static PSCardView *PSDetailTextCard(NSString *heading, NSString *body, NSString 
     [self workshopChanged:nil];
 }
 
+- (void)updateSourceMetrics {
+    NSArray<NSNumber *> *counts = PSWorkshopSourceMetricCounts(self.entry, self.store);
+    if ([_sourceMetricCounts isEqualToArray:counts]) return;
+    _sourceMetricCounts = counts;
+    [_sourceMetricsSeparator removeFromSuperview];
+    [_sourceMetricsGrid removeFromSuperview];
+    _sourceMetricsSeparator = nil;
+    _sourceMetricsGrid = PSWorkshopSourceMetricsGrid(self.entry, self.store);
+    if (_sourceMetricsGrid) {
+        NSUInteger feedbackIndex = [_statsCardStack.arrangedSubviews indexOfObjectIdenticalTo:_feedback];
+        _sourceMetricsSeparator = PSHairlineSeparator();
+        [_statsCardStack insertArrangedSubview:_sourceMetricsSeparator atIndex:feedbackIndex];
+        [_statsCardStack insertArrangedSubview:_sourceMetricsGrid atIndex:feedbackIndex + 1];
+    }
+}
+
 - (void)workshopChanged:(NSNotification *)note {
     [self updateTransfer:note];
+    [self updateSourceMetrics];
     BOOL voted = [self.store hasFeedbackForEntry:self.entry];
     BOOL pending = [self.store isFeedbackPendingForEntry:self.entry];
     _downloadCountLabel.text = [NSString stringWithFormat:@"%lld", [self.store downloadCountForEntry:self.entry]];

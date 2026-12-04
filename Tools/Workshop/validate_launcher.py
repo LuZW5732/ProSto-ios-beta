@@ -12,6 +12,10 @@ WORKSHOP_INDEX_URLS = {
     "github": "https://raw.githubusercontent.com/LuZW5732/prosto-ios-modmarket/main/workshop-index.json",
     "mirror": "https://cdn.jsdelivr.net/gh/LuZW5732/prosto-ios-modmarket@main/workshop-index.json",
 }
+WORKSHOP_COUNT_FIELDS = (
+    "sizeBytes", "downloadCount", "feedbackCount",
+    "steamPopularity", "steamDownloads", "nexusPopularity", "nexusDownloads",
+)
 ABI = {
     "PSLauncherReadRuntimeStatus": ("void", "int*,int*,int*"),
     "PSLauncherModState": ("int", "constchar*"),
@@ -162,6 +166,10 @@ def require_patterns(section, requirements, label, errors):
             errors.append(f"Launcher: {label} is missing {subject}")
 
 
+def objc_string_array_pattern(values):
+    return r"@\[\s*" + r"\s*,\s*".join(f'@"{re.escape(value)}"' for value in values) + r"\s*\]"
+
+
 def check_workshop_refresh(source, code, pairs, errors):
     active_sources = method_body(source, code, pairs, r"\bPSWorkshopActiveSources\s*\(")
     for name, url in WORKSHOP_INDEX_URLS.items():
@@ -211,6 +219,7 @@ def check_workshop_mode(source, code, pairs, errors):
     ), "Workshop source URL", errors)
 
 
+
 def implementation(source, name):
     match = re.search(rf"@implementation\s+{name}\b(.*?)@end\b", source, re.DOTALL)
     return match.group(1) if match else ""
@@ -234,15 +243,32 @@ def check_workshop_controls(source, code, pairs, errors):
     decoder = method_body(source, code, pairs, r"\bPSDecodeWorkshop\s*\(")
     require_patterns(decoder, (
         (r'root\[@"statsApiUrl"\][^;]*;[^;]*\bPSWorkshopStatsURL\s*\(', "stats base URL validation"),
-        (r'for\s*\([^;{}]*@\[[^\]]*@"downloadCount"[^\]]*@"feedbackCount"[^\]]*\][^{}]*\{'
-         r'[^{}]*!\s*PSWorkshopCountIsValid\s*\(', "download and feedback count validation"),
+        (r'for\s*\(\s*NSString\s*\*\s*key\s+in\s+' + objc_string_array_pattern(WORKSHOP_COUNT_FIELDS)
+         + r'\s*\)\s*\{\s*if\s*\(\s*entry\[\s*key\s*\]\s*&&\s*!\s*'
+         r'PSWorkshopCountIsValid\s*\(\s*entry\[\s*key\s*\]\s*\)\s*\)\s*return\s+nil\s*;',
+         "validation of all optional counts in field order"),
     ), "Workshop index decoder", errors)
+
+    steam_webpage = method_body(source, code, pairs, r"\bPSWorkshopIsSteamWebpage\s*\(")
+    require_patterns(steam_webpage, (
+        (r'return\s+PSWorkshopUsesWebpage\s*\(\s*entry\s*\)\s*&&\s*'
+         r'\[\s*PSWorkshopDownloadPageURL\s*\(\s*entry\s*\)\.host\.lowercaseString\s+'
+         r'containsString\s*:\s*@"steamcommunity\.com"\s*\]\s*;', "Steam webpage recognition"),
+    ), "Workshop Steam download page", errors)
+    transfer = method_body(source, code, pairs, r"\bPSWorkshopTransfer\s*\(")
+    require_patterns(transfer, (
+        (r"\bPSWorkshopIsSteamWebpage\s*\(\s*entry\s*\)", "the Steam download page check"),
+        (r'@"Steam 创意工坊引导"', "the Steam guidance title"),
+        (r'@"打开工坊页面"', "the Steam page action"),
+    ), "Workshop transfer", errors)
 
     store = implementation(code, "PSWorkshopStore")
     for selector in (
         "downloadCountForEntry", "feedbackCountForEntry", "hasFeedbackForEntry",
         "isFeedbackPendingForEntry", "feedbackNoteForEntry", "toggleFeedbackForEntry",
-        "reportDownloadForEntry",
+        "reportDownloadForEntry", "ensureLiveRankingForSort", "liveRankForEntry",
+        "liveRankingStatusForSort", "effectiveNexusPopularityForEntry",
+        "effectiveNexusDownloadsForEntry", "effectiveCountForEntry",
     ):
         require_patterns(store, (
             (rf"(?m)^\s*-\s*\([^\r\n()]+\)\s*{selector}\s*:[^;{{]*\{{", f"the {selector}: method"),
@@ -254,13 +280,26 @@ def check_workshop_controls(source, code, pairs, errors):
         (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
         (r"\bupdateMetricsForEntry\s*:[^;{}]*\bstore\s*:[^;{}]*\{[^{}]*\bdownloadCountForEntry\s*:"
          r"[^{}]*\bfeedbackCountForEntry\s*:", "the metrics update using both store counts"),
+        (r"\beffectiveNexusPopularityForEntry\s*:.*?\beffectiveNexusDownloadsForEntry\s*:",
+         "effective Nexus counts"),
+        (r"\bliveRankForEntry\s*:\s*entry\s+sort\s*:\s*_activeSort\b.*?\b_sourceMetrics\.text\s*=",
+         "rank text for the active source sort"),
     ), "Workshop card", errors)
     require_patterns(detail, (
         (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
         (r"\btoggleFeedbackForEntry\s*:", "the feedback toggle"),
         (r"\bhasFeedbackForEntry\s*:.*?\bvoted\s*\?\s*UIColor\.systemGreenColor\b",
          "the green feedback-selected state"),
+        (r"\bworkshopChanged\s*:[^{}]*\{[^{}]*\[\s*self\s+updateSourceMetrics\s*\]",
+         "updating source metrics when the store changes"),
+        (r"\bPSWorkshopSourceMetricsGrid\s*\(\s*self\.entry\s*,\s*self\.store\s*\)",
+         "the source metrics grid backed by the store"),
     ), "Workshop detail", errors)
+    metric_counts = method_body(code, code, pairs, r"\bPSWorkshopSourceMetricCounts\s*\(")
+    require_patterns(metric_counts, (
+        (r"\[\s*store\s+effectiveCountForEntry\s*:\s*entry\s+key\s*:\s*key\s*\]",
+         "effective source counts"),
+    ), "Workshop detail source metrics", errors)
     title_row = method_body(code, code, pairs, r"\bPSWorkshopTitleRow\s*\(")
     require_patterns(title_row, (
         (r"\bPSWorkshopUpdateStatusPill\s*\(", "the verification status pill"),
@@ -269,9 +308,17 @@ def check_workshop_controls(source, code, pairs, errors):
     ), "Workshop title row", errors)
 
     workshop = implementation(code, "PSWorkshopViewController")
+    source_sorts = (
+        ("SteamPopularity", ("steamPopularity", "steamDownloads")),
+        ("SteamDownloads", ("steamDownloads", "steamPopularity")),
+        ("NexusPopularity", ("nexusPopularity", "nexusDownloads")),
+        ("NexusDownloads", ("nexusDownloads", "nexusPopularity")),
+    )
+    sort_modes = ("Default", "Downloads", "Feedback") + tuple(mode for mode, _ in source_sorts)
+    enum_cases = r"\s*,\s*".join(f"PSWorkshopSort{mode}" for mode in sort_modes)
     require_patterns(code, (
-        (r"NS_ENUM\s*\(\s*NSInteger\s*,\s*PSWorkshopSort\s*\)\s*\{\s*PSWorkshopSortDefault\s*,\s*"
-         r"PSWorkshopSortDownloads\s*,\s*PSWorkshopSortFeedback\s*,?\s*\}", "default, download and feedback sort modes in display order"),
+        (r"NS_ENUM\s*\(\s*NSInteger\s*,\s*PSWorkshopSort\s*\)\s*\{\s*" + enum_cases + r"\s*,?\s*\}",
+         "all seven sort modes in display order"),
     ), "Workshop sort modes", errors)
     require_patterns(workshop, (
         (r"@selector\s*\(\s*sortPressed\s*:?\s*\)", "the sort control action"),
@@ -279,25 +326,65 @@ def check_workshop_controls(source, code, pairs, errors):
         (r"\bNSSortStable\b", "stable sorting"),
         (r"\bupdateMetricsForEntry\s*:[^;]*\bstore\s*:", "updating card metrics from the store"),
     ), "Workshop list", errors)
-    refresh_entries = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*refreshEntries\b")
+    refresh_entries = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*refreshEntries\b")
     require_patterns(refresh_entries, (
-        (r"\b_visibleEntries\s*=\s*_sort\s*==\s*PSWorkshopSortDefault\s*\?\s*\[matches\s+copy\]",
+        (r"\b_visibleEntries\s*=\s*(?:_sort|sort)\s*==\s*PSWorkshopSortDefault\s*\?\s*\[matches\s+copy\]",
          "catalog order under default sorting"),
+        (r"\bNSSortStable\b[^{}]*\{\s*if\s*\(\s*sourceSortKeys\s*\)\s*\{\s*"
+         r"NSInteger\s+(\w+)\s*=\s*\[\s*store\s+liveRankForEntry\s*:\s*first\s+sort\s*:\s*sort\s*\]\s*;\s*"
+         r"NSInteger\s+(\w+)\s*=\s*\[\s*store\s+liveRankForEntry\s*:\s*second\s+sort\s*:\s*sort\s*\]\s*;\s*"
+         r"if\s*\(\s*\1\s*!=\s*NSNotFound\s*\|\|\s*\2\s*!=\s*NSNotFound\s*\)\s*\{\s*"
+         r"return\s+\[\s*@\(\s*\1\s*\)\s+compare\s*:\s*@\(\s*\2\s*\)\s*\]\s*;\s*\}\s*\}\s*"
+         r"for\s*\(\s*NSString\s*\*\s*key\s+in\s+sourceSortKeys\s*\)",
+         "ascending live ranks before count fallback"),
+        (r"for\s*\(\s*NSString\s*\*\s*key\s+in\s+sourceSortKeys\s*\)\s*\{\s*"
+         r"NSNumber\s*\*\s*firstVal\s*=\s*@\(\s*\[store\s+effectiveCountForEntry\s*:\s*first\s+key\s*:\s*key\s*\]\s*\)\s*;\s*"
+         r"NSNumber\s*\*\s*secondVal\s*=\s*@\(\s*\[store\s+effectiveCountForEntry\s*:\s*second\s+key\s*:\s*key\s*\]\s*\)\s*;"
+         r"\s*NSComparisonResult\s+(\w+)\s*=\s*\[\s*secondVal\s+compare\s*:\s*firstVal\s*\]\s*;\s*"
+         r"if\s*\(\s*\1\s*!=\s*NSOrderedSame\s*\)\s*return\s+\1\s*;",
+         "descending source counts with priority for the first non-tie"),
+        (r"\bNSComparisonResult\s+(\w+)\s*=\s*\[\s*secondDownloads\s+compare\s*:\s*firstDownloads\s*\]\s*;\s*"
+         r"if\s*\(\s*sourceSortKeys\s*\)\s*return\s+\1\s*;",
+         "local download counts as the source-sort tie breaker"),
+        (r"\bliveRankingStatusForSort\s*:\s*sort\b.*?\b_status\.text\s*=",
+         "the active live ranking status"),
     ), "Workshop list", errors)
-    sort_labels = method_body(source, code, pairs, r"\bPSWorkshopSortTitles\s*\(")
-    require_patterns(sort_labels, (
-        (r'@\[\s*@"默认"\s*,\s*@"下载量"\s*,\s*@"自测可用"\s*\]', "all three sort mode labels in enum order"),
-    ), "Workshop sort mode labels", errors)
+    for mode, keys in source_sorts:
+        require_patterns(refresh_entries, (
+            (rf"\bcase\s+PSWorkshopSort{mode}\s*:\s*sourceSortKeys\s*=\s*"
+             + objc_string_array_pattern(keys) + r"\s*;\s*break\s*;", f"the {mode} key priority"),
+        ), "Workshop list", errors)
+    for function, labels in (
+        ("PSWorkshopSortTitles", ("默认", "本端下载量", "自测可用", "Steam 热度", "Steam 最多下载", "N站热度", "N站最多下载")),
+        ("PSWorkshopSortShortTitles", ("默认", "本端下载", "自测可用", "Steam热度", "Steam下载", "N站热度", "N站下载")),
+    ):
+        sort_labels = method_body(source, code, pairs, rf"\b{function}\s*\(")
+        require_patterns(sort_labels, (
+            (r"\breturn\s+" + objc_string_array_pattern(labels) + r"\s*;", "all seven labels in enum order"),
+        ), function, errors)
     sort_button = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*updateSortButton\b")
     require_patterns(sort_button, (
-        (r'@"排序：%@"\s*,\s*PSWorkshopSortTitles\s*\(\s*\)\s*\[\s*_sort\s*\]', "the current sort mode in the button title"),
+        (r"\bsetTitle\s*:\s*PSWorkshopSortShortTitles\s*\(\s*\)\s*\[\s*_sort\s*\]\s+forState\s*:",
+         "the compact sort label in the button title"),
+        (r'\baccessibilityLabel\s*=\s*\[\s*NSString\s+stringWithFormat\s*:\s*@"排序：%@"\s*,\s*'
+         r"PSWorkshopSortTitles\s*\(\s*\)\s*\[\s*_sort\s*\]\s*\]",
+         "the full sort label in the accessibility label"),
     ), "Workshop sort button", errors)
     sort_action = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*sortPressed\b")
     require_patterns(sort_action, (
         (r"\bUIAlertControllerStyleActionSheet\b", "the sort action sheet"),
         (r"\bpopoverPresentationController\.sourceView\s*=\s*_sortButton\b", "the sort button popover anchor"),
         (r"\bpopoverPresentationController\.sourceRect\s*=\s*_sortButton\.bounds\b", "the sort button popover bounds"),
+        (r"\[\s*controller\.store\s+ensureLiveRankingForSort\s*:\s*sort\s+force\s*:\s*NO\s*\]\s*;"
+         r"\s*\[\s*controller\s+refreshEntries\s*\]", "fetching live rankings before updating the list"),
     ), "Workshop sort action", errors)
+    refresh_action = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*refreshIndex\b")
+    require_patterns(refresh_action, (
+        (r"if\s*\(\s*PSWorkshopSortIsExternal\s*\(\s*_sort\s*\)\s*\)\s*"
+         r"\[\s*self\.store\s+ensureLiveRankingForSort\s*:\s*_sort\s+force\s*:\s*YES\s*\]",
+         "forcing a live ranking refresh for external sorts"),
+        (r"\[\s*self\.store\s+refresh\s*\]", "refreshing the catalog"),
+    ), "Workshop refresh action", errors)
     for metric in ("download", "feedback"):
         require_patterns(workshop, (
             (rf"\b(\w+)\s*=\s*@\(\[store\s+{metric}CountForEntry\s*:\s*first\s*\]\);.*?"
@@ -499,7 +586,7 @@ def check_catalog(catalog, errors):
         status = entry.get("status")
         if status not in ("verified", "testing"):
             errors.append(f"{label}.status must be verified or testing")
-        for field in ("sizeBytes", "feedbackCount", "downloadCount"):
+        for field in WORKSHOP_COUNT_FIELDS:
             value = entry.get(field)
             if field in entry and (type(value) is not int or not 0 <= value <= 2**63 - 1):
                 errors.append(f"{label}.{field} must be a nonnegative 64-bit signed integer")
