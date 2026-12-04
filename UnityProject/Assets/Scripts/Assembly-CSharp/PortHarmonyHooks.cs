@@ -22,10 +22,10 @@ internal static class PortHarmonyHooks
         typeof(HarmonyFinalizer), typeof(HarmonyTargetMethod), typeof(HarmonyTargetMethods),
         typeof(HarmonyBefore), typeof(HarmonyAfter), typeof(AccessTools), typeof(MethodType),
         typeof(ArgumentType), typeof(HarmonyPatchType), typeof(HarmonyReversePatchType), typeof(Priority),
-        typeof(Patch), typeof(Patches)
+        typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>)
     };
 
-    private static readonly HashSet<string> SupportedTypes = new HashSet<string>(ApiTypes.Select(type => type.FullName));
+    private static readonly HashSet<string> SupportedTypes = new HashSet<string>(ApiTypes.Select(MetadataName));
     private static readonly HashSet<string> SupportedMembers = new HashSet<string>(ApiTypes.SelectMany(ApiSignatures),
         StringComparer.Ordinal);
 
@@ -34,17 +34,19 @@ internal static class PortHarmonyHooks
     {
         const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
         foreach (var field in type.GetFields(flags))
-            yield return Signature(type.FullName, field.Name, SignatureType(field.FieldType));
+            yield return Signature(MetadataName(type), field.Name, SignatureType(field.FieldType));
         foreach (var method in type.GetConstructors(flags).Cast<MethodBase>().Concat(type.GetMethods(flags)))
         {
             var info = method as MethodInfo;
-            yield return Signature(type.FullName, method.Name, SignatureType(info?.ReturnType ?? typeof(void))) +
+            yield return Signature(MetadataName(type), method.Name, SignatureType(info?.ReturnType ?? typeof(void))) +
                 MethodSignature(!method.IsStatic, info?.GetGenericArguments().Length ?? 0,
                     method.GetParameters().Select(p => SignatureType(p.ParameterType)));
         }
     }
 
     private static string Signature(string type, string name, string result) => result + " " + type + "::" + name;
+
+    private static string MetadataName(Type type) => type.FullName.Replace('+', '/');
 
     private static string MethodSignature(bool hasThis, int arity, IEnumerable<string> parameters) =>
         (hasThis ? " instance" : " static") + "`" + arity + "(" + string.Join(",", parameters) + ")";
@@ -57,8 +59,8 @@ internal static class PortHarmonyHooks
             return SignatureType(type.GetElementType()) + "[" + new string(',', type.GetArrayRank() - 1) + "]";
         if (type.IsByRef) return SignatureType(type.GetElementType()) + "&";
         if (type.IsGenericType)
-            return type.GetGenericTypeDefinition().FullName + "<" + string.Join(",", type.GetGenericArguments().Select(SignatureType)) + ">";
-        return type.FullName;
+            return MetadataName(type.GetGenericTypeDefinition()) + "<" + string.Join(",", type.GetGenericArguments().Select(SignatureType)) + ">";
+        return MetadataName(type);
     }
 
     private static string SignatureType(TypeReference type)
@@ -89,12 +91,14 @@ internal static class PortHarmonyHooks
         foreach (var member in module.GetMemberReferences())
         {
             if (member.DeclaringType.Scope?.Name != AssemblyName) continue;
+            var declaringType = member.DeclaringType is GenericInstanceType instance
+                ? instance.ElementType.FullName : member.DeclaringType.FullName;
             string signature = null;
             if (member is FieldReference field)
-                signature = Signature(member.DeclaringType.FullName, member.Name, SignatureType(field.FieldType));
+                signature = Signature(declaringType, member.Name, SignatureType(field.FieldType));
             if (member is MethodReference method)
             {
-                signature = Signature(member.DeclaringType.FullName, member.Name, SignatureType(method.ReturnType)) +
+                signature = Signature(declaringType, member.Name, SignatureType(method.ReturnType)) +
                     MethodSignature(method.HasThis, method.GenericParameters.Count,
                         method.Parameters.Select(p => SignatureType(p.ParameterType)));
                 manual |= member.DeclaringType.FullName == typeof(Harmony).FullName &&
@@ -127,6 +131,7 @@ internal static class PortHarmonyHooks
 
     static PortHarmonyHooks()
     {
+        AccessTools.FieldRefResolver = StaticModHooks.ResolveFieldRefAccessor;
         Harmony.PatchAssembly = PatchFromMod;
         Harmony.PatchSingle = PatchSingle;
         Harmony.UnpatchSingleByType = UnpatchByType;

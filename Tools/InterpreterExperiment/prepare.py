@@ -32,7 +32,7 @@ def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_d
     copy = destination / "UnityProject"
     for folder in ("Assets", "Packages", "ProjectSettings"):
         shutil.copytree(project / folder, copy / folder)
-    # The isolated iOS experiment uses an attribute-only ABI with the same
+    # The isolated iOS experiment uses a static Harmony ABI with the same
     # assembly identity. Do not import the desktop Harmony plug-in alongside it.
     for name in ("0Harmony.dll", "0Harmony.dll.meta"):
         (copy / "Assets/Plugins" / name).unlink(missing_ok=True)
@@ -67,7 +67,8 @@ def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_d
         localization = path.parent / "Localization"
         if localization.is_dir():
             shutil.copytree(localization, fixture / "Localization")
-    for name in ("PortInterpreterBuild.cs", "WorkshopBindingCheck.cs"):
+    for name in ("PortInterpreterBuild.cs", "WorkshopBindingCheck.cs",
+                 "PortIlWeaver.cs", "PortIlHookBuildProcessor.cs"):
         shutil.copyfile(tools / "InterpreterExperiment" / name, copy / "Assets/Editor" / name)
     scripts = destination / "Tools"
     scripts.mkdir()

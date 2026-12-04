@@ -1,0 +1,568 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using dnlib.DotNet;
+using dnlib.DotNet.Emit;
+using dnlib.DotNet.Pdb;
+using dnlib.DotNet.Writer;
+
+public sealed class WeaveReport
+{
+    public int WovenMethods { get; internal set; }
+    public int FieldRefAccessors { get; internal set; }
+}
+
+public static class PortIlWeaver
+{
+    private const string RuntimeNamespace = "ProbablyStolen.Port.Mods.";
+    private const string HookAttribute = RuntimeNamespace + "StaticHookTargetAttribute";
+    private const string FieldAttribute = RuntimeNamespace + "PortFieldRefAccessorAttribute";
+
+    private static readonly HashSet<string> ExcludedTypes = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "PortHarmonyHooks", "PortInterpretedMods", "PortModPackages", "PortTranspilerProbe",
+        "ProStoProbeHost", "AOTGenericReferences", "PortGeneratedFieldRefs"
+    };
+
+    public static WeaveReport WeaveAssembly(string assemblyPath, string[] searchDirs = null)
+    {
+        assemblyPath = Path.GetFullPath(assemblyPath);
+        var resolver = new AssemblyResolver();
+        var context = new ModuleContext(resolver);
+        resolver.DefaultModuleContext = context;
+        resolver.PreSearchPaths.Add(Path.GetDirectoryName(assemblyPath));
+        foreach (string dir in searchDirs ?? Array.Empty<string>())
+            resolver.PreSearchPaths.Add(Path.GetFullPath(dir));
+
+        // Load from bytes so the input is closed and can be replaced on Windows.
+        var options = new ModuleCreationOptions(context) { TryToLoadPdbFromDisk = false };
+        string pdbPath = Path.ChangeExtension(assemblyPath, ".pdb");
+        if (File.Exists(pdbPath)) options.PdbFileOrData = File.ReadAllBytes(pdbPath);
+        try
+        {
+            using (var module = ModuleDefMD.Load(File.ReadAllBytes(assemblyPath), options))
+            {
+                var report = new WeaveReport();
+                var runtime = new RuntimeReferences(module, resolver);
+                var types = module.GetTypes().Where(IsEligibleType).ToArray();
+                int slot = types.SelectMany(type => type.Methods).Select(method =>
+                {
+                    var marker = method.CustomAttributes.Find(HookAttribute);
+                    return marker?.ConstructorArguments.Count == 1 ? (int)marker.ConstructorArguments[0].Value : -1;
+                }).DefaultIfEmpty(-1).Max() + 1;
+
+                foreach (var type in types)
+                {
+                    var restrictedAccessors = new HashSet<MethodDef>(type.Properties.Where(IsExcludedMember)
+                        .SelectMany(property => property.GetMethods.Concat(property.SetMethods).Concat(property.OtherMethods)));
+                    foreach (var method in type.Methods.ToArray())
+                    {
+                        if (restrictedAccessors.Contains(method) || !IsEligibleMethod(method)) continue;
+                        WeaveMethod(method, slot++, runtime);
+                        report.WovenMethods++;
+                    }
+                    if (!type.IsClass || type.IsValueType || type.IsInterface || type.IsDelegate) continue;
+                    report.FieldRefAccessors += AddFieldAccessors(type, runtime);
+                }
+
+                if (report.WovenMethods != 0 || report.FieldRefAccessors != 0)
+                    WriteAssembly(module, assemblyPath, pdbPath);
+                return report;
+            }
+        }
+        finally
+        {
+            resolver.Clear();
+        }
+    }
+
+    private static bool IsEligibleType(TypeDef type)
+    {
+        for (var current = type; current != null; current = current.DeclaringType)
+        {
+            string ns = current.Namespace;
+            if (current.IsGlobalModuleType || current.HasGenericParameters || IsExcludedMember(current) ||
+                current.CustomAttributes.IsDefined("System.Runtime.CompilerServices.IsByRefLikeAttribute") ||
+                ExcludedTypes.Contains(current.Name) || ns.StartsWith("ProbablyStolen.Port", StringComparison.Ordinal) ||
+                ns.StartsWith("HarmonyLib", StringComparison.Ordinal) || ns.StartsWith("DseCecil", StringComparison.Ordinal) ||
+                ns.StartsWith("HybridCLR", StringComparison.Ordinal)) return false;
+        }
+        return true;
+    }
+
+    private static bool IsExcludedMember(IMemberDef member) =>
+        member.Name.String.StartsWith("<", StringComparison.Ordinal) ||
+        member.CustomAttributes.IsDefined("ModRestrictedAttribute") ||
+        member.CustomAttributes.IsDefined("System.Runtime.CompilerServices.CompilerGeneratedAttribute");
+
+    private static bool IsEligibleMethod(MethodDef method)
+    {
+        if (IsExcludedMember(method) || method.CustomAttributes.IsDefined(HookAttribute) ||
+            method.CustomAttributes.IsDefined(FieldAttribute) || method.IsConstructor || method.IsAbstract ||
+            method.IsPinvokeImpl || method.IsInternalCall || !method.IsIL || !method.IsManaged ||
+            !method.HasBody || method.HasGenericParameters || !method.MethodSig.IsDefault)
+            return false;
+        if (!IsSupportedType(method.ReturnType, allowByRef: false)) return false;
+        return method.MethodSig.Params.All(parameter => IsSupportedType(parameter, allowByRef: true));
+    }
+
+    private static bool IsSupportedType(TypeSig type, bool allowByRef)
+    {
+        type = type.RemovePinnedAndModifiers();
+        switch (type.ElementType)
+        {
+            case ElementType.Ptr:
+            case ElementType.FnPtr:
+            case ElementType.TypedByRef:
+            case ElementType.Var:
+            case ElementType.MVar:
+                return false;
+            case ElementType.ByRef:
+                return allowByRef && IsSupportedType(type.Next, allowByRef: false);
+            case ElementType.Array:
+            case ElementType.SZArray:
+                return IsSupportedType(type.Next, allowByRef: false);
+        }
+        if (type is GenericInstSig generic)
+            return IsSupportedType(generic.GenericType, allowByRef: false) &&
+                generic.GenericArguments.All(argument => IsSupportedType(argument, allowByRef: false));
+        if (type is ValueTypeSig value)
+        {
+            if (value.TypeDefOrRef.FullName == "System.Span`1" ||
+                value.TypeDefOrRef.FullName == "System.ReadOnlySpan`1") return false;
+            var definition = value.TypeDefOrRef.ResolveTypeDef();
+            // An unknown value type cannot be proven safe to box.
+            return definition != null &&
+                !definition.CustomAttributes.IsDefined("System.Runtime.CompilerServices.IsByRefLikeAttribute");
+        }
+        return true;
+    }
+
+    private static int AddFieldAccessors(TypeDef type, RuntimeReferences runtime)
+    {
+        var existing = new HashSet<string>(type.Methods.Select(method => method.CustomAttributes.Find(FieldAttribute))
+            .Where(attribute => attribute != null).Select(attribute => attribute.ConstructorArguments[0].Value.ToString()),
+            StringComparer.Ordinal);
+        int index = 0;
+        int added = 0;
+        var aotTypes = new Dictionary<string, TypeSig>(StringComparer.Ordinal);
+        foreach (var field in type.Fields)
+        {
+            var fieldType = field.FieldType.RemovePinnedAndModifiers();
+            if (field.IsStatic || field.IsInitOnly || field.IsLiteral || field.CustomAttributes.IsDefined("ModRestrictedAttribute") ||
+                !IsSupportedType(fieldType, allowByRef: false) || existing.Contains(field.Name)) continue;
+            string name;
+            do { name = "__PortFieldRef_" + index++; }
+            while (type.Methods.Any(method => method.Name == name));
+            var accessor = NewMethod(type, name, MethodSig.CreateStatic(new ByRefSig(fieldType), type.ToTypeSig()),
+                MethodAttributes.Public | MethodAttributes.Static);
+            var marker = new CustomAttribute(runtime.FieldMarker);
+            marker.ConstructorArguments.Add(new CAArgument(runtime.String, new UTF8String(field.Name)));
+            accessor.CustomAttributes.Add(marker);
+            var il = new Emitter(accessor.Body);
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldflda, field);
+            il.Emit(OpCodes.Ret);
+            aotTypes[fieldType.FullName] = fieldType;
+            added++;
+        }
+
+        if (aotTypes.Count != 0 && runtime.FieldRefAccess != null)
+            AddFieldRefAotReferences(type, aotTypes.Values, runtime);
+        return added;
+    }
+
+    private static void AddFieldRefAotReferences(TypeDef type, IEnumerable<TypeSig> fieldTypes, RuntimeReferences runtime)
+    {
+        // The player linker preserves Assembly-CSharp. These closed generic call sites let IL2CPP
+        // generate byref delegate invokers for fields that only interpreted Workshop IL calls.
+        int index = 0;
+        string name;
+        do { name = "<__PortFieldRefAotReferences_" + index++ + ">"; }
+        while (type.Methods.Any(method => method.Name == name));
+        var method = NewMethod(type, name, MethodSig.CreateStatic(type.Module.CorLibTypes.Void),
+            MethodAttributes.Private | MethodAttributes.Static);
+        var il = new Emitter(method.Body);
+        foreach (var fieldType in fieldTypes)
+        {
+            var instantiation = new GenericInstMethodSig(type.ToTypeSig(), fieldType);
+            var access = new MethodSpecUser(runtime.FieldRefAccess, instantiation);
+            var delegateType = new TypeSpecUser(new GenericInstSig(new ClassSig(runtime.FieldRefDelegate),
+                type.ToTypeSig(), fieldType));
+            var invoke = new MemberRefUser(type.Module, "Invoke",
+                MethodSig.CreateInstance(new ByRefSig(new GenericVar(1)), new GenericVar(0)), delegateType);
+            il.Emit(OpCodes.Ldstr, "");
+            il.Emit(OpCodes.Call, access);
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Callvirt, invoke);
+            il.Emit(OpCodes.Pop);
+        }
+        il.Emit(OpCodes.Ret);
+    }
+
+    private static MethodDef NewMethod(TypeDef type, string name, MethodSig sig, MethodAttributes flags)
+    {
+        var method = new MethodDefUser(name, sig, MethodImplAttributes.IL | MethodImplAttributes.Managed,
+            flags | MethodAttributes.HideBySig) { Body = new CilBody { InitLocals = true } };
+        var compilerGenerated = type.Module.CorLibTypes.GetTypeRef("System.Runtime.CompilerServices", "CompilerGeneratedAttribute");
+        var marker = new MemberRefUser(type.Module, ".ctor", MethodSig.CreateInstance(type.Module.CorLibTypes.Void), compilerGenerated);
+        method.CustomAttributes.Add(new CustomAttribute(marker));
+        type.Methods.Add(method);
+        return method;
+    }
+
+    private static void WeaveMethod(MethodDef method, int slot, RuntimeReferences runtime)
+    {
+        var type = method.DeclaringType;
+        var marker = new CustomAttribute(runtime.HookMarker);
+        marker.ConstructorArguments.Add(new CAArgument(runtime.Int32, slot));
+        method.CustomAttributes.Add(marker);
+
+        var original = NewMethod(type, method.Name + "__PortOrig_" + slot, method.MethodSig.Clone(),
+            MethodAttributes.Private | (method.IsStatic ? MethodAttributes.Static : 0));
+        // Transfer the original body as a unit so branch targets, locals, EH and sequence points
+        // keep their identities. Explicit argument operands are owned by the sibling now.
+        original.Body = method.Body;
+        foreach (var instruction in original.Body.Instructions)
+            if (instruction.Operand is Parameter parameter)
+                instruction.Operand = original.Parameters[parameter.Index];
+        method.Body = new CilBody { InitLocals = true };
+
+        var invoker = NewMethod(type, method.Name + "__PortInvoke_" + slot,
+            MethodSig.CreateStatic(runtime.Object, runtime.Object, runtime.ObjectArray),
+            MethodAttributes.Private | MethodAttributes.Static);
+        var cache = new FieldDefUser(method.Name + "__PortInvoker_" + slot, new FieldSig(runtime.InvokerType),
+            FieldAttributes.Private | FieldAttributes.Static);
+        type.Fields.Add(cache);
+        var parameters = method.Parameters.Where(parameter => parameter.IsNormalMethodParameter).ToArray();
+        EmitInvoker(invoker, original, parameters);
+        EmitWrapper(method, original, invoker, cache, parameters, slot, runtime);
+    }
+
+    private static void EmitInvoker(MethodDef invoker, MethodDef original, Parameter[] parameters)
+    {
+        var il = new Emitter(invoker.Body);
+        var byRefs = new Local[parameters.Length];
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (!(parameters[i].Type.RemovePinnedAndModifiers() is ByRefSig reference)) continue;
+            byRefs[i] = il.Local(reference.Next.RemovePinnedAndModifiers());
+            il.Emit(OpCodes.Ldarg_1);
+            il.Int(i);
+            il.Emit(OpCodes.Ldelem_Ref);
+            il.Cast(byRefs[i].Type);
+            il.Emit(OpCodes.Stloc, byRefs[i]);
+        }
+
+        var result = il.Local(invoker.ReturnType);
+        bool writeBack = parameters.Any(NeedsWriteBack);
+        var start = il.Emit(OpCodes.Nop);
+        var type = original.DeclaringType;
+        if (!original.IsStatic)
+        {
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(type.IsValueType ? OpCodes.Unbox : OpCodes.Castclass, type);
+        }
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (byRefs[i] != null) il.Emit(OpCodes.Ldloca, byRefs[i]);
+            else
+            {
+                il.Emit(OpCodes.Ldarg_1);
+                il.Int(i);
+                il.Emit(OpCodes.Ldelem_Ref);
+                il.Cast(parameters[i].Type);
+            }
+        }
+        il.Emit(OpCodes.Call, original);
+        if (original.ReturnType.RemovePinnedAndModifiers().ElementType == ElementType.Void)
+            il.Emit(OpCodes.Ldnull);
+        else il.Box(original.ReturnType);
+        il.Emit(OpCodes.Stloc, result);
+        if (writeBack)
+        {
+            il.Finally(start, () =>
+            {
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    if (!NeedsWriteBack(parameters[i])) continue;
+                    il.Emit(OpCodes.Ldarg_1);
+                    il.Int(i);
+                    il.Emit(OpCodes.Ldloc, byRefs[i]);
+                    il.Box(byRefs[i].Type);
+                    il.Emit(OpCodes.Stelem_Ref);
+                }
+            });
+        }
+        il.Emit(OpCodes.Ldloc, result);
+        il.Emit(OpCodes.Ret);
+    }
+
+    private static bool NeedsWriteBack(Parameter parameter) =>
+        parameter.Type.RemovePinnedAndModifiers() is ByRefSig &&
+        (parameter.ParamDef?.IsIn != true || parameter.ParamDef.IsOut);
+
+    private static void EmitWrapper(MethodDef method, MethodDef original, MethodDef invoker, FieldDef cache,
+        Parameter[] parameters, int slot, RuntimeReferences runtime)
+    {
+        var il = new Emitter(method.Body);
+        var slow = Instruction.Create(OpCodes.Nop);
+        il.Int(slot);
+        il.Emit(OpCodes.Call, runtime.IsSlotActive);
+        il.Emit(OpCodes.Brtrue, slow);
+        foreach (var parameter in method.Parameters) il.Emit(OpCodes.Ldarg, parameter);
+        il.Emit(OpCodes.Call, original);
+        il.Emit(OpCodes.Ret);
+        il.Mark(slow);
+
+        var args = il.Local(runtime.ObjectArray);
+        il.Int(parameters.Length);
+        il.Emit(OpCodes.Newarr, runtime.Object.TypeDefOrRef);
+        il.Emit(OpCodes.Stloc, args);
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            var parameter = parameters[i];
+            il.Emit(OpCodes.Ldloc, args);
+            il.Int(i);
+            if (parameter.Type.RemovePinnedAndModifiers() is ByRefSig reference)
+            {
+                var element = reference.Next.RemovePinnedAndModifiers();
+                if (parameter.ParamDef?.IsOut == true && !parameter.ParamDef.IsIn)
+                {
+                    if (element.IsValueType)
+                    {
+                        // InitLocals zeros this without running an explicit struct constructor.
+                        il.Emit(OpCodes.Ldloc, il.Local(element));
+                        il.Box(element);
+                    }
+                    else il.Emit(OpCodes.Ldnull);
+                }
+                else
+                {
+                    il.Emit(OpCodes.Ldarg, parameter);
+                    il.Emit(OpCodes.Ldobj, element.ToTypeDefOrRef());
+                    il.Box(element);
+                }
+            }
+            else
+            {
+                il.Emit(OpCodes.Ldarg, parameter);
+                il.Box(parameter.Type);
+            }
+            il.Emit(OpCodes.Stelem_Ref);
+        }
+
+        var type = method.DeclaringType;
+        bool boxedReceiver = !method.IsStatic && type.IsValueType;
+        const string readOnly = "System.Runtime.CompilerServices.IsReadOnlyAttribute";
+        bool writeBackReceiver = boxedReceiver && !type.CustomAttributes.IsDefined(readOnly) &&
+            !method.CustomAttributes.IsDefined(readOnly);
+        Local receiver = null;
+        if (boxedReceiver)
+        {
+            receiver = il.Local(runtime.Object);
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldobj, type);
+            il.Emit(OpCodes.Box, type);
+            il.Emit(OpCodes.Stloc, receiver);
+        }
+        var getInvoker = Instruction.Create(OpCodes.Nop);
+        var candidate = il.Local(runtime.InvokerType);
+        il.Emit(OpCodes.Volatile);
+        il.Emit(OpCodes.Ldsfld, cache);
+        il.Emit(OpCodes.Stloc, candidate);
+        il.Emit(OpCodes.Ldloc, candidate);
+        il.Emit(OpCodes.Brtrue, getInvoker);
+        il.Emit(OpCodes.Ldsflda, cache);
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Ldftn, invoker);
+        il.Emit(OpCodes.Newobj, runtime.InvokerConstructor);
+        il.Emit(OpCodes.Call, runtime.PublishInvoker);
+        il.Emit(OpCodes.Stloc, candidate);
+        il.Mark(getInvoker);
+
+        var result = il.Local(runtime.Object);
+        var start = il.Emit(OpCodes.Nop);
+        il.Int(slot);
+        il.Emit(OpCodes.Ldtoken, method);
+        il.Emit(OpCodes.Ldtoken, type);
+        if (boxedReceiver) il.Emit(OpCodes.Ldloc, receiver);
+        else il.Emit(method.IsStatic ? OpCodes.Ldnull : OpCodes.Ldarg_0);
+        il.Emit(OpCodes.Ldloc, args);
+        il.Emit(OpCodes.Ldloc, candidate);
+        il.Emit(OpCodes.Call, runtime.InvokeWoven);
+        il.Emit(OpCodes.Stloc, result);
+        if (writeBackReceiver || parameters.Any(NeedsWriteBack))
+        {
+            il.Finally(start, () =>
+            {
+                if (writeBackReceiver)
+                {
+                    il.Emit(OpCodes.Ldarg_0);
+                    il.Emit(OpCodes.Ldloc, receiver);
+                    il.Emit(OpCodes.Unbox_Any, type);
+                    il.Emit(OpCodes.Stobj, type);
+                }
+                for (int i = 0; i < parameters.Length; i++)
+                {
+                    var parameter = parameters[i];
+                    if (!NeedsWriteBack(parameter)) continue;
+                    var element = parameter.Type.RemovePinnedAndModifiers().Next.RemovePinnedAndModifiers();
+                    il.Emit(OpCodes.Ldarg, parameter);
+                    il.Emit(OpCodes.Ldloc, args);
+                    il.Int(i);
+                    il.Emit(OpCodes.Ldelem_Ref);
+                    il.Cast(element);
+                    il.Emit(OpCodes.Stobj, element.ToTypeDefOrRef());
+                }
+            });
+        }
+        if (method.ReturnType.RemovePinnedAndModifiers().ElementType != ElementType.Void)
+        {
+            il.Emit(OpCodes.Ldloc, result);
+            il.Cast(method.ReturnType);
+        }
+        il.Emit(OpCodes.Ret);
+    }
+
+    private static void WriteAssembly(ModuleDefMD module, string assemblyPath, string pdbPath)
+    {
+        string staging = assemblyPath + "." + Guid.NewGuid().ToString("N");
+        string stagedPdb = staging + ".pdb";
+        var options = new ModuleWriterOptions(module);
+        // Preserving the old method and field RIDs would insert pointer tables. Portable
+        // PDB readers reject those tables, so let dnlib remap tokens in the DLL and PDB.
+        options.MetadataOptions.Flags |= MetadataFlags.PreserveStringsOffsets | MetadataFlags.PreserveUSOffsets |
+            MetadataFlags.PreserveBlobOffsets | MetadataFlags.PreserveExtraSignatureData;
+        if (module.PdbState != null)
+        {
+            if (module.PdbState.PdbFileKind == PdbFileKind.WindowsPDB)
+                module.PdbState.PdbFileKind = PdbFileKind.PortablePDB;
+            options.WritePdb = true;
+            options.PdbFileName = stagedPdb;
+            options.PdbFileNameInDebugDirectory = Path.GetFileName(pdbPath);
+        }
+        else if (File.Exists(pdbPath))
+            throw new InvalidDataException("Cannot preserve symbols for " + assemblyPath);
+
+        try
+        {
+            module.Write(staging, options);
+            File.Replace(staging, assemblyPath, null);
+            if (File.Exists(stagedPdb))
+            {
+                if (File.Exists(pdbPath)) File.Replace(stagedPdb, pdbPath, null);
+                else File.Move(stagedPdb, pdbPath);
+            }
+        }
+        finally
+        {
+            File.Delete(staging);
+            File.Delete(stagedPdb);
+        }
+    }
+
+    private sealed class RuntimeReferences
+    {
+        public readonly CorLibTypeSig Object, Int32, String;
+        public readonly SZArraySig ObjectArray;
+        public readonly ClassSig InvokerType;
+        public readonly ICustomAttributeType HookMarker, FieldMarker;
+        public readonly IMethod IsSlotActive, InvokeWoven, PublishInvoker, InvokerConstructor;
+        public readonly IMethodDefOrRef FieldRefAccess;
+        public readonly ITypeDefOrRef FieldRefDelegate;
+
+        public RuntimeReferences(ModuleDef module, AssemblyResolver resolver)
+        {
+            var importer = new Importer(module, ImporterOptions.TryToUseTypeDefs);
+            var runtimeType = module.Find(RuntimeNamespace + "StaticModHooks", false);
+            if (runtimeType == null)
+            {
+                foreach (var reference in module.GetAssemblyRefs())
+                {
+                    runtimeType = resolver.Resolve(reference, module)?.Find(RuntimeNamespace + "StaticModHooks", false);
+                    if (runtimeType != null) break;
+                }
+            }
+            if (runtimeType == null) throw new InvalidDataException("StaticModHooks is missing from the player assembly and its references.");
+            var invoker = runtimeType.NestedTypes.Single(type => type.Name == "WovenOriginalInvoker");
+            Object = module.CorLibTypes.Object;
+            Int32 = module.CorLibTypes.Int32;
+            String = module.CorLibTypes.String;
+            ObjectArray = new SZArraySig(Object);
+            InvokerType = new ClassSig(importer.Import(invoker));
+            HookMarker = Marker(HookAttribute, ElementType.I4);
+            FieldMarker = Marker(FieldAttribute, ElementType.String);
+            IsSlotActive = importer.Import(runtimeType.FindMethod("IsSlotActive"));
+            InvokeWoven = importer.Import(runtimeType.FindMethod("InvokeWoven"));
+            PublishInvoker = importer.Import(runtimeType.FindMethod("PublishWovenInvoker"));
+            InvokerConstructor = importer.Import(invoker.FindMethod(".ctor"));
+
+            var harmony = module.GetAssemblyRefs().FirstOrDefault(reference => reference.Name == "0Harmony");
+            var accessTools = harmony == null ? null : resolver.Resolve(harmony, module)?.Find("HarmonyLib.AccessTools", false);
+            var fieldRef = accessTools?.NestedTypes.FirstOrDefault(type => type.Name == "FieldRef`2");
+            var fieldRefMethod = accessTools?.Methods.FirstOrDefault(method => method.Name == "FieldRefAccess" &&
+                method.GenericParameters.Count == 2 && method.MethodSig.Params.Count == 1 &&
+                method.MethodSig.Params[0].ElementType == ElementType.String);
+            if (fieldRef != null && fieldRefMethod != null)
+            {
+                FieldRefDelegate = importer.Import(fieldRef);
+                FieldRefAccess = (IMethodDefOrRef)importer.Import(fieldRefMethod);
+            }
+            else if (module.Find("PortHarmonyHooks", false) != null)
+                throw new InvalidDataException("The player 0Harmony.dll with the FieldRef ABI could not be resolved.");
+
+            ICustomAttributeType Marker(string name, ElementType argument)
+            {
+                var attribute = runtimeType.Module.Find(name, false);
+                var ctor = attribute.Methods.Single(method => method.IsInstanceConstructor &&
+                    method.MethodSig.Params.Count == 1 && method.MethodSig.Params[0].ElementType == argument);
+                return (ICustomAttributeType)importer.Import(ctor);
+            }
+        }
+    }
+
+    private sealed class Emitter
+    {
+        private readonly CilBody body;
+        public Emitter(CilBody body) { this.body = body; }
+        public void Mark(Instruction instruction) => body.Instructions.Add(instruction);
+        public Instruction Emit(OpCode code, object operand = null)
+        {
+            var instruction = new Instruction(code, operand);
+            Mark(instruction);
+            return instruction;
+        }
+        public void Int(int value) => Mark(Instruction.CreateLdcI4(value));
+        public Local Local(TypeSig type)
+        {
+            var local = new Local(type);
+            body.Variables.Add(local);
+            return local;
+        }
+        public void Box(TypeSig type)
+        {
+            type = type.RemovePinnedAndModifiers();
+            if (type.IsValueType) Emit(OpCodes.Box, type.ToTypeDefOrRef());
+        }
+        public void Cast(TypeSig type)
+        {
+            type = type.RemovePinnedAndModifiers();
+            Emit(type.IsValueType ? OpCodes.Unbox_Any : OpCodes.Castclass, type.ToTypeDefOrRef());
+        }
+        public void Finally(Instruction start, Action writeBack)
+        {
+            var end = Instruction.Create(OpCodes.Nop);
+            Emit(OpCodes.Leave, end);
+            var handler = Emit(OpCodes.Nop);
+            writeBack();
+            Emit(OpCodes.Endfinally);
+            Mark(end);
+            body.ExceptionHandlers.Add(new ExceptionHandler(ExceptionHandlerType.Finally)
+            {
+                TryStart = start, TryEnd = handler, HandlerStart = handler, HandlerEnd = end
+            });
+        }
+    }
+}

@@ -3,13 +3,27 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using System.Runtime.CompilerServices;
+using System.Threading;
 
 namespace ProbablyStolen.Port.Mods
 {
     // Only methods explicitly wrapped at build time can accept callbacks.
     // This does not patch machine code or implement Harmony's transpiler API.
     [AttributeUsage(AttributeTargets.Method)]
-    public sealed class StaticHookTargetAttribute : Attribute { }
+    public sealed class StaticHookTargetAttribute : Attribute
+    {
+        public readonly int SlotId;
+        public StaticHookTargetAttribute() : this(-1) { }
+        public StaticHookTargetAttribute(int slotId = -1) { SlotId = slotId; }
+    }
+
+    [AttributeUsage(AttributeTargets.Method)]
+    public sealed class PortFieldRefAccessorAttribute : Attribute
+    {
+        public readonly string FieldName;
+        public PortFieldRefAccessorAttribute(string fieldName) { FieldName = fieldName; }
+    }
 
     public sealed class HookCallback
     {
@@ -76,7 +90,90 @@ namespace ProbablyStolen.Port.Mods
         }
         private static readonly object Gate = new object();
         private static readonly Dictionary<MethodBase, List<Entry>> Entries = new Dictionary<MethodBase, List<Entry>>();
+        private static bool[] slotHasHooks = Array.Empty<bool>();
+        private static MethodBase[] slotTargets = Array.Empty<MethodBase>();
         private static long sequence;
+
+        public delegate object WovenOriginalInvoker(object instance, object[] args);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsSlotActive(int slotId)
+        {
+            var slots = Volatile.Read(ref slotHasHooks);
+            return (uint)slotId < (uint)slots.Length && Volatile.Read(ref slots[slotId]);
+        }
+
+        // Slot state and method-cache resizing are serialized with hook registration.
+        private static void UpdateSlot(int slotId, bool active)
+        {
+            if (slotId < 0) return;
+            var slots = slotHasHooks;
+            if (slotId >= slots.Length)
+            {
+                int size = Math.Max(slotId + 1, Math.Max(16, slots.Length * 2));
+                Array.Resize(ref slotTargets, size);
+                Array.Resize(ref slots, size);
+                slots[slotId] = active;
+                Volatile.Write(ref slotHasHooks, slots);
+                return;
+            }
+            Volatile.Write(ref slots[slotId], active);
+        }
+
+        private static void UpdateAfterRemoval(MethodBase target, List<Entry> entries)
+        {
+            if (entries.Count != 0) return;
+            Entries.Remove(target);
+            UpdateSlot(target.GetCustomAttribute<StaticHookTargetAttribute>(false).SlotId, false);
+        }
+
+        public static object InvokeWoven(int slotId, RuntimeMethodHandle methodHandle,
+            RuntimeTypeHandle declaringTypeHandle, object instance, object[] args, WovenOriginalInvoker original)
+        {
+            MethodBase target;
+            lock (Gate)
+            {
+                if ((uint)slotId < (uint)slotTargets.Length)
+                    target = slotTargets[slotId] ?? (slotTargets[slotId] =
+                        MethodBase.GetMethodFromHandle(methodHandle, declaringTypeHandle));
+                else
+                    target = MethodBase.GetMethodFromHandle(methodHandle, declaringTypeHandle);
+            }
+            return InvokeCore<object>(target, instance, args, null, original);
+        }
+
+        public static WovenOriginalInvoker PublishWovenInvoker(ref WovenOriginalInvoker cache, WovenOriginalInvoker candidate)
+            => Interlocked.CompareExchange(ref cache, candidate, null) ?? candidate;
+
+        public static MethodInfo ResolveFieldRefAccessor(Type declaringType, string fieldName, Type fieldType)
+        {
+            if (declaringType == null) throw new ArgumentNullException(nameof(declaringType));
+            if (fieldName == null) throw new ArgumentNullException(nameof(fieldName));
+            if (fieldType == null) throw new ArgumentNullException(nameof(fieldType));
+            var field = FindField(declaringType, fieldName);
+            if (field == null) throw new MissingFieldException(declaringType.FullName, fieldName);
+            if (field.DeclaringType.Assembly != declaringType.Assembly || field.IsStatic || field.IsInitOnly ||
+                field.IsLiteral || field.FieldType != fieldType || IsModRestricted(field))
+                throw new NotSupportedException("Unsupported FieldRef field: " + field);
+            for (var type = declaringType; type != null; type = type.BaseType)
+            {
+                for (var enclosing = type; enclosing != null; enclosing = enclosing.DeclaringType)
+                    if (IsModRestricted(enclosing))
+                        throw new NotSupportedException("Restricted FieldRef type: " + enclosing);
+                if (type == field.DeclaringType) break;
+            }
+
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
+            foreach (var accessor in field.DeclaringType.GetMethods(flags))
+            {
+                if (accessor.GetCustomAttribute<PortFieldRefAccessorAttribute>(false)?.FieldName != field.Name ||
+                    !accessor.ReturnType.IsByRef || accessor.ReturnType.GetElementType() != fieldType) continue;
+                var parameters = accessor.GetParameters();
+                if (parameters.Length == 1 && parameters[0].ParameterType == field.DeclaringType)
+                    return accessor;
+            }
+            throw new NotSupportedException("No build-time FieldRef accessor for " + field);
+        }
 
         public static bool HasHooks(MethodBase target)
         {
@@ -124,7 +221,7 @@ namespace ProbablyStolen.Port.Mods
             {
                 if (!Entries.TryGetValue(target, out var entries)) return;
                 entries.RemoveAll(entry => entry.Owner == owner && matches(entry));
-                if (entries.Count == 0) Entries.Remove(target);
+                UpdateAfterRemoval(target, entries);
             }
         }
 
@@ -133,7 +230,8 @@ namespace ProbablyStolen.Port.Mods
         {
             if (string.IsNullOrWhiteSpace(owner)) throw new ArgumentException("A mod ID is required.", nameof(owner));
             if (target == null) throw new ArgumentNullException(nameof(target));
-            if (!target.IsDefined(typeof(StaticHookTargetAttribute), false))
+            var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
+            if (marker == null)
                 throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
             var pending = new List<Entry>();
             Add(Stage.Prefix, prefix); Add(Stage.Postfix, postfix); Add(Stage.Finalizer, finalizer);
@@ -142,6 +240,7 @@ namespace ProbablyStolen.Port.Mods
             {
                 if (!Entries.TryGetValue(target, out var entries)) Entries[target] = entries = new List<Entry>();
                 foreach (var entry in pending) { entry.Sequence = ++sequence; entries.Add(entry); }
+                UpdateSlot(marker.SlotId, true);
             }
             return new Subscription(target, pending);
 
@@ -160,7 +259,7 @@ namespace ProbablyStolen.Port.Mods
                 foreach (var key in Entries.Keys.ToArray())
                 {
                     Entries[key].RemoveAll(e => e.Owner == owner);
-                    if (Entries[key].Count == 0) Entries.Remove(key);
+                    UpdateAfterRemoval(key, Entries[key]);
                 }
             }
         }
@@ -178,7 +277,7 @@ namespace ProbablyStolen.Port.Mods
                     if (Entries.TryGetValue(target, out var current))
                     {
                         foreach (var entry in entries) current.Remove(entry);
-                        if (current.Count == 0) Entries.Remove(target);
+                        UpdateAfterRemoval(target, current);
                     }
                     entries = null;
                 }
@@ -268,6 +367,10 @@ namespace ProbablyStolen.Port.Mods
         }
 
         public static T Invoke<T>(MethodBase target, object instance, object[] arguments, Func<object[], T> original)
+            => InvokeCore(target, instance, arguments, original, null);
+
+        private static T InvokeCore<T>(MethodBase target, object instance, object[] arguments,
+            Func<object[], T> original, WovenOriginalInvoker woven)
         {
             Entry[] snapshot;
             lock (Gate)
@@ -275,10 +378,13 @@ namespace ProbablyStolen.Port.Mods
                 if (!Entries.TryGetValue(target, out var entries)) snapshot = Array.Empty<Entry>();
                 else snapshot = entries.OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
             }
-            if (snapshot.Length == 0) return original(arguments);
+            if (snapshot.Length == 0) return RunOriginal();
             if (snapshot.Any(entry => entry.Callback.Before.Length != 0 || entry.Callback.After.Length != 0))
                 snapshot = OrderCallbacks(snapshot);
             object result = default(T);
+            if (woven != null && target is MethodInfo targetMethod && targetMethod.ReturnType != typeof(void) &&
+                targetMethod.ReturnType.IsValueType)
+                result = Array.CreateInstance(targetMethod.ReturnType, 1).GetValue(0);
             Exception exception = null;
             bool runOriginal = true;
             var states = new Dictionary<(string, Type), object>();
@@ -291,7 +397,7 @@ namespace ProbablyStolen.Port.Mods
                         || entry.Callback.Method.GetParameters().Any(p => p.ParameterType.IsByRef))) continue;
                     if (Call(entry) is bool run && !run) runOriginal = false;
                 }
-                if (runOriginal) result = original(arguments);
+                if (runOriginal) result = RunOriginal();
                 foreach (var entry in snapshot.Where(e => e.Stage == Stage.Postfix)) Call(entry);
             }
             catch (Exception error) { exception = error; }
@@ -306,6 +412,8 @@ namespace ProbablyStolen.Port.Mods
             }
             if (exception != null) ExceptionDispatchInfo.Capture(exception).Throw();
             return (T)result;
+
+            T RunOriginal() => woven == null ? original(arguments) : (T)woven(instance, arguments);
 
             object Call(Entry entry)
             {

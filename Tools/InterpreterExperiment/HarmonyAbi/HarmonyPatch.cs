@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 
 [assembly: AssemblyVersion("2.4.2.0")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Assembly-CSharp")]
 [assembly: InternalsVisibleTo("Assembly-CSharp")]
 
 namespace HarmonyLib
@@ -340,6 +341,17 @@ namespace HarmonyLib
 
     public static class AccessTools
     {
+        public delegate ref F FieldRef<in T, F>(T instance);
+
+        internal static Func<Type, string, Type, MethodInfo> FieldRefResolver;
+
+        public static FieldRef<T, F> FieldRefAccess<T, F>(string fieldName)
+        {
+            var resolve = FieldRefResolver ?? throw new InvalidOperationException("The static FieldRef backend is unavailable.");
+            var accessor = resolve(typeof(T), fieldName, typeof(F));
+            return (FieldRef<T, F>)Delegate.CreateDelegate(typeof(FieldRef<T, F>), accessor);
+        }
+
         private const BindingFlags AnyMember = BindingFlags.Public | BindingFlags.NonPublic |
             BindingFlags.Instance | BindingFlags.Static | BindingFlags.GetField | BindingFlags.SetField |
             BindingFlags.GetProperty | BindingFlags.SetProperty;
