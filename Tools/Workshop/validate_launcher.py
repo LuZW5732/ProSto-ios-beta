@@ -515,6 +515,63 @@ def check_save_archive(source, code, pairs, errors):
     ), "Settings save management", errors)
 
 
+def check_mod_update_checker(source, code, pairs, errors):
+    if re.search(r"api\.github\.com", source):
+        errors.append("Launcher: GitHub-sourced mods must not query api.github.com directly from the device")
+
+    for helper in (
+        "PSWorkshopEntryIsGitHub", "PSParseVersionComponents", "PSCompareVersionStrings",
+        "PSVersionIsNewer", "PSExtractVersionFromText", "PSInstalledModManifestMtime",
+    ):
+        require_patterns(code, (
+            (rf"\b{helper}\s*\(", f"the {helper} helper"),
+        ), "mod update checker", errors)
+
+    store = implementation(source, "PSWorkshopStore")
+    for selector in (
+        "installedModUpdates", "isCheckingUpdates", "updateCheckStatus",
+        "entryForModID", "updateInfoForModID", "canUpdateEntry",
+        "downloadUpdateForEntry", "checkInstalledModUpdatesManual",
+    ):
+        require_patterns(store, (
+            (rf"(?m)^\s*-\s*\([^\r\n()]+\)\s*{selector}\b", f"the {selector} method"),
+        ), "Workshop store update checker", errors)
+
+    checker = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*checkInstalledModUpdatesManual\s*:")
+    require_patterns(checker, (
+        (r'@"https://api\.nexusmods\.com/v2/graphql"', "Nexus Mods v2 GraphQL endpoint"),
+        (r"\bmodId\s+version\s+updatedAt\b", "Nexus GraphQL fields modId, version, updatedAt"),
+        (r'@"https://www\.nexusmods\.com/probablystolen/mods/%@\?tab=files"', "Nexus Mods files page URL"),
+        (r'@"https://api\.steampowered\.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"',
+         "Steam GetPublishedFileDetails batch endpoint"),
+        (r"\blocalMtime\s*\+\s*120(?:\.0+)?\b", "the 120-second Steam mtime grace buffer"),
+        (r'@"https://steamcommunity\.com/sharedfiles/filedetails/\?id=%@"', "Steam Workshop item URL"),
+        (r"\bPSVersionIsNewer\s*\(", "numeric semver comparison"),
+    ), "installed mod update checker", errors)
+
+    root = implementation(code, "PSLauncherRootController")
+    require_patterns(root, (
+        (r"\b_library\.store\s*=\s*_store\s*;", "wiring the store into the Library controller"),
+        (r"\[\s*_store\s+checkInstalledModUpdatesManual\s*:\s*NO\b", "automatic startup update check"),
+    ), "launcher root controller", errors)
+
+    cell = implementation(source, "PSLibraryInstalledModCell")
+    require_patterns(cell, (
+        (r"\bPSWorkshopStatusPill\b", "the update status pill"),
+        (r"\bonUpdateAction\b", "the update action callback"),
+    ), "Library installed mod cell", errors)
+
+    library = implementation(source, "PSLibraryViewController")
+    require_patterns(library, (
+        (r'@"检查更新"', "the manual check updates button"),
+        (r'@"检查中…"', "the checking state label"),
+        (r"@selector\s*\(\s*checkUpdatesPressed\s*\)", "the check updates button action"),
+        (r"\bPSLibraryInstalledModCell\b", "the custom installed mod cell"),
+        (r"\bpopoverPresentationController\.sourceView\s*=(?!=)", "the iPad popover source view"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=(?!=)", "the iPad popover source rect"),
+    ), "Library update UI", errors)
+
+
 def check_launcher(source, errors):
     code = mask(source)
     pairs = balanced_delimiters(code, errors)
@@ -543,6 +600,7 @@ def check_launcher(source, errors):
     check_workshop_preview(literals, code, pairs, errors)
     check_workshop_controls(literals, code, pairs, errors)
     check_save_archive(literals, code, pairs, errors)
+    check_mod_update_checker(literals, code, pairs, errors)
     ranges = availability_ranges(code, pairs)
     for symbols, minimum in ((IOS16, 16), (IOS15, 15), (IOS14, 14)):
         for match in symbols.finditer(code):

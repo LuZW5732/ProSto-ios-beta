@@ -1021,11 +1021,111 @@ static NSArray<NSString *> *PSWorkshopParseSteamWorkshopIds(NSString *html) {
     return ids.array;
 }
 
+static BOOL PSWorkshopHostIsGitHub(NSString *host) {
+    NSString *lower = host.lowercaseString;
+    return [lower isEqualToString:@"github.com"] || [lower hasSuffix:@".github.com"] ||
+           [lower isEqualToString:@"githubusercontent.com"] || [lower hasSuffix:@".githubusercontent.com"];
+}
+
+static BOOL PSWorkshopEntryIsGitHub(PSWorkshopEntry *entry) {
+    for (NSString *key in @[@"sourceUrl", @"downloadPageUrl"]) {
+        NSURL *url = PSWorkshopURL(entry[key]);
+        if (url && PSWorkshopHostIsGitHub(url.host)) return YES;
+    }
+    id downloadUrls = entry[@"downloadUrls"];
+    if ([downloadUrls isKindOfClass:NSArray.class]) {
+        for (id item in downloadUrls) {
+            NSURL *url = PSWorkshopURL(item);
+            if (url && PSWorkshopHostIsGitHub(url.host)) return YES;
+        }
+    }
+    return NO;
+}
+
+static NSArray<NSNumber *> *PSParseVersionComponents(NSString *raw, BOOL *hasPrerelease) {
+    if (hasPrerelease) *hasPrerelease = NO;
+    if (![raw isKindOfClass:NSString.class]) return nil;
+    NSString *trimmed = [raw stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (!trimmed.length) return nil;
+    if ([trimmed hasPrefix:@"v"] || [trimmed hasPrefix:@"V"]) trimmed = [trimmed substringFromIndex:1];
+    static NSRegularExpression *regex;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"^([0-9]+(?:\\.[0-9]+)*)(?:(-[0-9A-Za-z.-]+))?(?:\\+[0-9A-Za-z.-]+)?\\z"
+            options:0 error:NULL];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:trimmed options:0 range:NSMakeRange(0, trimmed.length)];
+    if (!match) return nil;
+    NSString *core = [trimmed substringWithRange:[match rangeAtIndex:1]];
+    if (hasPrerelease && [match rangeAtIndex:2].location != NSNotFound) *hasPrerelease = YES;
+    NSMutableArray<NSNumber *> *parts = [NSMutableArray array];
+    for (NSString *segment in [core componentsSeparatedByString:@"."]) {
+        [parts addObject:@(segment.longLongValue)];
+    }
+    return parts.count ? parts : nil;
+}
+
+static NSComparisonResult PSCompareVersionStrings(NSString *lhs, NSString *rhs) {
+    BOOL lhsPre = NO;
+    BOOL rhsPre = NO;
+    NSArray<NSNumber *> *lhsParts = PSParseVersionComponents(lhs, &lhsPre);
+    NSArray<NSNumber *> *rhsParts = PSParseVersionComponents(rhs, &rhsPre);
+    if (!lhsParts || !rhsParts) return NSOrderedSame;
+    NSUInteger count = MAX(lhsParts.count, rhsParts.count);
+    for (NSUInteger i = 0; i < count; ++i) {
+        long long a = i < lhsParts.count ? lhsParts[i].longLongValue : 0;
+        long long b = i < rhsParts.count ? rhsParts[i].longLongValue : 0;
+        if (a < b) return NSOrderedAscending;
+        if (a > b) return NSOrderedDescending;
+    }
+    if (lhsPre != rhsPre) return lhsPre ? NSOrderedAscending : NSOrderedDescending;
+    return NSOrderedSame;
+}
+
+static BOOL PSVersionIsNewer(NSString *remoteVersion, NSString *localVersion) {
+    if (!PSWorkshopText(remoteVersion) || !PSWorkshopText(localVersion)) return NO;
+    return PSCompareVersionStrings(remoteVersion, localVersion) == NSOrderedDescending;
+}
+
+static NSString *PSExtractVersionFromText(NSString *text) {
+    if (!PSWorkshopText(text)) return nil;
+    static NSRegularExpression *regex;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"(?:(?:^|[\\s(\\[【\\-_])v|version\\s*[:：]?\\s*v?)([0-9]+(?:\\.[0-9]+){1,3}(?:-[0-9A-Za-z.]+)?)"
+            options:NSRegularExpressionCaseInsensitive error:NULL];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
+    if (!match || [match rangeAtIndex:1].location == NSNotFound) return nil;
+    return [text substringWithRange:[match rangeAtIndex:1]];
+}
+
+static NSTimeInterval PSInstalledModManifestMtime(NSURL *folder) {
+    NSURL *manifest = [folder URLByAppendingPathComponent:@"manifest.xml"];
+    NSDate *modified = nil;
+    if ([manifest getResourceValue:&modified forKey:NSURLContentModificationDateKey error:NULL] && modified) {
+        return modified.timeIntervalSince1970;
+    }
+    if ([folder getResourceValue:&modified forKey:NSURLContentModificationDateKey error:NULL] && modified) {
+        return modified.timeIntervalSince1970;
+    }
+    return 0;
+}
+
 @interface PSWorkshopStore : NSObject <NSURLSessionDownloadDelegate>
 @property(nonatomic, copy, readonly) NSArray<PSWorkshopEntry *> *entries;
 @property(nonatomic, copy, readonly) NSString *status;
 @property(nonatomic, readonly, getter=isRefreshing) BOOL refreshing;
+@property(nonatomic, copy, readonly) NSDictionary<NSString *, NSDictionary<NSString *, id> *> *installedModUpdates;
+@property(nonatomic, readonly, getter=isCheckingUpdates) BOOL checkingUpdates;
+@property(nonatomic, copy, readonly) NSString *updateCheckStatus;
 - (void)refresh;
+- (PSWorkshopEntry *)entryForModID:(NSString *)modID;
+- (NSDictionary<NSString *, id> *)updateInfoForModID:(NSString *)modID;
+- (BOOL)canUpdateEntry:(PSWorkshopEntry *)entry;
+- (void)downloadUpdateForEntry:(PSWorkshopEntry *)entry;
+- (void)checkInstalledModUpdatesManual:(BOOL)manual
+                            completion:(void (^)(NSUInteger updateCount, NSString *summary))completion;
 - (void)ensureLiveRankingForSort:(PSWorkshopSort)sort force:(BOOL)force;
 - (NSInteger)liveRankForEntry:(PSWorkshopEntry *)entry sort:(PSWorkshopSort)sort;
 - (NSString *)liveRankingStatusForSort:(PSWorkshopSort)sort;
@@ -1077,6 +1177,7 @@ API_AVAILABLE(ios(13.0))
 
 API_AVAILABLE(ios(13.0))
 @interface PSLibraryViewController : UITableViewController <UIDocumentPickerDelegate>
+@property(nonatomic, strong) PSWorkshopStore *store;
 - (void)pickZip;
 @end
 
@@ -1260,6 +1361,8 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
 
 @interface PSWorkshopStore ()
 - (void)cancelLiveRankingFetch;
+- (void)cancelUpdateCheck;
+- (void)applyCatalogUpdatesForInstalledMods;
 @end
 
 @implementation PSWorkshopStore {
@@ -1270,6 +1373,11 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     NSMutableArray<NSURLSessionDataTask *> *_liveRankingTasks;
     NSNumber *_loadingLiveRankingSort;
     NSUInteger _liveRankingGeneration;
+    NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *_installedModUpdates;
+    NSMutableArray<NSURLSessionDataTask *> *_updateCheckTasks;
+    NSUInteger _updateCheckGeneration;
+    BOOL _checkingUpdates;
+    NSString *_updateCheckStatus;
     NSMutableDictionary<NSString *, PSWorkshopDownload *> *_downloads;
     NSMutableDictionary<NSString *, NSString *> *_errors;
     NSArray<PSWorkshopEntry *> *_bundledEntries;
@@ -1298,6 +1406,9 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
             delegate:[[PSWorkshopHTTPSDelegate alloc] init] delegateQueue:nil];
         _liveRankings = [NSMutableDictionary dictionary];
         _liveRankingTasks = [NSMutableArray array];
+        _installedModUpdates = [NSMutableDictionary dictionary];
+        _updateCheckTasks = [NSMutableArray array];
+        _updateCheckStatus = @"点击检查已安装模组的可用更新";
         _downloads = [NSMutableDictionary dictionary];
         _errors = [NSMutableDictionary dictionary];
         _downloadCounts = [NSMutableDictionary dictionary];
@@ -1332,6 +1443,297 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     [_liveRankingTasks removeAllObjects];
     if (_loadingLiveRankingSort) _liveRankings[_loadingLiveRankingSort].loading = NO;
     _loadingLiveRankingSort = nil;
+}
+
+- (NSDictionary<NSString *, NSDictionary<NSString *, id> *> *)installedModUpdates {
+    return [_installedModUpdates copy];
+}
+
+- (BOOL)isCheckingUpdates { return _checkingUpdates; }
+- (NSString *)updateCheckStatus { return _updateCheckStatus; }
+
+- (PSWorkshopEntry *)entryForModID:(NSString *)modID {
+    return modID.length ? _entriesById[modID.lowercaseString] : nil;
+}
+
+- (NSDictionary<NSString *, id> *)updateInfoForModID:(NSString *)modID {
+    return modID.length ? _installedModUpdates[modID.lowercaseString] : nil;
+}
+
+- (void)cancelUpdateCheck {
+    ++_updateCheckGeneration;
+    for (NSURLSessionDataTask *task in _updateCheckTasks) [task cancel];
+    [_updateCheckTasks removeAllObjects];
+    _checkingUpdates = NO;
+}
+
+- (NSArray<NSDictionary<NSString *, id> *> *)collectInstalledModRecords {
+    NSMutableArray<NSDictionary<NSString *, id> *> *records = [NSMutableArray array];
+    for (NSURL *folder in PSChildren(PSDocumentsFile(@"Mods"), YES)) {
+        NSDictionary<NSString *, NSString *> *fields = [[PSModManifestReader alloc] initWithFolder:folder].fields;
+        NSString *modId = fields[@"ID"].length ? fields[@"ID"] : folder.lastPathComponent;
+        if (!modId.length) continue;
+        NSString *key = modId.lowercaseString;
+        NSString *localVersion = fields[@"Version"] ?: @"";
+        NSTimeInterval mtime = PSInstalledModManifestMtime(folder);
+        NSMutableDictionary<NSString *, id> *record = [NSMutableDictionary dictionaryWithDictionary:@{
+            @"key": key,
+            @"modId": modId,
+            @"localVersion": localVersion,
+            @"mtime": @(mtime),
+        }];
+        PSWorkshopEntry *entry = _entriesById[key];
+        if (entry) record[@"entry"] = entry;
+        [records addObject:record];
+    }
+    return records;
+}
+
+- (void)applyCatalogUpdatesForInstalledMods {
+    if (!_installed.count) return;
+    NSArray<NSDictionary<NSString *, id> *> *records = [self collectInstalledModRecords];
+    for (NSDictionary<NSString *, id> *record in records) {
+        PSWorkshopEntry *entry = record[@"entry"];
+        if (!entry) continue;
+        if (PSWorkshopNexusModId(entry) || PSWorkshopSteamWorkshopId(entry)) continue;
+        NSString *key = record[@"key"];
+        NSString *localVersion = record[@"localVersion"];
+        NSString *catalogVersion = entry[@"version"];
+        if (PSVersionIsNewer(catalogVersion, localVersion)) {
+            BOOL direct = !PSWorkshopUsesWebpage(entry) && [entry[@"downloadUrls"] count] > 0 && PSWorkshopCompatible(entry);
+            NSString *targetURL = PSWorkshopDownloadPageURL(entry).absoluteString ?: PSWorkshopSourceURL(entry).absoluteString ?: @"";
+            _installedModUpdates[key] = @{
+                @"source": PSWorkshopEntryIsGitHub(entry) ? @"github" : @"catalog",
+                @"remoteVersion": catalogVersion,
+                @"message": [NSString stringWithFormat:@"可更新 v%@", catalogVersion],
+                @"url": targetURL,
+                @"directDownload": @(direct),
+            };
+        } else if ([@[@"github", @"catalog"] containsObject:_installedModUpdates[key][@"source"] ?: @""]) {
+            [_installedModUpdates removeObjectForKey:key];
+        }
+    }
+}
+
+- (void)checkInstalledModUpdatesManual:(BOOL)manual
+                            completion:(void (^)(NSUInteger updateCount, NSString *summary))completion {
+    [self cancelUpdateCheck];
+    NSArray<NSDictionary<NSString *, id> *> *records = [self collectInstalledModRecords];
+    if (!records.count) {
+        [_installedModUpdates removeAllObjects];
+        _checkingUpdates = NO;
+        _updateCheckStatus = @"暂无已安装的外部模组";
+        [self notify];
+        if (completion) completion(0, _updateCheckStatus);
+        return;
+    }
+
+    NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *nextUpdates = [NSMutableDictionary dictionary];
+    NSMutableArray<NSDictionary<NSString *, id> *> *nexusMods = [NSMutableArray array];
+    NSMutableArray<NSDictionary<NSString *, id> *> *steamMods = [NSMutableArray array];
+
+    for (NSDictionary<NSString *, id> *record in records) {
+        PSWorkshopEntry *entry = record[@"entry"];
+        if (!entry) continue;
+        NSString *key = record[@"key"];
+        NSString *localVersion = record[@"localVersion"];
+        NSString *nexusId = PSWorkshopNexusModId(entry);
+        NSString *steamId = PSWorkshopSteamWorkshopId(entry);
+        if (nexusId.length) {
+            NSMutableDictionary<NSString *, id> *item = [record mutableCopy];
+            item[@"nexusId"] = nexusId;
+            [nexusMods addObject:item];
+        } else if (steamId.length) {
+            NSMutableDictionary<NSString *, id> *item = [record mutableCopy];
+            item[@"steamId"] = steamId;
+            [steamMods addObject:item];
+        } else {
+            // GitHub-sourced and direct catalog mods rely on workshop-index.json sync only (no direct GitHub API calls).
+            NSString *catalogVersion = entry[@"version"];
+            if (PSVersionIsNewer(catalogVersion, localVersion)) {
+                BOOL direct = !PSWorkshopUsesWebpage(entry) && [entry[@"downloadUrls"] count] > 0 && PSWorkshopCompatible(entry);
+                NSString *targetURL = PSWorkshopDownloadPageURL(entry).absoluteString ?: PSWorkshopSourceURL(entry).absoluteString ?: @"";
+                nextUpdates[key] = @{
+                    @"source": PSWorkshopEntryIsGitHub(entry) ? @"github" : @"catalog",
+                    @"remoteVersion": catalogVersion,
+                    @"message": [NSString stringWithFormat:@"可更新 v%@", catalogVersion],
+                    @"url": targetURL,
+                    @"directDownload": @(direct),
+                };
+            }
+        }
+    }
+
+    if (!nexusMods.count && !steamMods.count) {
+        _installedModUpdates = nextUpdates;
+        _checkingUpdates = NO;
+        NSUInteger count = _installedModUpdates.count;
+        _updateCheckStatus = count ? [NSString stringWithFormat:@"发现 %lu 个模组有更新", (unsigned long)count] : @"已安装的模组均为最新";
+        [self notify];
+        if (completion) completion(count, _updateCheckStatus);
+        return;
+    }
+
+    _checkingUpdates = YES;
+    _updateCheckStatus = @"正在检查更新…";
+    NSUInteger generation = ++_updateCheckGeneration;
+    [self notify];
+
+    dispatch_group_t group = dispatch_group_create();
+    __block BOOL anyError = NO;
+    __weak PSWorkshopStore *weakSelf = self;
+
+    if (nexusMods.count) {
+        dispatch_group_enter(group);
+        NSMutableArray<NSString *> *idSpecs = [NSMutableArray arrayWithCapacity:nexusMods.count];
+        for (NSDictionary<NSString *, id> *item in nexusMods) {
+            NSString *nexusId = item[@"nexusId"];
+            if (PSWorkshopIsNumericId(nexusId)) {
+                [idSpecs addObject:[NSString stringWithFormat:@"{ gameDomain: \"probablystolen\", modId: %@ }", nexusId]];
+            }
+        }
+        NSString *query = [NSString stringWithFormat:@"query { legacyModsByDomain(ids: [%@]) { nodes { modId version updatedAt } } }",
+                           [idSpecs componentsJoinedByString:@", "]];
+        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.nexusmods.com/v2/graphql"]];
+        request.HTTPMethod = @"POST";
+        request.timeoutInterval = 8;
+        [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+        request.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{@"query": query} options:0 error:NULL];
+        NSURLSessionDataTask *task = [_indexSession dataTaskWithRequest:request
+            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            id root = PSWorkshopRankingResponseOK(response, error) && data.length
+                ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;
+            id payload = [root isKindOfClass:NSDictionary.class] ? root[@"data"] : nil;
+            id mods = [payload isKindOfClass:NSDictionary.class] ? payload[@"legacyModsByDomain"] : nil;
+            id nodes = [mods isKindOfClass:NSDictionary.class] ? mods[@"nodes"] : nil;
+            NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *remoteById = [NSMutableDictionary dictionary];
+            BOOL ok = [nodes isKindOfClass:NSArray.class];
+            if (ok) {
+                for (id node in nodes) {
+                    if (![node isKindOfClass:NSDictionary.class]) continue;
+                    id modId = node[@"modId"];
+                    NSString *identifier = [modId isKindOfClass:NSString.class] ? modId :
+                        (PSWorkshopCountIsValid(modId) ? [modId stringValue] : nil);
+                    if (!PSWorkshopIsNumericId(identifier)) continue;
+                    remoteById[identifier] = node;
+                }
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (!ok) {
+                    anyError = YES;
+                } else {
+                    for (NSDictionary<NSString *, id> *item in nexusMods) {
+                        NSString *nexusId = item[@"nexusId"];
+                        NSDictionary<NSString *, id> *node = remoteById[nexusId];
+                        if (!node) continue;
+                        NSString *remoteVersion = [node[@"version"] isKindOfClass:NSString.class] ? node[@"version"] : nil;
+                        NSString *localVersion = item[@"localVersion"];
+                        if (PSVersionIsNewer(remoteVersion, localVersion)) {
+                            NSString *targetURL = [NSString stringWithFormat:@"https://www.nexusmods.com/probablystolen/mods/%@?tab=files", nexusId];
+                            nextUpdates[item[@"key"]] = @{
+                                @"source": @"nexus",
+                                @"remoteVersion": remoteVersion,
+                                @"message": [NSString stringWithFormat:@"N站有更新 v%@", remoteVersion],
+                                @"url": targetURL,
+                                @"directDownload": @NO,
+                            };
+                        }
+                    }
+                }
+                dispatch_group_leave(group);
+            });
+        }];
+        [_updateCheckTasks addObject:task];
+        [task resume];
+    }
+
+    if (steamMods.count) {
+        dispatch_group_enter(group);
+        NSMutableOrderedSet<NSString *> *uniqueSteamIds = [NSMutableOrderedSet orderedSet];
+        for (NSDictionary<NSString *, id> *item in steamMods) {
+            NSString *steamId = item[@"steamId"];
+            if (PSWorkshopIsNumericId(steamId)) [uniqueSteamIds addObject:steamId];
+        }
+        NSMutableArray<NSString *> *pairs = [NSMutableArray arrayWithObject:[NSString stringWithFormat:@"itemcount=%lu", (unsigned long)uniqueSteamIds.count]];
+        for (NSUInteger i = 0; i < uniqueSteamIds.count; ++i) {
+            [pairs addObject:[NSString stringWithFormat:@"publishedfileids%%5B%lu%%5D=%@", (unsigned long)i, uniqueSteamIds[i]]];
+        }
+        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"]];
+        request.HTTPMethod = @"POST";
+        request.timeoutInterval = 8;
+        [request setValue:@"application/x-www-form-urlencoded; charset=utf-8" forHTTPHeaderField:@"Content-Type"];
+        request.HTTPBody = [[pairs componentsJoinedByString:@"&"] dataUsingEncoding:NSUTF8StringEncoding];
+        NSURLSessionDataTask *task = [_indexSession dataTaskWithRequest:request
+            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            id root = PSWorkshopRankingResponseOK(response, error) && data.length
+                ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;
+            id payload = [root isKindOfClass:NSDictionary.class] ? root[@"response"] : nil;
+            id details = [payload isKindOfClass:NSDictionary.class] ? payload[@"publishedfiledetails"] : nil;
+            NSMutableDictionary<NSString *, NSDictionary<NSString *, id> *> *remoteById = [NSMutableDictionary dictionary];
+            BOOL ok = [details isKindOfClass:NSArray.class];
+            if (ok) {
+                for (id detail in details) {
+                    if (![detail isKindOfClass:NSDictionary.class]) continue;
+                    id fid = detail[@"publishedfileid"];
+                    NSString *identifier = [fid isKindOfClass:NSString.class] ? fid :
+                        (PSWorkshopCountIsValid(fid) ? [fid stringValue] : nil);
+                    if (!PSWorkshopIsNumericId(identifier)) continue;
+                    remoteById[identifier] = detail;
+                }
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (!ok) {
+                    anyError = YES;
+                } else {
+                    for (NSDictionary<NSString *, id> *item in steamMods) {
+                        NSString *steamId = item[@"steamId"];
+                        NSDictionary<NSString *, id> *detail = remoteById[steamId];
+                        if (!detail) continue;
+                        double timeUpdated = PSWorkshopCountIsValid(detail[@"time_updated"]) ? [detail[@"time_updated"] doubleValue] : 0;
+                        double localMtime = [item[@"mtime"] doubleValue];
+                        NSString *title = [detail[@"title"] isKindOfClass:NSString.class] ? detail[@"title"] : nil;
+                        NSString *desc = [detail[@"description"] isKindOfClass:NSString.class] ? detail[@"description"] : nil;
+                        NSString *parsedVersion = PSExtractVersionFromText(title) ?: PSExtractVersionFromText(desc);
+                        NSString *localVersion = item[@"localVersion"];
+                        BOOL versionNewer = parsedVersion.length && PSVersionIsNewer(parsedVersion, localVersion);
+                        BOOL timeNewer = timeUpdated > 0 && localMtime > 0 && timeUpdated > (localMtime + 120.0);
+                        if (versionNewer || timeNewer) {
+                            NSString *message = versionNewer ? [NSString stringWithFormat:@"可更新 v%@", parsedVersion] : @"Steam 有更新";
+                            NSString *targetURL = [NSString stringWithFormat:@"https://steamcommunity.com/sharedfiles/filedetails/?id=%@", steamId];
+                            nextUpdates[item[@"key"]] = @{
+                                @"source": @"steam",
+                                @"remoteVersion": versionNewer ? parsedVersion : @"",
+                                @"message": message,
+                                @"url": targetURL,
+                                @"directDownload": @NO,
+                            };
+                        }
+                    }
+                }
+                dispatch_group_leave(group);
+            });
+        }];
+        [_updateCheckTasks addObject:task];
+        [task resume];
+    }
+
+    dispatch_group_notify(group, dispatch_get_main_queue(), ^{
+        PSWorkshopStore *store = weakSelf;
+        if (!store || store->_updateCheckGeneration != generation) return;
+        [store->_updateCheckTasks removeAllObjects];
+        store->_checkingUpdates = NO;
+        store->_installedModUpdates = nextUpdates;
+        NSUInteger count = store->_installedModUpdates.count;
+        if (count > 0) {
+            store->_updateCheckStatus = anyError
+                ? [NSString stringWithFormat:@"发现 %lu 个模组有更新（部分源站超时）", (unsigned long)count]
+                : [NSString stringWithFormat:@"发现 %lu 个模组有更新", (unsigned long)count];
+        } else {
+            store->_updateCheckStatus = anyError ? @"部分源站检查失败，请稍后重试" : @"已安装的模组均为最新";
+        }
+        [store notify];
+        if (completion) completion(count, store->_updateCheckStatus);
+    });
 }
 
 - (void)fetchSteamRankingForSort:(PSWorkshopSort)sort
@@ -1502,6 +1904,7 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     NSMutableDictionary<NSString *, PSWorkshopEntry *> *entriesById = [NSMutableDictionary dictionaryWithCapacity:entries.count];
     for (PSWorkshopEntry *entry in entries) entriesById[[entry[@"id"] lowercaseString]] = entry;
     _entriesById = [entriesById copy];
+    [self applyCatalogUpdatesForInstalledMods];
     if (_statsURL == url || [_statsURL isEqual:url]) return;
     _statsURL = url;
     ++_statsGeneration;
@@ -1760,6 +2163,10 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     for (NSURL *url in PSChildren(PSZipInbox(), NO)) [queued addObject:url.lastPathComponent.lowercaseString];
     _installed = installed;
     _queued = queued;
+    for (NSString *key in [_installedModUpdates.allKeys copy]) {
+        if (![_installed containsObject:key]) [_installedModUpdates removeObjectForKey:key];
+    }
+    [self applyCatalogUpdatesForInstalledMods];
     [self notify];
 }
 
@@ -1795,8 +2202,11 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     return PSWorkshopCompatible(entry) && ![self isInstalled:entry] && ![self isQueued:entry] &&
            PSWorkshopDownloadPageURL(entry) != nil;
 }
-- (void)downloadEntry:(PSWorkshopEntry *)entry {
-    if (![self canDownloadEntry:entry]) return;
+- (BOOL)canUpdateEntry:(PSWorkshopEntry *)entry {
+    return entry && !PSWorkshopUsesWebpage(entry) && PSWorkshopCompatible(entry) &&
+           [entry[@"downloadUrls"] count] > 0 && ![self isQueued:entry] && ![self isDownloadingEntry:entry];
+}
+- (void)startDownloadForEntry:(PSWorkshopEntry *)entry {
     if (!_downloadSession) {
         NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
         config.timeoutIntervalForRequest = 8;
@@ -1809,6 +2219,14 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     _downloads[key] = download;
     [self startNextMirror:download errorMessage:nil];
     [self reportDownloadForEntry:entry];
+}
+- (void)downloadEntry:(PSWorkshopEntry *)entry {
+    if (![self canDownloadEntry:entry]) return;
+    [self startDownloadForEntry:entry];
+}
+- (void)downloadUpdateForEntry:(PSWorkshopEntry *)entry {
+    if (![self canUpdateEntry:entry]) return;
+    [self startDownloadForEntry:entry];
 }
 
 - (void)startNextMirror:(PSWorkshopDownload *)download errorMessage:(NSString *)message {
@@ -1897,6 +2315,7 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
 
 - (void)stop {
     [self cancelLiveRankingFetch];
+    [self cancelUpdateCheck];
     [_indexSession invalidateAndCancel];
     _indexTask = nil;
     [_downloads removeAllObjects];
@@ -1947,6 +2366,7 @@ API_AVAILABLE(ios(13.0))
     _workshop.store = _store;
     _workshop.columns = 1;
     _library = [[PSLibraryViewController alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    _library.store = _store;
     _settings = [[PSSettingsViewController alloc] initWithStyle:UITableViewStyleInsetGrouped];
     _settings.store = _store;
 
@@ -2028,6 +2448,7 @@ API_AVAILABLE(ios(13.0))
     [notifications addObserver:self selector:@selector(filesChanged:) name:PSFilesChanged object:nil];
     [notifications addObserver:self selector:@selector(workshopChanged:) name:PSWorkshopChanged object:_store];
     PSRefreshRuntime();
+    [_store checkInstalledModUpdatesManual:NO completion:nil];
 }
 
 - (void)buildSidebarWithTitles:(NSArray<NSString *> *)titles symbols:(NSArray<NSString *> *)symbols {
@@ -4101,24 +4522,287 @@ static NSArray<NSString *> *PSBuiltInModIDs(void) {
     return @[@"item_details", @"smart_inventory_arrange"];
 }
 
+API_AVAILABLE(ios(13.0))
+@interface PSLibraryInstalledModCell : UITableViewCell
+@property(nonatomic, copy) void (^onUpdateAction)(void);
+- (void)configureWithTitle:(NSString *)title
+                    detail:(NSString *)detail
+                updateInfo:(NSDictionary<NSString *, id> *)updateInfo
+               actionTitle:(NSString *)actionTitle
+             actionEnabled:(BOOL)actionEnabled;
+@end
+
+@implementation PSLibraryInstalledModCell {
+    UILabel *_titleLabel;
+    PSWorkshopStatusPill *_updatePill;
+    UILabel *_detailLabel;
+    UIButton *_actionButton;
+}
+
+- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
+    if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
+        _titleLabel = PSLabel(nil, UIFontTextStyleBody, UIColor.labelColor);
+        [_titleLabel setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
+
+        _updatePill = [[PSWorkshopStatusPill alloc] init];
+        UIFont *caption = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
+        _updatePill.font = [UIFont systemFontOfSize:caption.pointSize weight:UIFontWeightSemibold];
+        _updatePill.adjustsFontForContentSizeCategory = YES;
+        _updatePill.textAlignment = NSTextAlignmentCenter;
+        _updatePill.textColor = UIColor.systemOrangeColor;
+        _updatePill.backgroundColor = [UIColor.systemOrangeColor colorWithAlphaComponent:0.15];
+        _updatePill.clipsToBounds = YES;
+        [_updatePill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [_updatePill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+
+        UIView *spacer = [[UIView alloc] init];
+        spacer.isAccessibilityElement = NO;
+        [spacer.widthAnchor constraintGreaterThanOrEqualToConstant:0].active = YES;
+        [spacer.heightAnchor constraintEqualToConstant:0].active = YES;
+
+        UIStackView *titleRow = [[UIStackView alloc] initWithArrangedSubviews:@[_titleLabel, _updatePill, spacer]];
+        titleRow.alignment = UIStackViewAlignmentCenter;
+        titleRow.spacing = 6;
+        [titleRow setCustomSpacing:0 afterView:_updatePill];
+
+        _detailLabel = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+
+        UIStackView *textColumn = [[UIStackView alloc] initWithArrangedSubviews:@[titleRow, _detailLabel]];
+        textColumn.axis = UILayoutConstraintAxisVertical;
+        textColumn.spacing = 3;
+
+        _actionButton = [UIButton buttonWithType:UIButtonTypeSystem];
+        UIFont *actionFont = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
+        _actionButton.titleLabel.font = [UIFont systemFontOfSize:actionFont.pointSize weight:UIFontWeightSemibold];
+        _actionButton.titleLabel.adjustsFontForContentSizeCategory = YES;
+        _actionButton.contentEdgeInsets = UIEdgeInsetsMake(6, 12, 6, 12);
+        _actionButton.layer.cornerRadius = 9;
+        _actionButton.layer.cornerCurve = kCACornerCurveContinuous;
+        [_actionButton setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [_actionButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [_actionButton addTarget:self action:@selector(actionPressed) forControlEvents:UIControlEventTouchUpInside];
+
+        UIStackView *outer = [[UIStackView alloc] initWithArrangedSubviews:@[textColumn, _actionButton]];
+        outer.alignment = UIStackViewAlignmentCenter;
+        outer.spacing = 10;
+        outer.translatesAutoresizingMaskIntoConstraints = NO;
+        [self.contentView addSubview:outer];
+        [NSLayoutConstraint activateConstraints:@[
+            [outer.leadingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.leadingAnchor],
+            [outer.trailingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.trailingAnchor],
+            [outer.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:10],
+            [outer.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-10],
+        ]];
+    }
+    return self;
+}
+
+- (void)prepareForReuse {
+    [super prepareForReuse];
+    self.onUpdateAction = nil;
+}
+
+- (void)actionPressed {
+    if (self.onUpdateAction) self.onUpdateAction();
+}
+
+- (void)configureWithTitle:(NSString *)title
+                    detail:(NSString *)detail
+                updateInfo:(NSDictionary<NSString *, id> *)updateInfo
+               actionTitle:(NSString *)actionTitle
+             actionEnabled:(BOOL)actionEnabled {
+    _titleLabel.text = title;
+    _detailLabel.text = detail;
+    _detailLabel.hidden = !detail.length;
+    if (updateInfo) {
+        NSString *remoteVersion = [updateInfo[@"remoteVersion"] isKindOfClass:NSString.class] ? updateInfo[@"remoteVersion"] : nil;
+        _updatePill.text = remoteVersion.length
+            ? [NSString stringWithFormat:@"有更新 v%@", remoteVersion]
+            : (updateInfo[@"message"] ?: @"源站有更新");
+        _updatePill.hidden = NO;
+        [_actionButton setTitle:(actionTitle.length ? actionTitle : @"前往下载") forState:UIControlStateNormal];
+        _actionButton.enabled = actionEnabled;
+        _actionButton.backgroundColor = actionEnabled ? UIColor.systemBlueColor : UIColor.tertiarySystemFillColor;
+        [_actionButton setTitleColor:(actionEnabled ? UIColor.whiteColor : UIColor.secondaryLabelColor) forState:UIControlStateNormal];
+        _actionButton.hidden = NO;
+        self.accessoryType = UITableViewCellAccessoryNone;
+    } else {
+        _updatePill.hidden = YES;
+        _actionButton.hidden = YES;
+        self.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    }
+}
+@end
+
 @implementation PSLibraryViewController {
     NSArray<NSURL *> *_pending;
     NSArray<NSURL *> *_installed;
+    UIView *_updateHeader;
+    UILabel *_updateStatusLabel;
+    UIButton *_checkUpdatesButton;
     BOOL _importing;
 }
 
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.tableView.rowHeight = UITableViewAutomaticDimension;
-    self.tableView.estimatedRowHeight = 54;
+    self.tableView.estimatedRowHeight = 58;
+    [self buildUpdateHeader];
     PSObserve(self, @selector(filesChanged:), PSFilesChanged, nil);
+    PSObserve(self, @selector(workshopChanged:), PSWorkshopChanged, self.store);
+    PSObserve(self, @selector(progressChanged:), PSWorkshopProgress, self.store);
     [self filesChanged:nil];
+    [self updateHeaderState];
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self layoutUpdateHeader];
+}
+
+- (void)buildUpdateHeader {
+    _updateHeader = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 76)];
+    _updateHeader.backgroundColor = UIColor.clearColor;
+
+    PSCardView *card = [[PSCardView alloc] initWithCornerRadius:14];
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    [_updateHeader addSubview:card];
+
+    UILabel *title = PSLabel(@"模组更新", UIFontTextStyleSubheadline, UIColor.labelColor);
+    title.font = [UIFont systemFontOfSize:title.font.pointSize weight:UIFontWeightSemibold];
+    _updateStatusLabel = PSLabel(@"点击检查已安装模组的可用更新", UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+
+    UIStackView *textStack = [[UIStackView alloc] initWithArrangedSubviews:@[title, _updateStatusLabel]];
+    textStack.axis = UILayoutConstraintAxisVertical;
+    textStack.spacing = 2;
+
+    _checkUpdatesButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    UIFont *btnFont = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    _checkUpdatesButton.titleLabel.font = [UIFont systemFontOfSize:btnFont.pointSize weight:UIFontWeightSemibold];
+    _checkUpdatesButton.titleLabel.adjustsFontForContentSizeCategory = YES;
+    UIImageSymbolConfiguration *symConfig = [UIImageSymbolConfiguration configurationWithFont:btnFont scale:UIImageSymbolScaleSmall];
+    [_checkUpdatesButton setImage:[UIImage systemImageNamed:@"arrow.clockwise" withConfiguration:symConfig] forState:UIControlStateNormal];
+    [_checkUpdatesButton setTitle:@"检查更新" forState:UIControlStateNormal];
+    _checkUpdatesButton.tintColor = UIColor.systemBlueColor;
+    [_checkUpdatesButton setTitleColor:UIColor.systemBlueColor forState:UIControlStateNormal];
+    [_checkUpdatesButton setTitleColor:UIColor.secondaryLabelColor forState:UIControlStateDisabled];
+    _checkUpdatesButton.backgroundColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.14];
+    _checkUpdatesButton.layer.cornerRadius = 10;
+    _checkUpdatesButton.layer.cornerCurve = kCACornerCurveContinuous;
+    _checkUpdatesButton.contentEdgeInsets = UIEdgeInsetsMake(7, 12, 7, 12);
+    _checkUpdatesButton.titleEdgeInsets = UIEdgeInsetsMake(0, 4, 0, -4);
+    [_checkUpdatesButton setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [_checkUpdatesButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [_checkUpdatesButton addTarget:self action:@selector(checkUpdatesPressed) forControlEvents:UIControlEventTouchUpInside];
+
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[textStack, _checkUpdatesButton]];
+    row.alignment = UIStackViewAlignmentCenter;
+    row.spacing = 12;
+    row.translatesAutoresizingMaskIntoConstraints = NO;
+    [card addSubview:row];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [card.leadingAnchor constraintEqualToAnchor:_updateHeader.layoutMarginsGuide.leadingAnchor],
+        [card.trailingAnchor constraintEqualToAnchor:_updateHeader.layoutMarginsGuide.trailingAnchor],
+        [card.topAnchor constraintEqualToAnchor:_updateHeader.topAnchor constant:12],
+        [card.bottomAnchor constraintEqualToAnchor:_updateHeader.bottomAnchor constant:-4],
+        [row.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:14],
+        [row.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14],
+        [row.topAnchor constraintEqualToAnchor:card.topAnchor constant:12],
+        [row.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
+    ]];
+    self.tableView.tableHeaderView = _updateHeader;
+}
+
+- (void)layoutUpdateHeader {
+    if (!_updateHeader) return;
+    CGFloat width = self.tableView.bounds.size.width;
+    if (width <= 0) return;
+    CGSize target = CGSizeMake(width, UILayoutFittingCompressedSize.height);
+    CGSize fitted = [_updateHeader systemLayoutSizeFittingSize:target
+                                 withHorizontalFittingPriority:UILayoutPriorityRequired
+                                       verticalFittingPriority:UILayoutPriorityFittingSizeLevel];
+    if (fabs(_updateHeader.frame.size.width - width) > 0.5 || fabs(_updateHeader.frame.size.height - fitted.height) > 0.5) {
+        _updateHeader.frame = CGRectMake(0, 0, width, fitted.height);
+        self.tableView.tableHeaderView = _updateHeader;
+    }
+}
+
+- (void)updateHeaderState {
+    BOOL checking = self.store.isCheckingUpdates;
+    _checkUpdatesButton.enabled = !checking;
+    [_checkUpdatesButton setTitle:(checking ? @"检查中…" : @"检查更新") forState:UIControlStateNormal];
+    _checkUpdatesButton.alpha = checking ? 0.6 : 1.0;
+    _updateStatusLabel.text = self.store.updateCheckStatus ?: @"点击检查已安装模组的可用更新";
+    NSUInteger updateCount = self.store.installedModUpdates.count;
+    _updateStatusLabel.textColor = (!checking && updateCount > 0) ? UIColor.systemOrangeColor : UIColor.secondaryLabelColor;
+    [self layoutUpdateHeader];
+}
+
+- (void)checkUpdatesPressed {
+    if (!self.store || self.store.isCheckingUpdates) return;
+    __weak PSLibraryViewController *weakSelf = self;
+    [self.store checkInstalledModUpdatesManual:YES completion:^(NSUInteger updateCount, NSString *summary) {
+        PSLibraryViewController *controller = weakSelf;
+        if (!controller) return;
+        [controller updateHeaderState];
+        [controller.tableView reloadData];
+        if (controller.viewIfLoaded.window && summary.length) {
+            PSAlert(controller, @"检查更新", summary);
+        }
+    }];
+    [self updateHeaderState];
 }
 
 - (void)filesChanged:(NSNotification *)note {
     _pending = PSChildren(PSZipInbox(), NO);
     _installed = PSChildren(PSDocumentsFile(@"Mods"), YES);
+    [self updateHeaderState];
     [self.tableView reloadData];
+}
+
+- (void)workshopChanged:(NSNotification *)note {
+    [self updateHeaderState];
+    [self.tableView reloadData];
+}
+
+- (void)progressChanged:(NSNotification *)note {
+    [self.tableView reloadData];
+}
+
+- (NSString *)updateActionTitleForModID:(NSString *)modID
+                             updateInfo:(NSDictionary<NSString *, id> *)updateInfo
+                                enabled:(BOOL *)enabledOut {
+    if (enabledOut) *enabledOut = YES;
+    PSWorkshopEntry *entry = [self.store entryForModID:modID];
+    BOOL direct = [updateInfo[@"directDownload"] boolValue] && entry != nil;
+    if (direct) {
+        if ([self.store isDownloadingEntry:entry]) {
+            float progress = [self.store progressForEntry:entry];
+            return progress < 0 ? @"下载中…" : [NSString stringWithFormat:@"%.0f%%", progress * 100];
+        }
+        if ([self.store isQueued:entry]) {
+            if (enabledOut) *enabledOut = NO;
+            return @"等待安装";
+        }
+        return @"更新";
+    }
+    return @"前往下载";
+}
+
+- (void)handleUpdateActionForModID:(NSString *)modID updateInfo:(NSDictionary<NSString *, id> *)updateInfo {
+    PSWorkshopEntry *entry = [self.store entryForModID:modID];
+    BOOL direct = [updateInfo[@"directDownload"] boolValue] && entry != nil;
+    if (direct) {
+        if ([self.store isDownloadingEntry:entry]) {
+            [self.store cancelEntry:entry];
+        } else if ([self.store canUpdateEntry:entry]) {
+            [self.store downloadUpdateForEntry:entry];
+        }
+        return;
+    }
+    NSURL *url = PSWorkshopURL(updateInfo[@"url"]);
+    if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 3; }
@@ -4134,7 +4818,7 @@ static NSArray<NSString *> *PSBuiltInModIDs(void) {
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 0) return @"选择模组的启动偏好。";
-    if (section == 2) return _installed.count ? @"向左滑动或轻点一项可移除模组。" : @"暂无已安装的外部模组。";
+    if (section == 2) return _installed.count ? @"向左滑动或轻点一项可更新或移除模组。" : @"暂无已安装的外部模组。";
     NSString *result = [NSString stringWithContentsOfURL:[PSZipInbox() URLByAppendingPathComponent:@"result.txt"]
                                                encoding:NSUTF8StringEncoding error:NULL];
     result = [result stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
@@ -4163,7 +4847,20 @@ static NSArray<NSString *> *PSBuiltInModIDs(void) {
     NSString *title = fields[@"Name"].length ? fields[@"Name"] : folder.lastPathComponent;
     NSString *identifier = fields[@"ID"].length ? fields[@"ID"] : folder.lastPathComponent;
     NSString *detail = fields[@"Version"].length ? [NSString stringWithFormat:@"%@ · v%@", identifier, fields[@"Version"]] : identifier;
-    return PSPageCell(tableView, title, detail, UITableViewCellAccessoryDisclosureIndicator);
+    NSDictionary<NSString *, id> *updateInfo = [self.store updateInfoForModID:identifier];
+    static NSString *const reuse = @"PSLibraryInstalledModCell";
+    PSLibraryInstalledModCell *cell = [tableView dequeueReusableCellWithIdentifier:reuse];
+    if (!cell) cell = [[PSLibraryInstalledModCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:reuse];
+    BOOL actionEnabled = YES;
+    NSString *actionTitle = updateInfo ? [self updateActionTitleForModID:identifier updateInfo:updateInfo enabled:&actionEnabled] : nil;
+    [cell configureWithTitle:title detail:detail updateInfo:updateInfo actionTitle:actionTitle actionEnabled:actionEnabled];
+    if (updateInfo) {
+        __weak PSLibraryViewController *weakSelf = self;
+        cell.onUpdateAction = ^{
+            [weakSelf handleUpdateActionForModID:identifier updateInfo:updateInfo];
+        };
+    }
+    return cell;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {
@@ -4187,7 +4884,33 @@ static NSArray<NSString *> *PSBuiltInModIDs(void) {
     } else if (path.section == 1 && path.row == 0) {
         [self pickZip];
     } else if (path.section == 2) {
-        [self confirmRemovalOfMod:_installed[path.row]];
+        NSURL *folder = _installed[path.row];
+        NSDictionary<NSString *, NSString *> *fields = [[PSModManifestReader alloc] initWithFolder:folder].fields;
+        NSString *title = fields[@"Name"].length ? fields[@"Name"] : folder.lastPathComponent;
+        NSString *identifier = fields[@"ID"].length ? fields[@"ID"] : folder.lastPathComponent;
+        NSDictionary<NSString *, id> *updateInfo = [self.store updateInfoForModID:identifier];
+        if (updateInfo) {
+            BOOL actionEnabled = YES;
+            NSString *actionTitle = [self updateActionTitleForModID:identifier updateInfo:updateInfo enabled:&actionEnabled];
+            UIAlertController *sheet = [UIAlertController alertControllerWithTitle:title
+                                                                           message:updateInfo[@"message"]
+                                                                    preferredStyle:UIAlertControllerStyleActionSheet];
+            if (actionEnabled) {
+                [sheet addAction:[UIAlertAction actionWithTitle:actionTitle style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                    [self handleUpdateActionForModID:identifier updateInfo:updateInfo];
+                }]];
+            }
+            [sheet addAction:[UIAlertAction actionWithTitle:@"移除外部模组" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+                [self confirmRemovalOfMod:folder];
+            }]];
+            [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+            UITableViewCell *cell = [tableView cellForRowAtIndexPath:path];
+            sheet.popoverPresentationController.sourceView = cell ?: tableView;
+            sheet.popoverPresentationController.sourceRect = cell ? cell.bounds : tableView.bounds;
+            [self presentViewController:sheet animated:YES completion:nil];
+        } else {
+            [self confirmRemovalOfMod:folder];
+        }
     }
 }
 
