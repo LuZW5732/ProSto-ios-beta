@@ -6,6 +6,10 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
+#if PROSTO_INTERP
+[assembly: InternalsVisibleTo("Assembly-CSharp")]
+#endif
+
 namespace ProbablyStolen.Port.Mods
 {
     // Only methods explicitly wrapped at build time can accept callbacks.

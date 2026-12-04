@@ -32,6 +32,31 @@ def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_d
     copy = destination / "UnityProject"
     for folder in ("Assets", "Packages", "ProjectSettings"):
         shutil.copytree(project / folder, copy / folder)
+    # The game and woven UI assemblies share one hook runtime with no Unity dependencies.
+    runtime = copy / "Assets/PortModRuntime"
+    runtime.mkdir()
+    hooks = copy / "Assets/Scripts/Assembly-CSharp/PortMods/Runtime/StaticModHooks.cs"
+    hooks.rename(runtime / hooks.name)
+    hooks_meta = hooks.with_suffix(".cs.meta")
+    if hooks_meta.exists():
+        hooks_meta.rename(runtime / hooks_meta.name)
+    (runtime / "PortModRuntime.asmdef").write_text(json.dumps({
+        "name": "PortModRuntime",
+        "rootNamespace": "ProbablyStolen.Port.Mods",
+        "references": [],
+        "includePlatforms": [],
+        "excludePlatforms": [],
+        "allowUnsafeCode": False,
+        "overrideReferences": False,
+        "precompiledReferences": [],
+        "autoReferenced": True,
+        "defineConstraints": [],
+        "versionDefines": [],
+        "noEngineReferences": True,
+    }, indent=2) + "\n", encoding="utf-8")
+    (runtime / "link.xml").write_text(
+        '<linker>\n  <assembly fullname="PortModRuntime" preserve="all" />\n</linker>\n',
+        encoding="utf-8")
     # The isolated iOS experiment uses a static Harmony ABI with the same
     # assembly identity. Do not import the desktop Harmony plug-in alongside it.
     for name in ("0Harmony.dll", "0Harmony.dll.meta"):

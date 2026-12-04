@@ -11,6 +11,7 @@ public sealed class WeaveReport
 {
     public int WovenMethods { get; internal set; }
     public int FieldRefAccessors { get; internal set; }
+    public int NextSlot { get; internal set; }
 }
 
 public static class PortIlWeaver
@@ -25,7 +26,7 @@ public static class PortIlWeaver
         "ProStoProbeHost", "AOTGenericReferences", "PortGeneratedFieldRefs"
     };
 
-    public static WeaveReport WeaveAssembly(string assemblyPath, string[] searchDirs = null)
+    public static WeaveReport WeaveAssembly(string assemblyPath, string[] searchDirs = null, int startSlot = 0)
     {
         assemblyPath = Path.GetFullPath(assemblyPath);
         var resolver = new AssemblyResolver();
@@ -46,11 +47,8 @@ public static class PortIlWeaver
                 var report = new WeaveReport();
                 var runtime = new RuntimeReferences(module, resolver);
                 var types = module.GetTypes().Where(IsEligibleType).ToArray();
-                int slot = types.SelectMany(type => type.Methods).Select(method =>
-                {
-                    var marker = method.CustomAttributes.Find(HookAttribute);
-                    return marker?.ConstructorArguments.Count == 1 ? (int)marker.ConstructorArguments[0].Value : -1;
-                }).DefaultIfEmpty(-1).Max() + 1;
+                int existingMaxSlot = ExistingSlots(module).DefaultIfEmpty(-1).Max();
+                int slot = Math.Max(startSlot, checked(existingMaxSlot + 1));
 
                 foreach (var type in types)
                 {
@@ -59,7 +57,9 @@ public static class PortIlWeaver
                     foreach (var method in type.Methods.ToArray())
                     {
                         if (restrictedAccessors.Contains(method) || !IsEligibleMethod(method)) continue;
-                        WeaveMethod(method, slot++, runtime);
+                        int methodSlot = slot;
+                        slot = checked(slot + 1);
+                        WeaveMethod(method, methodSlot, runtime);
                         report.WovenMethods++;
                     }
                     if (!type.IsClass || type.IsValueType || type.IsInterface || type.IsDelegate) continue;
@@ -68,6 +68,7 @@ public static class PortIlWeaver
 
                 if (report.WovenMethods != 0 || report.FieldRefAccessors != 0)
                     WriteAssembly(module, assemblyPath, pdbPath);
+                report.NextSlot = slot;
                 return report;
             }
         }
@@ -76,6 +77,19 @@ public static class PortIlWeaver
             resolver.Clear();
         }
     }
+
+    internal static int[] ReadExistingSlots(string assemblyPath)
+    {
+        using (var module = ModuleDefMD.Load(assemblyPath, new ModuleCreationOptions { TryToLoadPdbFromDisk = false }))
+            return ExistingSlots(module).ToArray();
+    }
+
+    private static IEnumerable<int> ExistingSlots(ModuleDef module) => module.GetTypes()
+        .SelectMany(type => type.Methods)
+        .Select(method => method.CustomAttributes.Find(HookAttribute))
+        .Where(marker => marker?.ConstructorArguments.Count == 1)
+        .Select(marker => (int)marker.ConstructorArguments[0].Value)
+        .Where(slot => slot >= 0);
 
     private static bool IsEligibleType(TypeDef type)
     {
@@ -476,12 +490,20 @@ public static class PortIlWeaver
         public RuntimeReferences(ModuleDef module, AssemblyResolver resolver)
         {
             var importer = new Importer(module, ImporterOptions.TryToUseTypeDefs);
-            var runtimeType = module.Find(RuntimeNamespace + "StaticModHooks", false);
+            const string hooks = RuntimeNamespace + "StaticModHooks";
+            var runtimeType = module.Find(hooks, false);
+            if (runtimeType == null)
+            {
+                var leaf = module.GetAssemblyRefs().FirstOrDefault(reference => reference.Name == "PortModRuntime") ??
+                    new AssemblyRefUser(new AssemblyNameInfo("PortModRuntime"));
+                runtimeType = resolver.Resolve(leaf, module)?.Find(hooks, false);
+            }
+            // Retain support for standalone fixtures that reference a combined runtime and Harmony ABI.
             if (runtimeType == null)
             {
                 foreach (var reference in module.GetAssemblyRefs())
                 {
-                    runtimeType = resolver.Resolve(reference, module)?.Find(RuntimeNamespace + "StaticModHooks", false);
+                    runtimeType = resolver.Resolve(reference, module)?.Find(hooks, false);
                     if (runtimeType != null) break;
                 }
             }

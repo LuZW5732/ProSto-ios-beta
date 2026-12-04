@@ -14,6 +14,7 @@ using var scratch = new ScratchDirectory();
 if (args.Length == 0)
 {
     RunFixture(scratch.Path);
+    MultiAssemblyTests.Run(scratch.Path);
     TierBTests.Run();
     TranspilerTests.Run();
 }

@@ -210,6 +210,7 @@ public static class PortInterpreterBuild
             "UnityEngine.SpriteMaskModule.dll",
             "UnityEngine.UI.dll",
             "Unity.TextMeshPro.dll",
+            "PortModRuntime.dll",
             "Assembly-CSharp.dll",
             "Assembly-CSharp-firstpass.dll",
             "Unity.Localization.dll",

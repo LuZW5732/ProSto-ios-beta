@@ -1082,6 +1082,8 @@ static NSComparisonResult PSCompareVersionStrings(NSString *lhs, NSString *rhs) 
     return NSOrderedSame;
 }
 
+static BOOL PSWorkshopText(id value);
+
 static BOOL PSVersionIsNewer(NSString *remoteVersion, NSString *localVersion) {
     if (!PSWorkshopText(remoteVersion) || !PSWorkshopText(localVersion)) return NO;
     return PSCompareVersionStrings(remoteVersion, localVersion) == NSOrderedDescending;

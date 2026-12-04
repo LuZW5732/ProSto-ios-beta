@@ -33,6 +33,7 @@ internal static class PortInterpretedMods
             typeof(System.IO.Compression.ZipArchive),
             typeof(System.IO.Compression.ZipFile),
             typeof(HarmonyLib.HarmonyPatch),
+            typeof(ProbablyStolen.Port.Mods.StaticModHooks),
             typeof(Newtonsoft.Json.JsonConvert),
             typeof(UnityEngine.Object),
             typeof(UnityEngine.GUI),

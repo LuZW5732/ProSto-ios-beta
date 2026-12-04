@@ -2,6 +2,7 @@
   <!-- Static callbacks and interpreted mods can reference members that gameplay
        does not reach directly. Optional assemblies vary by player and profile. -->
   <assembly fullname="Assembly-CSharp" preserve="all" />
+  <assembly fullname="PortModRuntime" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="mscorlib" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="netstandard" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="System" preserve="all" ignoreIfMissing="1" />

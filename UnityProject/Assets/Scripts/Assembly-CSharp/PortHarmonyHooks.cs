@@ -525,13 +525,27 @@ internal static class PortHarmonyHooks
         }
     }
 
+    private static readonly HashSet<string> WovenAssemblyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Assembly-CSharp", "Unity.TextMeshPro", "UnityEngine.UI"
+    };
+
     private static void ValidateTarget(MethodBase target)
     {
-        if (target?.DeclaringType?.Assembly != typeof(IMod).Assembly ||
-            target.DeclaringType.IsDefined(typeof(ModRestrictedAttribute), false) ||
-            target.IsDefined(typeof(ModRestrictedAttribute), false))
+        var declaringType = target?.DeclaringType;
+        if (declaringType == null || (declaringType.Assembly != typeof(IMod).Assembly &&
+                !WovenAssemblyNames.Contains(declaringType.Assembly.GetName().Name)) || target.ContainsGenericParameters ||
+            IsModRestricted(target))
             throw new NotSupportedException("Expected an unrestricted game method: " + target);
+        for (var type = declaringType; type != null; type = type.DeclaringType)
+        {
+            if (IsModRestricted(type))
+                throw new NotSupportedException("Expected an unrestricted game method: " + target);
+        }
     }
+
+    private static bool IsModRestricted(MemberInfo member) => member.CustomAttributes.Any(attribute =>
+        attribute.AttributeType.FullName == typeof(ModRestrictedAttribute).FullName);
 
     private static void ValidateFactory(MethodInfo method, Type resultType)
     {
@@ -786,12 +800,9 @@ internal static class PortHarmonyHooks
             if (bytes == null)
             {
 #if UNITY_IOS || UNITY_EDITOR
-                if (assembly.GetName().Name == "Assembly-CSharp")
-                {
-                    var path = Path.Combine(UnityEngine.Application.streamingAssetsPath, "PortInterpreterMetadata",
-                        "Assembly-CSharp.dll.bytes");
-                    if (File.Exists(path)) bytes = File.ReadAllBytes(path);
-                }
+                var path = Path.Combine(UnityEngine.Application.streamingAssetsPath, "PortInterpreterMetadata",
+                    assembly.GetName().Name + ".dll.bytes");
+                if (File.Exists(path)) bytes = File.ReadAllBytes(path);
 #endif
                 if (bytes == null && File.Exists(assembly.Location)) bytes = File.ReadAllBytes(assembly.Location);
             }
