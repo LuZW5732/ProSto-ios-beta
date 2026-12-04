@@ -1,12 +1,18 @@
 #if PROSTO_INTERP
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
+using System.Threading;
 using DseCecil;
 using HarmonyLib;
 using ProbablyStolen.Port.Mods;
+using Cil = DseCecil.Cil;
+using Emit = System.Reflection.Emit;
+using CallSite = DseCecil.CallSite;
 using Stage = ProbablyStolen.Port.Mods.StaticModHooks.Stage;
 
 internal static class PortHarmonyHooks
@@ -22,7 +28,9 @@ internal static class PortHarmonyHooks
         typeof(HarmonyFinalizer), typeof(HarmonyTargetMethod), typeof(HarmonyTargetMethods),
         typeof(HarmonyBefore), typeof(HarmonyAfter), typeof(AccessTools), typeof(MethodType),
         typeof(ArgumentType), typeof(HarmonyPatchType), typeof(HarmonyReversePatchType), typeof(Priority),
-        typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>)
+        typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>),
+        typeof(HarmonyTranspiler), typeof(CodeInstruction), typeof(CodeInstructionExtensions),
+        typeof(ExceptionBlock), typeof(ExceptionBlockType), typeof(Transpilers)
     };
 
     private static readonly HashSet<string> SupportedTypes = new HashSet<string>(ApiTypes.Select(MetadataName));
@@ -128,6 +136,13 @@ internal static class PortHarmonyHooks
     private static readonly object Gate = new object();
     private static readonly Dictionary<Assembly, PatchScope> Scopes = new Dictionary<Assembly, PatchScope>();
     private static long scopeSequence;
+    private static bool compilingTranspilers;
+
+    internal static Func<Assembly, byte[]> SourceAssemblyProvider
+    {
+        get => PortTranspilerEngine.SourceAssemblyProvider;
+        set => PortTranspilerEngine.SourceAssemblyProvider = value;
+    }
 
     static PortHarmonyHooks()
     {
@@ -147,6 +162,7 @@ internal static class PortHarmonyHooks
         if (!mod.Assembly.GetReferencedAssemblies().Any(a => a.Name == AssemblyName)) return;
         lock (Gate)
         {
+            EnsureCanMutate();
             if (Scopes.ContainsKey(mod.Assembly)) return;
             var scope = new PatchScope(mod.Manifest.ID);
             Scopes.Add(mod.Assembly, scope);
@@ -165,33 +181,45 @@ internal static class PortHarmonyHooks
 
     private static void PatchFromMod(Assembly caller, string id, Assembly targetAssembly)
     {
-        PortInterpretedMods.Trace($"PatchAll {id}: caller={caller?.GetName().Name}, target={targetAssembly?.GetName().Name}");
-        if (caller != targetAssembly)
-            throw new UnauthorizedAccessException("Harmony can only register patches from the calling mod.");
-        lock (Gate) PatchAll(RequireScope(caller), targetAssembly, id);
+        lock (Gate)
+        {
+            var effectiveCaller = ResolveEffectiveCaller(caller, id, targetAssembly);
+            PortInterpretedMods.Trace($"PatchAll {id}: caller={caller?.GetName().Name}, effectiveCaller={effectiveCaller?.GetName().Name}, target={targetAssembly?.GetName().Name}");
+            if (effectiveCaller != targetAssembly)
+                throw new UnauthorizedAccessException("Harmony can only register patches from the calling mod.");
+            PatchAll(RequireScope(effectiveCaller), targetAssembly, id);
+        }
     }
 
     private static MethodInfo PatchSingle(Assembly caller, string id, MethodBase target, HarmonyMethod prefix,
-        HarmonyMethod postfix, HarmonyMethod finalizer)
+        HarmonyMethod postfix, HarmonyMethod transpiler, HarmonyMethod finalizer)
     {
         lock (Gate)
         {
+            var hint = prefix?.method?.DeclaringType?.Assembly ?? postfix?.method?.DeclaringType?.Assembly ??
+                transpiler?.method?.DeclaringType?.Assembly ?? finalizer?.method?.DeclaringType?.Assembly;
+            caller = ResolveEffectiveCaller(caller, id, hint);
             var scope = RequireScope(caller);
+            var targetAssembly = target?.DeclaringType?.Assembly;
+            if (targetAssembly != null && targetAssembly != caller && Scopes.ContainsKey(targetAssembly))
+                throw new UnauthorizedAccessException("Harmony cannot patch methods in another mod.");
             ValidateTarget(target);
-            if (prefix != null || postfix != null || finalizer != null)
+            if (prefix != null || postfix != null || transpiler != null || finalizer != null)
             {
-                var before = ManualCallback(caller, id, prefix, Stage.Prefix);
-                var after = ManualCallback(caller, id, postfix, Stage.Postfix);
-                var cleanup = ManualCallback(caller, id, finalizer, Stage.Finalizer);
                 var owner = scope.Key(id);
-                var existing = StaticModHooks.GetPatchSnapshot(target).Where(patch => patch.Owner == owner);
-                var callbacks = existing.Select(patch => (patch.Stage, patch.Method)).ToList();
-                if (before != null) callbacks.Add((Stage.Prefix, before.Method));
-                if (after != null) callbacks.Add((Stage.Postfix, after.Method));
-                if (cleanup != null) callbacks.Add((Stage.Finalizer, cleanup.Method));
-                ValidateState(callbacks);
-                StaticModHooks.Register(owner, target, before, after, cleanup);
+                var pending = new List<(MethodBase Target, Stage Stage, HookCallback Callback)>();
+                Add(prefix, Stage.Prefix);
+                Add(postfix, Stage.Postfix);
+                Add(transpiler, Stage.Transpiler);
+                Add(finalizer, Stage.Finalizer);
+                RegisterCallbacks(owner, pending);
                 scope.Owners.Add(id);
+
+                void Add(HarmonyMethod descriptor, Stage stage)
+                {
+                    var callback = ManualCallback(caller, id, descriptor, stage);
+                    if (callback != null) pending.Add((target, stage, callback));
+                }
             }
 
             // The build-time wrapper is the callable replacement for this backend.
@@ -215,7 +243,7 @@ internal static class PortHarmonyHooks
         if (target == null) throw new ArgumentNullException(nameof(target));
         lock (Gate)
         {
-            var scope = RequireScope(caller);
+            var scope = RequireScope(ResolveEffectiveCaller(caller, id));
             Stage stage;
             switch (type)
             {
@@ -223,17 +251,20 @@ internal static class PortHarmonyHooks
                 case HarmonyPatchType.Prefix: stage = Stage.Prefix; break;
                 case HarmonyPatchType.Postfix: stage = Stage.Postfix; break;
                 case HarmonyPatchType.Finalizer: stage = Stage.Finalizer; break;
-                case HarmonyPatchType.Transpiler:
+                case HarmonyPatchType.Transpiler: stage = Stage.Transpiler; break;
                 case HarmonyPatchType.ReversePatch:
                 case HarmonyPatchType.InnerPrefix:
                 case HarmonyPatchType.InnerPostfix: return;
                 default: throw new ArgumentOutOfRangeException(nameof(type));
             }
-            foreach (var owner in OwnedIds(scope, harmonyId ?? id))
+            var owners = OwnedIds(scope, harmonyId ?? id);
+            var keys = new HashSet<string>(owners.Select(scope.Key));
+            RemoveCallbacks(new[] { target }, patch => keys.Contains(patch.Owner) &&
+                (stage == Stage.All || stage == patch.Stage), () =>
             {
-                StaticModHooks.Remove(scope.Key(owner), target, stage);
-                scope.PatchedAssemblies.Remove(owner);
-            }
+                foreach (var key in keys) StaticModHooks.Remove(key, target, stage);
+            });
+            foreach (var owner in owners) scope.PatchedAssemblies.Remove(owner);
         }
     }
 
@@ -243,12 +274,14 @@ internal static class PortHarmonyHooks
         if (patch == null) throw new ArgumentNullException(nameof(patch));
         lock (Gate)
         {
-            var scope = RequireScope(caller);
-            foreach (var owner in OwnedIds(scope, "*"))
+            var scope = RequireScope(ResolveEffectiveCaller(caller, hint: patch.DeclaringType?.Assembly));
+            var owners = OwnedIds(scope, "*");
+            var keys = new HashSet<string>(owners.Select(scope.Key));
+            RemoveCallbacks(new[] { target }, entry => keys.Contains(entry.Owner) && entry.Method.Equals(patch), () =>
             {
-                StaticModHooks.Remove(scope.Key(owner), target, patch);
-                scope.PatchedAssemblies.Remove(owner);
-            }
+                foreach (var key in keys) StaticModHooks.Remove(key, target, patch);
+            });
+            foreach (var owner in owners) scope.PatchedAssemblies.Remove(owner);
         }
     }
 
@@ -256,10 +289,14 @@ internal static class PortHarmonyHooks
     {
         lock (Gate)
         {
-            var scope = RequireScope(caller);
-            foreach (var owner in OwnedIds(scope, id ?? "*"))
+            var scope = RequireScope(ResolveEffectiveCaller(caller, id));
+            if (!string.IsNullOrEmpty(id) && id != "*" && !scope.Owners.Contains(id) &&
+                Scopes.Values.Any(other => other != scope && other.Owners.Contains(id)))
+                throw new UnauthorizedAccessException("Harmony cannot remove patches owned by another mod.");
+            var owners = OwnedIds(scope, id ?? "*");
+            RemoveOwners(scope, owners);
+            foreach (var owner in owners)
             {
-                StaticModHooks.RemoveOwner(scope.Key(owner));
                 scope.PatchedAssemblies.Remove(owner);
                 scope.Owners.Remove(owner);
             }
@@ -283,7 +320,7 @@ internal static class PortHarmonyHooks
     {
         lock (Gate)
         {
-            var key = RequireScope(caller).Key(id);
+            var key = RequireScope(ResolveEffectiveCaller(caller, id)).Key(id);
             return StaticModHooks.GetPatchedMethods()
                 .Where(target => StaticModHooks.GetPatchSnapshot(target).Any(patch => patch.Owner == key)).ToArray();
         }
@@ -294,11 +331,41 @@ internal static class PortHarmonyHooks
         if (target == null) throw new ArgumentNullException(nameof(target));
         var snapshot = StaticModHooks.GetPatchSnapshot(target);
         if (snapshot.Count == 0) return null;
-        return new Patches(ForStage(Stage.Prefix), ForStage(Stage.Postfix), null, ForStage(Stage.Finalizer), null, null);
+        return new Patches(ForStage(Stage.Prefix), ForStage(Stage.Postfix), ForStage(Stage.Transpiler),
+            ForStage(Stage.Finalizer), null, null);
 
         Patch[] ForStage(Stage stage) => snapshot.Where(p => p.Stage == stage)
             .Select(p => new Patch(p.Method, unchecked((int)(p.Sequence - 1)), p.OwnerId, p.Priority,
                 p.Before.ToArray(), p.After.ToArray(), p.Debug)).ToArray();
+    }
+
+    // Call under Gate so stack candidates and owner IDs are checked against the live scopes.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Assembly ResolveEffectiveCaller(Assembly caller, string id = null, Assembly hint = null)
+    {
+        if (caller != null && caller != typeof(Harmony).Assembly) return caller;
+
+        var frames = new System.Diagnostics.StackTrace(1, false).GetFrames();
+        if (frames != null)
+        {
+            foreach (var frame in frames)
+            {
+                var assembly = frame.GetMethod()?.DeclaringType?.Assembly;
+                if (assembly != null && Scopes.ContainsKey(assembly)) return assembly;
+            }
+        }
+
+        if (hint != null && Scopes.ContainsKey(hint)) return hint;
+        if (string.IsNullOrEmpty(id)) return caller;
+
+        Assembly owner = null;
+        foreach (var entry in Scopes)
+        {
+            if (!entry.Value.Owners.Contains(id)) continue;
+            if (owner != null) return caller;
+            owner = entry.Key;
+        }
+        return owner ?? caller;
     }
 
     private static PatchScope RequireScope(Assembly assembly)
@@ -309,20 +376,17 @@ internal static class PortHarmonyHooks
 
     private static void PatchAll(PatchScope scope, Assembly assembly, string ownerId)
     {
+        EnsureCanMutate();
         if (scope.PatchedAssemblies.Contains(ownerId) || !scope.Registering.Add(ownerId)) return;
-        var subscriptions = new List<IDisposable>();
+        var pending = new List<(MethodBase Target, Stage Stage, HookCallback Callback)>();
         try
         {
             foreach (var type in assembly.GetTypes())
-                RegisterPatch(scope.Key(ownerId), ownerId, type, subscriptions);
+                CollectPatch(scope.Key(ownerId), ownerId, type, pending);
+            RegisterCallbacks(scope.Key(ownerId), pending);
             scope.PatchedAssemblies.Add(ownerId);
             scope.Owners.Add(ownerId);
-            PortInterpretedMods.Trace($"Harmony {ownerId}: registered {subscriptions.Count} callback groups");
-        }
-        catch
-        {
-            foreach (var subscription in subscriptions) subscription.Dispose();
-            throw;
+            PortInterpretedMods.Trace($"Harmony {ownerId}: registered {pending.Count} callbacks");
         }
         finally
         {
@@ -330,13 +394,14 @@ internal static class PortHarmonyHooks
         }
     }
 
-    private static void RegisterPatch(string owner, string ownerId, Type patchType, List<IDisposable> subscriptions)
+    private static void CollectPatch(string owner, string ownerId, Type patchType,
+        List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration)
     {
         var classPatches = patchType.GetCustomAttributes<HarmonyPatch>(false).ToArray();
         var methods = patchType.GetMethods(DeclaredMembers);
         if (classPatches.Length == 0 && !methods.Any(method => method.IsDefined(typeof(HarmonyPatch), false))) return;
         foreach (var method in methods)
-            if (method.Name == "Cleanup" || method.Name == "Transpiler" || method.Name == "ILManipulator")
+            if (method.Name == "Cleanup" || method.Name == "ILManipulator")
                 throw new NotSupportedException("Unsupported Harmony convention: " + patchType.FullName + "." + method.Name);
 
         var prepare = FindPatchMethod(methods, "Prepare", typeof(HarmonyPrepare));
@@ -388,13 +453,8 @@ internal static class PortHarmonyHooks
             var existing = StaticModHooks.GetPatchSnapshot(group.Key).Where(patch => patch.Owner == owner).ToArray();
             var pending = group.Value.Where(entry => !existing.Any(patch =>
                 patch.Stage == entry.Stage && patch.Method == entry.Callback.Method)).ToArray();
-            ValidateState(existing.Select(patch => (patch.Stage, patch.Method))
-                .Concat(pending.Select(entry => (entry.Stage, entry.Callback.Method))));
             foreach (var entry in pending)
-                subscriptions.Add(StaticModHooks.Register(owner, group.Key,
-                    prefix: entry.Stage == Stage.Prefix ? entry.Callback : null,
-                    postfix: entry.Stage == Stage.Postfix ? entry.Callback : null,
-                    finalizer: entry.Stage == Stage.Finalizer ? entry.Callback : null));
+                registration.Add((group.Key, entry.Stage, entry.Callback));
         }
     }
 
@@ -403,6 +463,7 @@ internal static class PortHarmonyHooks
         if (method.Name == "Prefix" || method.IsDefined(typeof(HarmonyPrefix), false)) yield return Stage.Prefix;
         if (method.Name == "Postfix" || method.IsDefined(typeof(HarmonyPostfix), false)) yield return Stage.Postfix;
         if (method.Name == "Finalizer" || method.IsDefined(typeof(HarmonyFinalizer), false)) yield return Stage.Finalizer;
+        if (method.Name == "Transpiler" || method.IsDefined(typeof(HarmonyTranspiler), false)) yield return Stage.Transpiler;
     }
 
     private static MethodBase[] ResolveTargets(Type patchType, HarmonyMethod patch, MethodInfo[] methods)
@@ -491,6 +552,11 @@ internal static class PortHarmonyHooks
     private static HookCallback FindCallback(MethodInfo method, Stage stage, string ownerId,
         int priority, string[] before, string[] after, bool debug)
     {
+        if (stage == Stage.Transpiler)
+        {
+            PortTranspilerEngine.ValidateSignature(method);
+            return new HookCallback(method, priority, ownerId, before, after, debug);
+        }
         // The dispatcher checks accepted injections against the exact target signature.
         foreach (var p in method.GetParameters())
             if (p.Name != "__result" && p.Name != "__instance" && p.Name != "__runOriginal" &&
@@ -505,7 +571,8 @@ internal static class PortHarmonyHooks
 
     private static void ValidateState(IEnumerable<(Stage Stage, MethodInfo Method)> callbacks)
     {
-        foreach (var group in callbacks.GroupBy(callback => callback.Method.DeclaringType))
+        foreach (var group in callbacks.Where(callback => callback.Stage != Stage.Transpiler)
+            .GroupBy(callback => callback.Method.DeclaringType))
         {
             var state = group.Select(callback => (callback.Stage,
                 Parameter: callback.Method.GetParameters().SingleOrDefault(p => p.Name == "__state")))
@@ -519,14 +586,883 @@ internal static class PortHarmonyHooks
         }
     }
 
+    private static void RegisterCallbacks(string owner,
+        List<(MethodBase Target, Stage Stage, HookCallback Callback)> pending)
+    {
+        EnsureCanMutate();
+        var bodies = new Dictionary<MethodBase, Func<object, object[], object>>();
+        foreach (var group in pending.GroupBy(entry => entry.Target))
+        {
+            if (!group.Key.IsDefined(typeof(StaticHookTargetAttribute), false))
+                throw new NotSupportedException("No build-time callback entry: " + group.Key);
+            var existing = StaticModHooks.GetPatchSnapshot(group.Key);
+            ValidateState(existing.Where(patch => patch.Owner == owner).Select(patch => (patch.Stage, patch.Method))
+                .Concat(group.Select(entry => (entry.Stage, entry.Callback.Method))));
+            var added = group.Where(entry => entry.Stage == Stage.Transpiler).ToArray();
+            if (added.Length != 0)
+                bodies.Add(group.Key, CompileBody(group.Key, existing.Concat(added.Select((entry, index) =>
+                    new StaticModHooks.PatchSnapshot(Stage.Transpiler, owner, entry.Callback, long.MaxValue - added.Length + index)))));
+        }
+
+        StaticModHooks.ApplyChanges(() =>
+        {
+            var previous = bodies.Keys.ToDictionary(target => target, StaticModHooks.GetTranspiledBody);
+            var subscriptions = new List<IDisposable>(pending.Count);
+            try
+            {
+                foreach (var entry in pending)
+                    subscriptions.Add(StaticModHooks.Register(owner, entry.Target,
+                        entry.Stage == Stage.Prefix ? entry.Callback : null,
+                        entry.Stage == Stage.Postfix ? entry.Callback : null,
+                        entry.Stage == Stage.Finalizer ? entry.Callback : null,
+                        entry.Stage == Stage.Transpiler ? entry.Callback : null));
+                foreach (var body in bodies) StaticModHooks.SetTranspiledBody(body.Key, body.Value);
+            }
+            catch
+            {
+                foreach (var subscription in subscriptions) subscription.Dispose();
+                foreach (var body in previous) StaticModHooks.SetTranspiledBody(body.Key, body.Value);
+                throw;
+            }
+        });
+    }
+
+    private static void RemoveOwners(PatchScope scope, IEnumerable<string> owners)
+    {
+        var keys = new HashSet<string>(owners.Select(scope.Key));
+        RemoveCallbacks(StaticModHooks.GetPatchedMethods(), patch => keys.Contains(patch.Owner), () =>
+        {
+            foreach (var key in keys) StaticModHooks.RemoveOwner(key);
+        });
+    }
+
+    private static void RemoveCallbacks(IEnumerable<MethodBase> targets, Predicate<StaticModHooks.PatchSnapshot> remove,
+        Action commit)
+    {
+        EnsureCanMutate();
+        var bodies = new Dictionary<MethodBase, Func<object, object[], object>>();
+        foreach (var target in targets)
+        {
+            var transpilers = StaticModHooks.GetPatchSnapshot(target).Where(patch => patch.Stage == Stage.Transpiler).ToArray();
+            if (transpilers.Any(patch => remove(patch)))
+                bodies.Add(target, CompileBody(target, transpilers.Where(patch => !remove(patch))));
+        }
+        StaticModHooks.ApplyChanges(() =>
+        {
+            commit();
+            foreach (var body in bodies) StaticModHooks.SetTranspiledBody(body.Key, body.Value);
+        });
+    }
+
+    private static void EnsureCanMutate()
+    {
+        if (compilingTranspilers)
+            throw new InvalidOperationException("A Harmony transpiler cannot change patch registrations while it is executing.");
+    }
+
+    private static Func<object, object[], object> CompileBody(MethodBase target,
+        IEnumerable<StaticModHooks.PatchSnapshot> patches)
+    {
+        var remaining = patches.Where(patch => patch.Stage == Stage.Transpiler)
+            .OrderByDescending(patch => patch.Priority).ThenBy(patch => patch.Sequence).ToList();
+        if (remaining.Count == 0) return null;
+        var ordered = new List<MethodInfo>(remaining.Count);
+        while (remaining.Count != 0)
+        {
+            int next = remaining.FindIndex(patch => !remaining.Any(other => other.OwnerId != patch.OwnerId &&
+                (other.Before.Contains(patch.OwnerId) || patch.After.Contains(other.OwnerId))));
+            // Break contradictory constraints by priority and then by registration order.
+            if (next < 0) next = 0;
+            ordered.Add(remaining[next].Method);
+            remaining.RemoveAt(next);
+        }
+        compilingTranspilers = true;
+        try { return PortTranspilerEngine.Compile(target, ordered); }
+        finally { compilingTranspilers = false; }
+    }
+
     internal static void Remove(LoadedMod mod)
     {
         lock (Gate)
         {
             if (mod.Assembly == null || !Scopes.TryGetValue(mod.Assembly, out var scope)) return;
+            RemoveOwners(scope, scope.Owners);
             Scopes.Remove(mod.Assembly);
-            foreach (var id in scope.Owners) StaticModHooks.RemoveOwner(scope.Key(id));
         }
+    }
+
+    internal static class PortTranspilerEngine
+    {
+        private static readonly object SourceGate = new object();
+        private static readonly Dictionary<Assembly, ModuleDefinition> Sources = new Dictionary<Assembly, ModuleDefinition>();
+        private static readonly Dictionary<short, Emit.OpCode> EmitOpcodes = typeof(Emit.OpCodes).GetFields()
+            .Where(field => field.FieldType == typeof(Emit.OpCode))
+            .Select(field => (Emit.OpCode)field.GetValue(null))
+            .GroupBy(opcode => opcode.Value).ToDictionary(group => group.Key, group => group.First());
+        private static readonly Dictionary<short, Cil.OpCode> CecilOpcodes = typeof(Cil.OpCodes).GetFields()
+            .Where(field => field.FieldType == typeof(Cil.OpCode))
+            .Select(field => (Cil.OpCode)field.GetValue(null))
+            .GroupBy(opcode => opcode.Value).ToDictionary(group => group.Key, group => group.First());
+        private static Func<Assembly, byte[]> sourceProvider;
+        private static long assemblySequence;
+
+        internal static Func<Assembly, byte[]> SourceAssemblyProvider
+        {
+            get { lock (SourceGate) return sourceProvider; }
+            set
+            {
+                lock (SourceGate)
+                {
+                    foreach (var module in Sources.Values) module.Dispose();
+                    Sources.Clear();
+                    sourceProvider = value;
+                }
+            }
+        }
+
+        internal static void ValidateSignature(MethodInfo method)
+        {
+            if (!method.IsStatic || method.ContainsGenericParameters ||
+                !typeof(IEnumerable<CodeInstruction>).IsAssignableFrom(method.ReturnType) ||
+                method.GetParameters().Any(parameter =>
+                    parameter.ParameterType != typeof(Emit.ILGenerator) &&
+                    !typeof(MethodBase).IsAssignableFrom(parameter.ParameterType) &&
+                    !IsInstructionParameter(parameter.ParameterType)))
+                throw new NotSupportedException("Unsupported Harmony transpiler signature: " + method);
+        }
+
+        private static bool IsInstructionParameter(Type type) =>
+            typeof(IEnumerable<CodeInstruction>).IsAssignableFrom(type) &&
+            (type.IsAssignableFrom(typeof(List<CodeInstruction>)) || type == typeof(CodeInstruction[]));
+
+        internal static Func<object, object[], object> Compile(MethodBase target, IEnumerable<MethodInfo> transpilers)
+        {
+            try
+            {
+                var callbacks = transpilers.ToArray();
+                foreach (var callback in callbacks) ValidateSignature(callback);
+                var context = new OperandResolver(target);
+                var generator = callbacks.Any(callback => callback.GetParameters()
+                    .Any(parameter => parameter.ParameterType == typeof(Emit.ILGenerator))) ? CreateLabelGenerator() : null;
+                List<CodeInstruction> instructions;
+                (Type Type, bool Pinned)[] locals;
+                lock (SourceGate)
+                {
+                    var original = FindOriginal(GetSource(target.Module.Assembly), target, context);
+                    locals = original.Body.Variables.Select(local => (context.ResolveType(local.VariableType),
+                        local.VariableType is PinnedType)).ToArray();
+                    var localBuilders = generator == null ? null :
+                        locals.Select(local => generator.DeclareLocal(local.Type, local.Pinned)).ToArray();
+                    instructions = ReadBody(original, context, generator, localBuilders);
+                }
+                foreach (var callback in callbacks)
+                    instructions = RunTranspiler(callback, target, generator, instructions);
+                var declared = instructions.Select(code => code?.operand).OfType<Emit.LocalBuilder>();
+#if UNITY_IOS || UNITY_EDITOR
+                // Mono keeps the builders for DeclareLocal, including those referenced by numeric IL operands.
+                if (generator != null && typeof(Emit.ILGenerator).GetField("locals", BindingFlags.Instance |
+                    BindingFlags.NonPublic)?.GetValue(generator) is Emit.LocalBuilder[] declaredLocals)
+                    declared = declared.Concat(declaredLocals);
+#endif
+                return EmitBody(target, locals, instructions, declared, callbacks);
+            }
+            catch (Exception error)
+            {
+                var failure = new InvalidOperationException("Harmony could not recompile " + target?.DeclaringType +
+                    "." + target?.Name + ": " + error.Message, error);
+#if UNITY_IOS || UNITY_EDITOR
+                UnityEngine.Debug.LogException(failure);
+#else
+                PortInterpretedMods.Trace(failure.ToString());
+#endif
+                throw failure;
+            }
+        }
+
+        private static ModuleDefinition GetSource(Assembly assembly)
+        {
+            if (Sources.TryGetValue(assembly, out var module)) return module;
+            var bytes = sourceProvider?.Invoke(assembly);
+            if (bytes == null)
+            {
+#if UNITY_IOS || UNITY_EDITOR
+                if (assembly.GetName().Name == "Assembly-CSharp")
+                {
+                    var path = Path.Combine(UnityEngine.Application.streamingAssetsPath, "PortInterpreterMetadata",
+                        "Assembly-CSharp.dll.bytes");
+                    if (File.Exists(path)) bytes = File.ReadAllBytes(path);
+                }
+#endif
+                if (bytes == null && File.Exists(assembly.Location)) bytes = File.ReadAllBytes(assembly.Location);
+            }
+            if (bytes == null) throw new FileNotFoundException("Missing original IL image for " + assembly.FullName);
+            var stream = new MemoryStream(bytes, writable: false);
+            try
+            {
+                module = ModuleDefinition.ReadModule(stream);
+                Sources.Add(assembly, module);
+                return module;
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        }
+
+        private static MethodDefinition FindOriginal(ModuleDefinition module, MethodBase target, OperandResolver context)
+        {
+            var declaringType = target.DeclaringType;
+            var typeName = MetadataName(declaringType.IsGenericType ? declaringType.GetGenericTypeDefinition() : declaringType);
+            var type = module.GetType(typeName) ?? throw new TypeLoadException("Cannot find " + typeName + " in the IL image.");
+            var parameters = target.GetParameters();
+            var arity = target.IsGenericMethod ? target.GetGenericArguments().Length : 0;
+            var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
+            var siblings = type.Methods.Where(method => method.Name.StartsWith(target.Name + "__PortOrig_", StringComparison.Ordinal)
+                && Matches(method)).ToArray();
+            var original = marker != null && marker.SlotId >= 0
+                ? siblings.SingleOrDefault(method => method.Name == target.Name + "__PortOrig_" + marker.SlotId)
+                : siblings.SingleOrDefault();
+            if (original == null && (marker == null || marker.SlotId < 0))
+                original = type.Methods.SingleOrDefault(method => method.Name == target.Name && Matches(method));
+            if (original == null || !original.HasBody)
+                throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
+            return original;
+
+            bool Matches(MethodDefinition method) => method.IsStatic == target.IsStatic &&
+                method.GenericParameters.Count == arity && method.Parameters.Count == parameters.Length &&
+                method.Parameters.Select(parameter => context.ResolveType(parameter.ParameterType))
+                    .SequenceEqual(parameters.Select(parameter => parameter.ParameterType)) &&
+                context.ResolveType(method.ReturnType) == ((target as MethodInfo)?.ReturnType ?? typeof(void));
+        }
+
+        private static Emit.ILGenerator CreateLabelGenerator()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            // Unity's Mono-profile ILGenerator initializes its label and local tables lazily.
+            // These two operations need neither a DynamicMethod nor a runtime token generator.
+            return (Emit.ILGenerator)FormatterServices.GetUninitializedObject(typeof(Emit.ILGenerator));
+#else
+            return new Emit.DynamicMethod("PortTranspilerLabels", typeof(void), Type.EmptyTypes).GetILGenerator();
+#endif
+        }
+
+        private static List<CodeInstruction> ReadBody(MethodDefinition original, OperandResolver context,
+            Emit.ILGenerator generator, Emit.LocalBuilder[] locals)
+        {
+            var source = original.Body.Instructions;
+            var labels = new Dictionary<Cil.Instruction, Emit.Label>();
+            var branchIndices = source.Select((instruction, index) => (instruction, index))
+                .ToDictionary(pair => pair.instruction, pair => pair.index);
+            var labelField = generator == null ? typeof(Emit.Label).GetFields(BindingFlags.Instance |
+                BindingFlags.NonPublic | BindingFlags.Public).Single(field => field.FieldType == typeof(int)) : null;
+            var output = source.Select(instruction => new CodeInstruction(EmitOpcodes[instruction.OpCode.Value],
+                ReadOperand(instruction.Operand))).ToList();
+            foreach (var pair in labels) output[branchIndices[pair.Key]].labels.Add(pair.Value);
+            ReadExceptionBlocks(original.Body, output, branchIndices, context);
+            return output;
+
+            object ReadOperand(object operand)
+            {
+                switch (operand)
+                {
+                    case Cil.Instruction destination: return LabelFor(destination);
+                    case Cil.Instruction[] destinations: return destinations.Select(LabelFor).ToArray();
+                    case Cil.VariableDefinition local: return locals == null ? (object)local.Index : locals[local.Index];
+                    case ParameterDefinition parameter: return parameter.Index < 0 ? 0 :
+                        parameter.Index + (original.HasThis ? 1 : 0);
+                    case MethodReference method: return context.ResolveMethod(method);
+                    case FieldReference field: return context.ResolveField(field);
+                    case TypeReference type: return context.ResolveType(type);
+                    case CallSite signature: return new IndirectCall(signature, context);
+                    default: return operand;
+                }
+            }
+
+            Emit.Label LabelFor(Cil.Instruction destination)
+            {
+                if (labels.TryGetValue(destination, out var label)) return label;
+                if (generator != null) label = generator.DefineLabel();
+                else
+                {
+                    object boxed = default(Emit.Label);
+                    labelField.SetValue(boxed, labels.Count);
+                    label = (Emit.Label)boxed;
+                }
+                labels.Add(destination, label);
+                return label;
+            }
+        }
+
+        private static List<CodeInstruction> RunTranspiler(MethodInfo callback, MethodBase target,
+            Emit.ILGenerator generator, List<CodeInstruction> instructions)
+        {
+            try
+            {
+                var values = callback.GetParameters().Select(parameter => Bind(parameter.ParameterType)).ToArray();
+                var result = (IEnumerable<CodeInstruction>)callback.Invoke(null, values);
+                if (result == null) throw new InvalidOperationException("A transpiler returned null.");
+                return result.ToList();
+            }
+            catch (Exception error)
+            {
+                throw new InvalidOperationException("Transpiler " + callback.DeclaringType + "." + callback.Name +
+                    " failed.", error is TargetInvocationException invocation ? invocation.InnerException ?? error : error);
+            }
+
+            object Bind(Type type)
+            {
+                if (type == typeof(Emit.ILGenerator)) return generator;
+                if (typeof(MethodBase).IsAssignableFrom(type))
+                    return type.IsInstanceOfType(target) ? target :
+                        throw new ArgumentException("Cannot pass " + target + " as " + type);
+                return type == typeof(CodeInstruction[]) ? (object)instructions.ToArray() : instructions;
+            }
+        }
+
+        private sealed class OperandResolver
+        {
+            private readonly Assembly source;
+            private readonly Type[] typeArguments;
+            private readonly Type[] methodArguments;
+            private readonly Dictionary<string, Assembly> assemblies = new Dictionary<string, Assembly>(StringComparer.Ordinal);
+
+            internal OperandResolver(MethodBase target)
+            {
+                source = target.Module.Assembly;
+                typeArguments = target.DeclaringType.GetGenericArguments();
+                methodArguments = target.IsGenericMethod ? target.GetGenericArguments() : Type.EmptyTypes;
+            }
+
+            internal Type ResolveType(TypeReference type) => ResolveType(type, typeArguments, methodArguments);
+
+            private Type ResolveType(TypeReference type, Type[] declaringArguments, Type[] genericArguments)
+            {
+                Type Element(TypeSpecification spec) => ResolveType(spec.ElementType, declaringArguments, genericArguments);
+                switch (type)
+                {
+                    case GenericParameter parameter:
+                        return (parameter.Type == GenericParameterType.Method ? genericArguments : declaringArguments)[parameter.Position];
+                    case GenericInstanceType instance:
+                        return Element(instance).MakeGenericType(instance.GenericArguments.Select(argument =>
+                            ResolveType(argument, declaringArguments, genericArguments)).ToArray());
+                    case ByReferenceType reference: return Element(reference).MakeByRefType();
+                    case PointerType pointer: return Element(pointer).MakePointerType();
+                    case ArrayType array: return array.IsVector ? Element(array).MakeArrayType() : Element(array).MakeArrayType(array.Rank);
+                    case TypeSpecification specification when !(type is FunctionPointerType):
+                        return Element(specification);
+                }
+                var name = type.FullName.Replace('/', '+');
+                if (type.Scope is ModuleDefinition) return source.GetType(name, throwOnError: true);
+                if (!(type.Scope is AssemblyNameReference referenceScope))
+                    throw new NotSupportedException("Unsupported metadata scope for " + type);
+                if (referenceScope.Name == source.GetName().Name) return source.GetType(name, throwOnError: true);
+                var key = referenceScope.FullName;
+                if (!assemblies.TryGetValue(key, out var assembly))
+                {
+                    assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(candidate =>
+                        candidate.FullName == referenceScope.FullName) ?? Assembly.Load(referenceScope.FullName);
+                    assemblies.Add(key, assembly);
+                }
+                return assembly.GetType(name, throwOnError: true);
+            }
+
+            internal FieldInfo ResolveField(FieldReference field)
+            {
+                var owner = ResolveType(field.DeclaringType);
+                var fieldType = ResolveType(field.FieldType, owner.GetGenericArguments(), Type.EmptyTypes);
+                return owner.GetFields(DeclaredMembers).SingleOrDefault(candidate =>
+                    candidate.Name == field.Name && candidate.FieldType == fieldType) ??
+                    throw new MissingFieldException(field.FullName);
+            }
+
+            internal MethodBase ResolveMethod(MethodReference reference)
+            {
+                var owner = ResolveType(reference.DeclaringType);
+                var ownerArguments = owner.GetGenericArguments();
+                var instance = reference as GenericInstanceMethod;
+                var method = instance?.ElementMethod ?? reference;
+                var closedArguments = instance?.GenericArguments.Select(ResolveType).ToArray();
+                IEnumerable<MethodBase> candidates = method.Name == ".ctor" || method.Name == ".cctor"
+                    ? owner.GetConstructors(DeclaredMembers).Cast<MethodBase>()
+                    : owner.GetMethods(DeclaredMembers);
+                foreach (var candidate in candidates)
+                {
+                    if (candidate.Name != method.Name || candidate.IsStatic == method.HasThis ||
+                        candidate.IsGenericMethod != method.HasGenericParameters) continue;
+                    var parameters = candidate.GetParameters();
+                    var candidateArguments = candidate.IsGenericMethod ? candidate.GetGenericArguments() : Type.EmptyTypes;
+                    if (candidateArguments.Length != method.GenericParameters.Count || parameters.Length != method.Parameters.Count)
+                        continue;
+                    if (candidate is MethodInfo info && info.ReturnType != ResolveType(method.ReturnType, ownerArguments, candidateArguments))
+                        continue;
+                    if (!method.Parameters.Select(parameter => ResolveType(parameter.ParameterType, ownerArguments, candidateArguments))
+                        .SequenceEqual(parameters.Select(parameter => parameter.ParameterType))) continue;
+                    return closedArguments == null ? candidate : ((MethodInfo)candidate).MakeGenericMethod(closedArguments);
+                }
+                throw new MissingMethodException(reference.FullName);
+            }
+        }
+
+        private sealed class IndirectCall
+        {
+            private readonly Type returnType;
+            private readonly (Type Type, bool IsSentinel)[] parameters;
+            private readonly MethodCallingConvention convention;
+            private readonly bool hasThis;
+            private readonly bool explicitThis;
+
+            internal IndirectCall(CallSite source, OperandResolver context)
+            {
+                returnType = context.ResolveType(source.ReturnType);
+                parameters = source.Parameters.Select(parameter =>
+                    (context.ResolveType(parameter.ParameterType), parameter.ParameterType is SentinelType)).ToArray();
+                convention = source.CallingConvention;
+                hasThis = source.HasThis;
+                explicitThis = source.ExplicitThis;
+            }
+
+            internal CallSite Import(ModuleDefinition module)
+            {
+                var signature = new CallSite(module.ImportReference(returnType))
+                {
+                    CallingConvention = convention, HasThis = hasThis, ExplicitThis = explicitThis
+                };
+                foreach (var parameter in parameters)
+                {
+                    var type = module.ImportReference(parameter.Type);
+                    signature.Parameters.Add(new ParameterDefinition(parameter.IsSentinel ? new SentinelType(type) : type));
+                }
+                return signature;
+            }
+        }
+
+        private static void ReadExceptionBlocks(Cil.MethodBody body, List<CodeInstruction> output,
+            Dictionary<Cil.Instruction, int> indices, OperandResolver context)
+        {
+            var groups = body.ExceptionHandlers.GroupBy(handler => (handler.TryStart, handler.TryEnd))
+                .Select(group => group.OrderBy(handler => Index(handler.FilterStart ?? handler.HandlerStart)).ToArray());
+            foreach (var handlers in groups.OrderBy(group => Index(group[0].TryStart))
+                .ThenByDescending(group => Index(group[group.Length - 1].HandlerEnd)))
+            {
+                var first = handlers[0];
+                output[Index(first.TryStart)].blocks.Add(new ExceptionBlock(ExceptionBlockType.BeginExceptionBlock));
+                var end = first.TryEnd;
+                foreach (var handler in handlers)
+                {
+                    var start = handler.FilterStart ?? handler.HandlerStart;
+                    if (start != end) throw new NotSupportedException("Noncontiguous exception handlers in " + body.Method);
+                    var blockType = HandlerBlock(handler.HandlerType);
+                    output[Index(start)].blocks.Add(new ExceptionBlock(blockType,
+                        handler.CatchType == null ? null : context.ResolveType(handler.CatchType)));
+                    end = handler.HandlerEnd;
+                }
+                // End markers belong to the last instruction inside a region, as in Harmony.
+                output[Index(end) - 1].blocks.Add(new ExceptionBlock(ExceptionBlockType.EndExceptionBlock));
+            }
+
+            int Index(Cil.Instruction instruction) => instruction == null ? output.Count : indices[instruction];
+        }
+
+        private static ExceptionBlockType HandlerBlock(Cil.ExceptionHandlerType kind)
+        {
+            switch (kind)
+            {
+                case Cil.ExceptionHandlerType.Catch: return ExceptionBlockType.BeginCatchBlock;
+                case Cil.ExceptionHandlerType.Filter: return ExceptionBlockType.BeginExceptFilterBlock;
+                case Cil.ExceptionHandlerType.Finally: return ExceptionBlockType.BeginFinallyBlock;
+                case Cil.ExceptionHandlerType.Fault: return ExceptionBlockType.BeginFaultBlock;
+                default: throw new NotSupportedException("Unknown exception clause: " + kind);
+            }
+        }
+
+        private sealed class ExceptionRegion
+        {
+            internal readonly Cil.Instruction Start;
+            internal Cil.Instruction TryEnd;
+            internal Cil.ExceptionHandler Handler;
+            internal ExceptionRegion(Cil.Instruction start) { Start = start; }
+        }
+
+        private static void WriteExceptionBlocks(Cil.MethodBody body, List<CodeInstruction> codes)
+        {
+            var regions = new Stack<ExceptionRegion>();
+            var instructions = body.Instructions;
+            for (int i = 0; i < codes.Count; i++)
+            {
+                var current = instructions[i];
+                var next = current.Next;
+                var blocks = codes[i].blocks;
+                foreach (var block in blocks.Where(block => block.blockType != ExceptionBlockType.EndExceptionBlock))
+                {
+                    if (block.blockType == ExceptionBlockType.BeginExceptionBlock)
+                    {
+                        regions.Push(new ExceptionRegion(current));
+                        continue;
+                    }
+                    var region = regions.Peek();
+                    CloseHandler(region, current);
+                    region.TryEnd = region.TryEnd ?? current;
+                    var kind = HandlerKind(block.blockType);
+                    region.Handler = new Cil.ExceptionHandler(kind)
+                    {
+                        TryStart = region.Start, TryEnd = region.TryEnd,
+                        HandlerStart = kind == Cil.ExceptionHandlerType.Filter ? null : current,
+                        FilterStart = kind == Cil.ExceptionHandlerType.Filter ? current : null,
+                        CatchType = kind == Cil.ExceptionHandlerType.Catch
+                            ? body.Method.Module.ImportReference(block.catchType ?? typeof(object)) : null
+                    };
+                }
+                if (current.OpCode == Cil.OpCodes.Endfilter)
+                {
+                    var handler = regions.Peek().Handler;
+                    if (handler == null || handler.HandlerType != Cil.ExceptionHandlerType.Filter || handler.HandlerStart != null)
+                        throw new InvalidOperationException("Unexpected endfilter instruction.");
+                    handler.HandlerStart = next;
+                }
+                foreach (var block in blocks.Where(block => block.blockType == ExceptionBlockType.EndExceptionBlock))
+                {
+                    var region = regions.Pop();
+                    if (region.Handler == null) throw new InvalidOperationException("Exception region has no handler.");
+                    CloseHandler(region, next);
+                }
+            }
+            if (regions.Count != 0) throw new InvalidOperationException("Unclosed transpiled exception region.");
+
+            void CloseHandler(ExceptionRegion region, Cil.Instruction end)
+            {
+                if (region.Handler == null) return;
+                if (region.Handler.HandlerStart == null) throw new InvalidOperationException("Invalid filter handler boundary.");
+                region.Handler.HandlerEnd = end;
+                body.ExceptionHandlers.Add(region.Handler);
+            }
+
+            Cil.ExceptionHandlerType HandlerKind(ExceptionBlockType type)
+            {
+                switch (type)
+                {
+                    case ExceptionBlockType.BeginCatchBlock: return Cil.ExceptionHandlerType.Catch;
+                    case ExceptionBlockType.BeginExceptFilterBlock: return Cil.ExceptionHandlerType.Filter;
+                    case ExceptionBlockType.BeginFinallyBlock: return Cil.ExceptionHandlerType.Finally;
+                    case ExceptionBlockType.BeginFaultBlock: return Cil.ExceptionHandlerType.Fault;
+                    default: throw new NotSupportedException("Unknown exception marker: " + type);
+                }
+            }
+        }
+
+        private static Func<object, object[], object> EmitBody(MethodBase target, (Type Type, bool Pinned)[] locals,
+            List<CodeInstruction> codes, IEnumerable<Emit.LocalBuilder> declaredLocals, MethodInfo[] callbacks)
+        {
+            if (target.ContainsGenericParameters || target.DeclaringType.ContainsGenericParameters)
+                throw new NotSupportedException("Transpiling an open generic method is unsupported.");
+            if (codes.Count == 0 || codes.Any(code => code == null))
+                throw new InvalidOperationException("The transpiler returned an empty or null instruction.");
+            var result = (target as MethodInfo)?.ReturnType ?? typeof(void);
+            if (result.IsByRef || result.IsPointer)
+                throw new NotSupportedException("The boxed hook dispatcher cannot return " + result);
+
+            string name = "PortTranspiled_" + Interlocked.Increment(ref assemblySequence);
+            using (var assembly = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition(name, new Version(1, 0, 0, 0)),
+                name, ModuleKind.Dll))
+            {
+                var module = assembly.MainModule;
+                var holder = new TypeDefinition("", "TranspiledHolder", DseCecil.TypeAttributes.Public |
+                    DseCecil.TypeAttributes.Abstract | DseCecil.TypeAttributes.Sealed, module.TypeSystem.Object);
+                module.Types.Add(holder);
+                var method = AddStaticMethod(holder, "Invoke", module.ImportReference(result));
+                if (!target.IsStatic)
+                {
+                    var receiver = module.ImportReference(target.DeclaringType);
+                    method.Parameters.Add(new ParameterDefinition(target.DeclaringType.IsValueType
+                        ? new ByReferenceType(receiver) : receiver));
+                }
+                var parameters = target.GetParameters();
+                foreach (var parameter in parameters)
+                    method.Parameters.Add(new ParameterDefinition(parameter.Name, (DseCecil.ParameterAttributes)parameter.Attributes,
+                        module.ImportReference(parameter.ParameterType)));
+                WriteBody(method, locals, codes, declaredLocals);
+                var bridge = EmitBoxedInvoker(holder, method, target, parameters);
+                AddVisibilityAttributes(assembly);
+                using (var stream = new MemoryStream())
+                {
+                    assembly.Write(stream);
+                    stream.Position = 0;
+                    var loaded = LoadImage(stream, target.Module.Assembly, callbacks.Select(callback => callback.Module.Assembly));
+                    var invoker = loaded.GetType(holder.Name, throwOnError: true).GetMethod(bridge.Name, DeclaredMembers);
+                    return (Func<object, object[], object>)invoker.CreateDelegate(typeof(Func<object, object[], object>));
+                }
+            }
+        }
+
+        private static MethodDefinition AddStaticMethod(TypeDefinition holder, string name, TypeReference result)
+        {
+            var method = new MethodDefinition(name, DseCecil.MethodAttributes.Public |
+                DseCecil.MethodAttributes.Static | DseCecil.MethodAttributes.HideBySig, result);
+            holder.Methods.Add(method);
+            return method;
+        }
+
+        private static void WriteBody(MethodDefinition method, (Type Type, bool Pinned)[] locals,
+            List<CodeInstruction> codes, IEnumerable<Emit.LocalBuilder> declaredLocals)
+        {
+            var body = method.Body;
+            var module = method.Module;
+            body.InitLocals = true;
+            // Cecil recalculates max stack while writing.
+            foreach (var local in locals) AddLocal(local.Type, local.Pinned);
+            foreach (var local in declaredLocals.OrderBy(local => local.LocalIndex))
+            {
+                if (local.LocalIndex < body.Variables.Count) continue;
+                if (local.LocalIndex != body.Variables.Count)
+                    throw new NotSupportedException("Missing type for added transpiler local " + body.Variables.Count);
+                AddLocal(local.LocalType, local.IsPinned);
+            }
+            var processor = body.GetILProcessor();
+            var labels = new Dictionary<Emit.Label, Cil.Instruction>();
+            foreach (var code in codes)
+            {
+                var instruction = processor.Create(Cil.OpCodes.Nop);
+                processor.Append(instruction);
+                foreach (var label in code.labels)
+                {
+                    if (labels.ContainsKey(label))
+                        throw new InvalidOperationException("A branch label is attached to more than one instruction.");
+                    labels.Add(label, instruction);
+                }
+            }
+            for (int i = 0; i < codes.Count; i++)
+            {
+                var code = codes[i];
+                var opcode = CecilOpcodes[code.opcode.Value];
+                opcode = NormalizeOpcode(opcode);
+                var instruction = body.Instructions[i];
+                instruction.OpCode = opcode;
+                instruction.Operand = WriteOperand(code.operand, opcode);
+            }
+            var last = codes[codes.Count - 1];
+            if (last.opcode == Emit.OpCodes.Nop && last.labels.Count != 0)
+                processor.Emit(Cil.OpCodes.Ret);
+            WriteExceptionBlocks(body, codes);
+
+            void AddLocal(Type type, bool pinned)
+            {
+                var reference = module.ImportReference(type);
+                body.Variables.Add(new Cil.VariableDefinition(pinned ? new PinnedType(reference) : reference));
+            }
+
+            Cil.Instruction Destination(Emit.Label label) => labels.TryGetValue(label, out var destination) ? destination :
+                throw new InvalidOperationException("A transpiled branch targets an unmarked label.");
+
+            object WriteOperand(object operand, Cil.OpCode opcode)
+            {
+                switch (opcode.OperandType)
+                {
+                    case Cil.OperandType.InlineArg:
+                        return method.Parameters[Index(operand)];
+                    case Cil.OperandType.InlineVar:
+                        int index = operand is Emit.LocalBuilder local ? local.LocalIndex : Index(operand);
+                        if ((uint)index >= (uint)body.Variables.Count)
+                            throw new NotSupportedException("Declare added transpiler locals with ILGenerator.DeclareLocal: " + index);
+                        return body.Variables[index];
+                    case Cil.OperandType.InlineNone:
+                        if (UsesLocalMacro(opcode.Code))
+                        {
+                            int macroIndex = opcode.Code >= Cil.Code.Stloc_0
+                                ? opcode.Code - Cil.Code.Stloc_0
+                                : opcode.Code - Cil.Code.Ldloc_0;
+                            if (macroIndex >= body.Variables.Count)
+                                throw new NotSupportedException("Missing type for added transpiler local " + macroIndex);
+                        }
+                        return null;
+                    case Cil.OperandType.ShortInlineI when operand != null:
+                        return opcode == Cil.OpCodes.Ldc_I4_S ? (object)Convert.ToSByte(operand) : Convert.ToByte(operand);
+                    case Cil.OperandType.InlineI when operand != null: return Convert.ToInt32(operand);
+                    case Cil.OperandType.InlineI8 when operand != null: return Convert.ToInt64(operand);
+                    case Cil.OperandType.ShortInlineR when operand != null: return Convert.ToSingle(operand);
+                    case Cil.OperandType.InlineR when operand != null: return Convert.ToDouble(operand);
+                    case Cil.OperandType.InlineBrTarget when operand is Emit.Label label: return Destination(label);
+                    case Cil.OperandType.InlineSwitch when operand is Emit.Label[] labels: return labels.Select(Destination).ToArray();
+                    case Cil.OperandType.InlineString when operand is string literal: return literal;
+                    case Cil.OperandType.InlineSig when operand is IndirectCall signature: return signature.Import(module);
+                    case Cil.OperandType.InlineMethod:
+                    case Cil.OperandType.InlineField:
+                    case Cil.OperandType.InlineType:
+                    case Cil.OperandType.InlineTok:
+                        switch (operand)
+                        {
+                            case MethodBase member when opcode.OperandType != Cil.OperandType.InlineField &&
+                                opcode.OperandType != Cil.OperandType.InlineType: return module.ImportReference(member);
+                            case FieldInfo field when opcode.OperandType == Cil.OperandType.InlineField ||
+                                opcode.OperandType == Cil.OperandType.InlineTok: return module.ImportReference(field);
+                            case Type type when opcode.OperandType == Cil.OperandType.InlineType ||
+                                opcode.OperandType == Cil.OperandType.InlineTok: return module.ImportReference(type);
+                        }
+                        break;
+                }
+                throw new NotSupportedException("Unsupported operand for " + opcode + ": " + operand);
+            }
+
+            int Index(object operand) => operand == null ? throw new InvalidOperationException("Missing IL index.") :
+                Convert.ToInt32(operand);
+
+            bool UsesLocalMacro(Cil.Code code) => (code >= Cil.Code.Ldloc_0 && code <= Cil.Code.Ldloc_3) ||
+                (code >= Cil.Code.Stloc_0 && code <= Cil.Code.Stloc_3);
+        }
+
+        private static Cil.OpCode NormalizeOpcode(Cil.OpCode opcode)
+        {
+            switch (opcode.Code)
+            {
+                case Cil.Code.Br_S: return Cil.OpCodes.Br;
+                case Cil.Code.Brfalse_S: return Cil.OpCodes.Brfalse;
+                case Cil.Code.Brtrue_S: return Cil.OpCodes.Brtrue;
+                case Cil.Code.Beq_S: return Cil.OpCodes.Beq;
+                case Cil.Code.Bge_S: return Cil.OpCodes.Bge;
+                case Cil.Code.Bgt_S: return Cil.OpCodes.Bgt;
+                case Cil.Code.Ble_S: return Cil.OpCodes.Ble;
+                case Cil.Code.Blt_S: return Cil.OpCodes.Blt;
+                case Cil.Code.Bne_Un_S: return Cil.OpCodes.Bne_Un;
+                case Cil.Code.Bge_Un_S: return Cil.OpCodes.Bge_Un;
+                case Cil.Code.Bgt_Un_S: return Cil.OpCodes.Bgt_Un;
+                case Cil.Code.Ble_Un_S: return Cil.OpCodes.Ble_Un;
+                case Cil.Code.Blt_Un_S: return Cil.OpCodes.Blt_Un;
+                case Cil.Code.Leave_S: return Cil.OpCodes.Leave;
+                case Cil.Code.Ldarg_S: return Cil.OpCodes.Ldarg;
+                case Cil.Code.Ldarga_S: return Cil.OpCodes.Ldarga;
+                case Cil.Code.Starg_S: return Cil.OpCodes.Starg;
+                case Cil.Code.Ldloc_S: return Cil.OpCodes.Ldloc;
+                case Cil.Code.Ldloca_S: return Cil.OpCodes.Ldloca;
+                case Cil.Code.Stloc_S: return Cil.OpCodes.Stloc;
+                default: return opcode;
+            }
+        }
+
+        private static MethodDefinition EmitBoxedInvoker(TypeDefinition holder, MethodDefinition method,
+            MethodBase target, ParameterInfo[] parameters)
+        {
+            var module = holder.Module;
+            var bridge = AddStaticMethod(holder, "InvokeBoxed", module.TypeSystem.Object);
+            bridge.Parameters.Add(new ParameterDefinition(module.TypeSystem.Object));
+            bridge.Parameters.Add(new ParameterDefinition(new ArrayType(module.TypeSystem.Object)));
+            bridge.Body.InitLocals = true;
+            var il = bridge.Body.GetILProcessor();
+            var byrefs = new Cil.VariableDefinition[parameters.Length];
+            bool writeBack = false;
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                var parameter = parameters[i];
+                if (!parameter.ParameterType.IsByRef) continue;
+                var type = module.ImportReference(parameter.ParameterType.GetElementType());
+                var local = new Cil.VariableDefinition(type);
+                bridge.Body.Variables.Add(local);
+                byrefs[i] = local;
+                ReadArgument(i, type);
+                il.Emit(Cil.OpCodes.Stloc, local);
+                writeBack |= !parameter.IsIn || parameter.IsOut;
+            }
+            var start = il.Create(Cil.OpCodes.Nop);
+            il.Append(start);
+            if (!target.IsStatic)
+            {
+                il.Emit(Cil.OpCodes.Ldarg_0);
+                var receiver = module.ImportReference(target.DeclaringType);
+                il.Emit(receiver.IsValueType ? Cil.OpCodes.Unbox : Cil.OpCodes.Castclass, receiver);
+            }
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                if (byrefs[i] == null) ReadArgument(i, module.ImportReference(parameters[i].ParameterType));
+                else il.Emit(Cil.OpCodes.Ldloca, byrefs[i]);
+            }
+            il.Emit(Cil.OpCodes.Call, method);
+            if (method.ReturnType.MetadataType == MetadataType.Void) il.Emit(Cil.OpCodes.Ldnull);
+            else if (method.ReturnType.IsValueType) il.Emit(Cil.OpCodes.Box, method.ReturnType);
+            if (writeBack)
+            {
+                var result = new Cil.VariableDefinition(module.TypeSystem.Object);
+                bridge.Body.Variables.Add(result);
+                var handler = il.Create(Cil.OpCodes.Nop);
+                var end = il.Create(Cil.OpCodes.Ldloc, result);
+                il.Emit(Cil.OpCodes.Stloc, result);
+                il.Emit(Cil.OpCodes.Leave, end);
+                il.Append(handler);
+                for (int i = 0; i < byrefs.Length; i++)
+                {
+                    var local = byrefs[i];
+                    if (local == null || (parameters[i].IsIn && !parameters[i].IsOut)) continue;
+                    il.Emit(Cil.OpCodes.Ldarg_1);
+                    il.Emit(Cil.OpCodes.Ldc_I4, i);
+                    il.Emit(Cil.OpCodes.Ldloc, local);
+                    if (local.VariableType.IsValueType) il.Emit(Cil.OpCodes.Box, local.VariableType);
+                    il.Emit(Cil.OpCodes.Stelem_Ref);
+                }
+                il.Emit(Cil.OpCodes.Endfinally);
+                il.Append(end);
+                bridge.Body.ExceptionHandlers.Add(new Cil.ExceptionHandler(Cil.ExceptionHandlerType.Finally)
+                {
+                    TryStart = start, TryEnd = handler, HandlerStart = handler, HandlerEnd = end
+                });
+            }
+            il.Emit(Cil.OpCodes.Ret);
+            return bridge;
+
+            void ReadArgument(int index, TypeReference type)
+            {
+                il.Emit(Cil.OpCodes.Ldarg_1);
+                il.Emit(Cil.OpCodes.Ldc_I4, index);
+                il.Emit(Cil.OpCodes.Ldelem_Ref);
+                il.Emit(type.IsValueType ? Cil.OpCodes.Unbox_Any : Cil.OpCodes.Castclass, type);
+            }
+        }
+
+        private static void AddVisibilityAttributes(AssemblyDefinition assembly)
+        {
+            // A copied method retains access to the nonpublic members used by its original body.
+            // CoreCLR recognizes this attribute on the generated assembly.
+            var module = assembly.MainModule;
+            var references = module.AssemblyReferences.Select(reference => reference.Name).ToArray();
+            var attribute = new TypeDefinition("System.Runtime.CompilerServices", "IgnoresAccessChecksToAttribute",
+                DseCecil.TypeAttributes.NotPublic | DseCecil.TypeAttributes.Sealed, module.ImportReference(typeof(Attribute)));
+            module.Types.Add(attribute);
+            var constructor = new MethodDefinition(".ctor", DseCecil.MethodAttributes.Public | DseCecil.MethodAttributes.HideBySig |
+                DseCecil.MethodAttributes.SpecialName | DseCecil.MethodAttributes.RTSpecialName, module.TypeSystem.Void);
+            constructor.Parameters.Add(new ParameterDefinition(module.TypeSystem.String));
+            attribute.Methods.Add(constructor);
+            var il = constructor.Body.GetILProcessor();
+            il.Emit(Cil.OpCodes.Ldarg_0);
+            il.Emit(Cil.OpCodes.Call, module.ImportReference(typeof(Attribute).GetConstructor(
+                BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null)));
+            il.Emit(Cil.OpCodes.Ret);
+            foreach (var reference in references)
+            {
+                var bypass = new CustomAttribute(constructor);
+                bypass.ConstructorArguments.Add(new CustomAttributeArgument(module.TypeSystem.String, reference));
+                assembly.CustomAttributes.Add(bypass);
+            }
+        }
+
+        private static Assembly LoadImage(MemoryStream stream, Assembly target, IEnumerable<Assembly> callbacks)
+        {
+#if NETCOREAPP
+            var dependencies = new[] { target }.Concat(callbacks).Distinct().ToArray();
+            if (dependencies.Any(assembly => System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(assembly) !=
+                System.Runtime.Loader.AssemblyLoadContext.Default))
+                return new HostLoadContext(dependencies).LoadFromStream(stream);
+#endif
+            return Assembly.Load(stream.ToArray());
+        }
+
+#if NETCOREAPP
+        private sealed class HostLoadContext : System.Runtime.Loader.AssemblyLoadContext
+        {
+            private readonly Assembly[] dependencies;
+
+            internal HostLoadContext(Assembly[] dependencies) : base(isCollectible: true) =>
+                this.dependencies = dependencies;
+
+            protected override Assembly Load(System.Reflection.AssemblyName name) =>
+                dependencies.FirstOrDefault(assembly => assembly.FullName == name.FullName);
+        }
+#endif
     }
 }
 #endif

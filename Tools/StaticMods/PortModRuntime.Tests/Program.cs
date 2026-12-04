@@ -80,6 +80,7 @@ internal static class Program
             TestFieldHooks();
             TestExceptionReplacement();
             TestParameterBindings();
+            TestTranspiledBodyDispatch();
             Console.WriteLine("PASS: " + count + " static callback assertions (no Unity/game execution).");
             return 0;
         }
@@ -386,6 +387,65 @@ internal static class Program
 
     private static void ReputationPostfix(string factionId, double __state) => ReputationStates.Add((factionId, __state));
     private static void ObserveReputation(string factionId, double __state) => ObserverStates.Add((factionId, __state));
+
+    private const int RewrittenSlot = 7;
+    private static readonly MethodInfo RewrittenTarget = typeof(Program).GetMethod(nameof(RewrittenGame),
+        BindingFlags.NonPublic | BindingFlags.Static);
+
+    [StaticHookTarget(RewrittenSlot)]
+    private static int RewrittenGame(int value)
+    {
+        if (!StaticModHooks.IsSlotActive(RewrittenSlot)) return value * 2;
+        return StaticModHooks.Invoke<int>(RewrittenTarget, null, new object[] { value }, args => (int)args[0] * 2);
+    }
+
+    private static void TestTranspiledBodyDispatch()
+    {
+        var calls = 0;
+        object Body(object instance, object[] arguments)
+        {
+            Equal<object>(null, instance, "Static replacement receives a null receiver");
+            calls++;
+            var value = (int)arguments[0];
+            if (value < 0) throw new InvalidOperationException("transformed body failed");
+            return value * 5;
+        }
+
+        Equal(6, RewrittenGame(3), "Original fast path");
+        try
+        {
+            StaticModHooks.SetTranspiledBody(RewrittenTarget, Body);
+            Equal(true, StaticModHooks.IsSlotActive(RewrittenSlot), "Replacement alone activates the slot");
+            Equal(15, RewrittenGame(3), "Replacement alone executes");
+            using (StaticModHooks.Register("observer", RewrittenTarget, Callback(nameof(Prefix)),
+                Callback(nameof(Postfix)), Callback(nameof(Finalizer))))
+            {
+                Equal(23, RewrittenGame(3), "Prefix changes arguments and postfix changes the replacement result");
+                Equal("prefix,postfix,finalizer:ok", string.Join(",", Events), "Replacement uses the same callback pipeline");
+            }
+            Equal(true, StaticModHooks.IsSlotActive(RewrittenSlot), "Removing callbacks preserves the replacement");
+            using (StaticModHooks.Register("cancel", RewrittenTarget, Callback(nameof(Cancel))))
+                Equal(42, RewrittenGame(3), "Cancellation skips the replacement");
+            Equal(2, calls, "Replacement did not run after cancellation");
+            using (StaticModHooks.Register("recover", RewrittenTarget, finalizer: Callback(nameof(Recover))))
+                Equal(77, RewrittenGame(-1), "Finalizer can recover from an exception in the replacement");
+
+            using (StaticModHooks.Register("observer", RewrittenTarget, Callback(nameof(Prefix)),
+                Callback(nameof(Postfix))))
+            {
+                StaticModHooks.SetTranspiledBody(RewrittenTarget, null);
+                Equal(true, StaticModHooks.IsSlotActive(RewrittenSlot), "Removing a replacement preserves callbacks");
+                Equal(11, RewrittenGame(3), "Original runs with remaining callbacks");
+            }
+        }
+        finally
+        {
+            StaticModHooks.SetTranspiledBody(RewrittenTarget, null);
+            Events.Clear();
+        }
+        Equal(false, StaticModHooks.IsSlotActive(RewrittenSlot), "Removing the last callback deactivates the slot");
+        Equal(6, RewrittenGame(3), "Restored fast path");
+    }
 
     private static void TestRelativeHookOrdering()
     {

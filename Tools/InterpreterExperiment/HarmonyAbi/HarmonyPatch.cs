@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 
 [assembly: AssemblyVersion("2.4.2.0")]
@@ -110,6 +113,9 @@ namespace HarmonyLib
 
     [AttributeUsage(AttributeTargets.Method)]
     public class HarmonyPostfix : Attribute { }
+
+    [AttributeUsage(AttributeTargets.Method)]
+    public class HarmonyTranspiler : Attribute { }
 
     [AttributeUsage(AttributeTargets.Method)]
     public class HarmonyFinalizer : Attribute { }
@@ -276,31 +282,62 @@ namespace HarmonyLib
     public class Harmony
     {
         internal static Action<Assembly, string, Assembly> PatchAssembly;
-        internal static Func<Assembly, string, MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, MethodInfo> PatchSingle;
+        internal static Func<Assembly, string, MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod, MethodInfo> PatchSingle;
         internal static Action<Assembly, string, MethodBase, HarmonyPatchType, string> UnpatchSingleByType;
         internal static Action<Assembly, MethodBase, MethodInfo> UnpatchSingleByMethod;
         internal static Action<Assembly, string> RemovePatches;
         internal static Func<Assembly, string, IEnumerable<MethodBase>> QueryPatches;
         internal static Func<MethodBase, Patches> QueryPatchInfo;
         internal static Func<IEnumerable<MethodBase>> QueryAllPatchedMethods;
+        private readonly Assembly ownerAssembly;
         public static bool DEBUG;
         public string Id { get; }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public Harmony(string id)
         {
             if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("A Harmony ID is required.", nameof(id));
             Id = id;
+            ownerAssembly = ResolveCaller(Assembly.GetCallingAssembly(), null);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private Assembly ResolveCaller(Assembly direct, Assembly hint = null)
+        {
+            if (IsCallerAssembly(direct)) return direct;
+
+            var frames = new System.Diagnostics.StackTrace(1, false).GetFrames();
+            if (frames != null)
+            {
+                foreach (var frame in frames)
+                {
+                    var assembly = frame.GetMethod()?.DeclaringType?.Assembly;
+                    if (IsCallerAssembly(assembly)) return assembly;
+                }
+            }
+
+            if (IsCallerAssembly(ownerAssembly)) return ownerAssembly;
+            if (IsCallerAssembly(hint)) return hint;
+            return direct;
+        }
+
+        private static bool IsCallerAssembly(Assembly assembly)
+        {
+            if (assembly == null || assembly == typeof(Harmony).Assembly) return false;
+            var name = assembly.GetName().Name;
+            return name != "mscorlib" && name != "netstandard" && name != "System" &&
+                !name.StartsWith("System.", StringComparison.Ordinal);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void PatchAll()
         {
-            var caller = Assembly.GetCallingAssembly();
+            var caller = ResolveCaller(Assembly.GetCallingAssembly());
             PatchAssembly(caller, Id, caller);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public void PatchAll(Assembly assembly) => PatchAssembly(Assembly.GetCallingAssembly(), Id, assembly);
+        public void PatchAll(Assembly assembly) => PatchAssembly(ResolveCaller(Assembly.GetCallingAssembly(), assembly), Id, assembly);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null,
@@ -315,28 +352,427 @@ namespace HarmonyLib
         private MethodInfo ApplyPatch(Assembly caller, MethodBase original, HarmonyMethod prefix, HarmonyMethod postfix,
             HarmonyMethod transpiler, HarmonyMethod finalizer, HarmonyMethod ilmanipulator)
         {
-            if (transpiler != null || ilmanipulator != null)
-                throw new NotSupportedException("The static Harmony backend does not support IL rewriting.");
-            return PatchSingle(caller, Id, original, prefix, postfix, finalizer);
+            if (ilmanipulator != null)
+                throw new NotSupportedException("The static Harmony backend does not support ILManipulator patches.");
+            var hint = prefix?.method?.DeclaringType?.Assembly ?? postfix?.method?.DeclaringType?.Assembly ??
+                transpiler?.method?.DeclaringType?.Assembly ?? finalizer?.method?.DeclaringType?.Assembly;
+            return PatchSingle(ResolveCaller(caller, hint), Id, original, prefix, postfix, transpiler, finalizer);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void Unpatch(MethodBase original, HarmonyPatchType type, string harmonyID = "*") =>
-            UnpatchSingleByType(Assembly.GetCallingAssembly(), Id, original, type, harmonyID);
+            UnpatchSingleByType(ResolveCaller(Assembly.GetCallingAssembly()), Id, original, type, harmonyID);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public void Unpatch(MethodBase original, MethodInfo patch) =>
-            UnpatchSingleByMethod(Assembly.GetCallingAssembly(), original, patch);
+            UnpatchSingleByMethod(ResolveCaller(Assembly.GetCallingAssembly(), patch?.DeclaringType?.Assembly), original, patch);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public void UnpatchAll(string harmonyID = null) => RemovePatches(Assembly.GetCallingAssembly(), harmonyID);
+        public void UnpatchAll(string harmonyID = null) => RemovePatches(ResolveCaller(Assembly.GetCallingAssembly()), harmonyID);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public IEnumerable<MethodBase> GetPatchedMethods() => QueryPatches(Assembly.GetCallingAssembly(), Id);
+        public IEnumerable<MethodBase> GetPatchedMethods() => QueryPatches(ResolveCaller(Assembly.GetCallingAssembly()), Id);
 
         public static Patches GetPatchInfo(MethodBase method) => QueryPatchInfo?.Invoke(method);
         public static IEnumerable<MethodBase> GetAllPatchedMethods() =>
             QueryAllPatchedMethods?.Invoke() ?? Array.Empty<MethodBase>();
+    }
+
+    public enum ExceptionBlockType
+    {
+        BeginExceptionBlock,
+        BeginCatchBlock,
+        BeginExceptFilterBlock,
+        BeginFaultBlock,
+        BeginFinallyBlock,
+        EndExceptionBlock
+    }
+
+    public class ExceptionBlock
+    {
+        public ExceptionBlockType blockType;
+        public Type catchType;
+
+        public ExceptionBlock(ExceptionBlockType blockType, Type catchType = null)
+        {
+            this.blockType = blockType;
+            this.catchType = catchType ?? typeof(object);
+        }
+
+        public override bool Equals(object obj) => obj is ExceptionBlock other &&
+            blockType == other.blockType && catchType == other.catchType;
+
+        public override int GetHashCode() => ((int)blockType * 397) ^ (catchType?.GetHashCode() ?? 0);
+
+        public override string ToString() => blockType == ExceptionBlockType.BeginCatchBlock
+            ? blockType + "(" + catchType + ")"
+            : blockType.ToString();
+    }
+
+    public class CodeInstruction
+    {
+        public OpCode opcode;
+        public object operand;
+        public List<Label> labels = new List<Label>();
+        public List<ExceptionBlock> blocks = new List<ExceptionBlock>();
+
+        public CodeInstruction(OpCode opcode, object operand = null)
+        {
+            this.opcode = opcode;
+            this.operand = operand;
+        }
+
+        public CodeInstruction(CodeInstruction instruction) : this(instruction.opcode, instruction.operand)
+        {
+            labels.AddRange(instruction.labels);
+            blocks.AddRange(instruction.blocks);
+        }
+
+        public CodeInstruction Clone() => new CodeInstruction(opcode, operand);
+        public CodeInstruction Clone(OpCode opcode) => new CodeInstruction(opcode, operand);
+        public CodeInstruction Clone(object operand) => new CodeInstruction(opcode, operand);
+
+        public static CodeInstruction Call(Type type, string name, Type[] parameters = null, Type[] generics = null) =>
+            new CodeInstruction(OpCodes.Call, AccessTools.Method(type, name, parameters, generics) ??
+                throw new ArgumentException("Harmony call target not found: " + type + "." + name));
+
+        public static CodeInstruction Call(string typeColonMethodname, Type[] parameters = null, Type[] generics = null)
+        {
+            if (typeColonMethodname == null) throw new ArgumentNullException(nameof(typeColonMethodname));
+            int separator = typeColonMethodname.IndexOf(':');
+            if (separator <= 0 || separator == typeColonMethodname.Length - 1)
+                throw new ArgumentException("Expected TypeName:MethodName.", nameof(typeColonMethodname));
+            var type = AccessTools.TypeByName(typeColonMethodname.Substring(0, separator));
+            return Call(type, typeColonMethodname.Substring(separator + 1), parameters, generics);
+        }
+
+        public static CodeInstruction Call(Expression<Action> expression) => Call((LambdaExpression)expression);
+        public static CodeInstruction Call<T>(Expression<Action<T>> expression) => Call((LambdaExpression)expression);
+        public static CodeInstruction Call<T, TResult>(Expression<Func<T, TResult>> expression) =>
+            Call((LambdaExpression)expression);
+
+        public static CodeInstruction Call(LambdaExpression expression)
+        {
+            if (!(expression?.Body is MethodCallExpression call))
+                throw new ArgumentException("Expected a method call expression.", nameof(expression));
+            return new CodeInstruction(OpCodes.Call, call.Method);
+        }
+
+        public static CodeInstruction CallClosure<T>(T closure) where T : Delegate
+        {
+            if (closure == null) throw new ArgumentNullException(nameof(closure));
+            if (!closure.Method.IsStatic || closure.Target != null || closure.GetInvocationList().Length != 1)
+                throw new NotSupportedException("Only a single unbound static delegate can become an IL call.");
+            return new CodeInstruction(OpCodes.Call, closure.Method);
+        }
+
+        public static CodeInstruction LoadField(Type type, string name, bool useAddress = false)
+        {
+            var field = GetField(type, name);
+            if (useAddress)
+                return new CodeInstruction(field.IsStatic ? OpCodes.Ldsflda : OpCodes.Ldflda, field);
+            return new CodeInstruction(field.IsStatic ? OpCodes.Ldsfld : OpCodes.Ldfld, field);
+        }
+
+        public static CodeInstruction StoreField(Type type, string name)
+        {
+            var field = GetField(type, name);
+            return new CodeInstruction(field.IsStatic ? OpCodes.Stsfld : OpCodes.Stfld, field);
+        }
+
+        private static FieldInfo GetField(Type type, string name) =>
+            AccessTools.Field(type, name) ?? throw new ArgumentException("Harmony field not found: " + type + "." + name);
+
+        public static CodeInstruction LoadLocal(int index, bool useAddress = false)
+        {
+            if (useAddress) return Indexed(index, OpCodes.Ldloca_S, OpCodes.Ldloca);
+            switch (index)
+            {
+                case 0: return new CodeInstruction(OpCodes.Ldloc_0);
+                case 1: return new CodeInstruction(OpCodes.Ldloc_1);
+                case 2: return new CodeInstruction(OpCodes.Ldloc_2);
+                case 3: return new CodeInstruction(OpCodes.Ldloc_3);
+                default: return Indexed(index, OpCodes.Ldloc_S, OpCodes.Ldloc);
+            }
+        }
+
+        public static CodeInstruction StoreLocal(int index)
+        {
+            switch (index)
+            {
+                case 0: return new CodeInstruction(OpCodes.Stloc_0);
+                case 1: return new CodeInstruction(OpCodes.Stloc_1);
+                case 2: return new CodeInstruction(OpCodes.Stloc_2);
+                case 3: return new CodeInstruction(OpCodes.Stloc_3);
+                default: return Indexed(index, OpCodes.Stloc_S, OpCodes.Stloc);
+            }
+        }
+
+        public static CodeInstruction LoadArgument(int index, bool useAddress = false)
+        {
+            if (useAddress) return Indexed(index, OpCodes.Ldarga_S, OpCodes.Ldarga);
+            switch (index)
+            {
+                case 0: return new CodeInstruction(OpCodes.Ldarg_0);
+                case 1: return new CodeInstruction(OpCodes.Ldarg_1);
+                case 2: return new CodeInstruction(OpCodes.Ldarg_2);
+                case 3: return new CodeInstruction(OpCodes.Ldarg_3);
+                default: return Indexed(index, OpCodes.Ldarg_S, OpCodes.Ldarg);
+            }
+        }
+
+        public static CodeInstruction StoreArgument(int index) => Indexed(index, OpCodes.Starg_S, OpCodes.Starg);
+
+        private static CodeInstruction Indexed(int index, OpCode shortForm, OpCode longForm) =>
+            index <= byte.MaxValue
+                ? new CodeInstruction(shortForm, checked((byte)index))
+                : new CodeInstruction(longForm, index);
+
+        public bool HasBlock(ExceptionBlockType type) => blocks.Any(block => block.blockType == type);
+
+        public override string ToString()
+        {
+            string formattedOperand;
+            if (operand is string str) formattedOperand = "\"" + str.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+            else if (operand is Label label) formattedOperand = FormatLabel(label);
+            else if (operand is Label[] targets) formattedOperand = string.Join(", ", targets.Select(FormatLabel));
+            else formattedOperand = Convert.ToString(operand, CultureInfo.InvariantCulture);
+
+            var metadata = labels.Select(FormatLabel).Concat(blocks.Select(block => block.ToString())).ToArray();
+            return opcode + " " + (operand == null ? "NULL" : formattedOperand) +
+                (metadata.Length == 0 ? "" : " [" + string.Join(", ", metadata) + "]");
+        }
+
+        private static string FormatLabel(Label label) => "Label" + label.GetHashCode();
+    }
+
+    public static class CodeInstructionExtensions
+    {
+        public static bool IsValid(this OpCode code) => code.Size != 0;
+        public static bool OpcodeIs(this CodeInstruction code, OpCode opcode) => code.opcode == opcode;
+        public static bool Is(this CodeInstruction code, OpCode opcode) => code.OpcodeIs(opcode);
+        public static bool Is(this CodeInstruction code, OpCode opcode, object operand) =>
+            code.OpcodeIs(opcode) && code.OperandIs(operand);
+        public static bool Is(this CodeInstruction code, OpCode opcode, MemberInfo operand) =>
+            code.OpcodeIs(opcode) && code.OperandIs(operand);
+
+        public static bool OperandIs(this CodeInstruction code, object value)
+        {
+            if (value == null) throw new ArgumentNullException(nameof(value));
+            if (code.operand == null) return false;
+            var valueType = Type.GetTypeCode(value.GetType());
+            var operandType = Type.GetTypeCode(code.operand.GetType());
+            if (operandType >= TypeCode.SByte && operandType <= TypeCode.Decimal)
+            {
+                if (valueType >= TypeCode.SByte && valueType <= TypeCode.UInt64)
+                    return Convert.ToInt64(code.operand) == Convert.ToInt64(value);
+                if (valueType >= TypeCode.Single && valueType <= TypeCode.Decimal)
+                    return Convert.ToDouble(code.operand) == Convert.ToDouble(value);
+            }
+            return Equals(code.operand, value);
+        }
+
+        public static bool OperandIs(this CodeInstruction code, MemberInfo value)
+        {
+            if (value == null) throw new ArgumentNullException(nameof(value));
+            return Equals(code.operand, value);
+        }
+
+        public static bool IsLdarg(this CodeInstruction code, int? n = null) =>
+            (code.opcode == OpCodes.Ldarg || code.opcode == OpCodes.Ldarg_S ||
+                code.opcode == OpCodes.Ldarg_0 || code.opcode == OpCodes.Ldarg_1 ||
+                code.opcode == OpCodes.Ldarg_2 || code.opcode == OpCodes.Ldarg_3) &&
+            (!n.HasValue || code.ArgumentIndex() == n.Value);
+
+        public static bool IsLdarga(this CodeInstruction code, int? n = null) =>
+            (code.opcode == OpCodes.Ldarga || code.opcode == OpCodes.Ldarga_S) &&
+            (!n.HasValue || code.ArgumentIndex() == n.Value);
+
+        public static bool IsStarg(this CodeInstruction code, int? n = null) =>
+            (code.opcode == OpCodes.Starg || code.opcode == OpCodes.Starg_S) &&
+            (!n.HasValue || code.ArgumentIndex() == n.Value);
+
+        public static bool IsLdloc(this CodeInstruction code, LocalBuilder variable = null) =>
+            (code.opcode == OpCodes.Ldloc || code.opcode == OpCodes.Ldloc_S ||
+                code.opcode == OpCodes.Ldloca || code.opcode == OpCodes.Ldloca_S ||
+                code.opcode == OpCodes.Ldloc_0 || code.opcode == OpCodes.Ldloc_1 ||
+                code.opcode == OpCodes.Ldloc_2 || code.opcode == OpCodes.Ldloc_3) &&
+            (variable == null || code.LocalIndex() == variable.LocalIndex);
+
+        public static bool IsStloc(this CodeInstruction code, LocalBuilder variable = null) =>
+            (code.opcode == OpCodes.Stloc || code.opcode == OpCodes.Stloc_S ||
+                code.opcode == OpCodes.Stloc_0 || code.opcode == OpCodes.Stloc_1 ||
+                code.opcode == OpCodes.Stloc_2 || code.opcode == OpCodes.Stloc_3) &&
+            (variable == null || code.LocalIndex() == variable.LocalIndex);
+
+        public static bool LoadsConstant(this CodeInstruction code) =>
+            code.LoadsInteger() || code.opcode == OpCodes.Ldc_R4 || code.opcode == OpCodes.Ldc_R8 ||
+            code.opcode == OpCodes.Ldstr;
+
+        private static bool LoadsInteger(this CodeInstruction code) =>
+            (code.opcode.Value >= OpCodes.Ldc_I4_M1.Value && code.opcode.Value <= OpCodes.Ldc_I4_8.Value) ||
+            code.opcode == OpCodes.Ldc_I4 || code.opcode == OpCodes.Ldc_I4_S || code.opcode == OpCodes.Ldc_I8;
+
+        public static bool LoadsConstant(this CodeInstruction code, long number)
+        {
+            if (!code.LoadsInteger()) return false;
+            if (code.opcode.Value <= OpCodes.Ldc_I4_8.Value)
+                return number == code.opcode.Value - OpCodes.Ldc_I4_0.Value;
+            if (code.opcode == OpCodes.Ldc_I4_S && code.operand is byte encoded)
+                return number == unchecked((sbyte)encoded);
+            return number == Convert.ToInt64(code.operand);
+        }
+
+        public static bool LoadsConstant(this CodeInstruction code, double number) =>
+            (code.opcode == OpCodes.Ldc_R4 || code.opcode == OpCodes.Ldc_R8) && number == Convert.ToDouble(code.operand);
+
+        public static bool LoadsConstant(this CodeInstruction code, Enum e) =>
+            code.LoadsConstant(Convert.ToInt64(e));
+
+        public static bool LoadsConstant(this CodeInstruction code, string str) =>
+            code.opcode == OpCodes.Ldstr && Equals(code.operand, str);
+
+        public static bool LoadsField(this CodeInstruction code, FieldInfo field, bool byAddress = false)
+        {
+            if (field == null) throw new ArgumentNullException(nameof(field));
+            var opcode = byAddress ? (field.IsStatic ? OpCodes.Ldsflda : OpCodes.Ldflda) :
+                (field.IsStatic ? OpCodes.Ldsfld : OpCodes.Ldfld);
+            return code.Is(opcode, field);
+        }
+
+        public static bool StoresField(this CodeInstruction code, FieldInfo field)
+        {
+            if (field == null) throw new ArgumentNullException(nameof(field));
+            return code.Is(field.IsStatic ? OpCodes.Stsfld : OpCodes.Stfld, field);
+        }
+
+        public static bool Calls(this CodeInstruction code, MethodInfo method) =>
+            (code.opcode == OpCodes.Call || code.opcode == OpCodes.Callvirt) && code.OperandIs(method);
+
+        public static bool Branches(this CodeInstruction code, out Label? label)
+        {
+            var opcode = code.opcode;
+            if ((opcode.FlowControl == FlowControl.Branch || opcode.FlowControl == FlowControl.Cond_Branch) &&
+                opcode != OpCodes.Leave && opcode != OpCodes.Leave_S && opcode != OpCodes.Switch)
+            {
+                label = (Label)code.operand;
+                return true;
+            }
+            label = null;
+            return false;
+        }
+
+        public static int LocalIndex(this CodeInstruction code)
+        {
+            if (code.opcode == OpCodes.Ldloc_0 || code.opcode == OpCodes.Stloc_0) return 0;
+            if (code.opcode == OpCodes.Ldloc_1 || code.opcode == OpCodes.Stloc_1) return 1;
+            if (code.opcode == OpCodes.Ldloc_2 || code.opcode == OpCodes.Stloc_2) return 2;
+            if (code.opcode == OpCodes.Ldloc_3 || code.opcode == OpCodes.Stloc_3) return 3;
+            if (!code.IsLdloc() && !code.IsStloc())
+                throw new ArgumentException("The instruction does not access a local.", nameof(code));
+            return code.operand is LocalBuilder local ? local.LocalIndex : Convert.ToInt32(code.operand);
+        }
+
+        public static int ArgumentIndex(this CodeInstruction code)
+        {
+            if (code.opcode == OpCodes.Ldarg_0) return 0;
+            if (code.opcode == OpCodes.Ldarg_1) return 1;
+            if (code.opcode == OpCodes.Ldarg_2) return 2;
+            if (code.opcode == OpCodes.Ldarg_3) return 3;
+            if (!code.IsLdarg() && !code.IsLdarga() && !code.IsStarg())
+                throw new ArgumentException("The instruction does not access an argument.", nameof(code));
+            return Convert.ToInt32(code.operand);
+        }
+
+        public static List<Label> Labels(this CodeInstruction code) => code.labels;
+        public static List<ExceptionBlock> Blocks(this CodeInstruction code) => code.blocks;
+
+        public static CodeInstruction WithLabels(this CodeInstruction code, params Label[] labels) =>
+            code.WithLabels((IEnumerable<Label>)labels);
+
+        public static CodeInstruction WithLabels(this CodeInstruction code, IEnumerable<Label> labels)
+        {
+            code.labels.AddRange(labels);
+            return code;
+        }
+
+        public static List<Label> ExtractLabels(this CodeInstruction code)
+        {
+            var result = new List<Label>(code.labels);
+            code.labels.Clear();
+            return result;
+        }
+
+        public static CodeInstruction MoveLabelsTo(this CodeInstruction code, CodeInstruction other)
+        {
+            other.MoveLabelsFrom(code);
+            return code;
+        }
+
+        public static CodeInstruction MoveLabelsFrom(this CodeInstruction code, CodeInstruction other) =>
+            code.WithLabels(other.ExtractLabels());
+
+        public static CodeInstruction WithBlocks(this CodeInstruction code, params ExceptionBlock[] blocks) =>
+            code.WithBlocks((IEnumerable<ExceptionBlock>)blocks);
+
+        public static CodeInstruction WithBlocks(this CodeInstruction code, IEnumerable<ExceptionBlock> blocks)
+        {
+            code.blocks.AddRange(blocks);
+            return code;
+        }
+
+        public static List<ExceptionBlock> ExtractBlocks(this CodeInstruction code)
+        {
+            var result = new List<ExceptionBlock>(code.blocks);
+            code.blocks.Clear();
+            return result;
+        }
+
+        public static CodeInstruction MoveBlocksTo(this CodeInstruction code, CodeInstruction other)
+        {
+            other.MoveBlocksFrom(code);
+            return code;
+        }
+
+        public static CodeInstruction MoveBlocksFrom(this CodeInstruction code, CodeInstruction other) =>
+            code.WithBlocks(other.ExtractBlocks());
+    }
+
+    public static class Transpilers
+    {
+        public static IEnumerable<CodeInstruction> MethodReplacer(this IEnumerable<CodeInstruction> instructions,
+            MethodBase from, MethodBase to)
+        {
+            if (from == null) throw new ArgumentNullException(nameof(from));
+            if (to == null) throw new ArgumentNullException(nameof(to));
+            foreach (var instruction in instructions)
+            {
+                if (instruction.operand is MethodBase method && method == from)
+                {
+                    instruction.opcode = to is ConstructorInfo ? OpCodes.Newobj : OpCodes.Call;
+                    instruction.operand = to;
+                }
+                yield return instruction;
+            }
+        }
+
+        public static IEnumerable<CodeInstruction> Manipulator(this IEnumerable<CodeInstruction> instructions,
+            Func<CodeInstruction, bool> predicate, Action<CodeInstruction> action)
+        {
+            foreach (var instruction in instructions)
+            {
+                if (predicate(instruction)) action(instruction);
+                yield return instruction;
+            }
+        }
+
+        public static IEnumerable<CodeInstruction> DebugLogger(this IEnumerable<CodeInstruction> instructions,
+            string text)
+        {
+            yield return new CodeInstruction(OpCodes.Ldstr, text);
+            yield return CodeInstruction.Call(typeof(Console), nameof(Console.WriteLine), new[] { typeof(string) });
+            foreach (var instruction in instructions) yield return instruction;
+        }
     }
 
     public static class AccessTools

@@ -14,6 +14,8 @@ using var scratch = new ScratchDirectory();
 if (args.Length == 0)
 {
     RunFixture(scratch.Path);
+    TierBTests.Run();
+    TranspilerTests.Run();
 }
 else if (args.Length >= 3 && args[0] == "--real")
 {
@@ -45,6 +47,11 @@ void RunFixture(string directory)
             }
         }
 
+        public static class GenericHolder<T>
+        {
+            public static T First<TSecond>(T value, TSecond ignored) => value;
+        }
+
         [ModRestricted]
         public class RestrictedType
         {
@@ -68,6 +75,39 @@ void RunFixture(string directory)
                 StaticModHooks.Invoke<int>(MethodBase.GetCurrentMethod(), null, new object[] { value }, a => (int)a[0] + 1);
 
             public static int Compute(int value) => value * 2;
+            public static int Transform(int value) => Apply(value, 17);
+            public static int Apply(int value, int offset) => value + offset;
+            public static int Multiply(int value, int offset) => value * offset;
+            public int ReadField() => stored;
+            public static int ReadModifiedField(WovenFixture instance) => instance.Value + 40;
+            public static int ReadGeneric() => GenericHolder<int>.First<string>(15, "ignored");
+            public static int Switch(int value) => value switch
+            {
+                0 => 47,
+                1 => 13,
+                2 => 71,
+                3 => 26,
+                4 => 53,
+                _ => 7
+            };
+            public static int Branch(bool skip)
+            {
+                var result = 3;
+                if (!skip) result = 11;
+                return result;
+            }
+            public static int TryCatch(bool fail)
+            {
+                try
+                {
+                    if (fail) throw new InvalidOperationException("caught");
+                    return 23;
+                }
+                catch (InvalidOperationException)
+                {
+                    return 31;
+                }
+            }
             public static string Text(string value) => "original " + value;
             public void Change(int value) => stored += value;
             public int Throwing(ref int value, out int other, bool fail)
@@ -266,6 +306,7 @@ void RunFixture(string directory)
         using var stageSubscription = StaticModHooks.Register("delete-stage", compute, postfix: new HookCallback(callback));
         StaticModHooks.Remove("delete-stage", compute, StaticModHooks.Stage.Postfix);
         Check(!StaticModHooks.IsSlotActive(slot) && call(4) == 8, "remove-by-stage clears last owner");
+        TranspilerTests.RunWoven(fixture, File.ReadAllBytes(path));
     }
     finally
     {

@@ -56,6 +56,10 @@ def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_d
     manifest.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     with (copy / "Assets/csc.rsp").open("a", encoding="utf-8") as rsp:
         rsp.write("\n-define:PROSTO_INTERP\n")
+        # Unity's .NET Framework profile does not reference these anchor libraries by default.
+        for name in ("System.Data", "System.Net.Http", "System.Numerics",
+                     "System.IO.Compression", "System.IO.Compression.FileSystem"):
+            rsp.write(f"-r:{name}.dll\n")
     # Input for bridge generation only. This directory is outside player assets.
     refs = copy / "WorkshopReference"
     refs.mkdir()

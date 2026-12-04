@@ -453,6 +453,68 @@ def check_workshop_preview(source, code, pairs, errors):
     ), "preview view", errors)
 
 
+def check_save_archive(source, code, pairs, errors):
+    require_patterns(code, (
+        (r"(?m)^[ \t]*#\s*import\s*<zlib\.h>", "the zlib import"),
+    ), "save archive", errors)
+    if re.search(r"@(?:try|catch|finally|throw)\b", code):
+        errors.append("Launcher: Objective-C exceptions are disabled for the launcher")
+
+    create = method_body(source, code, pairs, r"\bPSCreateSaveZipArchive\s*\(")
+    require_patterns(create, (
+        (r'@"save-archive\.json"', "the archive manifest filename"),
+        (r'@"probably-stolen-save-archive"', "the archive format identifier"),
+        (r"\bcrc32\s*\(", "CRC generation"),
+        (r"\bdeflateInit2\s*\(", "ZIP deflate compression"),
+    ), "save archive creation", errors)
+
+    extract = method_body(source, code, pairs, r"\bPSExtractSaveZipArchive\s*\(")
+    require_patterns(extract, (
+        (r"\bcrc32\s*\(", "CRC verification"),
+        (r"\binflateInit2\s*\(", "ZIP deflate decompression"),
+        (r'\bhasPrefix\s*:\s*@"/"', "the absolute-path check"),
+        (r'@":"', "the path colon check"),
+        (r'@"\.\."', "the parent-directory component check"),
+        (r'@"\."', "the current-directory component check"),
+        (r'@""', "the empty path component check"),
+        (r"\bcomponents\s*\.\s*count\b", "the path component count"),
+        (r"\bwrapper\b", "the common wrapper directory check"),
+    ), "save archive extraction", errors)
+
+    apply = method_body(source, code, pairs, r"\bPSApplyStagedSaveFiles\s*\(")
+    require_patterns(apply, (
+        (r'@"SaveBackups"', "the save backup directory"),
+        (r"\bPSCreateSaveZipArchive\s*\(", "the backup archive creation"),
+    ), "save archive import", errors)
+
+    popover_anchor = (
+        (r"\bpopoverPresentationController\s*\.\s*sourceView\s*=(?!=)", "the iPad popover source view"),
+        (r"\bpopoverPresentationController\s*\.\s*sourceRect\s*=(?!=)", "the iPad popover source rect"),
+    )
+    coordinator = implementation(code, "PSSaveTransferCoordinator")
+    export = method_body(coordinator, coordinator, balanced_delimiters(coordinator, errors),
+                         r"-\s*\(\s*void\s*\)\s*exportSavesFromAnchorView\s*:")
+    require_patterns(export, (
+        (r"\bUIActivityViewController\b", "the activity share sheet"),
+        *popover_anchor,
+    ), "save archive export", errors)
+
+    home = implementation(code, "PSHomeViewController")
+    home_action = method_body(home, home, balanced_delimiters(home, errors),
+                              r"-\s*\(\s*void\s*\)\s*manageSaves\s*:")
+    require_patterns(home_action, (
+        (r"\bUIAlertControllerStyleActionSheet\b", "the save management action sheet"),
+        *popover_anchor,
+    ), "Home save management", errors)
+
+    settings = implementation(source, "PSSettingsViewController")
+    require_patterns(settings, (
+        (r'@"存档管理"', "the save management section"),
+        (r"\[\s*[^\[\];]+\s+exportSavesFromAnchorView\s*:", "delegating save export"),
+        (r"\[\s*[^\[\];]+\s+importSaves\s*\]", "delegating save import"),
+    ), "Settings save management", errors)
+
+
 def check_launcher(source, errors):
     code = mask(source)
     pairs = balanced_delimiters(code, errors)
@@ -480,6 +542,7 @@ def check_launcher(source, errors):
     check_workshop_mode(literals, code, pairs, errors)
     check_workshop_preview(literals, code, pairs, errors)
     check_workshop_controls(literals, code, pairs, errors)
+    check_save_archive(literals, code, pairs, errors)
     ranges = availability_ranges(code, pairs)
     for symbols, minimum in ((IOS16, 16), (IOS15, 15), (IOS14, 14)):
         for match in symbols.finditer(code):

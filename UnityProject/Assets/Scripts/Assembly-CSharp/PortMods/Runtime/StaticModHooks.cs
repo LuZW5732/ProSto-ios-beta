@@ -9,7 +9,7 @@ using System.Threading;
 namespace ProbablyStolen.Port.Mods
 {
     // Only methods explicitly wrapped at build time can accept callbacks.
-    // This does not patch machine code or implement Harmony's transpiler API.
+    // Wrapped methods can also select an interpreted replacement body.
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class StaticHookTargetAttribute : Attribute
     {
@@ -53,7 +53,7 @@ namespace ProbablyStolen.Port.Mods
 
     public static class StaticModHooks
     {
-        internal enum Stage { Prefix, Postfix, Finalizer, All }
+        internal enum Stage { Prefix, Postfix, Finalizer, All, Transpiler }
 
         internal sealed class PatchSnapshot
         {
@@ -88,8 +88,14 @@ namespace ProbablyStolen.Port.Mods
             public HookCallback Callback;
             public FieldInfo[] Fields;
         }
+        private sealed class TargetHooks
+        {
+            public readonly List<Entry> Entries = new List<Entry>();
+            public Func<object, object[], object> Body;
+        }
+
         private static readonly object Gate = new object();
-        private static readonly Dictionary<MethodBase, List<Entry>> Entries = new Dictionary<MethodBase, List<Entry>>();
+        private static readonly Dictionary<MethodBase, TargetHooks> Targets = new Dictionary<MethodBase, TargetHooks>();
         private static bool[] slotHasHooks = Array.Empty<bool>();
         private static MethodBase[] slotTargets = Array.Empty<MethodBase>();
         private static long sequence;
@@ -120,11 +126,51 @@ namespace ProbablyStolen.Port.Mods
             Volatile.Write(ref slots[slotId], active);
         }
 
-        private static void UpdateAfterRemoval(MethodBase target, List<Entry> entries)
+        private static void UpdateAfterRemoval(MethodBase target, TargetHooks hooks)
         {
-            if (entries.Count != 0) return;
-            Entries.Remove(target);
+            if (hooks.Entries.Count != 0 || hooks.Body != null) return;
+            Targets.Remove(target);
             UpdateSlot(target.GetCustomAttribute<StaticHookTargetAttribute>(false).SlotId, false);
+        }
+
+        private static void RemoveEntries(MethodBase target, TargetHooks hooks, Predicate<Entry> matches)
+        {
+            hooks.Entries.RemoveAll(entry =>
+            {
+                if (!matches(entry)) return false;
+                if (entry.Stage == Stage.Transpiler) hooks.Body = null;
+                return true;
+            });
+            UpdateAfterRemoval(target, hooks);
+        }
+
+        internal static void ApplyChanges(Action changes)
+        {
+            lock (Gate) changes();
+        }
+
+        internal static Func<object, object[], object> GetTranspiledBody(MethodBase target)
+        {
+            lock (Gate) return Targets.TryGetValue(target, out var hooks) ? hooks.Body : null;
+        }
+
+        public static void SetTranspiledBody(MethodBase target, Func<object, object[], object> body)
+        {
+            if (target == null) throw new ArgumentNullException(nameof(target));
+            var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
+            if (marker == null)
+                throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
+            lock (Gate)
+            {
+                if (!Targets.TryGetValue(target, out var hooks))
+                {
+                    if (body == null) return;
+                    Targets[target] = hooks = new TargetHooks();
+                }
+                hooks.Body = body;
+                if (body == null) UpdateAfterRemoval(target, hooks);
+                else UpdateSlot(marker.SlotId, true);
+            }
         }
 
         public static object InvokeWoven(int slotId, RuntimeMethodHandle methodHandle,
@@ -177,18 +223,18 @@ namespace ProbablyStolen.Port.Mods
 
         public static bool HasHooks(MethodBase target)
         {
-            lock (Gate) return Entries.TryGetValue(target, out var entries) && entries.Count > 0;
+            lock (Gate) return Targets.ContainsKey(target);
         }
 
         public static bool HasForeignHooks(MethodBase target, string ownerPrefix)
         {
-            lock (Gate) return Entries.TryGetValue(target, out var entries)
-                && entries.Any(e => !e.Owner.StartsWith(ownerPrefix, StringComparison.Ordinal));
+            lock (Gate) return Targets.TryGetValue(target, out var hooks)
+                && hooks.Entries.Any(e => !e.Owner.StartsWith(ownerPrefix, StringComparison.Ordinal));
         }
 
         internal static IReadOnlyList<MethodBase> GetPatchedMethods()
         {
-            lock (Gate) return Array.AsReadOnly(Entries.Keys.ToArray());
+            lock (Gate) return Array.AsReadOnly(Targets.Keys.ToArray());
         }
 
         internal static IReadOnlyList<PatchSnapshot> GetPatchSnapshot(MethodBase target)
@@ -196,8 +242,8 @@ namespace ProbablyStolen.Port.Mods
             if (target == null) throw new ArgumentNullException(nameof(target));
             lock (Gate)
             {
-                if (!Entries.TryGetValue(target, out var entries)) return Array.Empty<PatchSnapshot>();
-                return Array.AsReadOnly(entries.Select(entry =>
+                if (!Targets.TryGetValue(target, out var hooks)) return Array.Empty<PatchSnapshot>();
+                return Array.AsReadOnly(hooks.Entries.Select(entry =>
                     new PatchSnapshot(entry.Stage, entry.Owner, entry.Callback, entry.Sequence)).ToArray());
             }
         }
@@ -219,14 +265,17 @@ namespace ProbablyStolen.Port.Mods
             if (target == null) throw new ArgumentNullException(nameof(target));
             lock (Gate)
             {
-                if (!Entries.TryGetValue(target, out var entries)) return;
-                entries.RemoveAll(entry => entry.Owner == owner && matches(entry));
-                UpdateAfterRemoval(target, entries);
+                if (Targets.TryGetValue(target, out var hooks))
+                    RemoveEntries(target, hooks, entry => entry.Owner == owner && matches(entry));
             }
         }
 
         public static IDisposable Register(string owner, MethodBase target, HookCallback prefix = null,
             HookCallback postfix = null, HookCallback finalizer = null)
+            => Register(owner, target, prefix, postfix, finalizer, null);
+
+        internal static IDisposable Register(string owner, MethodBase target, HookCallback prefix,
+            HookCallback postfix, HookCallback finalizer, HookCallback transpiler)
         {
             if (string.IsNullOrWhiteSpace(owner)) throw new ArgumentException("A mod ID is required.", nameof(owner));
             if (target == null) throw new ArgumentNullException(nameof(target));
@@ -235,11 +284,12 @@ namespace ProbablyStolen.Port.Mods
                 throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
             var pending = new List<Entry>();
             Add(Stage.Prefix, prefix); Add(Stage.Postfix, postfix); Add(Stage.Finalizer, finalizer);
+            Add(Stage.Transpiler, transpiler);
             if (pending.Count == 0) throw new ArgumentException("At least one callback is required.");
             lock (Gate)
             {
-                if (!Entries.TryGetValue(target, out var entries)) Entries[target] = entries = new List<Entry>();
-                foreach (var entry in pending) { entry.Sequence = ++sequence; entries.Add(entry); }
+                if (!Targets.TryGetValue(target, out var hooks)) Targets[target] = hooks = new TargetHooks();
+                foreach (var entry in pending) { entry.Sequence = ++sequence; hooks.Entries.Add(entry); }
                 UpdateSlot(marker.SlotId, true);
             }
             return new Subscription(target, pending);
@@ -247,7 +297,7 @@ namespace ProbablyStolen.Port.Mods
             void Add(Stage stage, HookCallback callback)
             {
                 if (callback == null) return;
-                var fields = Validate(target, callback.Method, stage);
+                var fields = stage == Stage.Transpiler ? null : Validate(target, callback.Method, stage);
                 pending.Add(new Entry { Owner = owner, Stage = stage, Callback = callback, Fields = fields });
             }
         }
@@ -256,11 +306,8 @@ namespace ProbablyStolen.Port.Mods
         {
             lock (Gate)
             {
-                foreach (var key in Entries.Keys.ToArray())
-                {
-                    Entries[key].RemoveAll(e => e.Owner == owner);
-                    UpdateAfterRemoval(key, Entries[key]);
-                }
+                foreach (var pair in Targets.ToArray())
+                    RemoveEntries(pair.Key, pair.Value, entry => entry.Owner == owner);
             }
         }
 
@@ -274,11 +321,8 @@ namespace ProbablyStolen.Port.Mods
                 lock (Gate)
                 {
                     if (entries == null) return;
-                    if (Entries.TryGetValue(target, out var current))
-                    {
-                        foreach (var entry in entries) current.Remove(entry);
-                        UpdateAfterRemoval(target, current);
-                    }
+                    if (Targets.TryGetValue(target, out var hooks))
+                        RemoveEntries(target, hooks, entries.Contains);
                     entries = null;
                 }
             }
@@ -369,20 +413,27 @@ namespace ProbablyStolen.Port.Mods
         public static T Invoke<T>(MethodBase target, object instance, object[] arguments, Func<object[], T> original)
             => InvokeCore(target, instance, arguments, original, null);
 
+        public static object Invoke(MethodBase target, object instance, object[] arguments,
+            Func<object, object[], object> original)
+            => InvokeCore<object>(target, instance, arguments, null, null, original);
+
         private static T InvokeCore<T>(MethodBase target, object instance, object[] arguments,
-            Func<object[], T> original, WovenOriginalInvoker woven)
+            Func<object[], T> original, WovenOriginalInvoker woven, Func<object, object[], object> boxedOriginal = null)
         {
             Entry[] snapshot;
+            Func<object, object[], object> body;
             lock (Gate)
             {
-                if (!Entries.TryGetValue(target, out var entries)) snapshot = Array.Empty<Entry>();
-                else snapshot = entries.OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
+                Targets.TryGetValue(target, out var hooks);
+                body = hooks?.Body;
+                snapshot = hooks == null ? Array.Empty<Entry>() : hooks.Entries.Where(e => e.Stage != Stage.Transpiler)
+                    .OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
             }
             if (snapshot.Length == 0) return RunOriginal();
             if (snapshot.Any(entry => entry.Callback.Before.Length != 0 || entry.Callback.After.Length != 0))
                 snapshot = OrderCallbacks(snapshot);
             object result = default(T);
-            if (woven != null && target is MethodInfo targetMethod && targetMethod.ReturnType != typeof(void) &&
+            if ((woven != null || boxedOriginal != null) && target is MethodInfo targetMethod && targetMethod.ReturnType != typeof(void) &&
                 targetMethod.ReturnType.IsValueType)
                 result = Array.CreateInstance(targetMethod.ReturnType, 1).GetValue(0);
             Exception exception = null;
@@ -413,7 +464,12 @@ namespace ProbablyStolen.Port.Mods
             if (exception != null) ExceptionDispatchInfo.Capture(exception).Throw();
             return (T)result;
 
-            T RunOriginal() => woven == null ? original(arguments) : (T)woven(instance, arguments);
+            T RunOriginal()
+            {
+                var boxedBody = body ?? boxedOriginal;
+                if (boxedBody != null) return (T)boxedBody(instance, arguments);
+                return woven == null ? original(arguments) : (T)woven(instance, arguments);
+            }
 
             object Call(Entry entry)
             {

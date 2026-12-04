@@ -9,6 +9,10 @@
 #import <sys/mman.h>
 #import <sys/sysctl.h>
 #import <unistd.h>
+#import <zlib.h>
+
+// Carry the system zlib link option in the launcher object.
+__asm__(".linker_option \"-lz\"");
 #import "UnityAppController.h"
 
 #ifndef PS_BUNDLED_WORKSHOP_BASE64
@@ -114,6 +118,469 @@ static NSString *const PSWorkshopFeedbackModsKey = @"port.launcher.workshop.feed
 static NSURL *PSDocumentsFile(NSString *name) {
     return [[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject
             URLByAppendingPathComponent:name];
+}
+
+static void PSNotifyFilesChanged(void) {
+    [NSNotificationCenter.defaultCenter postNotificationName:PSFilesChanged object:nil];
+}
+
+static const NSUInteger PSSaveZipMaxBytes = 128 * 1024 * 1024;
+static const NSUInteger PSSaveZipMaxEntries = 256;
+
+static NSError *PSSaveError(NSInteger code, NSString *message) {
+    return [NSError errorWithDomain:@"PSSaveArchive" code:code userInfo:@{NSLocalizedDescriptionKey: message}];
+}
+
+static NSArray<NSURL *> *PSSaveFilesInDocuments(long long *outTotalBytes, NSError **error) {
+    if (outTotalBytes) *outTotalBytes = 0;
+    NSURL *documents = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+    NSArray<NSURLResourceKey> *keys = @[NSURLIsRegularFileKey, NSURLIsSymbolicLinkKey, NSURLFileSizeKey];
+    NSArray<NSURL *> *urls = [NSFileManager.defaultManager contentsOfDirectoryAtURL:documents includingPropertiesForKeys:keys
+                                                                            options:NSDirectoryEnumerationSkipsHiddenFiles error:error];
+    if (!urls) return nil;
+    NSMutableArray<NSURL *> *files = [NSMutableArray array];
+    long long bytes = 0;
+    for (NSURL *url in urls) {
+        if (![url.pathExtension.lowercaseString isEqualToString:@"es3"]) continue;
+        NSDictionary<NSURLResourceKey, id> *values = [url resourceValuesForKeys:keys error:error];
+        if (!values) return nil;
+        if (![values[NSURLIsRegularFileKey] boolValue] || [values[NSURLIsSymbolicLinkKey] boolValue]) continue;
+        [files addObject:url];
+        long long size = [values[NSURLFileSizeKey] longLongValue];
+        bytes += MIN(size, LLONG_MAX - bytes);
+    }
+    if (outTotalBytes) *outTotalBytes = bytes;
+    return [files sortedArrayUsingComparator:^NSComparisonResult(NSURL *first, NSURL *second) {
+        return [first.lastPathComponent localizedStandardCompare:second.lastPathComponent];
+    }];
+}
+
+static NSArray<NSURL *> *PSSaveFiles(long long *outTotalBytes) {
+    return PSSaveFilesInDocuments(outTotalBytes, NULL) ?: @[];
+}
+
+static NSString *PSSaveTimestamp(NSDate *date, NSString *format, NSTimeZone *timeZone) {
+    NSDateFormatter *formatter = [[NSDateFormatter alloc] init];
+    formatter.locale = [NSLocale localeWithLocaleIdentifier:@"en_US_POSIX"];
+    formatter.calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
+    formatter.timeZone = timeZone;
+    formatter.dateFormat = format;
+    return [formatter stringFromDate:date];
+}
+
+static NSString *PSSaveFilenameTimestamp(void) {
+    return PSSaveTimestamp(NSDate.date, @"yyyyMMdd-HHmmss", NSTimeZone.localTimeZone);
+}
+
+static NSString *PSSaveISO8601Timestamp(void) {
+    return PSSaveTimestamp(NSDate.date, @"yyyy-MM-dd'T'HH:mm:ss'Z'", [NSTimeZone timeZoneForSecondsFromGMT:0]);
+}
+
+static void PSAppendU16(NSMutableData *data, uint16_t value) {
+    uint8_t bytes[] = {(uint8_t)value, (uint8_t)(value >> 8)};
+    [data appendBytes:bytes length:sizeof(bytes)];
+}
+
+static void PSAppendU32(NSMutableData *data, uint32_t value) {
+    PSAppendU16(data, (uint16_t)value);
+    PSAppendU16(data, (uint16_t)(value >> 16));
+}
+
+static uint16_t PSReadU16(const uint8_t *bytes) {
+    return bytes[0] | ((uint16_t)bytes[1] << 8);
+}
+
+static uint32_t PSReadU32(const uint8_t *bytes) {
+    return PSReadU16(bytes) | ((uint32_t)PSReadU16(bytes + 2) << 16);
+}
+
+static uint32_t PSSaveDOSTimestamp(void) {
+    NSCalendar *calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
+    NSDateComponents *date = [calendar components:NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay |
+                                                   NSCalendarUnitHour | NSCalendarUnitMinute | NSCalendarUnitSecond
+                                          fromDate:NSDate.date];
+    NSUInteger year = MIN(MAX(date.year, 1980), 2107) - 1980;
+    return (uint32_t)((year << 25) | (date.month << 21) | (date.day << 16) |
+                      (date.hour << 11) | (date.minute << 5) | (date.second / 2));
+}
+
+static NSString *PSSaveNameKey(NSString *name) {
+    return name.precomposedStringWithCanonicalMapping.lowercaseString;
+}
+
+static NSData *PSReadSaveZipData(NSURL *url, NSUInteger limit, NSError **error) {
+    NSNumber *size = nil;
+    if (![url getResourceValue:&size forKey:NSURLFileSizeKey error:error]) return nil;
+    if (size.unsignedLongLongValue <= limit) {
+        NSData *data = [NSData dataWithContentsOfURL:url options:0 error:error];
+        if (!data || data.length <= limit) return data;
+    }
+    if (error) *error = PSSaveError(1, @"存档数据超过 ZIP 的 128 MiB 大小限制。");
+    return nil;
+}
+
+static BOOL PSCreateSaveZipArchive(NSURL *outputURL, NSArray<NSURL *> *saveFiles, NSError **error) {
+    NSString *manifestName = @"save-archive.json";
+    if (saveFiles.count >= PSSaveZipMaxEntries) {
+        if (error) *error = PSSaveError(1, @"存档文件过多，无法创建 ZIP。");
+        return NO;
+    }
+    NSMutableArray<NSString *> *names = [NSMutableArray arrayWithCapacity:saveFiles.count + 1];
+    NSMutableSet<NSString *> *nameKeys = [NSMutableSet set];
+    for (NSURL *url in saveFiles) {
+        NSString *name = url.lastPathComponent;
+        NSString *key = PSSaveNameKey(name);
+        if ([name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\:"]].location != NSNotFound ||
+            [name hasPrefix:@"._"] || [nameKeys containsObject:key]) {
+            if (error) *error = PSSaveError(2, [NSString stringWithFormat:@"存档文件名无效或重复：%@", name]);
+            return NO;
+        }
+        [nameKeys addObject:key];
+        [names addObject:name];
+    }
+    NSData *manifest = [NSJSONSerialization dataWithJSONObject:@{
+        @"format": @"probably-stolen-save-archive",
+        @"schemaVersion": @1,
+        @"portVersion": PSVersion,
+        @"exportedAt": PSSaveISO8601Timestamp(),
+        @"files": names,
+    } options:NSJSONWritingPrettyPrinted error:error];
+    if (!manifest) return NO;
+    [names addObject:manifestName];
+
+    NSMutableData *archive = [NSMutableData data];
+    NSMutableData *central = [NSMutableData data];
+    uint32_t stamp = PSSaveDOSTimestamp();
+    NSUInteger remaining = PSSaveZipMaxBytes;
+    for (NSUInteger index = 0; index < names.count; ++index) {
+        NSData *name = [names[index] dataUsingEncoding:NSUTF8StringEncoding];
+        if (!name.length || name.length > UINT16_MAX) {
+            if (error) *error = PSSaveError(2, @"存档文件名无效。");
+            return NO;
+        }
+        NSData *raw = index < saveFiles.count ? PSReadSaveZipData(saveFiles[index], remaining, error) : manifest;
+        if (!raw) return NO;
+        if (index < saveFiles.count) remaining -= raw.length;
+
+        NSData *payload = raw;
+        uint16_t method = 0;
+        if (raw.length) {
+            z_stream stream = {};
+            if (deflateInit2(&stream, Z_DEFAULT_COMPRESSION, Z_DEFLATED, -MAX_WBITS, 8, Z_DEFAULT_STRATEGY) != Z_OK) {
+                if (error) *error = PSSaveError(3, @"无法初始化 ZIP 压缩。");
+                return NO;
+            }
+            // A full output buffer means Stored would be at least as compact.
+            NSMutableData *compressed = [NSMutableData dataWithLength:raw.length];
+            stream.next_in = (Bytef *)raw.bytes;
+            stream.avail_in = (uInt)raw.length;
+            stream.next_out = (Bytef *)compressed.mutableBytes;
+            stream.avail_out = (uInt)compressed.length;
+            int result = deflate(&stream, Z_FINISH);
+            NSUInteger compressedLength = stream.total_out;
+            deflateEnd(&stream);
+            if (result == Z_STREAM_END && compressedLength < raw.length) {
+                compressed.length = compressedLength;
+                payload = compressed;
+                method = 8;
+            } else if (result != Z_STREAM_END && !(result == Z_OK && compressedLength == raw.length)) {
+                if (error) *error = PSSaveError(3, @"无法压缩存档文件。");
+                return NO;
+            }
+        }
+
+        uint32_t offset = (uint32_t)archive.length;
+        uint32_t checksum = (uint32_t)crc32(0, (const Bytef *)raw.bytes, (uInt)raw.length);
+        NSMutableData *fields = [NSMutableData data];
+        PSAppendU16(fields, 20); // Version needed.
+        PSAppendU16(fields, 0x0800); // UTF-8 filename.
+        PSAppendU16(fields, method);
+        PSAppendU32(fields, stamp);
+        PSAppendU32(fields, checksum);
+        PSAppendU32(fields, (uint32_t)payload.length);
+        PSAppendU32(fields, (uint32_t)raw.length);
+        PSAppendU16(fields, (uint16_t)name.length);
+        PSAppendU16(fields, 0); // Extra field length.
+
+        PSAppendU32(archive, 0x04034b50);
+        [archive appendData:fields];
+        [archive appendData:name];
+        [archive appendData:payload];
+
+        PSAppendU32(central, 0x02014b50);
+        PSAppendU16(central, 20); // Version made by.
+        [central appendData:fields];
+        PSAppendU16(central, 0); // Comment length.
+        PSAppendU16(central, 0); // Starting disk.
+        PSAppendU16(central, 0); // Internal attributes.
+        PSAppendU32(central, 0); // External attributes.
+        PSAppendU32(central, offset);
+        [central appendData:name];
+    }
+    if (archive.length + central.length + 22 > PSSaveZipMaxBytes) {
+        if (error) *error = PSSaveError(1, @"ZIP 文件超过 128 MiB。");
+        return NO;
+    }
+    uint32_t centralOffset = (uint32_t)archive.length;
+    [archive appendData:central];
+    PSAppendU32(archive, 0x06054b50);
+    PSAppendU16(archive, 0);
+    PSAppendU16(archive, 0);
+    PSAppendU16(archive, (uint16_t)names.count);
+    PSAppendU16(archive, (uint16_t)names.count);
+    PSAppendU32(archive, (uint32_t)central.length);
+    PSAppendU32(archive, centralOffset);
+    PSAppendU16(archive, 0);
+
+    return [NSFileManager.defaultManager createDirectoryAtURL:outputURL.URLByDeletingLastPathComponent
+                                 withIntermediateDirectories:YES attributes:nil error:error] &&
+        [archive writeToURL:outputURL options:NSDataWritingAtomic error:error];
+}
+
+static BOOL PSSaveZipHasRange(NSUInteger end, NSUInteger offset, NSUInteger length) {
+    return offset <= end && length <= end - offset;
+}
+
+static BOOL PSExtractSaveZipArchive(NSURL *zipURL, NSURL *stageDir, NSArray<NSString *> **extractedNames, NSError **error) {
+    if (extractedNames) *extractedNames = nil;
+    NSData *archive = PSReadSaveZipData(zipURL, PSSaveZipMaxBytes, error);
+    if (!archive) return NO;
+    const uint8_t *bytes = (const uint8_t *)archive.bytes;
+    NSUInteger length = archive.length;
+    NSError *invalid = PSSaveError(4, @"ZIP 格式无效或不受支持。");
+    if (error) *error = invalid;
+    if (length < 22) return NO;
+
+    NSUInteger end = length - 22;
+    NSUInteger first = length > 65557 ? length - 65557 : 0;
+    while (PSReadU32(bytes + end) != 0x06054b50 || end + 22 + PSReadU16(bytes + end + 20) != length) {
+        if (end == first) return NO;
+        --end;
+    }
+    const uint8_t *eocd = bytes + end;
+    NSUInteger count = PSReadU16(eocd + 10);
+    NSUInteger centralSize = PSReadU32(eocd + 12);
+    NSUInteger centralOffset = PSReadU32(eocd + 16);
+    if (PSReadU16(eocd + 4) || PSReadU16(eocd + 6) || PSReadU16(eocd + 8) != count ||
+        count > PSSaveZipMaxEntries || !PSSaveZipHasRange(end, centralOffset, centralSize) ||
+        centralOffset + centralSize != end) return NO;
+
+    // Central-directory sizes also cover ZIPs that use a data descriptor.
+    struct SaveZipMember {
+        NSUInteger dataOffset;
+        uint32_t compressedSize;
+        uint32_t size;
+        uint32_t checksum;
+        uint16_t method;
+        uint16_t flags;
+        bool symlink;
+    };
+    SaveZipMember members[PSSaveZipMaxEntries];
+    NSMutableArray<NSArray<NSString *> *> *paths = [NSMutableArray array];
+    NSString *wrapper = nil;
+    BOOL commonWrapper = YES;
+    NSUInteger cursor = centralOffset;
+    for (NSUInteger index = 0; index < count; ++index) {
+        if (!PSSaveZipHasRange(end, cursor, 46)) return NO;
+        const uint8_t *header = bytes + cursor;
+        if (PSReadU32(header) != 0x02014b50 || PSReadU16(header + 34)) return NO;
+        uint16_t flags = PSReadU16(header + 8);
+        uint16_t method = PSReadU16(header + 10);
+        uint32_t checksum = PSReadU32(header + 16);
+        uint32_t compressedSize = PSReadU32(header + 20);
+        uint32_t size = PSReadU32(header + 24);
+        NSUInteger nameLength = PSReadU16(header + 28);
+        NSUInteger variableLength = nameLength + PSReadU16(header + 30) + PSReadU16(header + 32);
+        NSUInteger localOffset = PSReadU32(header + 42);
+        if (!nameLength || !PSSaveZipHasRange(end, cursor + 46, variableLength) ||
+            !PSSaveZipHasRange(centralOffset, localOffset, 30)) return NO;
+        cursor += 46 + variableLength;
+
+        const uint8_t *local = bytes + localOffset;
+        NSUInteger localNameLength = PSReadU16(local + 26);
+        NSUInteger localVariableLength = localNameLength + PSReadU16(local + 28);
+        if (PSReadU32(local) != 0x04034b50 || PSReadU16(local + 6) != flags ||
+            PSReadU16(local + 8) != method || localNameLength != nameLength ||
+            !PSSaveZipHasRange(centralOffset, localOffset + 30, localVariableLength)) return NO;
+        NSUInteger dataOffset = localOffset + 30 + localVariableLength;
+        if (!PSSaveZipHasRange(centralOffset, dataOffset, compressedSize) ||
+            memcmp(local + 30, header + 46, nameLength) != 0) return NO;
+        if (!(flags & 0x0008) && (PSReadU32(local + 14) != checksum ||
+            PSReadU32(local + 18) != compressedSize || PSReadU32(local + 22) != size)) return NO;
+
+        if (memchr(header + 46, 0, nameLength)) return NO;
+        NSString *name = [[NSString alloc] initWithBytes:header + 46 length:nameLength encoding:NSUTF8StringEncoding];
+        if (!name && !(flags & 0x0800)) {
+            NSStringEncoding legacy = CFStringConvertEncodingToNSStringEncoding(kCFStringEncodingDOSLatinUS);
+            name = [[NSString alloc] initWithBytes:header + 46 length:nameLength encoding:legacy];
+        }
+        name = [name stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
+        if (!name.length || [name hasPrefix:@"/"] || [name containsString:@":"]) return NO;
+        BOOL directory = [name hasSuffix:@"/"];
+        NSString *path = directory ? [name substringToIndex:name.length - 1] : name;
+        NSArray<NSString *> *components = [path componentsSeparatedByString:@"/"];
+        BOOL ignored = directory || [components.firstObject isEqualToString:@"__MACOSX"];
+        for (NSString *component in components) {
+            if ([component isEqualToString:@".."] || [component isEqualToString:@"."] || [component isEqualToString:@""]) return NO;
+            if ([component hasPrefix:@"._"] || [component isEqualToString:@".DS_Store"]) ignored = YES;
+        }
+        if (ignored) continue;
+        if (!wrapper) wrapper = components.firstObject;
+        if (components.count < 2 || ![components.firstObject isEqualToString:wrapper]) commonWrapper = NO;
+
+        uint32_t attributes = PSReadU32(header + 38);
+        bool symlink = (header[5] == 3 || header[5] == 19) && ((attributes >> 16) & 0170000) == 0120000;
+        members[paths.count] = {dataOffset, compressedSize, size, checksum, method, flags, symlink};
+        [paths addObject:components];
+    }
+    if (cursor != end) return NO;
+
+    NSMutableArray<NSString *> *names = [NSMutableArray array];
+    NSMutableSet<NSString *> *seen = [NSMutableSet set];
+    NSUInteger unpacked = 0;
+    NSUInteger savedMembers[PSSaveZipMaxEntries];
+    for (NSUInteger index = 0; index < paths.count; ++index) {
+        NSArray<NSString *> *components = paths[index];
+        if (commonWrapper) components = [components subarrayWithRange:NSMakeRange(1, components.count - 1)];
+        if (components.count > 1) return NO;
+        NSString *name = components.firstObject;
+        NSString *key = PSSaveNameKey(name);
+        if ([key isEqualToString:@"save-archive.json"] || ![key.pathExtension isEqualToString:@"es3"]) continue;
+        const SaveZipMember &entry = members[index];
+        if ([seen containsObject:key] || entry.symlink || (entry.flags & ~0x080e) ||
+            (entry.method != 0 && entry.method != 8) ||
+            (entry.method == 0 && entry.compressedSize != entry.size)) return NO;
+        if (entry.size > PSSaveZipMaxBytes - unpacked) {
+            if (error) *error = PSSaveError(1, @"解压后的存档超过 128 MiB。");
+            return NO;
+        }
+        unpacked += entry.size;
+        [seen addObject:key];
+        savedMembers[names.count] = index;
+        [names addObject:name];
+    }
+    if (!names.count) {
+        if (error) *error = PSSaveError(5, @"压缩包内未找到有效的 .es3 存档文件（如 SaveFile.es3 / saves_index.es3）。");
+        return NO;
+    }
+
+    if (![NSFileManager.defaultManager createDirectoryAtURL:stageDir withIntermediateDirectories:YES
+                                                attributes:nil error:error]) return NO;
+    for (NSUInteger index = 0; index < names.count; ++index) {
+        const SaveZipMember &entry = members[savedMembers[index]];
+        const uint8_t *payload = bytes + entry.dataOffset;
+        NSData *raw = nil;
+        if (entry.method == 0) {
+            raw = [NSData dataWithBytesNoCopy:(void *)payload length:entry.size freeWhenDone:NO];
+        } else {
+            NSMutableData *inflated = [NSMutableData dataWithLength:entry.size];
+            uint8_t emptyByte;
+            z_stream stream = {};
+            if (inflateInit2(&stream, -MAX_WBITS) != Z_OK) {
+                if (error) *error = invalid;
+                return NO;
+            }
+            stream.next_in = (Bytef *)payload;
+            stream.avail_in = entry.compressedSize;
+            stream.next_out = entry.size ? (Bytef *)inflated.mutableBytes : &emptyByte;
+            stream.avail_out = MAX(entry.size, 1U);
+            int result = inflate(&stream, Z_FINISH);
+            BOOL complete = result == Z_STREAM_END && stream.total_out == entry.size && stream.avail_in == 0;
+            inflateEnd(&stream);
+            if (!complete) {
+                if (error) *error = invalid;
+                return NO;
+            }
+            raw = inflated;
+        }
+        if ((uint32_t)crc32(0, (const Bytef *)raw.bytes, (uInt)raw.length) != entry.checksum) {
+            if (error) *error = PSSaveError(6, [NSString stringWithFormat:@"存档校验失败：%@", names[index]]);
+            return NO;
+        }
+        if (![raw writeToURL:[stageDir URLByAppendingPathComponent:names[index]] options:NSDataWritingAtomic error:error]) return NO;
+    }
+    if (error) *error = nil;
+    if (extractedNames) {
+        *extractedNames = [names sortedArrayUsingComparator:^NSComparisonResult(NSString *first, NSString *second) {
+            return [first localizedStandardCompare:second];
+        }];
+    }
+    return YES;
+}
+
+static NSURL *PSSaveTemporaryDirectory(void) {
+    return [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES]
+            URLByAppendingPathComponent:NSUUID.UUID.UUIDString isDirectory:YES];
+}
+
+static BOOL PSApplyStagedSaveFiles(NSURL *stageDir, NSArray<NSString *> *fileNames, NSString **backupFilenameOut, NSError **error) {
+    if (backupFilenameOut) *backupFilenameOut = nil;
+    NSFileManager *manager = NSFileManager.defaultManager;
+    NSArray<NSURL *> *existing = PSSaveFilesInDocuments(NULL, error);
+    if (!existing) return NO;
+    NSString *backupName = nil;
+    if (existing.count) {
+        NSURL *backups = PSDocumentsFile(@"SaveBackups");
+        if (![manager createDirectoryAtURL:backups withIntermediateDirectories:YES attributes:nil error:error]) return NO;
+        NSNumber *symlink = nil;
+        if (![backups getResourceValue:&symlink forKey:NSURLIsSymbolicLinkKey error:error]) return NO;
+        if (symlink.boolValue) {
+            if (error) *error = PSSaveError(7, @"SaveBackups 目录不能是符号链接。");
+            return NO;
+        }
+        backupName = [NSString stringWithFormat:@"auto-before-import-%@.zip", PSSaveFilenameTimestamp()];
+        NSURL *destination = [backups URLByAppendingPathComponent:backupName];
+        // Preserve backups when imports occur within the same second.
+        NSDate *date = NSDate.date;
+        while ([manager fileExistsAtPath:destination.path]) {
+            date = [date dateByAddingTimeInterval:1];
+            NSString *stamp = PSSaveTimestamp(date, @"yyyyMMdd-HHmmss", NSTimeZone.localTimeZone);
+            backupName = [NSString stringWithFormat:@"auto-before-import-%@.zip", stamp];
+            destination = [backups URLByAppendingPathComponent:backupName];
+        }
+        if (!PSCreateSaveZipArchive(destination, existing, error)) return NO;
+        if (backupFilenameOut) *backupFilenameOut = backupName;
+    }
+
+    NSURL *rollback = PSSaveTemporaryDirectory();
+    if (![manager createDirectoryAtURL:rollback withIntermediateDirectories:NO attributes:nil error:error]) return NO;
+    NSMutableArray<NSURL *> *originals = [NSMutableArray array];
+    NSMutableArray<NSURL *> *installed = [NSMutableArray array];
+    NSError *failure = nil;
+    for (NSURL *url in existing) {
+        if (![manager moveItemAtURL:url toURL:[rollback URLByAppendingPathComponent:url.lastPathComponent] error:&failure]) break;
+        [originals addObject:url];
+    }
+    if (!failure) {
+        for (NSString *name in fileNames) {
+            NSURL *destination = PSDocumentsFile(name);
+            if (![manager moveItemAtURL:[stageDir URLByAppendingPathComponent:name] toURL:destination error:&failure]) break;
+            [installed addObject:destination];
+        }
+    }
+    if (failure) {
+        NSError *rollbackError = nil;
+        for (NSURL *url in installed.reverseObjectEnumerator) {
+            NSError *removeError = nil;
+            if (![manager removeItemAtURL:url error:&removeError] && !rollbackError) rollbackError = removeError;
+        }
+        for (NSURL *url in originals.reverseObjectEnumerator) {
+            NSError *restoreError = nil;
+            if (![manager moveItemAtURL:[rollback URLByAppendingPathComponent:url.lastPathComponent]
+                                  toURL:url error:&restoreError] && !rollbackError) rollbackError = restoreError;
+        }
+        if (rollbackError) {
+            if (error) *error = PSSaveError(8, [NSString stringWithFormat:@"导入失败，部分文件无法回滚：%@。回滚目录：%@",
+                                                rollbackError.localizedDescription, rollback.path]);
+            return NO;
+        }
+        [manager removeItemAtURL:rollback error:NULL];
+        if (error) *error = failure;
+        return NO;
+    }
+    [manager removeItemAtURL:rollback error:NULL];
+    [manager removeItemAtURL:stageDir error:NULL];
+    return YES;
 }
 
 static NSArray<NSURL *> *PSChildren(NSURL *folder, BOOL directories) {
@@ -296,33 +763,35 @@ static UIView *PSHairlineSeparator(void) {
 
 API_AVAILABLE(ios(13.0))
 @interface PSActionRow : UIControl
+@property(nonatomic, copy) NSString *subtitle;
 - (instancetype)initWithTitle:(NSString *)title subtitle:(NSString *)subtitle symbol:(NSString *)symbol
                          tint:(UIColor *)tint trailingSymbol:(NSString *)trailing target:(id)target action:(SEL)action;
 @end
 
-@implementation PSActionRow
+@implementation PSActionRow {
+    NSString *_titleText;
+    UILabel *_subtitleLabel;
+}
 - (instancetype)initWithTitle:(NSString *)title subtitle:(NSString *)subtitle symbol:(NSString *)symbol
                          tint:(UIColor *)tint trailingSymbol:(NSString *)trailing target:(id)target action:(SEL)action {
     if ((self = [super initWithFrame:CGRectZero])) {
+        _titleText = [title copy];
         self.backgroundColor = UIColor.clearColor;
         self.isAccessibilityElement = YES;
         self.accessibilityTraits = UIAccessibilityTraitButton;
-        self.accessibilityLabel = subtitle.length ? [NSString stringWithFormat:@"%@，%@", title, subtitle] : title;
 
         UIView *badge = PSIconBadge(symbol, tint, 34, 9, 15, NO);
         UILabel *titleLabel = PSLabel(title, UIFontTextStyleBody, UIColor.labelColor);
         titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
         titleLabel.font = [UIFont systemFontOfSize:titleLabel.font.pointSize weight:UIFontWeightSemibold];
         titleLabel.userInteractionEnabled = NO;
-        UIStackView *textStack = [[UIStackView alloc] initWithArrangedSubviews:@[titleLabel]];
+        _subtitleLabel = PSLabel(subtitle, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+        _subtitleLabel.userInteractionEnabled = NO;
+        UIStackView *textStack = [[UIStackView alloc] initWithArrangedSubviews:@[titleLabel, _subtitleLabel]];
         textStack.axis = UILayoutConstraintAxisVertical;
         textStack.spacing = 2;
         textStack.userInteractionEnabled = NO;
-        if (subtitle.length) {
-            UILabel *subLabel = PSLabel(subtitle, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
-            subLabel.userInteractionEnabled = NO;
-            [textStack addArrangedSubview:subLabel];
-        }
+        self.subtitle = subtitle;
 
         UIImageSymbolConfiguration *chevronConfig = [UIImageSymbolConfiguration configurationWithPointSize:13
                                                                                                     weight:UIImageSymbolWeightSemibold];
@@ -351,6 +820,16 @@ API_AVAILABLE(ios(13.0))
         [self addTarget:target action:action forControlEvents:UIControlEventTouchUpInside];
     }
     return self;
+}
+
+- (NSString *)subtitle {
+    return _subtitleLabel.text;
+}
+
+- (void)setSubtitle:(NSString *)subtitle {
+    _subtitleLabel.text = subtitle;
+    _subtitleLabel.hidden = !subtitle.length;
+    self.accessibilityLabel = subtitle.length ? [NSString stringWithFormat:@"%@，%@", _titleText, subtitle] : _titleText;
 }
 
 - (void)setHighlighted:(BOOL)highlighted {
@@ -1856,6 +2335,180 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
     [NSNotificationCenter.defaultCenter addObserver:observer selector:selector name:name object:object];
 }
 
+static NSString *PSSavePreviewList(NSArray<NSString *> *fileNames) {
+    NSMutableArray<NSString *> *ordered = [NSMutableArray arrayWithCapacity:fileNames.count];
+    for (NSString *priority in @[@"saves_index.es3", @"SaveFile.es3"]) {
+        for (NSString *name in fileNames) {
+            if ([name.lowercaseString isEqualToString:priority.lowercaseString] && ![ordered containsObject:name]) {
+                [ordered addObject:name];
+            }
+        }
+    }
+    for (NSString *name in fileNames) {
+        if (![ordered containsObject:name]) [ordered addObject:name];
+    }
+    NSUInteger limit = MIN(ordered.count, (NSUInteger)3);
+    NSString *joined = [[ordered subarrayWithRange:NSMakeRange(0, limit)] componentsJoinedByString:@"、"];
+    return ordered.count > limit ? [joined stringByAppendingString:@" 等"] : joined;
+}
+
+API_AVAILABLE(ios(13.0))
+@interface PSSaveTransferCoordinator : NSObject <UIDocumentPickerDelegate>
+- (instancetype)initWithHostController:(UIViewController *)host;
+- (void)exportSavesFromAnchorView:(UIView *)anchorView;
+- (void)importSaves;
+@end
+
+@implementation PSSaveTransferCoordinator {
+    __weak UIViewController *_host;
+    BOOL _busy;
+}
+
+- (instancetype)initWithHostController:(UIViewController *)host {
+    if ((self = [super init])) {
+        _host = host;
+    }
+    return self;
+}
+
+- (void)exportSavesFromAnchorView:(UIView *)anchorView {
+    UIViewController *host = _host;
+    if (_busy || !host || host.presentedViewController) return;
+    NSArray<NSURL *> *files = PSSaveFiles(NULL);
+    if (!files.count) {
+        PSAlert(host, @"暂无存档", @"当前 Documents 目录下没有可导出的 .es3 存档文件。");
+        return;
+    }
+    _busy = YES;
+    __weak PSSaveTransferCoordinator *weakSelf = self;
+    __weak UIView *weakAnchor = anchorView;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSString *filename = [NSString stringWithFormat:@"ProbablyStolen-Saves-%@.zip", PSSaveFilenameTimestamp()];
+        NSURL *outputURL = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES]
+                            URLByAppendingPathComponent:filename];
+        NSError *error = nil;
+        BOOL created = PSCreateSaveZipArchive(outputURL, files, &error);
+        if (!created) [NSFileManager.defaultManager removeItemAtURL:outputURL error:NULL];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            PSSaveTransferCoordinator *coordinator = weakSelf;
+            if (!coordinator) {
+                [NSFileManager.defaultManager removeItemAtURL:outputURL error:NULL];
+                return;
+            }
+            coordinator->_busy = NO;
+            UIViewController *presenter = coordinator->_host;
+            if (!presenter || !presenter.viewIfLoaded.window) {
+                [NSFileManager.defaultManager removeItemAtURL:outputURL error:NULL];
+                return;
+            }
+            if (!created) {
+                PSAlert(presenter, @"导出存档失败", error.localizedDescription);
+                return;
+            }
+            UIActivityViewController *activity = [[UIActivityViewController alloc] initWithActivityItems:@[outputURL]
+                                                                                 applicationActivities:nil];
+            UIView *anchor = weakAnchor ?: presenter.view;
+            activity.popoverPresentationController.sourceView = anchor;
+            activity.popoverPresentationController.sourceRect = anchor.bounds;
+            activity.completionWithItemsHandler = ^(UIActivityType activityType, BOOL completed, NSArray *returnedItems, NSError *activityError) {
+                [NSFileManager.defaultManager removeItemAtURL:outputURL error:NULL];
+            };
+            [presenter presentViewController:activity animated:YES completion:nil];
+        });
+    });
+}
+
+- (void)importSaves {
+    UIViewController *host = _host;
+    if (_busy || !host || host.presentedViewController) return;
+    UIDocumentPickerViewController *picker;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.zip-archive"] inMode:UIDocumentPickerModeImport];
+#pragma clang diagnostic pop
+    picker.delegate = self;
+    [host presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    UIViewController *host = _host;
+    NSURL *picked = urls.firstObject;
+    if (!picked || _busy || !host) return;
+    if (!PSHasZipExtension(picked)) {
+        PSAlert(host, @"导入失败", @"请选择标准存档 ZIP 压缩包。");
+        return;
+    }
+    _busy = YES;
+    __weak PSSaveTransferCoordinator *weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSURL *stageDir = PSSaveTemporaryDirectory();
+        NSArray<NSString *> *names = nil;
+        NSError *error = nil;
+        BOOL accessing = [picked startAccessingSecurityScopedResource];
+        BOOL extracted = PSExtractSaveZipArchive(picked, stageDir, &names, &error);
+        if (accessing) [picked stopAccessingSecurityScopedResource];
+        if (!extracted) [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            PSSaveTransferCoordinator *coordinator = weakSelf;
+            if (!coordinator) {
+                [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+                return;
+            }
+            coordinator->_busy = NO;
+            UIViewController *presenter = coordinator->_host;
+            if (!presenter || !presenter.viewIfLoaded.window) {
+                [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+                return;
+            }
+            if (!extracted) {
+                PSAlert(presenter, @"无法读取存档包", error.localizedDescription);
+                return;
+            }
+            NSString *summary = PSSavePreviewList(names);
+            NSString *message = [NSString stringWithFormat:@"将导入 %lu 个存档文件（含 %@），覆盖当前存档前会自动备份到 Documents/SaveBackups。",
+                                 (unsigned long)names.count, summary];
+            UIAlertController *confirm = [UIAlertController alertControllerWithTitle:@"确认导入存档？"
+                                                                             message:message
+                                                                      preferredStyle:UIAlertControllerStyleAlert];
+            [confirm addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+                [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+            }]];
+            [confirm addAction:[UIAlertAction actionWithTitle:@"备份并覆盖导入" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+                PSSaveTransferCoordinator *strongCoordinator = weakSelf;
+                if (!strongCoordinator || strongCoordinator->_busy) {
+                    [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+                    return;
+                }
+                strongCoordinator->_busy = YES;
+                dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+                    NSString *backupName = nil;
+                    NSError *applyError = nil;
+                    BOOL applied = PSApplyStagedSaveFiles(stageDir, names, &backupName, &applyError);
+                    if (!applied) [NSFileManager.defaultManager removeItemAtURL:stageDir error:NULL];
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        PSSaveTransferCoordinator *done = weakSelf;
+                        if (done) done->_busy = NO;
+                        if (applied) PSNotifyFilesChanged();
+                        UIViewController *currentHost = done ? done->_host : nil;
+                        if (!currentHost || !currentHost.viewIfLoaded.window) return;
+                        if (applied) {
+                            NSString *detail = backupName.length ?
+                                [NSString stringWithFormat:@"已导入 %lu 个存档文件。\n原存档已自动备份至 Documents/SaveBackups/%@",
+                                 (unsigned long)names.count, backupName] :
+                                [NSString stringWithFormat:@"已导入 %lu 个存档文件。", (unsigned long)names.count];
+                            PSAlert(currentHost, @"导入成功", detail);
+                        } else {
+                            PSAlert(currentHost, @"导入失败", applyError.localizedDescription);
+                        }
+                    });
+                });
+            }]];
+            [presenter presentViewController:confirm animated:YES completion:nil];
+        });
+    });
+}
+@end
+
 @implementation PSHomeViewController {
     UIStackView *_layout;
     UIView *_launchBar;
@@ -1865,6 +2518,8 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
     NSArray<UILabel *> *_summary;
     UIView *_jitBadge;
     UIImageView *_jitBadgeIcon;
+    PSActionRow *_saveRow;
+    PSSaveTransferCoordinator *_saveTransfer;
 }
 
 @synthesize showsLaunchButton = _showsLaunchButton;
@@ -2002,13 +2657,19 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
                                                            tint:UIColor.systemIndigoColor
                                                  trailingSymbol:@"chevron.right"
                                                          target:self action:@selector(chooseZip)];
+    _saveRow = [[PSActionRow alloc] initWithTitle:@"导入 / 导出存档"
+                                         subtitle:@"支持 ZIP 备份与还原"
+                                           symbol:@"externaldrive.fill"
+                                             tint:UIColor.systemGreenColor
+                                   trailingSymbol:@"chevron.right"
+                                           target:self action:@selector(manageSaves:)];
     PSActionRow *communityRow = [[PSActionRow alloc] initWithTitle:@"复制社区信息"
                                                           subtitle:@"QQ 频道：iOS深空当铺 · 群 1087477769"
                                                             symbol:@"bubble.left.and.bubble.right.fill"
                                                               tint:UIColor.systemTealColor
                                                     trailingSymbol:@"doc.on.doc"
                                                             target:self action:@selector(copyCommunity)];
-    NSArray<UIView *> *actionRows = @[workshopRow, importRow, communityRow];
+    NSArray<UIView *> *actionRows = @[workshopRow, importRow, _saveRow, communityRow];
     for (NSUInteger idx = 0; idx < actionRows.count; ++idx) {
         [actionsStack addArrangedSubview:actionRows[idx]];
         if (idx + 1 < actionRows.count) {
@@ -2084,11 +2745,20 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
     _launchBar.hidden = !showsLaunchButton;
 }
 
+- (PSSaveTransferCoordinator *)saveTransfer {
+    if (!_saveTransfer) _saveTransfer = [[PSSaveTransferCoordinator alloc] initWithHostController:self];
+    return _saveTransfer;
+}
+
 - (void)updateSummary:(NSNotification *)note {
     _summary[0].text = PSRuntimeChoices()[PSPreferredRuntime()];
     _summary[1].text = PSRuntimeMapping();
     _summary[2].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSDocumentsFile(@"Mods"), YES).count];
     _summary[3].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSZipInbox(), NO).count];
+    NSUInteger saveCount = PSSaveFiles(NULL).count;
+    _saveRow.subtitle = saveCount ?
+        [NSString stringWithFormat:@"%lu 个 .es3 存档文件 · 支持 ZIP 备份与还原", (unsigned long)saveCount] :
+        @"暂无 .es3 存档 · 支持 ZIP 导入还原";
     UIColor *jitTint = UIColor.secondaryLabelColor;
     if (PSJitMemory == PSJitMemoryMapped) jitTint = UIColor.systemGreenColor;
     else if (PSJitMemory == PSJitMemoryUnavailable) jitTint = UIColor.systemOrangeColor;
@@ -2098,6 +2768,26 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
 
 - (void)browseWorkshop { if (self.openWorkshop) self.openWorkshop(); }
 - (void)chooseZip { if (self.importZip) self.importZip(); }
+- (void)manageSaves:(UIView *)sender {
+    UIView *anchor = [sender isKindOfClass:UIView.class] ? sender : (_saveRow ?: self.view);
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"存档管理"
+                                                                   message:@"导出或导入标准存档 ZIP 压缩包"
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSHomeViewController *weakSelf = self;
+    __weak UIView *weakAnchor = anchor;
+    [sheet addAction:[UIAlertAction actionWithTitle:@"导出存档 ZIP" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSHomeViewController *controller = weakSelf;
+        if (controller) [controller.saveTransfer exportSavesFromAnchorView:weakAnchor];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"导入存档 ZIP" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSHomeViewController *controller = weakSelf;
+        if (controller) [controller.saveTransfer importSaves];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    sheet.popoverPresentationController.sourceView = anchor;
+    sheet.popoverPresentationController.sourceRect = anchor.bounds;
+    [self presentViewController:sheet animated:YES completion:nil];
+}
 - (void)copyCommunity {
     UIPasteboard.generalPasteboard.string = PSCommunity;
     PSAlert(self, @"已复制", nil);
@@ -3411,10 +4101,6 @@ static NSArray<NSString *> *PSBuiltInModIDs(void) {
     return @[@"item_details", @"smart_inventory_arrange"];
 }
 
-static void PSNotifyFilesChanged(void) {
-    [NSNotificationCenter.defaultCenter postNotificationName:PSFilesChanged object:nil];
-}
-
 @implementation PSLibraryViewController {
     NSArray<NSURL *> *_pending;
     NSArray<NSURL *> *_installed;
@@ -3596,6 +4282,12 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     NSString *_sourceURLError;
     NSString *_repositoryTestResult;
     BOOL _testingRepository;
+    PSSaveTransferCoordinator *_saveTransfer;
+}
+
+- (PSSaveTransferCoordinator *)saveTransfer {
+    if (!_saveTransfer) _saveTransfer = [[PSSaveTransferCoordinator alloc] initWithHostController:self];
+    return _saveTransfer;
 }
 
 - (void)viewDidLoad {
@@ -3614,20 +4306,22 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 
 - (void)settingsChanged:(NSNotification *)note { [self.tableView reloadData]; }
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 4; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 5; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    return section == 0 || section == 3 ? 2 : 3;
+    return section == 0 || section == 1 || section == 4 ? 2 : 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"运行环境", @"模组诊断", @"模组仓库", @"清除缓存"][section];
+    return @[@"运行环境", @"存档管理", @"模组诊断", @"模组仓库", @"清除缓存"][section];
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 0) return [NSString stringWithFormat:@"调试器：%@\nMAP_JIT：%@\n运行时：%@\nJIT 后端开发中。",
                                PSAttachStatus(), PSRuntimeMapping(), PSRuntimeBackend()];
-    if (section == 2) return self.store.status;
-    return section == 1 ? @"启动游戏后按此设置记录模组诊断。" : nil;
+    if (section == 1) return @"规范格式：将 SaveFile.es3、saves_index.es3、save_*.es3 与 save-archive.json 打包为单个 ZIP。导入前会自动备份当前存档至 Documents/SaveBackups。";
+    if (section == 2) return @"启动游戏后按此设置记录模组诊断。";
+    if (section == 3) return self.store.status;
+    return nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
@@ -3637,6 +4331,17 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
             PSPageCell(tableView, @"首选运行模式", PSRuntimeChoices()[PSPreferredRuntime()], disclosure);
     }
     if (path.section == 1) {
+        if (!path.row) {
+            long long totalBytes = 0;
+            NSArray<NSURL *> *saves = PSSaveFiles(&totalBytes);
+            NSString *detail = saves.count ?
+                [NSString stringWithFormat:@"%lu 个存档文件 · %@", (unsigned long)saves.count, PSFileSize(totalBytes)] :
+                @"暂无可导出的存档";
+            return PSPageCell(tableView, @"导出存档 ZIP", detail, saves.count ? disclosure : UITableViewCellAccessoryNone);
+        }
+        return PSPageCell(tableView, @"导入存档 ZIP", @"选择包含 SaveFile.es3 / saves_index.es3 的 ZIP", disclosure);
+    }
+    if (path.section == 2) {
         if (!path.row) {
             UITableViewCell *cell = PSPageCell(tableView, @"记录模组诊断", nil, UITableViewCellAccessoryNone);
             UISwitch *toggle = [[UISwitch alloc] init];
@@ -3653,7 +4358,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
                           hasLog ? disclosure : UITableViewCellAccessoryNone);
     }
 
-    if (path.section == 3) {
+    if (path.section == 4) {
         return PSPageCell(tableView, path.row == 0 ? @"清除模组市场缓存" : @"清除游戏启动日志", nil, disclosure);
     }
     if (path.row == 0) {
@@ -3680,11 +4385,19 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         return;
     }
     if (path.section == 1) {
+        if (path.row == 0) {
+            if (PSSaveFiles(NULL).count) [self.saveTransfer exportSavesFromAnchorView:[tableView cellForRowAtIndexPath:path]];
+        } else {
+            [self.saveTransfer importSaves];
+        }
+        return;
+    }
+    if (path.section == 2) {
         if (path.row == 1) [self viewLog];
         if (path.row == 2) [self shareLogFromCell:[tableView cellForRowAtIndexPath:path]];
         return;
     }
-    if (path.section == 3) {
+    if (path.section == 4) {
         [self confirmCacheClear:path.row == 0];
         return;
     }

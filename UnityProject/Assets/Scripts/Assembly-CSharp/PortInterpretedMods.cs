@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,9 +9,6 @@ internal static class PortInterpretedMods
     internal static string UnavailableReason(ModManifest manifest)
     {
 #if PROSTO_INTERP
-        if (manifest.Assemblies.Count != 1) return "当前免 JIT 加载器支持单 DLL 模组。";
-        if (manifest.Prerequisites.Count != 0) return "当前免 JIT 加载器尚未接入前置模组：" + string.Join(", ", manifest.Prerequisites);
-        if (manifest.Capabilities.Count != 0) return "当前免 JIT 加载器尚未接入权限授权：" + string.Join(", ", manifest.Capabilities);
         return null;
 #else
         return "已识别外部模组。此构建未集成解释器。";
@@ -18,10 +16,135 @@ internal static class PortInterpretedMods
     }
 
 #if PROSTO_INTERP
+    internal static void RegisterStandardGameAssemblies(HashSet<string> names)
+    {
+        // The interpreter can reference assemblies beyond those loaded at startup.
+        Type[] anchors =
+        {
+            typeof(object),
+            typeof(System.Diagnostics.Stopwatch),
+            typeof(Enumerable),
+            typeof(System.Xml.XmlDocument),
+            typeof(System.Xml.Linq.XDocument),
+            typeof(System.Data.DataTable),
+            typeof(System.Net.Http.HttpClient),
+            typeof(System.Runtime.Serialization.DataContractSerializer),
+            typeof(System.Numerics.BigInteger),
+            typeof(System.IO.Compression.ZipArchive),
+            typeof(System.IO.Compression.ZipFile),
+            typeof(HarmonyLib.HarmonyPatch),
+            typeof(Newtonsoft.Json.JsonConvert),
+            typeof(UnityEngine.Object),
+            typeof(UnityEngine.GUI),
+            typeof(UnityEngine.SpriteMask),
+            typeof(UnityEngine.U2D.SpriteShapeRenderer),
+            typeof(UnityEngine.TextMesh),
+            typeof(UnityEngine.TextCore.LowLevel.FontEngine),
+            typeof(UnityEngine.TextCore.Text.FontAsset),
+            typeof(UnityEngine.ImageConversion),
+            typeof(UnityEngine.JsonUtility),
+            typeof(UnityEngine.UI.Image),
+            typeof(UnityEngine.CanvasRenderer),
+            typeof(UnityEngine.UIElements.VisualElement),
+            typeof(TMPro.TMP_Text),
+            typeof(UnityEngine.AudioSource),
+            typeof(UnityEngine.Animator),
+            typeof(UnityEngine.Physics),
+            typeof(UnityEngine.Physics2D),
+            typeof(UnityEngine.ParticleSystem),
+            typeof(UnityEngine.Tilemaps.Tilemap),
+            typeof(UnityEngine.Input),
+            typeof(UnityEngine.AssetBundle),
+            typeof(UnityEngine.Networking.UnityWebRequest),
+            typeof(UnityEngine.Networking.UnityWebRequestTexture),
+            typeof(UnityEngine.Networking.UnityWebRequestMultimedia),
+            typeof(UnityEngine.Networking.UnityWebRequestAssetBundle),
+            typeof(UnityEngine.ScreenCapture),
+            typeof(UnityEngine.Video.VideoPlayer),
+            typeof(UnityEngine.AI.NavMeshAgent),
+            typeof(UnityEngine.Playables.PlayableDirector),
+            typeof(UnityEngine.Cloth),
+            typeof(UnityEngine.Terrain),
+            typeof(UnityEngine.TerrainCollider),
+            typeof(UnityEngine.Grid),
+            typeof(UnityEngine.SubsystemManager),
+            typeof(UnityEngine.XR.InputDevice),
+            typeof(UnityEngine.Localization.LocalizedString),
+            typeof(UnityEngine.ResourceManagement.ResourceManager),
+            typeof(UnityEngine.AddressableAssets.Addressables),
+            typeof(Febucci.UI.TypewriterByCharacter),
+            typeof(Febucci.UI.TextAnimator_TMP),
+            typeof(QFSW.QC.CommandAttribute),
+            typeof(DG.Tweening.DOTween),
+            typeof(Unity.Mathematics.math),
+            typeof(UnityEngine.Timeline.TimelineAsset),
+#pragma warning disable CS0618 // WWW is obsolete but still defines the legacy mod ABI.
+            typeof(UnityEngine.WWW),
+#pragma warning restore CS0618
+        };
+        foreach (Type type in anchors)
+            names.Add(type.Assembly.GetName().Name);
+    }
+
     private static bool metadataLoaded;
     private const int DiagnosticLimit = 128 * 1024;
     private static string diagnosticPath;
     private static long diagnosticBytes;
+    private static readonly Dictionary<LoadedMod, List<Assembly>> loadedAssembliesByMod = new Dictionary<LoadedMod, List<Assembly>>();
+    private static readonly Dictionary<Assembly, LoadedMod> modByAssembly = new Dictionary<Assembly, LoadedMod>();
+    private static readonly Dictionary<string, Assembly> loadedAssembliesByName = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+    private static LoadedMod currentlyLoadingMod;
+
+    internal static string TryGetModId(Assembly assembly)
+    {
+        if (assembly == null) return null;
+        return modByAssembly.TryGetValue(assembly, out var mod) ? mod.Manifest?.ID : null;
+    }
+
+    internal static Assembly ResolveAssembly(string assemblyName, Assembly requestingAssembly)
+    {
+        if (string.IsNullOrEmpty(assemblyName)) return null;
+
+        LoadedMod requester = null;
+        if (requestingAssembly != null) modByAssembly.TryGetValue(requestingAssembly, out requester);
+        if (requester == null) requester = currentlyLoadingMod;
+
+        if (requester != null)
+        {
+            var fromRequester = FindInMod(requester, assemblyName);
+            if (fromRequester != null) return fromRequester;
+
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { requester.Manifest.ID };
+            var queue = new Queue<string>(requester.Manifest.Prerequisites);
+            var allMods = ModLoader.Mods;
+            while (queue.Count > 0)
+            {
+                var prereqId = queue.Dequeue();
+                if (!visited.Add(prereqId)) continue;
+                var prereq = allMods.Find(m => string.Equals(m.Manifest.ID, prereqId, StringComparison.OrdinalIgnoreCase));
+                if (prereq == null) continue;
+                var fromPrereq = FindInMod(prereq, assemblyName);
+                if (fromPrereq != null) return fromPrereq;
+                foreach (var next in prereq.Manifest.Prerequisites) queue.Enqueue(next);
+            }
+        }
+
+        return loadedAssembliesByName.TryGetValue(assemblyName, out var loaded) ? loaded : null;
+    }
+
+    private static Assembly FindInMod(LoadedMod mod, string assemblyName)
+    {
+        if (mod == null) return null;
+        if (loadedAssembliesByMod.TryGetValue(mod, out var list))
+        {
+            foreach (var asm in list)
+                if (string.Equals(asm.GetName().Name, assemblyName, StringComparison.OrdinalIgnoreCase))
+                    return asm;
+        }
+        if (mod.Assembly != null && string.Equals(mod.Assembly.GetName().Name, assemblyName, StringComparison.OrdinalIgnoreCase))
+            return mod.Assembly;
+        return null;
+    }
 
 #if UNITY_IOS && !UNITY_EDITOR
     private enum RuntimePreference { Automatic = 0, Interpreter = 1, Jit = 2 }
@@ -93,43 +216,116 @@ internal static class PortInterpretedMods
 
     internal static IMod LoadEntry(LoadedMod mod)
     {
-        var path = Path.Combine(mod.FolderPath, mod.Manifest.Assemblies.Single());
-        var bytes = File.ReadAllBytes(path);
-        using (var stream = new MemoryStream(bytes, false))
-        using (var module = DseCecil.ModuleDefinition.ReadModule(stream))
+        var refusedCapabilities = ModCapability.Order(mod.Manifest.Capabilities.Where(ModCapability.IsRefused)).ToList();
+        if (refusedCapabilities.Count > 0)
+            throw new NotSupportedException("模组声明了已禁用的权限：" + string.Join(", ", refusedCapabilities));
+
+        if (mod.Manifest.Assemblies.Count == 0)
         {
-            if (module.Assembly == null || (module.Attributes & DseCecil.ModuleAttributes.ILOnly) == 0)
-                throw new NotSupportedException("需要纯托管的 .NET 模组 DLL。");
-            mod.ManagesHarmonyPatches = PortHarmonyHooks.ValidateImage(module);
-            string name = module.Assembly.Name.Name;
-            if (ModLoader.IsGameAssemblyName(name) || AppDomain.CurrentDomain.GetAssemblies().Any(a =>
-                    string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidDataException("程序集名称已被占用：" + name);
+            var folderScan = ModScanner.Scan(Array.Empty<string>(), null, mod.FolderPath, localFolder: true);
+            mod.LastScan = folderScan;
+            if (folderScan.Refused) throw new InvalidDataException(folderScan.Error ?? folderScan.FormatFindings());
+            mod.DllPath = null;
+            mod.Assembly = null;
+            mod.ManagesHarmonyPatches = false;
+            return null;
         }
-        var scan = ModScanner.ScanLocalImage(path, bytes, mod.FolderPath);
+
+        var paths = ModLoader.ListedAssemblyPaths(mod.FolderPath, mod.Manifest);
+        string root = Path.GetFullPath(mod.FolderPath).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+        var images = new List<(string path, byte[] bytes, string assemblyName)>(paths.Count);
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool anyManualHarmony = false;
+        bool anyReferencesHarmony = false;
+
+        foreach (var path in paths)
+        {
+            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("程序集路径超出模组目录：" + Path.GetFileName(path));
+            if (!File.Exists(path))
+                throw new FileNotFoundException("缺少模组程序集：" + Path.GetFileName(path), path);
+
+            var bytes = File.ReadAllBytes(path);
+            string name;
+            using (var stream = new MemoryStream(bytes, false))
+            using (var module = DseCecil.ModuleDefinition.ReadModule(stream))
+            {
+                if (module.Assembly == null || (module.Attributes & DseCecil.ModuleAttributes.ILOnly) == 0)
+                    throw new NotSupportedException("需要纯托管的 .NET 模组 DLL。");
+                anyManualHarmony |= PortHarmonyHooks.ValidateImage(module);
+                anyReferencesHarmony |= module.AssemblyReferences.Any(r =>
+                    string.Equals(r.Name, "0Harmony", StringComparison.OrdinalIgnoreCase));
+                name = module.Assembly.Name.Name;
+                if (!seenNames.Add(name) || ModLoader.IsGameAssemblyName(name) ||
+                    AppDomain.CurrentDomain.GetAssemblies().Any(a =>
+                        string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidDataException("程序集名称已被占用：" + name);
+            }
+            images.Add((path, bytes, name));
+        }
+
+        var allowedReferences = new HashSet<string>(ModLoader.PrerequisiteAssemblyNames(mod.Manifest), StringComparer.OrdinalIgnoreCase);
+        foreach (var image in images)
+        {
+            allowedReferences.Add(image.assemblyName);
+            allowedReferences.Add(Path.GetFileNameWithoutExtension(image.path));
+        }
+        var scan = ModScanner.Scan(paths, allowedReferences, mod.FolderPath, localFolder: true);
         mod.LastScan = scan;
         if (scan.Refused) throw new InvalidDataException(scan.Error ?? scan.FormatFindings());
-        if (scan.Capabilities.Count != 0)
-            throw new NotSupportedException("模组使用额外权限：" + string.Join(", ", scan.Capabilities));
+        var undeclared = ModCapability.Undeclared(scan.Capabilities, mod.Manifest.Capabilities);
+        if (undeclared.Count > 0)
+            throw new NotSupportedException("模组使用未声明权限：" + string.Join(", ", undeclared));
 
-        mod.DllPath = path;
-        mod.Assembly = Assembly.Load(bytes);
-        var entries = mod.Assembly.GetTypes().Where(t => typeof(IMod).IsAssignableFrom(t)
-            && !t.IsInterface && !t.IsAbstract && !t.ContainsGenericParameters).ToArray();
-        if (entries.Length != 1) throw new InvalidDataException($"需要一个具体的 IMod 入口，实际找到 {entries.Length} 个。");
-        return (IMod)Activator.CreateInstance(entries[0]);
+        var loadedList = new List<Assembly>(images.Count);
+        loadedAssembliesByMod[mod] = loadedList;
+        var entries = new List<(string path, Assembly assembly, Type type)>();
+        var previousLoading = currentlyLoadingMod;
+        currentlyLoadingMod = mod;
+        try
+        {
+            foreach (var image in images)
+            {
+                var assembly = Assembly.Load(image.bytes);
+                loadedList.Add(assembly);
+                modByAssembly[assembly] = mod;
+                loadedAssembliesByName[assembly.GetName().Name] = assembly;
+            }
+
+            for (int i = 0; i < images.Count; i++)
+            {
+                var assembly = loadedList[i];
+                var found = assembly.GetTypes().Where(t => typeof(IMod).IsAssignableFrom(t)
+                    && !t.IsInterface && !t.IsAbstract && !t.ContainsGenericParameters);
+                foreach (var type in found)
+                    entries.Add((images[i].path, assembly, type));
+            }
+        }
+        finally
+        {
+            currentlyLoadingMod = previousLoading;
+        }
+
+        if (entries.Count != 1) throw new InvalidDataException($"需要一个具体的 IMod 入口，实际找到 {entries.Count} 个。");
+        mod.DllPath = entries[0].path;
+        mod.Assembly = entries[0].assembly;
+        mod.ManagesHarmonyPatches = anyManualHarmony;
+        if (anyReferencesHarmony && !mod.Assembly.GetReferencedAssemblies().Any(a =>
+                string.Equals(a.Name, "0Harmony", StringComparison.OrdinalIgnoreCase)))
+            Trace(mod.Manifest.ID + ": secondary assembly references 0Harmony (only entry assembly is auto-registered)");
+        return (IMod)Activator.CreateInstance(entries[0].type);
     }
 
     internal static void RemoveHooks(LoadedMod mod) => PortHarmonyHooks.Remove(mod);
 
     internal static void Stop(LoadedMod mod)
     {
-        if (!mod.ManagesHarmonyPatches) RemoveHooks(mod);
+        if (mod.Assembly != null && !mod.ManagesHarmonyPatches) RemoveHooks(mod);
         try { mod.Instance?.OnDisable(); }
         catch (Exception error) { UnityEngine.Debug.LogException(error); }
         finally
         {
-            if (mod.ManagesHarmonyPatches) RemoveHooks(mod);
+            if (mod.Assembly != null && mod.ManagesHarmonyPatches) RemoveHooks(mod);
             mod.Instance = null;
             mod.IsEnabled = false;
         }
@@ -138,13 +334,20 @@ internal static class PortInterpretedMods
     internal static void Start(LoadedMod mod)
     {
         Trace(mod.Manifest.ID + ": loading " + mod.Manifest.ModVersion);
+        if (mod.Manifest.Assemblies.Count == 0)
+        {
+            mod.Instance = LoadEntry(mod);
+            mod.IsEnabled = true;
+            Trace(mod.Manifest.ID + ": enabled (content-only, 0 DLLs)");
+            return;
+        }
 #if !UNITY_EDITOR
         LoadMetadata();
 #endif
         mod.Instance = LoadEntry(mod);
         try
         {
-            PortHarmonyHooks.Register(mod);
+            if (mod.Assembly != null) PortHarmonyHooks.Register(mod);
             Trace(mod.Manifest.ID + ": Init (manual Harmony: " + mod.ManagesHarmonyPatches + ")");
             mod.Instance.Init(mod.Manifest);
             mod.IsEnabled = true;

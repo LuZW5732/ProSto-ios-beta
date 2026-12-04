@@ -236,6 +236,13 @@ return null; // No emitted replacement methods in the static iOS loader.
 				return loadedMod.Manifest.ID;
 			}
 		}
+#if PROSTO_INTERP
+		string interpretedId = PortInterpretedMods.TryGetModId(assembly);
+		if (interpretedId != null)
+		{
+			return interpretedId;
+		}
+#endif
 		return null;
 	}
 
@@ -284,8 +291,7 @@ return null; // No emitted replacement methods in the static iOS loader.
 	{
 		HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 #if PROSTO_INTERP
-        // Include the ABI even when Unity loads it after the initial assembly snapshot.
-        names.Add(typeof(HarmonyLib.HarmonyPatch).Assembly.GetName().Name);
+		PortInterpretedMods.RegisterStandardGameAssemblies(names);
 #endif
 		Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
 		foreach (Assembly assembly in assemblies)
@@ -377,9 +383,11 @@ return null; // No emitted replacement methods in the static iOS loader.
         ApplySavedOrder();
 #if PROSTO_INTERP
         gameAssemblyNames = CollectGameAssemblyNames();
+        AppDomain.CurrentDomain.AssemblyResolve -= ResolveModDependency;
+        AppDomain.CurrentDomain.AssemblyResolve += ResolveModDependency;
 #endif
         foreach (var mod in bundled) LoadLocalization(mod);
-        foreach (var mod in mods)
+        foreach (var mod in OrderLoadedModsByPrerequisites(mods))
         {
             if (mod.Source == ModSource.Bundled) BundledModCatalog.Initialize(mod, EnabledMods.Contains(mod.Manifest.ID));
 #if PROSTO_INTERP
@@ -400,6 +408,9 @@ return null; // No emitted replacement methods in the static iOS loader.
             }
 #endif
         }
+#if PROSTO_INTERP
+        ValidatePrerequisites();
+#endif
 
 #else
 
@@ -917,7 +928,24 @@ throw new PlatformNotSupportedException("External DLL mods are not supported on 
 	private static Assembly ResolveModDependency(object sender, ResolveEventArgs args)
 	{
 #if UNITY_IOS
-throw new PlatformNotSupportedException("Dynamic assemblies are not supported on iOS.");
+#if PROSTO_INTERP
+		string requestedName;
+		try
+		{
+			requestedName = new AssemblyName(args.Name).Name;
+		}
+		catch
+		{
+			return null;
+		}
+		if (IsGameAssemblyName(requestedName))
+		{
+			return null;
+		}
+		return PortInterpretedMods.ResolveAssembly(requestedName, args.RequestingAssembly);
+#else
+		throw new PlatformNotSupportedException("Dynamic assemblies are not supported on iOS.");
+#endif
 #else
 
 		string text;
@@ -1046,8 +1074,13 @@ return; // No external mods were loaded by this build.
 	internal static void StopRunningMod(LoadedMod mod, bool callOnDisable)
 	{
 #if UNITY_IOS
-if (mod.Source != ModSource.Bundled) throw new PlatformNotSupportedException();
-        BundledModCatalog.Stop(mod); RestartRequired = true;
+        if (mod.Source == ModSource.Bundled) BundledModCatalog.Stop(mod);
+#if PROSTO_INTERP
+        else PortInterpretedMods.Stop(mod);
+#else
+        else throw new PlatformNotSupportedException();
+#endif
+        RestartRequired = true;
 #else
 
 		string modLabel = GetModLabel(mod.Manifest);
@@ -1280,31 +1313,40 @@ if (mod.Source != ModSource.Bundled) throw new PlatformNotSupportedException();
 			XElement xElement3 = root.Element("Assemblies");
 			if (xElement3 == null)
 			{
+#if PROSTO_INTERP
+				modManifest.Assemblies = new List<string>();
+#else
 				problem = "manifest.xml of '" + modManifest.ID + "' has no <Assemblies> element (list every DLL to load: <Assemblies><Assembly>MyMod.dll</Assembly></Assemblies>)";
 				return null;
+#endif
 			}
-			modManifest.Assemblies = (from e in xElement3.Elements("Assembly")
-				select e.Value.Trim().Replace('\\', '/') into v
-				where !string.IsNullOrEmpty(v)
-				select v).ToList();
-			HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-			modManifest.Assemblies = modManifest.Assemblies.Where((string a) =>
+			else
 			{
-				string item;
-				try
+				modManifest.Assemblies = (from e in xElement3.Elements("Assembly")
+					select e.Value.Trim().Replace('\\', '/') into v
+					where !string.IsNullOrEmpty(v)
+					select v).ToList();
+				HashSet<string> seenPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				modManifest.Assemblies = modManifest.Assemblies.Where((string a) =>
 				{
-					item = Path.GetFullPath(Path.Combine(folderPath, a));
-				}
-				catch
+					string item;
+					try
+					{
+						item = Path.GetFullPath(Path.Combine(folderPath, a));
+					}
+					catch
+					{
+						item = a;
+					}
+					return seenPaths.Add(item);
+				}).ToList();
+#if !PROSTO_INTERP
+				if (modManifest.Assemblies.Count == 0)
 				{
-					item = a;
+					problem = "manifest.xml of '" + modManifest.ID + "' lists no <Assembly> under <Assemblies>";
+					return null;
 				}
-				return seenPaths.Add(item);
-			}).ToList();
-			if (modManifest.Assemblies.Count == 0)
-			{
-				problem = "manifest.xml of '" + modManifest.ID + "' lists no <Assembly> under <Assemblies>";
-				return null;
+#endif
 			}
 			foreach (string assembly in modManifest.Assemblies)
 			{
@@ -1317,6 +1359,13 @@ if (mod.Source != ModSource.Bundled) throw new PlatformNotSupportedException();
 			XElement xElement4 = root.Element("Capabilities");
 			if (xElement4 == null)
 			{
+#if PROSTO_INTERP
+				if (modManifest.Assemblies.Count == 0)
+				{
+					modManifest.Capabilities = new List<string>();
+					return modManifest;
+				}
+#endif
 				problem = "manifest.xml of '" + modManifest.ID + "' has no <Capabilities> element (write <Capabilities/> when the mod needs none)";
 				return null;
 			}
@@ -1391,6 +1440,49 @@ if (mod.Source != ModSource.Bundled) throw new PlatformNotSupportedException();
 		string[] directories = System.IO.Directory.GetDirectories(ModsPath);
 		UnityEngine.Debug.Log($"[ModLoader] Found {directories.Length} mod folder(s) in {ModsPath}");
 		return directories;
+	}
+
+	private static List<LoadedMod> OrderLoadedModsByPrerequisites(List<LoadedMod> list)
+	{
+		List<LoadedMod> ordered = new List<LoadedMod>(list.Count);
+		HashSet<int> done = new HashSet<int>();
+		HashSet<int> visiting = new HashSet<int>();
+		for (int i = 0; i < list.Count; i++)
+		{
+			Visit(i);
+		}
+		return ordered;
+		void Visit(int index)
+		{
+			if (!done.Contains(index))
+			{
+				if (!visiting.Add(index))
+				{
+					Debug.LogWarning("[ModLoader] '" + list[index].Manifest.ID + "' is part of a prerequisite cycle; its load order is left as found.");
+				}
+				else
+				{
+					foreach (string prerequisite in list[index].Manifest.Prerequisites)
+					{
+						if (!(prerequisite == list[index].Manifest.ID))
+						{
+							for (int j = 0; j < list.Count; j++)
+							{
+								if (list[j].Manifest.ID == prerequisite)
+								{
+									Visit(j);
+								}
+							}
+						}
+					}
+					visiting.Remove(index);
+					if (done.Add(index))
+					{
+						ordered.Add(list[index]);
+					}
+				}
+			}
+		}
 	}
 
 	private static List<DiscoveredMod> OrderByPrerequisites(List<DiscoveredMod> discovered)

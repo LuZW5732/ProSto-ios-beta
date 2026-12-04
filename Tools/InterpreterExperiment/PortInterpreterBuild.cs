@@ -195,10 +195,38 @@ public static class PortInterpreterBuild
         var type = typeof(PlayerStore).Assembly.GetType("AOTGenericReferences", true);
         var names = (IEnumerable<string>)type.GetField("PatchedAOTAssemblyList").GetValue(null);
         var source = SettingsUtil.GetAssembliesPostIl2CppStripDir(BuildTarget.iOS);
+        var optionalNames = new[]
+        {
+            "mscorlib.dll",
+            "System.dll",
+            "System.Core.dll",
+            "System.Xml.dll",
+            "System.Xml.Linq.dll",
+            "System.Data.dll",
+            "System.Net.Http.dll",
+            "Newtonsoft.Json.dll",
+            "UnityEngine.CoreModule.dll",
+            "UnityEngine.IMGUIModule.dll",
+            "UnityEngine.SpriteMaskModule.dll",
+            "UnityEngine.UI.dll",
+            "Unity.TextMeshPro.dll",
+            "Assembly-CSharp.dll",
+            "Assembly-CSharp-firstpass.dll",
+            "Unity.Localization.dll",
+            "Unity.ResourceManager.dll",
+            "Unity.Addressables.dll",
+            "Febucci.TextAnimator.Runtime.dll",
+            "QFSW.QC.dll",
+            "DOTween.dll",
+        };
         var dest = Path.Combine(Application.streamingAssetsPath, "PortInterpreterMetadata");
         System.IO.Directory.CreateDirectory(dest);
-        foreach (var name in names)
-            File.Copy(Path.Combine(source, name), Path.Combine(dest, name + ".bytes"), true);
+        var copied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in names.Concat(optionalNames.Where(name => File.Exists(Path.Combine(source, name)))))
+        {
+            if (copied.Add(name))
+                File.Copy(Path.Combine(source, name), Path.Combine(dest, name + ".bytes"), true);
+        }
         AssetDatabase.Refresh();
     }
 
