@@ -222,7 +222,7 @@ internal static class PortInterpretedMods
 
         if (mod.Manifest.Assemblies.Count == 0)
         {
-            var folderScan = ModScanner.Scan(Array.Empty<string>(), null, mod.FolderPath, localFolder: true);
+            var folderScan = ModScanner.ScanLocalImages(Array.Empty<KeyValuePair<string, byte[]>>(), null, mod.FolderPath);
             mod.LastScan = folderScan;
             if (folderScan.Refused) throw new InvalidDataException(folderScan.Error ?? folderScan.FormatFindings());
             mod.DllPath = null;
@@ -233,7 +233,7 @@ internal static class PortInterpretedMods
 
         var paths = ModLoader.ListedAssemblyPaths(mod.FolderPath, mod.Manifest);
         string root = Path.GetFullPath(mod.FolderPath).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
-        var images = new List<(string path, byte[] bytes, string assemblyName)>(paths.Count);
+        var loadedImages = new List<KeyValuePair<string, byte[]>>(paths.Count);
         var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         bool anyManualHarmony = false;
         bool anyReferencesHarmony = false;
@@ -261,44 +261,42 @@ internal static class PortInterpretedMods
                         string.Equals(a.GetName().Name, name, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidDataException("程序集名称已被占用：" + name);
             }
-            images.Add((path, bytes, name));
+            loadedImages.Add(new KeyValuePair<string, byte[]>(path, bytes));
         }
 
         var allowedReferences = new HashSet<string>(ModLoader.PrerequisiteAssemblyNames(mod.Manifest), StringComparer.OrdinalIgnoreCase);
-        foreach (var image in images)
-        {
-            allowedReferences.Add(image.assemblyName);
-            allowedReferences.Add(Path.GetFileNameWithoutExtension(image.path));
-        }
-        var scan = ModScanner.Scan(paths, allowedReferences, mod.FolderPath, localFolder: true);
+        allowedReferences.UnionWith(seenNames);
+        foreach (var image in loadedImages)
+            allowedReferences.Add(Path.GetFileNameWithoutExtension(image.Key));
+        var scan = ModScanner.ScanLocalImages(loadedImages, allowedReferences, mod.FolderPath);
         mod.LastScan = scan;
         if (scan.Refused) throw new InvalidDataException(scan.Error ?? scan.FormatFindings());
         var undeclared = ModCapability.Undeclared(scan.Capabilities, mod.Manifest.Capabilities);
         if (undeclared.Count > 0)
             throw new NotSupportedException("模组使用未声明权限：" + string.Join(", ", undeclared));
 
-        var loadedList = new List<Assembly>(images.Count);
+        var loadedList = new List<Assembly>(loadedImages.Count);
         loadedAssembliesByMod[mod] = loadedList;
         var entries = new List<(string path, Assembly assembly, Type type)>();
         var previousLoading = currentlyLoadingMod;
         currentlyLoadingMod = mod;
         try
         {
-            foreach (var image in images)
+            foreach (var image in loadedImages)
             {
-                var assembly = Assembly.Load(image.bytes);
+                var assembly = Assembly.Load(image.Value);
                 loadedList.Add(assembly);
                 modByAssembly[assembly] = mod;
                 loadedAssembliesByName[assembly.GetName().Name] = assembly;
             }
 
-            for (int i = 0; i < images.Count; i++)
+            for (int i = 0; i < loadedImages.Count; i++)
             {
                 var assembly = loadedList[i];
                 var found = assembly.GetTypes().Where(t => typeof(IMod).IsAssignableFrom(t)
                     && !t.IsInterface && !t.IsAbstract && !t.ContainsGenericParameters);
                 foreach (var type in found)
-                    entries.Add((images[i].path, assembly, type));
+                    entries.Add((loadedImages[i].Key, assembly, type));
             }
         }
         finally

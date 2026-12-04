@@ -2023,35 +2023,50 @@ public static class ModScanner
 
 	internal static ModScanResult ScanLocalImage(string dllPath, byte[] image, string folderPath)
 	{
-		return ScanCore(new[] { dllPath }, null, folderPath, true, image);
+		return image == null
+			? Scan(new[] { dllPath }, folderPath: folderPath, localFolder: true)
+			: ScanLocalImages(new[] { new KeyValuePair<string, byte[]>(dllPath, image) }, null, folderPath);
 	}
 
-	private static ModScanResult ScanCore(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, byte[] singleImage)
+	internal static ModScanResult ScanLocalImages(IReadOnlyList<KeyValuePair<string, byte[]>> images, IEnumerable<string> allowedReferences, string folderPath)
+	{
+		return ScanCore(images.Select(image => image.Key), allowedReferences, folderPath, true, images);
+	}
+
+	private static ModScanResult ScanCore(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, IReadOnlyList<KeyValuePair<string, byte[]>> preloadedImages)
 	{
 		ModScanResult modScanResult = new ModScanResult();
 		List<string> list = dllPaths.ToList();
 		HashSet<string> allowedReferences2 = new HashSet<string>((allowedReferences ?? Enumerable.Empty<string>()).Concat(list.Select(Path.GetFileNameWithoutExtension)), StringComparer.OrdinalIgnoreCase);
+#if UNITY_IOS || PROSTO_INTERP
+		// IL2CPP has no on-disk framework assemblies for Cecil to resolve eagerly.
+		const ReadingMode readingMode = ReadingMode.Deferred;
+#else
+		ReadingMode readingMode = preloadedImages == null ? ReadingMode.Immediate : ReadingMode.Deferred;
+#endif
 		using DefaultAssemblyResolver defaultAssemblyResolver = new DefaultAssemblyResolver();
 		foreach (string item in ResolverDirectories(list))
 		{
 			defaultAssemblyResolver.AddSearchDirectory(item);
 		}
-		foreach (string item2 in list)
+		for (int i = 0; i < list.Count; i++)
 		{
+			string path = list[i];
 			try
 			{
-				using MemoryStream stream = new MemoryStream(singleImage ?? File.ReadAllBytes(item2), writable: false);
+				byte[] image = preloadedImages == null ? File.ReadAllBytes(path) : preloadedImages[i].Value;
+				using MemoryStream stream = new MemoryStream(image, writable: false);
 				using AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(stream, new ReaderParameters
 				{
-					ReadingMode = singleImage == null ? ReadingMode.Immediate : ReadingMode.Deferred,
+					ReadingMode = readingMode,
 					InMemory = true,
 					AssemblyResolver = defaultAssemblyResolver
 				});
-				new Pass(modScanResult, assembly, Path.GetFileName(item2), allowedReferences2).Run();
+				new Pass(modScanResult, assembly, Path.GetFileName(path), allowedReferences2).Run();
 			}
 			catch (Exception ex)
 			{
-				modScanResult.Error = Path.GetFileName(item2) + " is not a readable .NET assembly (" + ex.GetType().Name + ": " + ex.Message + ")";
+				modScanResult.Error = Path.GetFileName(path) + " is not a readable .NET assembly (" + ex.GetType().Name + ": " + ex.Message + ")";
 				return modScanResult;
 			}
 		}
