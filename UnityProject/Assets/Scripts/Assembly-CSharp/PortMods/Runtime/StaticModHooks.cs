@@ -18,14 +18,20 @@ namespace ProbablyStolen.Port.Mods
         internal readonly string OwnerId;
         internal readonly string[] Before;
         internal readonly string[] After;
+        internal readonly bool Debug;
         public HookCallback(MethodInfo method, int priority = 400,
             string ownerId = null, string[] before = null, string[] after = null)
+            : this(method, priority, ownerId, before, after, false) { }
+
+        internal HookCallback(MethodInfo method, int priority, string ownerId, string[] before,
+            string[] after, bool debug)
         {
             Method = method ?? throw new ArgumentNullException(nameof(method));
             Priority = priority;
             OwnerId = ownerId;
             Before = before?.ToArray() ?? Array.Empty<string>();
             After = after?.ToArray() ?? Array.Empty<string>();
+            Debug = debug;
             if (!method.IsStatic || method.ContainsGenericParameters)
                 throw new NotSupportedException("Callbacks must be closed static methods.");
         }
@@ -33,7 +39,33 @@ namespace ProbablyStolen.Port.Mods
 
     public static class StaticModHooks
     {
-        private enum Stage { Prefix, Postfix, Finalizer }
+        internal enum Stage { Prefix, Postfix, Finalizer, All }
+
+        internal sealed class PatchSnapshot
+        {
+            internal Stage Stage { get; }
+            internal string Owner { get; }
+            internal string OwnerId { get; }
+            internal MethodInfo Method { get; }
+            internal int Priority { get; }
+            internal long Sequence { get; }
+            internal IReadOnlyList<string> Before { get; }
+            internal IReadOnlyList<string> After { get; }
+            internal bool Debug { get; }
+
+            internal PatchSnapshot(Stage stage, string owner, HookCallback callback, long sequence)
+            {
+                Stage = stage;
+                Owner = owner;
+                OwnerId = callback.OwnerId ?? owner;
+                Method = callback.Method;
+                Priority = callback.Priority;
+                Sequence = sequence;
+                Before = Array.AsReadOnly(callback.Before.ToArray());
+                After = Array.AsReadOnly(callback.After.ToArray());
+                Debug = callback.Debug;
+            }
+        }
         private sealed class Entry
         {
             public long Sequence;
@@ -55,6 +87,45 @@ namespace ProbablyStolen.Port.Mods
         {
             lock (Gate) return Entries.TryGetValue(target, out var entries)
                 && entries.Any(e => !e.Owner.StartsWith(ownerPrefix, StringComparison.Ordinal));
+        }
+
+        internal static IReadOnlyList<MethodBase> GetPatchedMethods()
+        {
+            lock (Gate) return Array.AsReadOnly(Entries.Keys.ToArray());
+        }
+
+        internal static IReadOnlyList<PatchSnapshot> GetPatchSnapshot(MethodBase target)
+        {
+            if (target == null) throw new ArgumentNullException(nameof(target));
+            lock (Gate)
+            {
+                if (!Entries.TryGetValue(target, out var entries)) return Array.Empty<PatchSnapshot>();
+                return Array.AsReadOnly(entries.Select(entry =>
+                    new PatchSnapshot(entry.Stage, entry.Owner, entry.Callback, entry.Sequence)).ToArray());
+            }
+        }
+
+        internal static void Remove(string owner, MethodBase target, MethodInfo patchMethod)
+        {
+            if (patchMethod == null) throw new ArgumentNullException(nameof(patchMethod));
+            RemoveMatching(owner, target, entry => entry.Callback.Method.Equals(patchMethod));
+        }
+
+        internal static void Remove(string owner, MethodBase target, Stage stage)
+        {
+            RemoveMatching(owner, target, entry => stage == Stage.All || entry.Stage == stage);
+        }
+
+        private static void RemoveMatching(string owner, MethodBase target, Predicate<Entry> matches)
+        {
+            if (owner == null) throw new ArgumentNullException(nameof(owner));
+            if (target == null) throw new ArgumentNullException(nameof(target));
+            lock (Gate)
+            {
+                if (!Entries.TryGetValue(target, out var entries)) return;
+                entries.RemoveAll(entry => entry.Owner == owner && matches(entry));
+                if (entries.Count == 0) Entries.Remove(target);
+            }
         }
 
         public static IDisposable Register(string owner, MethodBase target, HookCallback prefix = null,

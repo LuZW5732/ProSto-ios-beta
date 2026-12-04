@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.IO;
 using System.Reflection.Metadata;
@@ -66,6 +67,7 @@ internal static class Program
                 first.Dispose(); first.Dispose();
             }
             TestRelativeHookOrdering();
+            TestPatchRegistry();
             Throws<NotSupportedException>(() => StaticModHooks.Register("a", typeof(Program).GetMethod(nameof(Unwrapped)), Callback(nameof(High))), "Unwrapped targets rejected");
             Throws<NotSupportedException>(() => StaticModHooks.Register("a", Target, Callback(nameof(BadParameter))), "Unsupported argument rejected");
             Throws<ArgumentException>(() => StaticModHooks.Register("a", Target, Callback(nameof(BadType))), "Argument type mismatch rejected");
@@ -82,6 +84,67 @@ internal static class Program
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static void TestPatchRegistry()
+    {
+        Events.Clear();
+        var before = new[] { "other" };
+        var after = new[] { "earlier" };
+        var originalObserver = Callback(nameof(ObserveOriginal)).Method;
+        var callback = new HookCallback(originalObserver, 200, "display", before, after, true);
+        using var own = StaticModHooks.Register("storage", Target, callback, Callback(nameof(High)));
+        using var foreign = StaticModHooks.Register("other", Target, Callback(nameof(ObserveOriginal), 800));
+        before[0] = after[0] = "modified";
+
+        var methods = StaticModHooks.GetPatchedMethods();
+        var patches = StaticModHooks.GetPatchSnapshot(Target);
+        Equal(true, methods.Contains(Target), "Patched targets include the original method");
+        Equal(3, patches.Count, "Snapshot includes every registered callback");
+        var prefix = patches[0];
+        Equal(StaticModHooks.Stage.Prefix, prefix.Stage, "Snapshot stage");
+        Equal(StaticModHooks.Stage.Postfix, patches[1].Stage, "Snapshot postfix stage");
+        Equal("storage", prefix.Owner, "Snapshot owner key");
+        Equal("display", prefix.OwnerId, "Snapshot display ID");
+        Equal("other", patches[2].OwnerId, "Snapshot display ID defaults to the key");
+        Equal(originalObserver, prefix.Method, "Snapshot callback method");
+        Equal(200, prefix.Priority, "Snapshot priority");
+        Equal(true, prefix.Sequence < patches[1].Sequence && patches[1].Sequence < patches[2].Sequence,
+            "Snapshots preserve registration order across stages");
+        Equal("other", prefix.Before[0], "Snapshot before metadata");
+        Equal("earlier", prefix.After[0], "Snapshot after metadata");
+        Equal(true, prefix.Debug, "Snapshot debug setting");
+        Equal(false, patches[2].Debug, "Public callback constructor defaults debug off");
+        Throws<NotSupportedException>(() => ((IList<string>)prefix.Before)[0] = "modified", "Snapshot before metadata is read-only");
+        Throws<NotSupportedException>(() => ((IList<string>)prefix.After)[0] = "modified", "Snapshot after metadata is read-only");
+
+        Game(1);
+        Equal("observe,observe,original,high", string.Join(",", Events), "Both registrations receive the original method");
+        StaticModHooks.Remove("storage", Target, originalObserver);
+        Events.Clear();
+        Game(1);
+        Equal("observe,original,high", string.Join(",", Events), "Method removal preserves other callbacks and owners");
+        StaticModHooks.Remove("storage", Target, StaticModHooks.Stage.Prefix);
+        Equal(2, StaticModHooks.GetPatchSnapshot(Target).Count, "Stage removal preserves other stages and owners");
+        StaticModHooks.Remove("storage", Target, StaticModHooks.Stage.Postfix);
+        Equal(1, StaticModHooks.GetPatchSnapshot(Target).Count, "Stage removal clears the owner's matching stage");
+        StaticModHooks.Remove("other", Target, StaticModHooks.Stage.All);
+        Equal(false, StaticModHooks.GetPatchedMethods().Contains(Target), "Last removal drops the target");
+        Equal(0, StaticModHooks.GetPatchSnapshot(Target).Count, "Removed target returns an empty snapshot");
+        Equal(true, methods.Contains(Target), "Method list is detached from the registry");
+        Equal(3, patches.Count, "Patch snapshots are detached from the registry");
+
+        using var next = StaticModHooks.Register("storage", Target, Callback(nameof(ObserveOriginal)));
+        own.Dispose();
+        foreign.Dispose();
+        Equal(1, StaticModHooks.GetPatchSnapshot(Target).Count, "Disposing removed subscriptions preserves later registrations");
+        Events.Clear();
+    }
+
+    private static void ObserveOriginal(MethodBase __originalMethod)
+    {
+        Equal<MethodBase>(Target, __originalMethod, "Injected original method");
+        Events.Add("observe");
     }
 
     private class FieldBase

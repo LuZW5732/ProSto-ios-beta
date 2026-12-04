@@ -219,6 +219,147 @@ static UILabel *PSLabel(NSString *text, UIFontTextStyle style, UIColor *color) {
 }
 
 API_AVAILABLE(ios(13.0))
+static void PSRefreshCardBorder(UIView *view, UITraitCollection *traits) {
+    UIColor *border = [[UIColor.separatorColor resolvedColorWithTraitCollection:traits] colorWithAlphaComponent:0.45];
+    view.layer.borderColor = border.CGColor;
+}
+
+API_AVAILABLE(ios(13.0))
+static void PSApplyCardStyle(UIView *view, CGFloat radius) {
+    view.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+    view.layer.cornerRadius = radius;
+    view.layer.cornerCurve = kCACornerCurveContinuous;
+    view.layer.borderWidth = 0.5;
+    PSRefreshCardBorder(view, view.traitCollection);
+}
+
+API_AVAILABLE(ios(13.0))
+@interface PSCardView : UIView
+- (instancetype)initWithCornerRadius:(CGFloat)radius;
+@end
+
+@implementation PSCardView
+- (instancetype)initWithFrame:(CGRect)frame {
+    return [self initWithCornerRadius:14];
+}
+- (instancetype)initWithCornerRadius:(CGFloat)radius {
+    if ((self = [super initWithFrame:CGRectZero])) {
+        PSApplyCardStyle(self, radius);
+    }
+    return self;
+}
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    if (@available(iOS 13.0, *)) {
+        if ([self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previous]) {
+            PSRefreshCardBorder(self, self.traitCollection);
+        }
+    }
+}
+@end
+
+API_AVAILABLE(ios(13.0))
+static UIView *PSIconBadge(NSString *symbol, UIColor *tint, CGFloat size, CGFloat radius, CGFloat pointSize, BOOL solid) {
+    UIView *badge = [[UIView alloc] init];
+    badge.translatesAutoresizingMaskIntoConstraints = NO;
+    badge.backgroundColor = solid ? tint : [tint colorWithAlphaComponent:0.14];
+    badge.layer.cornerRadius = radius;
+    badge.layer.cornerCurve = kCACornerCurveContinuous;
+    badge.isAccessibilityElement = NO;
+    badge.userInteractionEnabled = NO;
+    UIImageSymbolConfiguration *config = [UIImageSymbolConfiguration configurationWithPointSize:pointSize
+                                                                                         weight:UIImageSymbolWeightSemibold];
+    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol withConfiguration:config]];
+    icon.translatesAutoresizingMaskIntoConstraints = NO;
+    icon.tintColor = solid ? UIColor.whiteColor : tint;
+    icon.contentMode = UIViewContentModeScaleAspectFit;
+    icon.userInteractionEnabled = NO;
+    [badge addSubview:icon];
+    [NSLayoutConstraint activateConstraints:@[
+        [badge.widthAnchor constraintEqualToConstant:size],
+        [badge.heightAnchor constraintEqualToConstant:size],
+        [icon.centerXAnchor constraintEqualToAnchor:badge.centerXAnchor],
+        [icon.centerYAnchor constraintEqualToAnchor:badge.centerYAnchor],
+    ]];
+    return badge;
+}
+
+API_AVAILABLE(ios(13.0))
+static UIView *PSHairlineSeparator(void) {
+    UIView *line = [[UIView alloc] init];
+    line.translatesAutoresizingMaskIntoConstraints = NO;
+    line.backgroundColor = UIColor.separatorColor;
+    line.isAccessibilityElement = NO;
+    [line.heightAnchor constraintEqualToConstant:0.5].active = YES;
+    return line;
+}
+
+API_AVAILABLE(ios(13.0))
+@interface PSActionRow : UIControl
+- (instancetype)initWithTitle:(NSString *)title subtitle:(NSString *)subtitle symbol:(NSString *)symbol
+                         tint:(UIColor *)tint trailingSymbol:(NSString *)trailing target:(id)target action:(SEL)action;
+@end
+
+@implementation PSActionRow
+- (instancetype)initWithTitle:(NSString *)title subtitle:(NSString *)subtitle symbol:(NSString *)symbol
+                         tint:(UIColor *)tint trailingSymbol:(NSString *)trailing target:(id)target action:(SEL)action {
+    if ((self = [super initWithFrame:CGRectZero])) {
+        self.backgroundColor = UIColor.clearColor;
+        self.isAccessibilityElement = YES;
+        self.accessibilityTraits = UIAccessibilityTraitButton;
+        self.accessibilityLabel = subtitle.length ? [NSString stringWithFormat:@"%@，%@", title, subtitle] : title;
+
+        UIView *badge = PSIconBadge(symbol, tint, 34, 9, 15, NO);
+        UILabel *titleLabel = PSLabel(title, UIFontTextStyleBody, UIColor.labelColor);
+        titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+        titleLabel.font = [UIFont systemFontOfSize:titleLabel.font.pointSize weight:UIFontWeightSemibold];
+        titleLabel.userInteractionEnabled = NO;
+        UIStackView *textStack = [[UIStackView alloc] initWithArrangedSubviews:@[titleLabel]];
+        textStack.axis = UILayoutConstraintAxisVertical;
+        textStack.spacing = 2;
+        textStack.userInteractionEnabled = NO;
+        if (subtitle.length) {
+            UILabel *subLabel = PSLabel(subtitle, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+            subLabel.userInteractionEnabled = NO;
+            [textStack addArrangedSubview:subLabel];
+        }
+
+        UIImageSymbolConfiguration *chevronConfig = [UIImageSymbolConfiguration configurationWithPointSize:13
+                                                                                                    weight:UIImageSymbolWeightSemibold];
+        UIImageView *accessory = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:(trailing.length ? trailing : @"chevron.right")
+                                                                            withConfiguration:chevronConfig]];
+        accessory.tintColor = UIColor.tertiaryLabelColor;
+        accessory.contentMode = UIViewContentModeScaleAspectFit;
+        accessory.userInteractionEnabled = NO;
+        [accessory setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [accessory setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+
+        UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[badge, textStack, accessory]];
+        row.axis = UILayoutConstraintAxisHorizontal;
+        row.alignment = UIStackViewAlignmentCenter;
+        row.spacing = 12;
+        row.userInteractionEnabled = NO;
+        row.translatesAutoresizingMaskIntoConstraints = NO;
+        [self addSubview:row];
+        [NSLayoutConstraint activateConstraints:@[
+            [row.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:14],
+            [row.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-14],
+            [row.topAnchor constraintEqualToAnchor:self.topAnchor constant:11],
+            [row.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-11],
+            [self.heightAnchor constraintGreaterThanOrEqualToConstant:52],
+        ]];
+        [self addTarget:target action:action forControlEvents:UIControlEventTouchUpInside];
+    }
+    return self;
+}
+
+- (void)setHighlighted:(BOOL)highlighted {
+    [super setHighlighted:highlighted];
+    self.backgroundColor = highlighted ? UIColor.tertiarySystemFillColor : UIColor.clearColor;
+}
+@end
+
+API_AVAILABLE(ios(13.0))
 static UIButton *PSButton(NSString *title, NSString *symbol, id target, SEL action, BOOL prominent) {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
     button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
@@ -230,6 +371,7 @@ static UIButton *PSButton(NSString *title, NSString *symbol, id target, SEL acti
     button.titleEdgeInsets = UIEdgeInsetsMake(0, 4, 0, -4);
     button.contentEdgeInsets = UIEdgeInsetsMake(6, 10, 6, 10);
     button.layer.cornerRadius = 12;
+    button.layer.cornerCurve = kCACornerCurveContinuous;
     if (prominent) {
         button.backgroundColor = UIColor.systemBlueColor;
         button.tintColor = UIColor.whiteColor;
@@ -343,6 +485,8 @@ static BOOL PSWorkshopUsesWebpage(PSWorkshopEntry *entry) {
 - (void)toggleFeedbackForEntry:(PSWorkshopEntry *)entry;
 - (void)reportDownloadForEntry:(PSWorkshopEntry *)entry;
 - (NSString *)actionTitleForEntry:(PSWorkshopEntry *)entry;
+- (BOOL)isInstalled:(PSWorkshopEntry *)entry;
+- (BOOL)isQueued:(PSWorkshopEntry *)entry;
 - (BOOL)canDownloadEntry:(PSWorkshopEntry *)entry;
 - (BOOL)canTransferEntry:(PSWorkshopEntry *)entry;
 - (BOOL)isDownloadingEntry:(PSWorkshopEntry *)entry;
@@ -864,7 +1008,7 @@ static BOOL PSVerifyDownload(NSURL *url, NSString *expectedHash) {
     }
     if ([self isInstalled:entry]) return @"已安装";
     if ([self isQueued:entry]) return @"等待安装";
-    if (!PSWorkshopCompatible(entry)) return @"需更新";
+    if (!PSWorkshopCompatible(entry)) return @"版本过低";
     if (PSWorkshopUsesWebpage(entry)) return PSWorkshopDownloadPageURL(entry) ? @"前往下载" : @"暂无下载";
     return [entry[@"downloadUrls"] count] ? @"下载" : @"暂无下载";
 }
@@ -1127,18 +1271,33 @@ API_AVAILABLE(ios(13.0))
     [_sidebar addSubview:scroll];
     UIStackView *menu = [[UIStackView alloc] init];
     menu.axis = UILayoutConstraintAxisVertical;
-    menu.spacing = 3;
-    UILabel *title = PSLabel(@"深空当铺", UIFontTextStyleTitle2, UIColor.labelColor);
-    [menu addArrangedSubview:title];
+    menu.spacing = 4;
+    UIView *brandIcon = PSIconBadge(@"shippingbox.fill", UIColor.systemBlueColor, 34, 9, 16, YES);
+    UILabel *title = PSLabel(@"深空当铺", UIFontTextStyleHeadline, UIColor.labelColor);
+    title.numberOfLines = 1;
     UILabel *version = PSLabel(PSVersion, UIFontTextStyleCaption2, UIColor.secondaryLabelColor);
-    [menu addArrangedSubview:version];
-    [menu setCustomSpacing:8 afterView:version];
+    version.numberOfLines = 1;
+    UIStackView *brandText = [[UIStackView alloc] initWithArrangedSubviews:@[title, version]];
+    brandText.axis = UILayoutConstraintAxisVertical;
+    brandText.spacing = 1;
+    UIStackView *brandRow = [[UIStackView alloc] initWithArrangedSubviews:@[brandIcon, brandText]];
+    brandRow.alignment = UIStackViewAlignmentCenter;
+    brandRow.spacing = 10;
+    brandRow.layoutMarginsRelativeArrangement = YES;
+    brandRow.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(6, 4, 4, 4);
+    [menu addArrangedSubview:brandRow];
+    [menu setCustomSpacing:12 afterView:brandRow];
     NSMutableArray *choices = [NSMutableArray array];
     NSMutableArray *badges = [NSMutableArray array];
     for (NSUInteger index = 0; index < titles.count; ++index) {
         UIButton *button = PSButton(titles[index], symbols[index], self, @selector(selectSidebarItem:), NO);
         button.tag = index;
+        button.layer.cornerRadius = 10;
+        button.layer.cornerCurve = kCACornerCurveContinuous;
         button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
+        button.contentEdgeInsets = UIEdgeInsetsMake(8, 10, 8, 10);
+        button.titleEdgeInsets = UIEdgeInsetsMake(0, 8, 0, -8);
+        button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
         UILabel *badge = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
         badge.textAlignment = NSTextAlignmentRight;
         [badge setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
@@ -1155,6 +1314,8 @@ API_AVAILABLE(ios(13.0))
     PSPin(menu, scroll.contentLayoutGuide, 0);
 
     _sidebarLaunch = PSButton(@"启动游戏", @"play.fill", self, @selector(startGame), YES);
+    _sidebarLaunch.layer.cornerRadius = 12;
+    _sidebarLaunch.layer.cornerCurve = kCACornerCurveContinuous;
     _sidebarLaunch.translatesAutoresizingMaskIntoConstraints = NO;
     [_sidebar addSubview:_sidebarLaunch];
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
@@ -1165,12 +1326,13 @@ API_AVAILABLE(ios(13.0))
         [separator.widthAnchor constraintEqualToConstant:1.0 / UIScreen.mainScreen.scale],
         [scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:12],
         [scroll.trailingAnchor constraintEqualToAnchor:_sidebar.trailingAnchor constant:-12],
-        [scroll.topAnchor constraintEqualToAnchor:safe.topAnchor constant:4],
-        [scroll.bottomAnchor constraintEqualToAnchor:_sidebarLaunch.topAnchor constant:-4],
+        [scroll.topAnchor constraintEqualToAnchor:safe.topAnchor constant:8],
+        [scroll.bottomAnchor constraintEqualToAnchor:_sidebarLaunch.topAnchor constant:-10],
         [menu.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor],
         [_sidebarLaunch.leadingAnchor constraintEqualToAnchor:scroll.leadingAnchor],
         [_sidebarLaunch.trailingAnchor constraintEqualToAnchor:scroll.trailingAnchor],
-        [_sidebarLaunch.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-6]
+        [_sidebarLaunch.heightAnchor constraintEqualToConstant:48],
+        [_sidebarLaunch.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor constant:-10]
     ]];
 }
 
@@ -1256,7 +1418,10 @@ API_AVAILABLE(ios(13.0))
         _tabBar.selectedItem = _tabBar.items[index];
         for (UIButton *button in _choices) {
             BOOL selected = button.tag == index;
-            button.backgroundColor = selected ? UIColor.tertiarySystemFillColor : UIColor.clearColor;
+            button.backgroundColor = selected ? [UIColor.systemBlueColor colorWithAlphaComponent:0.14] : UIColor.clearColor;
+            button.tintColor = selected ? UIColor.systemBlueColor : UIColor.secondaryLabelColor;
+            [button setTitleColor:(selected ? UIColor.systemBlueColor : UIColor.labelColor) forState:UIControlStateNormal];
+            button.titleLabel.font = [UIFont preferredFontForTextStyle:(selected ? UIFontTextStyleHeadline : UIFontTextStyleSubheadline)];
             button.accessibilityTraits = selected ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton;
         }
     }
@@ -1396,19 +1561,15 @@ static void PSObserve(id observer, SEL selector, NSString *name, id object) {
     [NSNotificationCenter.defaultCenter addObserver:observer selector:selector name:name object:object];
 }
 
-API_AVAILABLE(ios(13.0))
-static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle style) {
-    UILabel *label = PSLabel(text, style, UIColor.labelColor);
-    label.accessibilityTraits |= UIAccessibilityTraitHeader;
-    [stack addArrangedSubview:label];
-    return label;
-}
-
 @implementation PSHomeViewController {
     UIStackView *_layout;
+    UIView *_launchBar;
     UIButton *_launch;
+    UIStackView *_metricsGrid;
     NSArray<UIStackView *> *_summaryRows;
     NSArray<UILabel *> *_summary;
+    UIView *_jitBadge;
+    UIImageView *_jitBadgeIcon;
 }
 
 @synthesize showsLaunchButton = _showsLaunchButton;
@@ -1422,51 +1583,177 @@ static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle
     PSPin(_layout, self.view.safeAreaLayoutGuide, 0);
 
     UIStackView *content = PSPageStack();
+    content.spacing = 14;
     [self addScrollContent:content];
-    PSAddHeading(content, @"深空当铺", UIFontTextStyleLargeTitle);
-    UIView *versionBadge = [[UIView alloc] init];
-    versionBadge.layer.cornerRadius = 8;
-    versionBadge.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
-    UILabel *version = PSLabel(PSVersion, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
-    [versionBadge addSubview:version];
-    PSPin(version, versionBadge.layoutMarginsGuide, 0);
-    UIStackView *versionRow = [[UIStackView alloc] initWithArrangedSubviews:@[versionBadge, [[UIView alloc] init]]];
-    [content addArrangedSubview:versionRow];
 
+    // Hero Card
+    PSCardView *heroCard = [[PSCardView alloc] initWithCornerRadius:16];
+    UIView *appIcon = PSIconBadge(@"shippingbox.fill", UIColor.systemBlueColor, 48, 12, 22, YES);
+    UILabel *appTitle = PSLabel(@"深空当铺", UIFontTextStyleTitle2, UIColor.labelColor);
+    appTitle.font = [UIFont systemFontOfSize:appTitle.font.pointSize weight:UIFontWeightBold];
+    appTitle.accessibilityTraits |= UIAccessibilityTraitHeader;
+
+    UIView *versionCapsule = [[UIView alloc] init];
+    versionCapsule.backgroundColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.12];
+    versionCapsule.layer.cornerRadius = 10;
+    versionCapsule.layer.cornerCurve = kCACornerCurveContinuous;
+    UILabel *versionLabel = PSLabel(PSVersion, UIFontTextStyleCaption2, UIColor.systemBlueColor);
+    versionLabel.font = [UIFont systemFontOfSize:versionLabel.font.pointSize weight:UIFontWeightSemibold];
+    versionLabel.translatesAutoresizingMaskIntoConstraints = NO;
+    [versionCapsule addSubview:versionLabel];
+    [NSLayoutConstraint activateConstraints:@[
+        [versionLabel.leadingAnchor constraintEqualToAnchor:versionCapsule.leadingAnchor constant:8],
+        [versionLabel.trailingAnchor constraintEqualToAnchor:versionCapsule.trailingAnchor constant:-8],
+        [versionLabel.topAnchor constraintEqualToAnchor:versionCapsule.topAnchor constant:3],
+        [versionLabel.bottomAnchor constraintEqualToAnchor:versionCapsule.bottomAnchor constant:-3],
+    ]];
+    [versionCapsule setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [versionCapsule setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+
+    UIStackView *versionLine = [[UIStackView alloc] initWithArrangedSubviews:@[versionCapsule, [[UIView alloc] init]]];
+    versionLine.alignment = UIStackViewAlignmentCenter;
+    UILabel *runtimeSubtitle = PSLabel(PSRuntimeBackend(), UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+    UIStackView *heroText = [[UIStackView alloc] initWithArrangedSubviews:@[appTitle, versionLine, runtimeSubtitle]];
+    heroText.axis = UILayoutConstraintAxisVertical;
+    heroText.spacing = 4;
+
+    UIStackView *heroRow = [[UIStackView alloc] initWithArrangedSubviews:@[appIcon, heroText]];
+    heroRow.alignment = UIStackViewAlignmentCenter;
+    heroRow.spacing = 14;
+    heroRow.translatesAutoresizingMaskIntoConstraints = NO;
+    [heroCard addSubview:heroRow];
+    [NSLayoutConstraint activateConstraints:@[
+        [heroRow.leadingAnchor constraintEqualToAnchor:heroCard.leadingAnchor constant:16],
+        [heroRow.trailingAnchor constraintEqualToAnchor:heroCard.trailingAnchor constant:-16],
+        [heroRow.topAnchor constraintEqualToAnchor:heroCard.topAnchor constant:16],
+        [heroRow.bottomAnchor constraintEqualToAnchor:heroCard.bottomAnchor constant:-16],
+    ]];
+    [content addArrangedSubview:heroCard];
+
+    // 2x2 (or 4x1 wide) Status Metric Cards
+    NSArray<NSString *> *metricTitles = @[@"运行模式", @"MAP_JIT", @"已安装外部模组", @"待安装 ZIP"];
+    NSArray<NSString *> *metricSymbols = @[@"cpu", @"bolt.shield", @"puzzlepiece.extension", @"tray.and.arrow.down"];
+    NSArray<UIColor *> *metricTints = @[UIColor.systemBlueColor, UIColor.systemOrangeColor, UIColor.systemIndigoColor, UIColor.systemOrangeColor];
     NSMutableArray<UILabel *> *values = [NSMutableArray array];
     NSMutableArray<UIStackView *> *rows = [NSMutableArray array];
+    _metricsGrid = PSPageStack();
+    _metricsGrid.spacing = 10;
     UIStackView *row = nil;
-    for (NSString *name in @[@"运行模式偏好", @"MAP_JIT", @"已安装外部模组", @"待安装 ZIP"]) {
-        if (values.count % 2 == 0) {
+    for (NSUInteger idx = 0; idx < metricTitles.count; ++idx) {
+        if (idx % 2 == 0) {
             row = PSPageStack();
+            row.spacing = 10;
             [rows addObject:row];
-            [content addArrangedSubview:row];
+            [_metricsGrid addArrangedSubview:row];
         }
-        UIView *card = [[UIView alloc] init];
-        card.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
-        card.layer.cornerRadius = 12;
-        UIStackView *labels = PSPageStack();
-        labels.spacing = 3;
-        [labels addArrangedSubview:PSLabel(name, UIFontTextStyleCaption1, UIColor.secondaryLabelColor)];
-        UILabel *value = PSLabel(nil, UIFontTextStyleBody, UIColor.labelColor);
+        PSCardView *card = [[PSCardView alloc] initWithCornerRadius:14];
+        UIView *badge = PSIconBadge(metricSymbols[idx], metricTints[idx], 28, 8, 13, NO);
+        if (idx == 1) {
+            _jitBadge = badge;
+            _jitBadgeIcon = (UIImageView *)badge.subviews.firstObject;
+        }
+        UILabel *nameLabel = PSLabel(metricTitles[idx], UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+        nameLabel.numberOfLines = 1;
+        UIStackView *header = [[UIStackView alloc] initWithArrangedSubviews:@[badge, nameLabel]];
+        header.alignment = UIStackViewAlignmentCenter;
+        header.spacing = 8;
+
+        UILabel *value = PSLabel(nil, idx >= 2 ? UIFontTextStyleTitle3 : UIFontTextStyleSubheadline, UIColor.labelColor);
+        value.font = [UIFont systemFontOfSize:value.font.pointSize weight:UIFontWeightSemibold];
+        value.numberOfLines = 2;
         [values addObject:value];
-        [labels addArrangedSubview:value];
-        [card addSubview:labels];
-        PSPin(labels, card.layoutMarginsGuide, 4);
+
+        UIStackView *cardStack = [[UIStackView alloc] initWithArrangedSubviews:@[header, value]];
+        cardStack.axis = UILayoutConstraintAxisVertical;
+        cardStack.spacing = 8;
+        cardStack.translatesAutoresizingMaskIntoConstraints = NO;
+        [card addSubview:cardStack];
+        [NSLayoutConstraint activateConstraints:@[
+            [cardStack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:12],
+            [cardStack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-12],
+            [cardStack.topAnchor constraintEqualToAnchor:card.topAnchor constant:12],
+            [cardStack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-12],
+        ]];
         [row addArrangedSubview:card];
     }
     _summaryRows = [rows copy];
     _summary = [values copy];
-    [content addArrangedSubview:PSButton(@"浏览工坊", @"square.grid.2x2", self, @selector(browseWorkshop), NO)];
-    [content addArrangedSubview:PSButton(@"导入 ZIP", @"square.and.arrow.down", self, @selector(chooseZip), NO)];
-    [content addArrangedSubview:PSLabel(PSCommunity, UIFontTextStyleFootnote, UIColor.secondaryLabelColor)];
-    [content addArrangedSubview:PSButton(@"复制 QQ 社区信息", @"doc.on.doc", self, @selector(copyCommunity), NO)];
+    [content addArrangedSubview:_metricsGrid];
 
+    // Grouped Quick Actions Card
+    PSCardView *actionsCard = [[PSCardView alloc] initWithCornerRadius:14];
+    actionsCard.clipsToBounds = YES;
+    UIStackView *actionsStack = [[UIStackView alloc] init];
+    actionsStack.axis = UILayoutConstraintAxisVertical;
+    actionsStack.spacing = 0;
+    actionsStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [actionsCard addSubview:actionsStack];
+    [NSLayoutConstraint activateConstraints:@[
+        [actionsStack.leadingAnchor constraintEqualToAnchor:actionsCard.leadingAnchor],
+        [actionsStack.trailingAnchor constraintEqualToAnchor:actionsCard.trailingAnchor],
+        [actionsStack.topAnchor constraintEqualToAnchor:actionsCard.topAnchor],
+        [actionsStack.bottomAnchor constraintEqualToAnchor:actionsCard.bottomAnchor],
+    ]];
+
+    PSActionRow *workshopRow = [[PSActionRow alloc] initWithTitle:@"浏览创意工坊"
+                                                         subtitle:@"发现、筛选并下载适配模组"
+                                                           symbol:@"square.grid.2x2.fill"
+                                                             tint:UIColor.systemBlueColor
+                                                   trailingSymbol:@"chevron.right"
+                                                           target:self action:@selector(browseWorkshop)];
+    PSActionRow *importRow = [[PSActionRow alloc] initWithTitle:@"导入本地 ZIP"
+                                                       subtitle:@"从「文件」选取模组压缩包"
+                                                         symbol:@"square.and.arrow.down.fill"
+                                                           tint:UIColor.systemIndigoColor
+                                                 trailingSymbol:@"chevron.right"
+                                                         target:self action:@selector(chooseZip)];
+    PSActionRow *communityRow = [[PSActionRow alloc] initWithTitle:@"复制社区信息"
+                                                          subtitle:@"QQ 频道：iOS深空当铺 · 群 1087477769"
+                                                            symbol:@"bubble.left.and.bubble.right.fill"
+                                                              tint:UIColor.systemTealColor
+                                                    trailingSymbol:@"doc.on.doc"
+                                                            target:self action:@selector(copyCommunity)];
+    NSArray<UIView *> *actionRows = @[workshopRow, importRow, communityRow];
+    for (NSUInteger idx = 0; idx < actionRows.count; ++idx) {
+        [actionsStack addArrangedSubview:actionRows[idx]];
+        if (idx + 1 < actionRows.count) {
+            UIView *dividerBox = [[UIView alloc] init];
+            UIView *line = PSHairlineSeparator();
+            [dividerBox addSubview:line];
+            [NSLayoutConstraint activateConstraints:@[
+                [line.leadingAnchor constraintEqualToAnchor:dividerBox.leadingAnchor constant:60],
+                [line.trailingAnchor constraintEqualToAnchor:dividerBox.trailingAnchor],
+                [line.topAnchor constraintEqualToAnchor:dividerBox.topAnchor],
+                [line.bottomAnchor constraintEqualToAnchor:dividerBox.bottomAnchor],
+            ]];
+            [actionsStack addArrangedSubview:dividerBox];
+        }
+    }
+    [content addArrangedSubview:actionsCard];
+
+    // Bottom Launch Bar (iPhone Portrait)
+    _launchBar = [[UIView alloc] init];
+    _launchBar.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    UIView *launchTopLine = PSHairlineSeparator();
+    [_launchBar addSubview:launchTopLine];
     _launch = PSButton(@"启动游戏", @"play.fill", self, @selector(startGame), YES);
-    [_layout addArrangedSubview:_launch];
-    _layout.layoutMargins = UIEdgeInsetsMake(0, 16, 8, 16);
-    _layout.layoutMarginsRelativeArrangement = YES;
-    _launch.hidden = !self.showsLaunchButton;
+    _launch.layer.cornerRadius = 14;
+    _launch.layer.cornerCurve = kCACornerCurveContinuous;
+    _launch.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    _launch.translatesAutoresizingMaskIntoConstraints = NO;
+    [_launchBar addSubview:_launch];
+    [NSLayoutConstraint activateConstraints:@[
+        [launchTopLine.leadingAnchor constraintEqualToAnchor:_launchBar.leadingAnchor],
+        [launchTopLine.trailingAnchor constraintEqualToAnchor:_launchBar.trailingAnchor],
+        [launchTopLine.topAnchor constraintEqualToAnchor:_launchBar.topAnchor],
+        [_launch.leadingAnchor constraintEqualToAnchor:_launchBar.leadingAnchor constant:16],
+        [_launch.trailingAnchor constraintEqualToAnchor:_launchBar.trailingAnchor constant:-16],
+        [_launch.topAnchor constraintEqualToAnchor:_launchBar.topAnchor constant:10],
+        [_launch.bottomAnchor constraintEqualToAnchor:_launchBar.bottomAnchor constant:-10],
+        [_launch.heightAnchor constraintEqualToConstant:52],
+    ]];
+    [_layout addArrangedSubview:_launchBar];
+    _launchBar.hidden = !self.showsLaunchButton;
 
     PSObserve(self, @selector(updateSummary:), PSRuntimeChanged, nil);
     PSObserve(self, @selector(updateSummary:), PSFilesChanged, nil);
@@ -1475,8 +1762,12 @@ static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    BOOL sideBySide = self.view.safeAreaLayoutGuide.layoutFrame.size.width >= 380 &&
-        !UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory);
+    CGFloat width = self.view.safeAreaLayoutGuide.layoutFrame.size.width;
+    BOOL accessibility = UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory);
+    BOOL wide = width >= 680 && !accessibility;
+    BOOL sideBySide = width >= 340 && !accessibility;
+    _metricsGrid.axis = wide ? UILayoutConstraintAxisHorizontal : UILayoutConstraintAxisVertical;
+    _metricsGrid.distribution = wide ? UIStackViewDistributionFillEqually : UIStackViewDistributionFill;
     UILayoutConstraintAxis axis = sideBySide ? UILayoutConstraintAxisHorizontal : UILayoutConstraintAxisVertical;
     for (UIStackView *row in _summaryRows) {
         if (row.axis == axis) continue;
@@ -1495,7 +1786,7 @@ static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle
 
 - (void)setShowsLaunchButton:(BOOL)showsLaunchButton {
     _showsLaunchButton = showsLaunchButton;
-    _launch.hidden = !showsLaunchButton;
+    _launchBar.hidden = !showsLaunchButton;
 }
 
 - (void)updateSummary:(NSNotification *)note {
@@ -1503,6 +1794,11 @@ static UILabel *PSAddHeading(UIStackView *stack, NSString *text, UIFontTextStyle
     _summary[1].text = PSRuntimeMapping();
     _summary[2].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSDocumentsFile(@"Mods"), YES).count];
     _summary[3].text = [NSString stringWithFormat:@"%lu", (unsigned long)PSChildren(PSZipInbox(), NO).count];
+    UIColor *jitTint = UIColor.secondaryLabelColor;
+    if (PSJitMemory == PSJitMemoryMapped) jitTint = UIColor.systemGreenColor;
+    else if (PSJitMemory == PSJitMemoryUnavailable) jitTint = UIColor.systemOrangeColor;
+    _jitBadge.backgroundColor = [jitTint colorWithAlphaComponent:0.14];
+    _jitBadgeIcon.tintColor = jitTint;
 }
 
 - (void)browseWorkshop { if (self.openWorkshop) self.openWorkshop(); }
@@ -1660,6 +1956,7 @@ API_AVAILABLE(ios(13.0))
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
         self.layer.cornerRadius = 10;
+        self.layer.cornerCurve = kCACornerCurveContinuous;
         self.clipsToBounds = YES;
         self.backgroundColor = UIColor.tertiarySystemFillColor;
         self.tintColor = UIColor.tertiaryLabelColor;
@@ -1741,22 +2038,24 @@ static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *st
     [controller presentViewController:alert animated:YES completion:nil];
 }
 
+API_AVAILABLE(ios(13.0))
 @interface PSWorkshopStatusPill : UILabel
 @end
 
 @implementation PSWorkshopStatusPill
 - (CGSize)intrinsicContentSize {
     CGSize size = [super intrinsicContentSize];
-    return CGSizeMake(size.width + 12, size.height + 4);
+    return CGSizeMake(size.width + 14, size.height + 4);
 }
 
 - (void)drawTextInRect:(CGRect)rect {
-    [super drawTextInRect:CGRectInset(rect, 6, 2)];
+    [super drawTextInRect:CGRectInset(rect, 7, 2)];
 }
 
 - (void)layoutSubviews {
     [super layoutSubviews];
     self.layer.cornerRadius = CGRectGetHeight(self.bounds) / 2;
+    self.layer.cornerCurve = kCACornerCurveContinuous;
 }
 @end
 
@@ -1771,7 +2070,8 @@ static void PSWorkshopUpdateStatusPill(UILabel *pill, PSWorkshopEntry *entry) {
 API_AVAILABLE(ios(13.0))
 static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, PSWorkshopEntry *entry) {
     UILabel *pill = [[PSWorkshopStatusPill alloc] init];
-    pill.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
+    UIFont *caption = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
+    pill.font = [UIFont systemFontOfSize:caption.pointSize weight:UIFontWeightSemibold];
     pill.adjustsFontForContentSizeCategory = YES;
     pill.textAlignment = NSTextAlignmentCenter;
     pill.clipsToBounds = YES;
@@ -1786,7 +2086,7 @@ static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, PSW
     [remainder.widthAnchor constraintGreaterThanOrEqualToConstant:0].active = YES;
     [remainder.heightAnchor constraintEqualToConstant:0].active = YES;
     UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[title, pill, remainder]];
-    row.alignment = UIStackViewAlignmentTop;
+    row.alignment = UIStackViewAlignmentCenter;
     row.spacing = 6;
     [row setCustomSpacing:0 afterView:pill];
     return row;
@@ -1797,7 +2097,62 @@ static NSString *PSWorkshopVersion(PSWorkshopEntry *entry) {
 }
 
 static NSString *PSWorkshopRequirement(PSWorkshopEntry *entry) {
-    return [NSString stringWithFormat:@"需要移植 REV %@", entry[@"minPortRev"]];
+    return [NSString stringWithFormat:@"需要移植 REV %@+", entry[@"minPortRev"]];
+}
+
+API_AVAILABLE(ios(13.0))
+static NSAttributedString *PSWorkshopMetricsAttributed(long long downloads, long long feedback, UIFont *font) {
+    UIFont *useFont = font ?: [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
+    UIImageSymbolConfiguration *symConfig = [UIImageSymbolConfiguration configurationWithFont:useFont scale:UIImageSymbolScaleSmall];
+    NSDictionary *attrs = @{NSFontAttributeName: useFont, NSForegroundColorAttributeName: UIColor.secondaryLabelColor};
+    NSMutableAttributedString *text = [[NSMutableAttributedString alloc] init];
+    UIImage *dlIcon = [[UIImage systemImageNamed:@"arrow.down.circle" withConfiguration:symConfig]
+                       imageWithTintColor:UIColor.secondaryLabelColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+    if (dlIcon) {
+        NSTextAttachment *att = [[NSTextAttachment alloc] init];
+        att.image = dlIcon;
+        [text appendAttributedString:[NSAttributedString attributedStringWithAttachment:att]];
+        [text appendAttributedString:[[NSAttributedString alloc] initWithString:@" " attributes:attrs]];
+    }
+    [text appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%lld   ·   ", downloads] attributes:attrs]];
+    UIImage *fbIcon = [[UIImage systemImageNamed:@"checkmark.seal" withConfiguration:symConfig]
+                       imageWithTintColor:UIColor.secondaryLabelColor renderingMode:UIImageRenderingModeAlwaysOriginal];
+    if (fbIcon) {
+        NSTextAttachment *att = [[NSTextAttachment alloc] init];
+        att.image = fbIcon;
+        [text appendAttributedString:[NSAttributedString attributedStringWithAttachment:att]];
+        [text appendAttributedString:[[NSAttributedString alloc] initWithString:@" " attributes:attrs]];
+    }
+    [text appendAttributedString:[[NSAttributedString alloc] initWithString:[NSString stringWithFormat:@"%lld", feedback] attributes:attrs]];
+    return text;
+}
+
+API_AVAILABLE(ios(13.0))
+static UIView *PSWorkshopCompatBanner(UILabel **outLabel) {
+    UIView *box = [[UIView alloc] init];
+    box.backgroundColor = [UIColor.systemOrangeColor colorWithAlphaComponent:0.12];
+    box.layer.cornerRadius = 8;
+    box.layer.cornerCurve = kCACornerCurveContinuous;
+    UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:12 weight:UIImageSymbolWeightSemibold];
+    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"exclamationmark.triangle.fill" withConfiguration:cfg]];
+    icon.tintColor = UIColor.systemOrangeColor;
+    [icon setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [icon setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    UILabel *label = PSLabel(nil, UIFontTextStyleCaption1, UIColor.systemOrangeColor);
+    label.font = [UIFont systemFontOfSize:label.font.pointSize weight:UIFontWeightSemibold];
+    if (outLabel) *outLabel = label;
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[icon, label]];
+    row.alignment = UIStackViewAlignmentCenter;
+    row.spacing = 6;
+    row.translatesAutoresizingMaskIntoConstraints = NO;
+    [box addSubview:row];
+    [NSLayoutConstraint activateConstraints:@[
+        [row.leadingAnchor constraintEqualToAnchor:box.leadingAnchor constant:10],
+        [row.trailingAnchor constraintEqualToAnchor:box.trailingAnchor constant:-10],
+        [row.topAnchor constraintEqualToAnchor:box.topAnchor constant:6],
+        [row.bottomAnchor constraintEqualToAnchor:box.bottomAnchor constant:-6],
+    ]];
+    return box;
 }
 
 API_AVAILABLE(ios(13.0))
@@ -1825,33 +2180,90 @@ API_AVAILABLE(ios(13.0))
 
 API_AVAILABLE(ios(13.0))
 static UIButton *PSWorkshopSourceButton(id target, SEL action) {
-    UIButton *button = PSButton(nil, @"arrow.up.right.square", target, action, NO);
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:16 weight:UIImageSymbolWeightMedium];
+    [button setImage:[UIImage systemImageNamed:@"arrow.up.right.square" withConfiguration:cfg] forState:UIControlStateNormal];
     button.accessibilityLabel = @"打开原始网址";
+    button.backgroundColor = UIColor.tertiarySystemFillColor;
+    button.tintColor = UIColor.secondaryLabelColor;
+    button.layer.cornerRadius = 10;
+    button.layer.cornerCurve = kCACornerCurveContinuous;
     button.contentEdgeInsets = UIEdgeInsetsZero;
     NSLayoutConstraint *width = [button.widthAnchor constraintEqualToConstant:44];
     width.priority = UILayoutPriorityRequired - 1;
     width.active = YES;
     [button.heightAnchor constraintEqualToConstant:44].active = YES;
+    [button addTarget:target action:action forControlEvents:UIControlEventTouchUpInside];
     return button;
 }
 
 API_AVAILABLE(ios(13.0))
 static UIButton *PSWorkshopTransferButton(id target, SEL action) {
     UIButton *button = PSButton(nil, nil, target, action, YES);
-    button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
-    button.titleEdgeInsets = UIEdgeInsetsZero;
+    UIFont *sub = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    button.titleLabel.font = [UIFont systemFontOfSize:sub.pointSize weight:UIFontWeightSemibold];
+    button.layer.cornerRadius = 10;
+    button.layer.cornerCurve = kCACornerCurveContinuous;
+    button.titleEdgeInsets = UIEdgeInsetsMake(0, 6, 0, -6);
+    button.adjustsImageWhenDisabled = NO;
     [button setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     return button;
 }
 
+API_AVAILABLE(ios(13.0))
 static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
                                      PSWorkshopEntry *entry, PSWorkshopStore *store) {
     BOOL downloading = [store isDownloadingEntry:entry];
+    BOOL installed = [store isInstalled:entry];
+    BOOL queued = [store isQueued:entry];
+    BOOL compatible = PSWorkshopCompatible(entry);
     BOOL enabled = [store canTransferEntry:entry];
-    [button setTitle:[store actionTitleForEntry:entry] forState:UIControlStateNormal];
+    NSString *title = [store actionTitleForEntry:entry];
+    UIColor *bgColor = UIColor.tertiarySystemFillColor;
+    UIColor *fgColor = UIColor.secondaryLabelColor;
+    NSString *symbolName = nil;
+
+    if (downloading) {
+        bgColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.14];
+        fgColor = UIColor.systemBlueColor;
+        symbolName = @"xmark.circle.fill";
+    } else if (installed) {
+        bgColor = [UIColor.systemGreenColor colorWithAlphaComponent:0.14];
+        fgColor = UIColor.systemGreenColor;
+        symbolName = @"checkmark.circle.fill";
+    } else if (queued) {
+        bgColor = [UIColor.systemOrangeColor colorWithAlphaComponent:0.14];
+        fgColor = UIColor.systemOrangeColor;
+        symbolName = @"clock.fill";
+    } else if (!compatible) {
+        bgColor = UIColor.tertiarySystemFillColor;
+        fgColor = UIColor.secondaryLabelColor;
+        symbolName = @"exclamationmark.triangle";
+    } else if (!enabled) {
+        bgColor = UIColor.tertiarySystemFillColor;
+        fgColor = UIColor.secondaryLabelColor;
+    } else if (PSWorkshopUsesWebpage(entry)) {
+        bgColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.12];
+        fgColor = UIColor.systemBlueColor;
+        symbolName = @"safari";
+    } else {
+        bgColor = UIColor.systemBlueColor;
+        fgColor = UIColor.whiteColor;
+        symbolName = @"arrow.down.circle.fill";
+    }
+
+    UIImageSymbolConfiguration *symCfg = [UIImageSymbolConfiguration configurationWithPointSize:14 weight:UIImageSymbolWeightSemibold];
+    UIImage *icon = symbolName ? [UIImage systemImageNamed:symbolName withConfiguration:symCfg] : nil;
+    [button setTitle:title forState:UIControlStateNormal];
+    [button setImage:icon forState:UIControlStateNormal];
+    [button setTitleColor:fgColor forState:UIControlStateNormal];
+    [button setTitleColor:fgColor forState:UIControlStateDisabled];
+    button.tintColor = fgColor;
+    button.backgroundColor = bgColor;
+    button.titleEdgeInsets = icon ? UIEdgeInsetsMake(0, 6, 0, -6) : UIEdgeInsetsZero;
     button.accessibilityHint = downloading ? @"轻点两下取消下载" : nil;
     button.enabled = enabled;
-    button.alpha = enabled ? 1 : 0.55;
+    button.alpha = 1.0;
     progress.hidden = !downloading;
     progress.progress = MAX(0, [store progressForEntry:entry]);
 }
@@ -1867,6 +2279,8 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     UILabel *_statusPill;
     UILabel *_version;
     UILabel *_summary;
+    UIView *_compatBanner;
+    UILabel *_compatLabel;
     UILabel *_metrics;
     UIButton *_transferButton;
     UIButton *_sourceButton;
@@ -1876,41 +2290,47 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
 
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
-        self.contentView.layer.cornerRadius = 14;
-        self.contentView.backgroundColor = UIColor.secondarySystemGroupedBackgroundColor;
+        PSApplyCardStyle(self.contentView, 14);
         self.isAccessibilityElement = NO;
         _stack = PSPageStack();
-        _stack.spacing = 6;
+        _stack.spacing = 8;
         _stack.layoutMarginsRelativeArrangement = YES;
-        _stack.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(10, 10, 10, 10);
+        _stack.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(12, 12, 12, 12);
         _stack.insetsLayoutMarginsFromSafeArea = NO;
         _details = [[PSWorkshopCardContent alloc] init];
         _details.axis = UILayoutConstraintAxisVertical;
-        _details.spacing = 4;
+        _details.spacing = 6;
         _details.isAccessibilityElement = YES;
         _details.accessibilityTraits = UIAccessibilityTraitButton;
         _details.accessibilityHint = @"查看工坊详情";
         _preview = [[PSWorkshopPreviewView alloc] initWithFrame:CGRectZero];
-        _preview.layer.cornerRadius = 8;
-        [_preview.heightAnchor constraintEqualToAnchor:_preview.widthAnchor multiplier:0.50].active = YES;
+        _preview.layer.cornerRadius = 10;
+        _preview.layer.cornerCurve = kCACornerCurveContinuous;
+        [_preview.heightAnchor constraintEqualToAnchor:_preview.widthAnchor multiplier:0.5625].active = YES;
         [_details addArrangedSubview:_preview];
         _name = PSLabel(nil, UIFontTextStyleHeadline, UIColor.labelColor);
+        _name.numberOfLines = 2;
         UILabel *statusPill = nil;
         [_details addArrangedSubview:PSWorkshopTitleRow(_name, &statusPill, nil)];
         _statusPill = statusPill;
         _version = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
         _version.numberOfLines = 1;
-        _summary = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.labelColor);
+        _summary = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor);
         _summary.numberOfLines = 2;
+        UILabel *compatLabel = nil;
+        _compatBanner = PSWorkshopCompatBanner(&compatLabel);
+        _compatLabel = compatLabel;
+        _compatBanner.hidden = YES;
         _metrics = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
-        for (UIView *view in @[_version, _summary, _metrics]) [_details addArrangedSubview:view];
+        _metrics.numberOfLines = 1;
+        for (UIView *view in @[_version, _summary, _compatBanner, _metrics]) [_details addArrangedSubview:view];
         [_stack addArrangedSubview:_details];
 
         _transferButton = PSWorkshopTransferButton(self, @selector(transferPressed));
         _sourceButton = PSWorkshopSourceButton(self, @selector(sourcePressed));
         UIStackView *actions = [[UIStackView alloc] initWithArrangedSubviews:@[_transferButton, _sourceButton]];
         actions.alignment = UIStackViewAlignmentCenter;
-        actions.spacing = 4;
+        actions.spacing = 8;
         [_stack addArrangedSubview:actions];
 
         _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
@@ -1936,6 +2356,13 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
         [self.contentView addGestureRecognizer:tap];
     }
     return self;
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    if ([self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previous]) {
+        PSRefreshCardBorder(self.contentView, self.traitCollection);
+    }
 }
 
 - (void)prepareForReuse {
@@ -1965,9 +2392,15 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     if (loadPreview) [_preview showEntry:entry];
     _name.text = entry[@"name"];
     PSWorkshopUpdateStatusPill(_statusPill, entry);
-    _version.text = PSWorkshopVersion(entry);
+    NSString *ver = PSWorkshopVersion(entry);
+    NSString *author = entry[@"author"];
+    if (ver.length && author.length) _version.text = [NSString stringWithFormat:@"%@ · %@", ver, author];
+    else _version.text = ver.length ? ver : author;
     _version.hidden = !_version.text.length;
     _summary.text = entry[@"summary"];
+    BOOL compatible = PSWorkshopCompatible(entry);
+    _compatBanner.hidden = compatible;
+    if (!compatible) _compatLabel.text = PSWorkshopRequirement(entry);
     _sourceButton.hidden = PSWorkshopSourceURL(entry) == nil;
     self.accessibilityElements = _sourceButton.hidden ? @[_details, _transferButton] :
         @[_details, _transferButton, _sourceButton];
@@ -1976,7 +2409,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
 - (void)updateMetricsForEntry:(PSWorkshopEntry *)entry store:(PSWorkshopStore *)store {
     long long downloads = [store downloadCountForEntry:entry];
     long long feedback = [store feedbackCountForEntry:entry];
-    _metrics.text = [NSString stringWithFormat:@"下载 %lld · 自测可用 %lld", downloads, feedback];
+    _metrics.attributedText = PSWorkshopMetricsAttributed(downloads, feedback, _metrics.font);
     NSMutableArray<NSString *> *accessibility = [NSMutableArray array];
     for (UILabel *label in @[_name, _statusPill, _version, _summary]) {
         if (label.text.length) [accessibility addObject:label.text];
@@ -1991,10 +2424,14 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
 
 - (void)updateFontsForTraits:(UITraitCollection *)traits {
     _name.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline compatibleWithTraitCollection:traits];
-    _statusPill.font = _version.font = _metrics.font =
-        [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1 compatibleWithTraitCollection:traits];
-    _summary.font = _transferButton.titleLabel.font =
-        [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline compatibleWithTraitCollection:traits];
+    UIFont *caption2 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2 compatibleWithTraitCollection:traits];
+    _statusPill.font = [UIFont systemFontOfSize:caption2.pointSize weight:UIFontWeightSemibold];
+    UIFont *caption1 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1 compatibleWithTraitCollection:traits];
+    _version.font = _metrics.font = caption1;
+    _compatLabel.font = [UIFont systemFontOfSize:caption1.pointSize weight:UIFontWeightSemibold];
+    UIFont *sub = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline compatibleWithTraitCollection:traits];
+    _summary.font = sub;
+    _transferButton.titleLabel.font = [UIFont systemFontOfSize:sub.pointSize weight:UIFontWeightSemibold];
 }
 
 - (CGFloat)heightForWidth:(CGFloat)width {
@@ -2021,6 +2458,7 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
 
 @implementation PSWorkshopViewController {
     UICollectionView *_collection;
+    UIRefreshControl *_refreshControl;
     UIStackView *_controls;
     UISegmentedControl *_filter;
     UISearchBar *_search;
@@ -2041,7 +2479,7 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     UICollectionViewFlowLayout *flow = [[UICollectionViewFlowLayout alloc] init];
     flow.minimumLineSpacing = 12;
     flow.minimumInteritemSpacing = 12;
-    flow.sectionInset = UIEdgeInsetsMake(0, 16, 16, 16);
+    flow.sectionInset = UIEdgeInsetsMake(4, 16, 16, 16);
     _collection = [[UICollectionView alloc] initWithFrame:CGRectZero collectionViewLayout:flow];
     _collection.backgroundColor = UIColor.clearColor;
     _collection.allowsSelection = NO;
@@ -2050,35 +2488,66 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     _collection.dataSource = self;
     _collection.delegate = self;
     [_collection registerClass:PSWorkshopCard.class forCellWithReuseIdentifier:@"WorkshopCard"];
+    _refreshControl = [[UIRefreshControl alloc] init];
+    [_refreshControl addTarget:self action:@selector(refreshIndex) forControlEvents:UIControlEventValueChanged];
+    _collection.refreshControl = _refreshControl;
+
     _sizingCard = [[PSWorkshopCard alloc] initWithFrame:CGRectZero];
     [_sizingCard updateFontsForTraits:self.traitCollection];
+
     _controls = PSPageStack();
     _controls.spacing = 6;
     _filter = [[UISegmentedControl alloc] initWithItems:@[@"全部", @"可用", @"待测"]];
     _filter.selectedSegmentIndex = 0;
     [_filter addTarget:self action:@selector(filterChanged) forControlEvents:UIControlEventValueChanged];
-    _sortButton = PSButton(nil, @"arrow.up.arrow.down", self, @selector(sortPressed), NO);
+
+    UIImageSymbolConfiguration *toolSym = [UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightSemibold];
+    _sortButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_sortButton setImage:[UIImage systemImageNamed:@"arrow.up.arrow.down" withConfiguration:toolSym] forState:UIControlStateNormal];
     _sortButton.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    _sortButton.titleLabel.adjustsFontForContentSizeCategory = YES;
+    _sortButton.backgroundColor = UIColor.tertiarySystemFillColor;
+    _sortButton.tintColor = UIColor.labelColor;
+    [_sortButton setTitleColor:UIColor.labelColor forState:UIControlStateNormal];
+    _sortButton.layer.cornerRadius = 10;
+    _sortButton.layer.cornerCurve = kCACornerCurveContinuous;
+    _sortButton.contentEdgeInsets = UIEdgeInsetsMake(0, 10, 0, 10);
+    _sortButton.titleEdgeInsets = UIEdgeInsetsMake(0, 4, 0, -4);
+    [_sortButton.heightAnchor constraintEqualToConstant:34].active = YES;
+    [_sortButton addTarget:self action:@selector(sortPressed) forControlEvents:UIControlEventTouchUpInside];
     [self updateSortButton];
+    [_sortButton setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [_sortButton setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    UIStackView *filterRow = [[UIStackView alloc] initWithArrangedSubviews:@[_filter, _sortButton]];
+
+    _refresh = [UIButton buttonWithType:UIButtonTypeSystem];
+    [_refresh setImage:[UIImage systemImageNamed:@"arrow.clockwise" withConfiguration:toolSym] forState:UIControlStateNormal];
+    _refresh.accessibilityLabel = @"刷新索引";
+    _refresh.backgroundColor = UIColor.tertiarySystemFillColor;
+    _refresh.tintColor = UIColor.systemBlueColor;
+    _refresh.layer.cornerRadius = 10;
+    _refresh.layer.cornerCurve = kCACornerCurveContinuous;
+    [_refresh.widthAnchor constraintEqualToConstant:34].active = YES;
+    [_refresh.heightAnchor constraintEqualToConstant:34].active = YES;
+    [_refresh addTarget:self action:@selector(refreshIndex) forControlEvents:UIControlEventTouchUpInside];
+
+    UIStackView *filterRow = [[UIStackView alloc] initWithArrangedSubviews:@[_filter, _sortButton, _refresh]];
     filterRow.alignment = UIStackViewAlignmentCenter;
-    filterRow.spacing = 8;
+    filterRow.spacing = 6;
     [_controls addArrangedSubview:filterRow];
+
     _search = [[UISearchBar alloc] init];
     _search.searchBarStyle = UISearchBarStyleMinimal;
     _search.placeholder = @"名称、作者或模组 ID";
     _search.delegate = self;
+    [_search.heightAnchor constraintEqualToConstant:40].active = YES;
     [_controls addArrangedSubview:_search];
-    _status = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
-    _refresh = PSButton(@"刷新索引", @"arrow.clockwise", self, @selector(refreshIndex), NO);
-    [_refresh setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-    UIStackView *sourceRow = [[UIStackView alloc] initWithArrangedSubviews:@[_status, _refresh]];
-    sourceRow.alignment = UIStackViewAlignmentCenter;
-    sourceRow.spacing = 8;
-    [_controls addArrangedSubview:sourceRow];
+
+    _status = PSLabel(nil, UIFontTextStyleCaption2, UIColor.secondaryLabelColor);
+    [_controls addArrangedSubview:_status];
 
     UIView *toolbar = [[UIView alloc] init];
+    toolbar.layoutMargins = UIEdgeInsetsMake(6, 16, 4, 16);
+    toolbar.insetsLayoutMarginsFromSafeArea = NO;
     [toolbar addSubview:_controls];
     PSPin(_controls, toolbar.layoutMarginsGuide, 0);
     UIStackView *layout = [[UIStackView alloc] initWithArrangedSubviews:@[toolbar, _collection]];
@@ -2136,8 +2605,10 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
             return downloads == NSOrderedSame ? feedback : downloads;
         }];
     _status.text = _visibleEntries.count || self.store.isRefreshing ? self.store.status :
-        [self.store.status stringByAppendingString:self.store.entries.count ? @"\n没有匹配的模组" : @"\n暂无模组条目"];
+        [self.store.status stringByAppendingString:self.store.entries.count ? @" · 没有匹配的模组" : @" · 暂无模组条目"];
     _refresh.enabled = !self.store.isRefreshing;
+    _refresh.alpha = self.store.isRefreshing ? 0.5 : 1.0;
+    if (!self.store.isRefreshing && _refreshControl.isRefreshing) [_refreshControl endRefreshing];
     [_collection reloadData];
 }
 
@@ -2233,12 +2704,45 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
 }
 @end
 
+API_AVAILABLE(ios(13.0))
+static PSCardView *PSDetailTextCard(NSString *heading, NSString *body, NSString *symbol, UIColor *tint) {
+    PSCardView *card = [[PSCardView alloc] initWithCornerRadius:14];
+    UIStackView *stack = PSPageStack();
+    stack.spacing = 8;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    UILabel *title = PSLabel(heading, UIFontTextStyleHeadline, tint ?: UIColor.labelColor);
+    title.accessibilityTraits |= UIAccessibilityTraitHeader;
+    if (symbol.length) {
+        UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:14 weight:UIImageSymbolWeightSemibold];
+        UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol withConfiguration:cfg]];
+        icon.tintColor = tint ?: UIColor.labelColor;
+        [icon setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [icon setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        UIStackView *header = [[UIStackView alloc] initWithArrangedSubviews:@[icon, title]];
+        header.alignment = UIStackViewAlignmentCenter;
+        header.spacing = 6;
+        [stack addArrangedSubview:header];
+    } else {
+        [stack addArrangedSubview:title];
+    }
+    [stack addArrangedSubview:PSLabel(body, UIFontTextStyleBody, UIColor.labelColor)];
+    [card addSubview:stack];
+    [NSLayoutConstraint activateConstraints:@[
+        [stack.leadingAnchor constraintEqualToAnchor:card.leadingAnchor constant:14],
+        [stack.trailingAnchor constraintEqualToAnchor:card.trailingAnchor constant:-14],
+        [stack.topAnchor constraintEqualToAnchor:card.topAnchor constant:14],
+        [stack.bottomAnchor constraintEqualToAnchor:card.bottomAnchor constant:-14],
+    ]];
+    return card;
+}
+
 @implementation PSWorkshopDetailViewController {
     UIStackView *_content;
     UIButton *_transfer;
     UIProgressView *_progress;
     UILabel *_failure;
-    UILabel *_metrics;
+    UILabel *_downloadCountLabel;
+    UILabel *_feedbackCountLabel;
     UILabel *_feedbackNote;
     UIButton *_feedback;
 }
@@ -2253,18 +2757,34 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     PSPin(scroll, self.view.safeAreaLayoutGuide, 0);
     scroll.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 
+    // Top Hero Card
+    PSCardView *heroCard = [[PSCardView alloc] initWithCornerRadius:14];
+    UIStackView *heroStack = PSPageStack();
+    heroStack.spacing = 10;
+    heroStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [heroCard addSubview:heroStack];
+    [NSLayoutConstraint activateConstraints:@[
+        [heroStack.leadingAnchor constraintEqualToAnchor:heroCard.leadingAnchor constant:14],
+        [heroStack.trailingAnchor constraintEqualToAnchor:heroCard.trailingAnchor constant:-14],
+        [heroStack.topAnchor constraintEqualToAnchor:heroCard.topAnchor constant:14],
+        [heroStack.bottomAnchor constraintEqualToAnchor:heroCard.bottomAnchor constant:-14],
+    ]];
+
     PSWorkshopPreviewView *preview = [[PSWorkshopPreviewView alloc] initWithFrame:CGRectZero];
-    preview.layer.cornerRadius = 12;
-    NSLayoutConstraint *bannerRatio = [preview.heightAnchor constraintEqualToAnchor:preview.widthAnchor multiplier:0.50];
+    preview.layer.cornerRadius = 10;
+    preview.layer.cornerCurve = kCACornerCurveContinuous;
+    NSLayoutConstraint *bannerRatio = [preview.heightAnchor constraintEqualToAnchor:preview.widthAnchor multiplier:0.5625];
     bannerRatio.priority = UILayoutPriorityRequired - 1;
     bannerRatio.active = YES;
-    [preview.heightAnchor constraintLessThanOrEqualToConstant:260].active = YES;
-    [_content addArrangedSubview:preview];
+    [preview.heightAnchor constraintLessThanOrEqualToConstant:280].active = YES;
+    [heroStack addArrangedSubview:preview];
     [preview showEntry:self.entry];
 
-    UILabel *name = PSLabel(self.entry[@"name"], UIFontTextStyleTitle1, UIColor.labelColor);
+    UILabel *name = PSLabel(self.entry[@"name"], UIFontTextStyleTitle2, UIColor.labelColor);
+    name.font = [UIFont systemFontOfSize:name.font.pointSize weight:UIFontWeightBold];
     name.accessibilityTraits |= UIAccessibilityTraitHeader;
-    [_content addArrangedSubview:PSWorkshopTitleRow(name, NULL, self.entry)];
+    [heroStack addArrangedSubview:PSWorkshopTitleRow(name, NULL, self.entry)];
+
     NSMutableArray<NSString *> *metadata = [NSMutableArray arrayWithArray:@[
         [NSString stringWithFormat:@"作者：%@", self.entry[@"author"]],
         [NSString stringWithFormat:@"模组 ID：%@", self.entry[@"id"]],
@@ -2276,10 +2796,13 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     if (PSWorkshopText(filename)) [metadata addObject:[NSString stringWithFormat:@"文件名：%@", filename]];
     NSNumber *size = self.entry[@"sizeBytes"];
     if (size) [metadata addObject:[NSString stringWithFormat:@"下载大小：%@", PSFileSize(size.longLongValue)]];
-    [_content addArrangedSubview:PSLabel([metadata componentsJoinedByString:@"\n"], UIFontTextStyleSubheadline,
-                                        UIColor.secondaryLabelColor)];
+    [heroStack addArrangedSubview:PSLabel([metadata componentsJoinedByString:@"\n"], UIFontTextStyleFootnote,
+                                          UIColor.secondaryLabelColor)];
     if (!PSWorkshopCompatible(self.entry)) {
-        [_content addArrangedSubview:PSLabel(@"当前移植版本不满足要求。", UIFontTextStyleFootnote, UIColor.systemOrangeColor)];
+        UILabel *compatLabel = nil;
+        UIView *compatBanner = PSWorkshopCompatBanner(&compatLabel);
+        compatLabel.text = [NSString stringWithFormat:@"%@（当前移植版本不满足要求）", PSWorkshopRequirement(self.entry)];
+        [heroStack addArrangedSubview:compatBanner];
     }
     _transfer = PSWorkshopTransferButton(self, @selector(transferPressed));
     UIStackView *actions = [[UIStackView alloc] initWithArrangedSubviews:@[_transfer]];
@@ -2288,31 +2811,80 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     if (PSWorkshopSourceURL(self.entry)) {
         [actions addArrangedSubview:PSWorkshopSourceButton(self, @selector(sourcePressed))];
     }
-    [_content addArrangedSubview:actions];
+    [heroStack addArrangedSubview:actions];
     _progress = [[UIProgressView alloc] initWithProgressViewStyle:UIProgressViewStyleDefault];
     _progress.isAccessibilityElement = NO;
-    [_content addArrangedSubview:_progress];
+    [heroStack addArrangedSubview:_progress];
     _failure = PSLabel(nil, UIFontTextStyleFootnote, UIColor.systemRedColor);
-    [_content addArrangedSubview:_failure];
+    [heroStack addArrangedSubview:_failure];
+    [_content addArrangedSubview:heroCard];
 
-    _metrics = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor);
-    [_content addArrangedSubview:_metrics];
+    // Stats & Self-Test Feedback Card
+    PSCardView *statsCard = [[PSCardView alloc] initWithCornerRadius:14];
+    UIStackView *statsCardStack = PSPageStack();
+    statsCardStack.spacing = 12;
+    statsCardStack.translatesAutoresizingMaskIntoConstraints = NO;
+    [statsCard addSubview:statsCardStack];
+    [NSLayoutConstraint activateConstraints:@[
+        [statsCardStack.leadingAnchor constraintEqualToAnchor:statsCard.leadingAnchor constant:14],
+        [statsCardStack.trailingAnchor constraintEqualToAnchor:statsCard.trailingAnchor constant:-14],
+        [statsCardStack.topAnchor constraintEqualToAnchor:statsCard.topAnchor constant:14],
+        [statsCardStack.bottomAnchor constraintEqualToAnchor:statsCard.bottomAnchor constant:-14],
+    ]];
+
+    _downloadCountLabel = PSLabel(@"0", UIFontTextStyleTitle2, UIColor.labelColor);
+    _downloadCountLabel.font = [UIFont systemFontOfSize:_downloadCountLabel.font.pointSize weight:UIFontWeightBold];
+    _downloadCountLabel.textAlignment = NSTextAlignmentCenter;
+    UILabel *dlCaption = PSLabel(@"下载量", UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+    dlCaption.textAlignment = NSTextAlignmentCenter;
+    UIView *dlBadge = PSIconBadge(@"arrow.down.circle.fill", UIColor.systemBlueColor, 26, 7, 13, NO);
+    UIStackView *dlCol = [[UIStackView alloc] initWithArrangedSubviews:@[dlBadge, _downloadCountLabel, dlCaption]];
+    dlCol.axis = UILayoutConstraintAxisVertical;
+    dlCol.alignment = UIStackViewAlignmentCenter;
+    dlCol.spacing = 4;
+
+    _feedbackCountLabel = PSLabel(@"0", UIFontTextStyleTitle2, UIColor.labelColor);
+    _feedbackCountLabel.font = [UIFont systemFontOfSize:_feedbackCountLabel.font.pointSize weight:UIFontWeightBold];
+    _feedbackCountLabel.textAlignment = NSTextAlignmentCenter;
+    UILabel *fbCaption = PSLabel(@"自测可用人数", UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
+    fbCaption.textAlignment = NSTextAlignmentCenter;
+    UIView *fbBadge = PSIconBadge(@"checkmark.seal.fill", UIColor.systemGreenColor, 26, 7, 13, NO);
+    UIStackView *fbCol = [[UIStackView alloc] initWithArrangedSubviews:@[fbBadge, _feedbackCountLabel, fbCaption]];
+    fbCol.axis = UILayoutConstraintAxisVertical;
+    fbCol.alignment = UIStackViewAlignmentCenter;
+    fbCol.spacing = 4;
+
+    UIView *vDivider = [[UIView alloc] init];
+    vDivider.backgroundColor = UIColor.separatorColor;
+    vDivider.translatesAutoresizingMaskIntoConstraints = NO;
+    [vDivider.widthAnchor constraintEqualToConstant:0.5].active = YES;
+
+    UIStackView *metricsRow = [[UIStackView alloc] initWithArrangedSubviews:@[dlCol, vDivider, fbCol]];
+    metricsRow.alignment = UIStackViewAlignmentFill;
+    metricsRow.spacing = 12;
+    [dlCol.widthAnchor constraintEqualToAnchor:fbCol.widthAnchor].active = YES;
+    [statsCardStack addArrangedSubview:metricsRow];
+
     _feedback = PSButton(nil, nil, self, @selector(feedbackPressed), YES);
-    [_content addArrangedSubview:_feedback];
+    _feedback.layer.cornerRadius = 12;
+    _feedback.layer.cornerCurve = kCACornerCurveContinuous;
+    [_feedback.heightAnchor constraintGreaterThanOrEqualToConstant:46].active = YES;
+    [statsCardStack addArrangedSubview:_feedback];
     _feedbackNote = PSLabel(nil, UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
-    [_content addArrangedSubview:_feedbackNote];
+    _feedbackNote.textAlignment = NSTextAlignmentCenter;
+    [statsCardStack addArrangedSubview:_feedbackNote];
+    [_content addArrangedSubview:statsCard];
 
-    PSAddHeading(_content, @"说明", UIFontTextStyleHeadline);
-    [_content addArrangedSubview:PSLabel(self.entry[@"description"], UIFontTextStyleBody, UIColor.labelColor)];
+    // Description Card
+    [_content addArrangedSubview:PSDetailTextCard(@"功能说明", self.entry[@"description"], @"doc.text", UIColor.systemBlueColor)];
     NSString *guide = self.entry[@"testGuide"];
     if (PSWorkshopText(guide)) {
-        PSAddHeading(_content, @"测试指南", UIFontTextStyleHeadline);
-        [_content addArrangedSubview:PSLabel(guide, UIFontTextStyleBody, UIColor.labelColor)];
+        [_content addArrangedSubview:PSDetailTextCard(@"真机测试指南", guide, @"checklist", UIColor.systemOrangeColor)];
     }
     NSArray<NSString *> *conflicts = self.entry[@"conflicts"];
     if (conflicts.count) {
-        PSAddHeading(_content, @"冲突", UIFontTextStyleHeadline);
-        [_content addArrangedSubview:PSLabel([conflicts componentsJoinedByString:@"\n"], UIFontTextStyleBody, UIColor.labelColor)];
+        [_content addArrangedSubview:PSDetailTextCard(@"已知冲突", [conflicts componentsJoinedByString:@"\n"],
+                                                      @"exclamationmark.triangle.fill", UIColor.systemRedColor)];
     }
     if (self.navigationController.viewControllers.firstObject == self) {
         self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose
@@ -2328,8 +2900,8 @@ static NSArray<NSString *> *PSWorkshopSortTitles(void) {
     [self updateTransfer:note];
     BOOL voted = [self.store hasFeedbackForEntry:self.entry];
     BOOL pending = [self.store isFeedbackPendingForEntry:self.entry];
-    _metrics.text = [NSString stringWithFormat:@"下载量：%lld\n自测反馈可用用户数：%lld",
-        [self.store downloadCountForEntry:self.entry], [self.store feedbackCountForEntry:self.entry]];
+    _downloadCountLabel.text = [NSString stringWithFormat:@"%lld", [self.store downloadCountForEntry:self.entry]];
+    _feedbackCountLabel.text = [NSString stringWithFormat:@"%lld", [self.store feedbackCountForEntry:self.entry]];
     [_feedback setTitle:voted ? @"已反馈可用（点击取消）" : @"自测可用 (+1)" forState:UIControlStateNormal];
     [_feedback setImage:[UIImage systemImageNamed:voted ? @"checkmark.seal.fill" : @"hand.thumbsup"]
                forState:UIControlStateNormal];
