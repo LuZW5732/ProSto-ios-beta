@@ -140,10 +140,22 @@ jobs:
               if info.get(flag) is not True:
                   sys.exit(f"Missing file sharing setting in built app: {flag}")
           key = "UISupportedInterfaceOrientations"
-          expected = {"UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}
-          for device in ("iphone", "ipad"):
+          expected = {
+              "iphone": {
+                  "UIInterfaceOrientationPortrait",
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight",
+              },
+              "ipad": {
+                  "UIInterfaceOrientationPortrait",
+                  "UIInterfaceOrientationPortraitUpsideDown",
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight",
+              },
+          }
+          for device, want in expected.items():
               orientations = info.get(key + "~" + device, info.get(key, []))
-              if set(orientations) != expected:
+              if set(orientations) != want:
                   sys.exit(f"Unexpected {device} orientations in built app: {orientations}")
           PY
           mkdir -p build/unsigned/Payload
