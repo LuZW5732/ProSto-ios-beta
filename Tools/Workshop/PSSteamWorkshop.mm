@@ -762,7 +762,7 @@ static NSData *PSFirstZIPEntry(NSData *archive, NSUInteger limit)
     NSUInteger packed = PSReadLE(bytes + 18, 4), size = PSReadLE(bytes + 22, 4);
     NSUInteger offset = 30 + PSReadLE(bytes + 26, 2) + PSReadLE(bytes + 28, 2);
     if ((flags & 0x2049) || (method != 0 && method != 8) || offset > archive.length ||
-        packed != archive.length - offset || size > limit) return nil;
+        packed > archive.length - offset || size > limit) return nil;
     return PSZipEntryData(archive, @{@"offset": @(offset), @"packed": @(packed), @"size": @(size),
                                    @"method": @(method), @"crc": @(PSReadLE(bytes + 14, 4))}, limit);
 }
@@ -788,7 +788,9 @@ static NSData *PSUnpackChunk(NSData *data, NSUInteger size)
 static NSString *PSManifestPath(NSString *name, NSData *key, BOOL encrypted)
 {
     if (!name.length) return nil;
-    NSData *plain = PSSteamSymmetricDecrypt([[NSData alloc] initWithBase64EncodedString:name options:0], key);
+    NSData *decodedBase64 = [[NSData alloc] initWithBase64EncodedString:name
+                                                                options:NSDataBase64DecodingIgnoreUnknownCharacters];
+    NSData *plain = PSSteamSymmetricDecrypt(decodedBase64, key);
     if (plain.length) {
         NSUInteger length = plain.length;
         const uint8_t *bytes = (const uint8_t *)plain.bytes;
@@ -1169,9 +1171,9 @@ static NSArray<NSString *> *PSContentHosts(PSSteamDownload *operation)
     }
     NSMutableArray *selected = [NSMutableArray array];
     for (NSString *host in hosts)
-        if ([host.lowercaseString hasPrefix:@"cache"] && selected.count < 3) [selected addObject:host];
+        if ([host.lowercaseString hasPrefix:@"cache"] && selected.count < 6) [selected addObject:host];
     for (NSString *host in hosts)
-        if (selected.count < 3 && ![selected containsObject:host]) [selected addObject:host];
+        if (selected.count < 6 && ![selected containsObject:host]) [selected addObject:host];
     return selected;
 }
 
@@ -1501,15 +1503,19 @@ static BOOL PSStageWorkshop(PSSteamDownload *operation, NSString *account, NSStr
         PSIDString(manifestID), PSIDString([access[@"requestCode"] unsignedLongLongValue])];
     NSData *key = access[@"key"];
     NSArray<NSDictionary *> *files = nil;
+    BOOL gotManifestBytes = NO;
     for (NSString *host in hosts) {
         @autoreleasepool {
             NSData *manifest = PSFetchCDN(operation, host, path, PSMaxManifest);
+            if (manifest.length) gotManifestBytes = YES;
             files = PSManifestFiles(manifest, key, manifestID);
             if (files) break;
         }
     }
     if (!files) {
-        *errorText = @"无法下载或验证创意工坊清单。请检查网络或 Steam 加速器后重试。";
+        NSString *reason = !hosts.count ? @"无可用 CDN 节点" :
+                           (!gotManifestBytes ? @"CDN 未返回清单数据" : @"清单解密或格式校验失败");
+        *errorText = [NSString stringWithFormat:@"无法下载或验证创意工坊清单（%@）。请检查网络或 Steam 加速器后重试。", reason];
         return NO;
     }
     PSReport(operation, 0.10f, @"正在下载创意工坊内容…");
