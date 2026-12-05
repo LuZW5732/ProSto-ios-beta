@@ -413,6 +413,8 @@ static NSURLSession *PSNetworkSession(void)
 @property(nonatomic, copy) NSString *account;
 @property(nonatomic, strong) NSData *requestID;
 @property(nonatomic) uint64_t clientID;
+@property(nonatomic) NSUInteger transientFailures;
+@property(nonatomic) BOOL waitingForForeground;
 @property(nonatomic) uint64_t steamID;
 @property(nonatomic) NSTimeInterval interval;
 @property(nonatomic) PSSteamGuardType guardType;
@@ -1548,8 +1550,28 @@ static BOOL PSStageWorkshop(PSSteamDownload *operation, NSString *account, NSStr
         _refreshToken = [PSString(saved[@"refreshToken"]) copy];
         _steamID64 = PSDecimalID(saved[@"steamID64"]);
         if (!_steamID64) _steamID64 = PSSteamIDFromToken(_refreshToken);
+        [NSNotificationCenter.defaultCenter addObserver:self
+                                               selector:@selector(applicationDidBecomeActive:)
+                                                   name:UIApplicationDidBecomeActiveNotification
+                                                 object:nil];
     }
     return self;
+}
+
+- (void)applicationDidBecomeActive:(NSNotification *)note
+{
+    (void)note;
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self applicationDidBecomeActive:nil]; });
+        return;
+    }
+    PSSteamAuthSession *active = _auth;
+    if (!active || !active.clientID || !active.requestID.length) return;
+    if (active.waitingForForeground || !active.polling) {
+        active.waitingForForeground = NO;
+        active.transientFailures = 0;
+        [self pollAuth:active delay:0.15];
+    }
 }
 
 - (BOOL)hasAcceptedDisclaimer
@@ -1672,6 +1694,11 @@ static BOOL PSStageWorkshop(PSSteamDownload *operation, NSString *account, NSStr
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         PSSteamAuthSession *active = pending;
         if (!active || self->_auth != active) return;
+        if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+            active.polling = NO;
+            active.waitingForForeground = YES;
+            return;
+        }
         NSMutableData *request = [NSMutableData data];
         PBWriteVarint(request, 1, active.clientID);
         PBWriteBytes(request, 2, active.requestID);
@@ -1679,9 +1706,21 @@ static BOOL PSStageWorkshop(PSSteamDownload *operation, NSString *account, NSStr
             if (self->_auth != active) return;
             active.polling = NO;
             if (error) {
+                if ([error isEqualToString:PSNetworkError]) {
+                    if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) {
+                        active.waitingForForeground = YES;
+                        return;
+                    }
+                    active.transientFailures += 1;
+                    if (active.transientFailures <= 6) {
+                        [self pollAuth:active delay:1.5];
+                        return;
+                    }
+                }
                 [self finishAuth:active error:error];
                 return;
             }
+            active.transientFailures = 0;
             uint64_t changed = PBNumber(fields, 1);
             if (changed) active.clientID = changed;
             NSString *challenge = PBString(fields, 2);
