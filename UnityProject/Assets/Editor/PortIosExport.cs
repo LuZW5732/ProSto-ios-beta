@@ -24,16 +24,46 @@ public static class PortIosExport
 
         const string launcher = "Classes/PSLauncher.mm";
         var launcherSource = File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Editor/PSLauncher.mm.txt"));
-        var workshopIndex = FindWorkshopIndex();
+        var workshopIndex = FindWorkshopFile("workshop-index.json");
         if (workshopIndex != null)
         {
             var encoded = Convert.ToBase64String(File.ReadAllBytes(workshopIndex));
             launcherSource = $"#define PS_BUNDLED_WORKSHOP_BASE64 @\"{encoded}\"\n" + launcherSource;
         }
         File.WriteAllText(Path.Combine(exportPath, launcher), launcherSource);
+        const string workshopHeader = "Classes/PSSteamWorkshop.h";
+        const string workshopSource = "Classes/PSSteamWorkshop.mm";
+        const string nexusHeader = "Classes/PSNexusWorkshop.h";
+        const string nexusSource = "Classes/PSNexusWorkshop.mm";
+        CopyWorkshopFile(exportPath, workshopHeader);
+        CopyWorkshopFile(exportPath, workshopSource);
+        CopyWorkshopFile(exportPath, nexusHeader);
+        CopyWorkshopFile(exportPath, nexusSource);
         var projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(exportPath);
         var project = new UnityEditor.iOS.Xcode.PBXProject();
         project.ReadFromFile(projectPath);
+        var framework = project.GetUnityFrameworkTargetGuid();
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(workshopHeader)))
+            project.AddFile(workshopHeader, workshopHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var workshopFile = project.FindFileGuidByProjectPath(workshopSource);
+        if (string.IsNullOrEmpty(workshopFile))
+        {
+            workshopFile = project.AddFile(workshopSource, workshopSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuildWithFlags(framework, workshopFile, "-fobjc-arc");
+        }
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(nexusHeader)))
+            project.AddFile(nexusHeader, nexusHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var nexusFile = project.FindFileGuidByProjectPath(nexusSource);
+        if (string.IsNullOrEmpty(nexusFile))
+        {
+            nexusFile = project.AddFile(nexusSource, nexusSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuildWithFlags(framework, nexusFile, "-fobjc-arc");
+        }
+        project.AddFrameworkToProject(framework, "Security.framework", false);
+        project.AddFrameworkToProject(framework, "CoreImage.framework", false);
+        project.AddFrameworkToProject(framework, "WebKit.framework", false);
+        AddSdkLibrary(project, framework, "libcompression.tbd");
+        AddSdkLibrary(project, framework, "libz.tbd");
         var file = project.FindFileGuidByProjectPath(launcher);
         if (string.IsNullOrEmpty(file))
         {
@@ -43,7 +73,7 @@ public static class PortIosExport
                 + " -DPROSTO_INTERP=1"
 #endif
                 ;
-            project.AddFileToBuildWithFlags(project.GetUnityFrameworkTargetGuid(), file, flags);
+            project.AddFileToBuildWithFlags(framework, file, flags);
         }
         project.WriteToFile(projectPath);
     }
@@ -67,11 +97,29 @@ public static class PortIosExport
         }
     }
 
-    private static string FindWorkshopIndex()
+    private static void AddSdkLibrary(UnityEditor.iOS.Xcode.PBXProject project, string target, string library)
+    {
+        var path = "usr/lib/" + library;
+        var file = project.FindFileGuidByProjectPath(path);
+        if (string.IsNullOrEmpty(file))
+            file = project.AddFile(path, path, UnityEditor.iOS.Xcode.PBXSourceTree.Sdk);
+        project.AddFileToBuild(target, file);
+    }
+
+    private static void CopyWorkshopFile(string exportPath, string destination)
+    {
+        var name = Path.GetFileName(destination);
+        var source = FindWorkshopFile(name);
+        if (source == null)
+            throw new BuildFailedException($"Missing Tools/Workshop/{name}");
+        File.Copy(source, Path.Combine(exportPath, destination), overwrite: true);
+    }
+
+    private static string FindWorkshopFile(string name)
     {
         // The no-JIT export also runs from a staged UnityProject under build/no-jit.
         var checkout = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", ".."));
-        var catalog = Path.Combine("Tools", "Workshop", "workshop-index.json");
+        var catalog = Path.Combine("Tools", "Workshop", name);
         var direct = Path.Combine(checkout, catalog);
         if (File.Exists(direct)) return direct;
         var staged = Path.Combine(checkout, "..", "..", catalog);

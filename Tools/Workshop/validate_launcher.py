@@ -572,10 +572,274 @@ def check_mod_update_checker(source, code, pairs, errors):
     ), "Library update UI", errors)
 
 
+def check_static_helper_order(code, errors):
+    decl_positions = {}
+    decl_pattern = re.compile(
+        r"(?m)^static\s+(?:inline\s+)?[A-Za-z_][\w\s<>,*]*?\b(PS[A-Za-z0-9_]+)\s*\([^;{}]*\)\s*([;{])"
+    )
+    for match in decl_pattern.finditer(code):
+        name = match.group(1)
+        pos = match.start(1)
+        if name not in decl_positions or pos < decl_positions[name]:
+            decl_positions[name] = pos
+    for name, first_decl in decl_positions.items():
+        for call in re.finditer(rf"\b{re.escape(name)}\s*\(", code):
+            if call.start() < first_decl:
+                line = code.count("\n", 0, call.start()) + 1
+                errors.append(
+                    f"Launcher: static helper {name} is called at line {line} before its declaration/definition"
+                )
+                break
+
+
+def check_mod_identity_matching(source, code, pairs, errors):
+    decoder = method_body(source, code, pairs, r"\bPSDecodeWorkshop\s*\(")
+    require_patterns(decoder, (
+        (r'@"assemblyName"', "optional assemblyName decoding"),
+        (r'@"githubRepo"', "optional githubRepo decoding"),
+        (r'@"steamWorkshopId"', "optional steamWorkshopId decoding"),
+        (r'@"nexusModId"', "optional nexusModId decoding"),
+        (r'@"aliases"', "optional aliases decoding"),
+    ), "Workshop multi-source identity decoder", errors)
+
+    steam_id = method_body(source, code, pairs, r"\bPSWorkshopSteamWorkshopId\s*\(")
+    require_patterns(steam_id, (
+        (r'entry\[@"steamWorkshopId"\].*?@"sourceUrl"', "direct steamWorkshopId check before URL fallback"),
+    ), "Steam Workshop ID extraction", errors)
+
+    nexus_id = method_body(source, code, pairs, r"\bPSWorkshopNexusModId\s*\(")
+    require_patterns(nexus_id, (
+        (r'entry\[@"nexusModId"\].*?@"sourceUrl"', "direct nexusModId check before URL fallback"),
+    ), "Nexus Mod ID extraction", errors)
+
+    is_github = method_body(source, code, pairs, r"\bPSWorkshopEntryIsGitHub\s*\(")
+    require_patterns(is_github, (
+        (r'entry\[@"githubRepo"\]', "githubRepo recognition"),
+    ), "GitHub entry detection", errors)
+
+    for helper in ("PSAssemblyStemFromName", "PSNormalizeModTitle", "PSNormalizedModTitleVariants", "PSInstalledModRecord"):
+        require_patterns(code, (
+            (rf"\b{helper}\s*\(", f"the {helper} helper"),
+        ), "mod identity matching", errors)
+
+    manifest_reader = implementation(source, "PSModManifestReader")
+    require_patterns(manifest_reader, (
+        (r'@"Author"', "manifest Author parsing"),
+        (r'@"Assemblies"', "manifest Assemblies parsing"),
+        (r'@"dll"', "local folder DLL scanning"),
+        (r"-\s*\([^\r\n()]+\)\s*assemblyNames\b", "the assemblyNames property"),
+    ), "local mod manifest reader", errors)
+
+    store = implementation(source, "PSWorkshopStore")
+    require_patterns(store, (
+        (r"(?m)^\s*-\s*\([^\r\n()]+\)\s*entryForInstalledMod\s*:[^{;]*\bmatchTier\s*:", "entryForInstalledMod:matchTier:"),
+        (r'@"exact".*?@"assembly".*?@"heuristic"', "three-tier matching (exact, assembly, heuristic)"),
+        (r"\bentryForInstalledMod\s*:[^;]*\bmatchTier\s*:", "using multi-tier matching in store"),
+        (r"-\s*\(\s*BOOL\s*\)\s*isInstalled\s*:[^{;]*\{[^{}]*_installedMatchedEntryIds\b",
+         "multi-tier installed detection in isInstalled:"),
+    ), "Workshop store identity matching", errors)
+
+    library = implementation(source, "PSLibraryViewController")
+    require_patterns(library, (
+        (r"\bentryForInstalledMod\s*:[^;]*\bmatchTier\s*:", "resolving market entry for locally installed mods"),
+        (r'@"已关联市场"', "the market-linked status cue"),
+    ), "Library identity UI", errors)
+
+
+def check_workshop_ux_upgrades(source, code, pairs, errors):
+    available_sources = method_body(source, code, pairs, r"\bPSWorkshopAvailableSources\s*\(")
+    require_patterns(available_sources, (
+        (r'@"github"', "GitHub source entry"),
+        (r'@"nexus"', "Nexus Mods source entry"),
+        (r'@"steam"', "Steam Workshop source entry"),
+        (r'@"other"', "fallback source entry"),
+        (r"\?tab=files", "Nexus files tab URL for downloads"),
+        (r"\bPSWorkshopNexusModId\s*\(\s*entry\s*\)", "Nexus Mod ID lookup"),
+        (r"\bPSWorkshopSteamWorkshopId\s*\(\s*entry\s*\)", "Steam Workshop ID lookup"),
+    ), "Workshop multi-source resolver", errors)
+
+    open_source = method_body(source, code, pairs, r"\bPSWorkshopOpenSource\s*\(")
+    require_patterns(open_source, (
+        (r"\bPSWorkshopAvailableSources\s*\(\s*entry\s*,\s*NO\s*\)", "collecting all source links"),
+        (r'@"选择模组来源页面"', "multi-source page picker title"),
+        (r"\bUIAlertControllerStyleActionSheet\b", "multi-source page picker action sheet"),
+        (r"\bpopoverPresentationController\.sourceView\s*=", "iPad popover sourceView for source picker"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=", "iPad popover sourceRect for source picker"),
+    ), "Workshop source link picker", errors)
+
+    transfer = method_body(source, code, pairs, r"\bPSWorkshopTransfer\s*\(")
+    require_patterns(transfer, (
+        (r"\bPSWorkshopAvailableSources\s*\(\s*entry\s*,\s*YES\s*\)", "collecting all download sources"),
+        (r'@"选择下载来源"', "multi-source download picker title"),
+        (r"\bUIAlertControllerStyleActionSheet\b", "multi-source download picker action sheet"),
+        (r"\bpopoverPresentationController\.sourceView\s*=", "iPad popover sourceView for download picker"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=", "iPad popover sourceRect for download picker"),
+    ), "Workshop multi-source download picker", errors)
+
+    require_patterns(source, (
+        (r'PSWorkshopLayoutModeKey\s*=\s*@"PSWorkshopLayoutMode"', "NSUserDefaults key for layout mode"),
+        (r"NS_ENUM\s*\(\s*NSInteger\s*,\s*PSWorkshopLayoutMode\s*\)\s*\{\s*"
+         r"PSWorkshopLayoutSingleColumn\s*=\s*0\s*,\s*"
+         r"PSWorkshopLayoutTwoColumnMasonry\s*=\s*1\s*,\s*"
+         r"PSWorkshopLayoutCompactTwoColumn\s*=\s*2\s*,?\s*\}",
+         "all three PSWorkshopLayoutMode cases"),
+    ), "Workshop layout mode enum", errors)
+
+    masonry = implementation(code, "PSWorkshopMasonryLayout")
+    require_patterns(masonry, (
+        (r"-\s*\(\s*void\s*\)\s*prepareLayout\b", "prepareLayout implementation"),
+        (r"-\s*\(\s*CGSize\s*\)\s*collectionViewContentSize\b", "collectionViewContentSize implementation"),
+        (r"-\s*\(\s*BOOL\s*\)\s*shouldInvalidateLayoutForBoundsChange\s*:", "width-change layout invalidation"),
+        (r"\bheightForItemAtIndexPath\s*:[^;]*\bwidth\s*:", "delegate item height measurement"),
+    ), "Workshop masonry layout", errors)
+
+    card = implementation(code, "PSWorkshopCard")
+    require_patterns(card, (
+        (r"-\s*\(\s*void\s*\)\s*applyCompact\s*:\s*\(\s*BOOL\s*\)\s*compact\s+hidePreview\s*:\s*\(\s*BOOL\s*\)\s*hidePreview\b",
+         "compact and hidePreview card configuration"),
+        (r"\bPSWorkshopAvailableSources\s*\(\s*entry\s*,\s*NO\s*\)\.count\s*==\s*0\b",
+         "multi-source visibility check for card source button"),
+    ), "Workshop card responsive layout", errors)
+
+    workshop = implementation(source, "PSWorkshopViewController")
+    require_patterns(workshop, (
+        (r"\bPSWorkshopMasonryLayout\b", "using PSWorkshopMasonryLayout"),
+        (r"@selector\s*\(\s*layoutPressed\s*\)", "layout mode switcher button action"),
+        (r"\bupdateLayoutButton\b", "updating layout switcher button"),
+        (r"\bPSWorkshopLayoutModeKey\b", "persisting layout mode to NSUserDefaults"),
+        (r'@"单列大图".*?@"双列图文（瀑布流）".*?@"双列无图（紧凑）"|PSWorkshopLayoutModeTitles\s*\(\s*\)',
+         "layout mode titles"),
+    ), "Workshop masonry & layout switcher", errors)
+
+    layout_action = method_body(source, code, pairs, r"-\s*\(\s*void\s*\)\s*layoutPressed\b")
+    require_patterns(layout_action, (
+        (r"\bUIAlertControllerStyleActionSheet\b", "layout mode action sheet"),
+        (r"\bpopoverPresentationController\.sourceView\s*=\s*_layoutButton\b", "layout button popover sourceView"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=\s*_layoutButton\.bounds\b", "layout button popover sourceRect"),
+    ), "Workshop layout switcher action", errors)
+
+    detail = implementation(code, "PSWorkshopDetailViewController")
+    require_patterns(detail, (
+        (r"\bPSWorkshopAvailableSources\s*\(\s*self\.entry\s*,\s*NO\s*\)\.count\s*>\s*0\b",
+         "multi-source visibility check for detail source button"),
+    ), "Workshop detail multi-source button", errors)
+
+
+def check_steam_workshop_ui(source, code, pairs, errors):
+    require_patterns(source, (
+        (r'(?m)^[ \t]*#\s*import\s*"PSSteamWorkshop\.h"', "the PSSteamWorkshop.h import"),
+    ), "Steam Workshop integration", errors)
+
+    disclaimer = implementation(source, "PSSteamDisclaimerViewController")
+    require_patterns(disclaimer, (
+        (r'@"Steam 登录与下载免责声明"', "the disclaimer sheet title"),
+        (r"UU 加速器", "the accelerator reminder in disclaimer"),
+        (r"开源", "the open-source statement in disclaimer"),
+        (r"钥匙串", "the local Keychain storage statement in disclaimer"),
+        (r"\[\s*\[\s*PSSteamWorkshopClient\s+sharedClient\s*\]\s+setDisclaimerAccepted\s*:\s*YES\s*\]",
+         "persisting disclaimer acceptance"),
+    ), "Steam disclaimer controller", errors)
+    if re.search(r"\bsetDisclaimerAccepted\s*:\s*NO\b", code):
+        errors.append("Launcher: Steam disclaimer must not allow revoking acceptance (setDisclaimerAccepted:NO found)")
+    if re.search(r"\brevokePressed\b", disclaimer):
+        errors.append("Launcher: Steam disclaimer controller must not expose a revoke action")
+
+    login = implementation(source, "PSSteamLoginViewController")
+    require_patterns(login, (
+        (r"UU 加速器", "the top accelerator notice banner"),
+        (r'@"扫码登录（推荐）"', "the QR login segment"),
+        (r'@"账号密码登录"', "the password login segment"),
+        (r"\bbeginQRLoginWithChallengeHandler\s*:", "QR login initiation"),
+        (r"\bbeginPasswordLoginWithAccount\s*:", "password login initiation"),
+        (r"\bsubmitSteamGuardCode\s*:", "Steam Guard code submission"),
+        (r"\bPSSteamGuardTypeDeviceConfirmation\b", "Steam Guard mobile confirmation handling"),
+        (r"\bcancelAuth\b", "canceling in-flight Steam auth"),
+    ), "Steam login controller", errors)
+
+    gate = method_body(source, code, pairs, r"\bPSSteamEnsureDisclaimerThen\s*\(")
+    require_patterns(gate, (
+        (r"\bhasAcceptedDisclaimer\b", "checking hasAcceptedDisclaimer before proceeding"),
+        (r"\bPSSteamDisclaimerViewController\b", "presenting the disclaimer modal when not accepted"),
+    ), "Steam disclaimer gate", errors)
+
+    options = method_body(source, code, pairs, r"\bPSSteamPresentDownloadOptions\s*\(")
+    require_patterns(options, (
+        (r'@"Steam 创意工坊下载"', "the Steam download options sheet title"),
+        (r"\bUIAlertControllerStyleActionSheet\b", "the Steam download action sheet"),
+        (r"\bPSSteamStartDirectDownload\s*\(", "starting direct Steam download"),
+        (r'@"在浏览器打开 Steam 页面"', "the browser fallback action"),
+        (r"\bpopoverPresentationController\.sourceView\s*=", "iPad popover sourceView for Steam download sheet"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=", "iPad popover sourceRect for Steam download sheet"),
+    ), "Steam download options sheet", errors)
+
+    direct = method_body(source, code, pairs, r"\bPSSteamExecuteDirectDownload\s*\(")
+    require_patterns(direct, (
+        (r'@"正在从 Steam 下载模组"', "the Steam download progress alert"),
+        (r"\bdownloadWorkshopItem\s*:", "calling PSSteamWorkshopClient downloadWorkshopItem:"),
+        (r"\bcancelDownload\b", "canceling an active Steam download"),
+        (r"\[\s*store\s+reloadLocalState\s*\]", "reloading local store state after install"),
+    ), "Steam direct download execution", errors)
+
+    transfer = method_body(source, code, pairs, r"\bPSWorkshopTransfer\s*\(")
+    require_patterns(transfer, (
+        (r"\bPSSteamPresentDownloadOptions\s*\(", "routing Steam mods to the Steam download options sheet"),
+    ), "Workshop Steam transfer wiring", errors)
+
+    settings = implementation(source, "PSSettingsViewController")
+    require_patterns(settings, (
+        (r'@"Steam 账号与工坊下载"', "the Steam account settings section"),
+        (r'@"登录 Steam（扫码 / 账密）"', "the Steam login row"),
+        (r'@"退出 Steam 登录"', "the Steam logout row"),
+        (r'@"查看 Steam 安全与免责声明"', "the Steam disclaimer review row"),
+        (r"\bconfirmSteamLogout\b", "the Steam logout confirmation"),
+        (r"\[\s*\[\s*PSSteamWorkshopClient\s+sharedClient\s*\]\s+logout\s*\]", "calling logout from settings"),
+    ), "Settings Steam account section", errors)
+
+
+def check_nexus_workshop_ui(source, code, pairs, errors):
+    require_patterns(source, (
+        (r'(?m)^[ \t]*#\s*import\s*"PSNexusWorkshop\.h"', "the PSNexusWorkshop.h import"),
+        (r'\bPSNexusAuthChanged\s*=\s*@"PSNexusAuthChanged"', "the PSNexusAuthChanged notification constant"),
+    ), "Nexus Workshop integration", errors)
+
+    options = method_body(source, code, pairs, r"\bPSNexusPresentDownloadOptions\s*\(")
+    require_patterns(options, (
+        (r'@"Nexus Mods 下载"', "the Nexus download options sheet title"),
+        (r"\bUIAlertControllerStyleActionSheet\b", "the Nexus download action sheet"),
+        (r"\bdownloadOrOpenMod\s*:", "calling PSNexusWorkshopClient downloadOrOpenMod:"),
+        (r'@"在外部 Safari 浏览器打开"', "the external Safari fallback action"),
+        (r"\[\s*store\s+reloadLocalState\s*\]", "reloading local store state after Nexus install"),
+        (r"\bPSNotifyFilesChanged\s*\(\s*\)", "notifying file changes after Nexus install"),
+        (r"\bpopoverPresentationController\.sourceView\s*=", "iPad popover sourceView for Nexus download sheet"),
+        (r"\bpopoverPresentationController\.sourceRect\s*=", "iPad popover sourceRect for Nexus download sheet"),
+    ), "Nexus download options sheet", errors)
+
+    transfer = method_body(source, code, pairs, r"\bPSWorkshopTransfer\s*\(")
+    require_patterns(transfer, (
+        (r"\bPSNexusPresentDownloadOptions\s*\(", "routing Nexus mods to the Nexus download options sheet"),
+    ), "Workshop Nexus transfer wiring", errors)
+
+    settings = implementation(source, "PSSettingsViewController")
+    require_patterns(settings, (
+        (r"\bPSNexusAuthChanged\b", "observing PSNexusAuthChanged in settings"),
+        (r'@"Nexus Mods（N 站）账号与下载"', "the Nexus Mods settings section"),
+        (r'@"N 站网页登录"', "the Nexus web login row"),
+        (r'@"清除 N 站网页登录状态"', "the Nexus cookie clear row"),
+        (r'@"Nexus API Key（可选 · 会员高速直下）"', "the Nexus API Key row"),
+        (r'@"N 站内置页面默认启用中文翻译"', "the Nexus translation toggle row"),
+        (r"\bpresentAccountLoginFrom\s*:", "presenting Nexus web account login"),
+        (r"\bclearWebCookiesWithCompletion\s*:", "clearing Nexus web cookies"),
+        (r"\bsaveAndValidateAPIKey\s*:", "validating and saving Nexus API Key"),
+        (r"\bclearAPIKey\b", "clearing Nexus API Key"),
+        (r"\bwebTranslationEnabled\b", "binding Nexus web translation toggle"),
+    ), "Settings Nexus Mods section", errors)
+
+
 def check_launcher(source, errors):
     code = mask(source)
     pairs = balanced_delimiters(code, errors)
     check_objc_blocks(code, errors)
+    check_static_helper_order(code, errors)
     check_abi(mask(source, keep_literals=True), code, errors)
     last_end = code.rfind("@end")
     if last_end != -1 and code[last_end + 4:].strip():
@@ -601,6 +865,10 @@ def check_launcher(source, errors):
     check_workshop_controls(literals, code, pairs, errors)
     check_save_archive(literals, code, pairs, errors)
     check_mod_update_checker(literals, code, pairs, errors)
+    check_mod_identity_matching(literals, code, pairs, errors)
+    check_workshop_ux_upgrades(literals, code, pairs, errors)
+    check_steam_workshop_ui(literals, code, pairs, errors)
+    check_nexus_workshop_ui(literals, code, pairs, errors)
     ranges = availability_ranges(code, pairs)
     for symbols, minimum in ((IOS16, 16), (IOS15, 15), (IOS14, 14)):
         for match in symbols.finditer(code):
@@ -694,9 +962,14 @@ def check_catalog(catalog, errors):
         for field in ("name", "author", "summary", "description"):
             if not nonempty(entry.get(field)):
                 errors.append(f"{label}.{field} must be a nonempty string")
-        for field in ("version", "downloadNotice", "testGuide"):
+        for field in ("version", "downloadNotice", "testGuide", "assemblyName", "githubRepo"):
             if field in entry and not isinstance(entry[field], str):
                 errors.append(f"{label}.{field} must be a string")
+        for field in ("steamWorkshopId", "nexusModId"):
+            if field in entry:
+                value = entry[field]
+                if not isinstance(value, str) or (value and not re.fullmatch(r"[0-9]+", value)):
+                    errors.append(f"{label}.{field} must be an empty or numeric string")
         for field, seen in (("id", ids), ("filename", filenames)):
             value = entry.get(field)
             if nonempty(value):
@@ -736,10 +1009,11 @@ def check_catalog(catalog, errors):
             sha256 = entry["sha256"]
             if not isinstance(sha256, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", sha256):
                 errors.append(f"{label}.sha256 must have 64 hex digits")
-        if "conflicts" in entry:
-            conflicts = entry["conflicts"]
-            if not isinstance(conflicts, list) or not all(isinstance(item, str) for item in conflicts):
-                errors.append(f"{label}.conflicts must be an array of strings")
+        for field in ("conflicts", "aliases"):
+            if field in entry:
+                items = entry[field]
+                if not isinstance(items, list) or not all(isinstance(item, str) for item in items):
+                    errors.append(f"{label}.{field} must be an array of strings")
 
 
 def main():
