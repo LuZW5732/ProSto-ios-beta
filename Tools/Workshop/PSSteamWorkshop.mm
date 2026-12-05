@@ -496,10 +496,10 @@ static NSString *PSShaHex(NSData *sha)
 struct PSLzmaRange {
     const uint8_t *input;
     NSUInteger size;
-    NSUInteger position = 5;
-    uint32_t range = UINT32_MAX;
+    NSUInteger position;
+    uint32_t range;
     uint32_t code;
-    bool valid = true;
+    bool valid;
 
     void Normalize()
     {
@@ -587,7 +587,7 @@ static bool PSLzmaDecode(const uint8_t *properties, const uint8_t *input, NSUInt
     uint32_t dictionary = (uint32_t)PSReadLE(properties + 1, 4);
     if (dictionary < 4096) dictionary = 4096;
     PSLzmaRange range = {input, inputSize, 5, UINT32_MAX,
-        (uint32_t)input[1] << 24 | (uint32_t)input[2] << 16 | (uint32_t)input[3] << 8 | input[4]};
+        (uint32_t)input[1] << 24 | (uint32_t)input[2] << 16 | (uint32_t)input[3] << 8 | input[4], true};
     PSLzmaModels models;
     // Every model starts at a 50% probability. Initialize its representation without array aliasing.
     const uint16_t initialProbability = 1024;
