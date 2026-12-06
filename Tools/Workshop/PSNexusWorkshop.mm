@@ -306,19 +306,28 @@ static NSURL *PSNexusManifestInDirectory(NSURL *directory)
     return nil;
 }
 
+static BOOL PSNexusCollectManifests(NSURL *directory, NSUInteger depth, NSMutableArray<NSURL *> *found)
+{
+    NSURL *direct = PSNexusManifestInDirectory(directory);
+    if (direct) {
+        [found addObject:direct];
+        return found.count <= 1;
+    }
+    if (depth >= 4) return YES;
+    for (NSURL *child in PSNexusChildren(directory)) {
+        if ([child.lastPathComponent isEqualToString:@"__MACOSX"]) continue;
+        NSNumber *directoryFlag = nil;
+        if (![child getResourceValue:&directoryFlag forKey:NSURLIsDirectoryKey error:NULL] || !directoryFlag.boolValue) continue;
+        if (!PSNexusCollectManifests(child, depth + 1, found)) return NO;
+    }
+    return YES;
+}
+
 static NSURL *PSNexusFindManifest(NSURL *staging)
 {
-    NSURL *root = PSNexusManifestInDirectory(staging);
-    if (root) return root;
-    NSURL *manifest = nil;
-    for (NSURL *child in PSNexusChildren(staging)) {
-        NSNumber *directory = nil;
-        if (![child getResourceValue:&directory forKey:NSURLIsDirectoryKey error:NULL] || !directory.boolValue) continue;
-        NSURL *candidate = PSNexusManifestInDirectory(child);
-        if (candidate && manifest) return nil;
-        if (candidate) manifest = candidate;
-    }
-    return manifest;
+    NSMutableArray<NSURL *> *found = [NSMutableArray array];
+    if (!PSNexusCollectManifests(staging, 0, found)) return nil;
+    return found.count == 1 ? found.firstObject : nil;
 }
 
 static NSString *PSNexusSafeModID(NSString *value)

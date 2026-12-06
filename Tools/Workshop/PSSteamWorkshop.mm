@@ -1,4 +1,5 @@
 #import "PSSteamWorkshop.h"
+#import "PSZstdDecode.h"
 #import <Security/Security.h>
 #import <CommonCrypto/CommonCryptor.h>
 #import <CommonCrypto/CommonDigest.h>
@@ -767,15 +768,25 @@ static NSData *PSFirstZIPEntry(NSData *archive, NSUInteger limit)
                                    @"method": @(method), @"crc": @(PSReadLE(bytes + 14, 4))}, limit);
 }
 
+static NSData *PSDecodeVZstd(NSData *data, NSUInteger size)
+{
+    NSMutableData *output = [NSMutableData dataWithLength:size];
+    if (!output || !PSZstdDecode(data.bytes, data.length, output.mutableBytes, size)) return nil;
+    return output;
+}
+
 static NSData *PSUnpackChunk(NSData *data, NSUInteger size)
 {
     if (!data || size > PSMaxChunk) return nil;
-    if (PSSignature(data) == 0x04034b50)
+    const uint32_t signature = PSSignature(data);
+    if (signature == 0x615a5356 || signature == 0xfd2fb528)
+        return PSDecodeVZstd(data, size);
+    if (signature == 0x04034b50)
         return PSFirstZIPEntry(data, size);
     if (data.length >= 2 && PSReadLE((const uint8_t *)data.bytes, 2) == 0x5a56)
         return PSDecodeVZip(data, size);
     if (data.length == size) return data;
-    if (data.length > 6 && PSSignature(data) == 0x587a37fd) {
+    if (data.length > 6 && signature == 0x587a37fd) {
         NSMutableData *output = [NSMutableData dataWithLength:size + 1];
         if (compression_decode_buffer((uint8_t *)output.mutableBytes, output.length,
                                       (const uint8_t *)data.bytes, data.length, NULL, COMPRESSION_LZMA) != size) return nil;
@@ -1198,7 +1209,7 @@ static NSData *PSFetchCDN(PSSteamDownload *operation, NSString *host, NSString *
 }
 
 static NSData *PSFetchChunk(PSSteamDownload *operation, NSArray<NSString *> *hosts, NSDictionary *chunk,
-                            NSData *key, NSString **errorText)
+                            NSData *key)
 {
     NSData *sha = chunk[@"sha"];
     NSUInteger size = [chunk[@"size"] unsignedIntegerValue];
@@ -1210,13 +1221,9 @@ static NSData *PSFetchChunk(PSSteamDownload *operation, NSArray<NSString *> *hos
             NSData *encrypted = PSFetchCDN(operation, host, path, PSMaxChunk);
             if (packed && encrypted.length != packed) continue;
             NSData *decrypted = PSSteamSymmetricDecrypt(encrypted, key);
-            if (PSSignature(decrypted) == 0x615a5356) {
-                *errorText = @"此创意工坊条目使用当前启动器不支持的 Steam Zstandard 压缩格式。";
-                return nil;
-            }
             NSData *data = PSUnpackChunk(decrypted, size);
             uint8_t actual[CC_SHA1_DIGEST_LENGTH];
-            if (data.length == size) {
+            if (data && data.length == size) {
                 CC_SHA1(data.bytes, (CC_LONG)data.length, actual);
                 if (__builtin_memcmp(actual, sha.bytes, sizeof(actual)) == 0) return data;
             }
@@ -1263,7 +1270,7 @@ static BOOL PSWriteDepot(PSSteamDownload *operation, NSArray<NSDictionary *> *fi
         for (NSDictionary *chunk in file[@"chunks"]) {
             @autoreleasepool {
                 if (!ok || operation.cancelled) break;
-                NSData *data = PSFetchChunk(operation, hosts, chunk, key, errorText);
+                NSData *data = PSFetchChunk(operation, hosts, chunk, key);
                 if (!data && !*errorText)
                     *errorText = @"创意工坊数据块下载或校验失败。请检查网络或 Steam 加速器后重试。";
                 ok = data && PSWriteStream(stream, data);
@@ -1366,19 +1373,28 @@ static NSURL *PSRootManifest(NSURL *directory)
     return nil;
 }
 
-static NSURL *PSFindManifest(NSURL *directory)
+static BOOL PSCollectManifests(NSURL *directory, NSUInteger depth, NSMutableArray<NSURL *> *found)
 {
-    NSURL *root = PSRootManifest(directory);
-    if (root) return root;
-    NSURL *match = nil;
+    NSURL *direct = PSRootManifest(directory);
+    if (direct) {
+        [found addObject:direct];
+        return found.count <= 1;
+    }
+    if (depth >= 4) return YES;
     for (NSURL *child in PSChildren(directory)) {
+        if ([child.lastPathComponent isEqualToString:@"__MACOSX"]) continue;
         NSNumber *isDirectory = nil;
         if (![child getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:NULL] || !isDirectory.boolValue) continue;
-        NSURL *candidate = PSRootManifest(child);
-        if (candidate && match) return nil;
-        if (candidate) match = candidate;
+        if (!PSCollectManifests(child, depth + 1, found)) return NO;
     }
-    return match;
+    return YES;
+}
+
+static NSURL *PSFindManifest(NSURL *directory)
+{
+    NSMutableArray<NSURL *> *found = [NSMutableArray array];
+    if (!PSCollectManifests(directory, 0, found)) return nil;
+    return found.count == 1 ? found.firstObject : nil;
 }
 
 static NSString *PSSanitizedModID(NSString *value)

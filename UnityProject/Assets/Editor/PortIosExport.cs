@@ -33,10 +33,18 @@ public static class PortIosExport
         File.WriteAllText(Path.Combine(exportPath, launcher), launcherSource);
         const string workshopHeader = "Classes/PSSteamWorkshop.h";
         const string workshopSource = "Classes/PSSteamWorkshop.mm";
+        const string zstdHeader = "Classes/PSZstdDecode.h";
+        const string zstdSource = "Classes/PSZstdDecode.c";
+        const string zstdCore = "Classes/PSZstdCore.inc";
+        const string zstdLicense = "Classes/PSZstdLICENSE.txt";
         const string nexusHeader = "Classes/PSNexusWorkshop.h";
         const string nexusSource = "Classes/PSNexusWorkshop.mm";
         CopyWorkshopFile(exportPath, workshopHeader);
         CopyWorkshopFile(exportPath, workshopSource);
+        CopyWorkshopFile(exportPath, zstdHeader);
+        CopyWorkshopFile(exportPath, zstdSource);
+        CopyWorkshopFile(exportPath, zstdCore);
+        CopyWorkshopFile(exportPath, zstdLicense);
         CopyWorkshopFile(exportPath, nexusHeader);
         CopyWorkshopFile(exportPath, nexusSource);
         var projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(exportPath);
@@ -50,6 +58,22 @@ public static class PortIosExport
         {
             workshopFile = project.AddFile(workshopSource, workshopSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
             project.AddFileToBuildWithFlags(framework, workshopFile, "-fobjc-arc");
+        }
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(zstdHeader)))
+            project.AddFile(zstdHeader, zstdHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(zstdCore)))
+            project.AddFile(zstdCore, zstdCore, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var zstdFile = project.FindFileGuidByProjectPath(zstdSource);
+        if (string.IsNullOrEmpty(zstdFile))
+        {
+            zstdFile = project.AddFile(zstdSource, zstdSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuild(framework, zstdFile);
+        }
+        var zstdLicenseFile = project.FindFileGuidByProjectPath(zstdLicense);
+        if (string.IsNullOrEmpty(zstdLicenseFile))
+        {
+            zstdLicenseFile = project.AddFile(zstdLicense, zstdLicense, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuild(project.GetUnityMainTargetGuid(), zstdLicenseFile);
         }
         if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(nexusHeader)))
             project.AddFile(nexusHeader, nexusHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);

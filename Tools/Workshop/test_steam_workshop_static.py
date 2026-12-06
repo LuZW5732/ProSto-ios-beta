@@ -118,9 +118,12 @@ class SteamWorkshopStaticTests(unittest.TestCase):
             r'\bAddSdkLibrary\s*\(\s*\w+\s*,\s*' + target + r'\s*,\s*"libcompression\.tbd"',
         )
         variables = {}
-        for name in ("PSSteamWorkshop.h", "PSSteamWorkshop.mm"):
+        for name in (
+            "PSSteamWorkshop.h", "PSSteamWorkshop.mm", "PSZstdDecode.h", "PSZstdDecode.c",
+            "PSZstdCore.inc", "PSZstdLICENSE.txt",
+        ):
             with self.subTest(source=name):
-                declaration = re.search(r'\b(\w+)\s*=\s*"[^"]*[/\\]' + re.escape(name) + '"', self.export)
+                declaration = re.search(r'\b(\w+)\s*=\s*"Classes[/\\]' + re.escape(name) + '"', self.export)
                 self.assertIsNotNone(declaration, f"Export path for {name} is missing")
                 variables[name] = declaration.group(1)
                 self.assertRegex(
@@ -141,6 +144,42 @@ class SteamWorkshopStaticTests(unittest.TestCase):
             self.export,
             rf'\bAddFileToBuildWithFlags\s*\(\s*{target}\s*,\s*{file_guid.group(1)}\s*,\s*"-fobjc-arc"',
         )
+        decoder_guid = re.search(
+            r"\b(\w+)\s*=\s*\w+\.AddFile\s*\(\s*" + variables["PSZstdDecode.c"] + r"\b", self.export
+        )
+        self.assertIsNotNone(decoder_guid, "Decoder source is missing from the Xcode project")
+        self.assertRegex(
+            self.export,
+            rf"\bAddFileToBuild\s*\(\s*{target}\s*,\s*{decoder_guid.group(1)}\s*\)",
+        )
+        license_guid = re.search(
+            r"\b(\w+)\s*=\s*\w+\.AddFile\s*\(\s*" + variables["PSZstdLICENSE.txt"] + r"\b", self.export
+        )
+        self.assertIsNotNone(license_guid, "Decoder license is missing from the Xcode project")
+        self.assertRegex(
+            self.export,
+            rf"\bAddFileToBuild\s*\(\s*\w+\.GetUnityMainTargetGuid\s*\(\s*\)\s*,\s*{license_guid.group(1)}\s*\)",
+        )
+
+    def test_zstandard_dispatch_precedes_legacy_vzip_and_raw_fallback(self):
+        self.assertRegex(self.source, r'#\s*(?:include|import)\s+"PSZstdDecode\.h"')
+        unpack = re.search(r"static NSData \*PSUnpackChunk\([^\n]*\)\s*\{([\s\S]*?)^\}", self.code, re.MULTILINE)
+        self.assertIsNotNone(unpack, "Missing chunk decompression dispatch")
+        dispatch = unpack.group(1)
+        zstd = re.search(
+            r"if\s*\([^{}]*\b(?:0xFD2FB528[^{}]*0x615A5356|0x615A5356[^{}]*0xFD2FB528)\b[^{}]*\)\s*return\s+PSDecodeVZstd\s*\(",
+            dispatch,
+            re.IGNORECASE,
+        )
+        self.assertIsNotNone(zstd, "Expected raw Zstandard and VSZa dispatch")
+        legacy = re.search(r"\bPSDecodeVZip\s*\(", dispatch)
+        fallback = re.search(r"\bdata\.length\s*==\s*size\b", dispatch)
+        self.assertIsNotNone(legacy)
+        self.assertIsNotNone(fallback)
+        self.assertLess(zstd.start(), min(legacy.start(), fallback.start()))
+        helper = re.search(r"static NSData \*PSDecodeVZstd\([^\n]*\)\s*\{([\s\S]*?)^\}", self.code, re.MULTILINE)
+        self.assertIsNotNone(helper, "Missing Zstandard chunk helper")
+        self.assertRegex(helper.group(1), r"\bPSZstdDecode\s*\(")
 
     def test_credentials_stay_device_local(self):
         self.assertIn("kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly", self.code)
@@ -199,10 +238,19 @@ class SteamWorkshopStaticTests(unittest.TestCase):
         sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
         result = subprocess.run(
             [
-                "xcrun", "--sdk", "iphoneos", "clang++", "-std=c++14", "-fsyntax-only",
+                "xcrun", "--sdk", "iphoneos", "clang++", "-std=c++11", "-fsyntax-only",
                 "-target", "arm64-apple-ios13.0", "-isysroot", sdk, "-fobjc-arc", "-fno-objc-exceptions",
                 "-Werror=implicit-retain-self", "-Werror=unguarded-availability-new",
                 str(WORKSHOP / "PSSteamWorkshop.mm"),
+            ],
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = subprocess.run(
+            [
+                "xcrun", "--sdk", "iphoneos", "clang", "-fsyntax-only",
+                "-target", "arm64-apple-ios13.0", "-isysroot", sdk,
+                str(WORKSHOP / "PSZstdDecode.c"),
             ],
             text=True, capture_output=True,
         )
