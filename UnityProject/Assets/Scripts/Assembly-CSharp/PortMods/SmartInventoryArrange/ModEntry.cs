@@ -77,13 +77,14 @@ public sealed class ModEntry : IMod
             bool keepFixedItems = preserveFixedItems && ModRuntime.KeepFixedItems;
             var tx = InventoryTransaction.Capture(inventory, keepFixedItems);
             ModRuntime.Msg($"Smart arrange mode: requested={(preserveFixedItems ? "preserve-fixed" : "smart")}, keepFixedItems={keepFixedItems}, preservedFixedItems={tx.PreservedFixedCount}");
-            string snapshotPath = tx.WriteDiagnosticSnapshot();
-            ModRuntime.Msg($"Smart arrange exact input: {tx.WriteExactInput()}");
+            string snapshotPath = "unavailable";
+            TryWriteDiagnostic("inventory snapshot", () => snapshotPath = tx.WriteDiagnosticSnapshot());
+            TryWriteDiagnostic("exact input", () => ModRuntime.Msg($"Smart arrange exact input: {tx.WriteExactInput()}"));
             double occupancy = DeterministicSolver.OccupancyRatio(tx.Problem);
             ModRuntime.Msg($"Smart arrange snapshot: {tx.Width}x{tx.Height}, occupancy={occupancy:P1}, mode={DeterministicSolver.DensityMode(tx.Problem)}, movable={tx.MovableCount}, fixed={tx.FixedCount}, categories={tx.CategoryCount}, multi-category={tx.MultiCategoryCount}, unknown={tx.UnknownCategoryCount}, details={snapshotPath}");
             if (tx.MovableCount == 0)
             {
-                tx.WriteResultSnapshot(tx.OriginalPlacements, "empty");
+                TryWriteDiagnostic("empty result", () => tx.WriteResultSnapshot(tx.OriginalPlacements, "empty"));
                 ModRuntime.Msg("Smart arrange: inventory is empty or contains only fixed items.");
                 Busy = false;
                 return;
@@ -123,29 +124,40 @@ public sealed class ModEntry : IMod
             if (!result.Complete || Native34Solver.SameLayout(result.Placements, tx.OriginalPlacements))
             {
                 Search.Complete(request, tx.Problem, tx.OriginalPlacements);
-                tx.WriteResultSnapshot(tx.OriginalPlacements, "kept-original");
+                TryWriteDiagnostic("kept-original result", () => tx.WriteResultSnapshot(tx.OriginalPlacements, "kept-original"));
                 ModRuntime.Msg($"Smart arrange kept original layout: reason={(result.UsedFallback ? "no-fresh-complete-candidate-original-preserved" : solved.progress.Reason)}, mode={DeterministicSolver.DensityMode(tx.Problem)}, occupancy={DeterministicSolver.OccupancyRatio(tx.Problem):P1}, elapsed={result.Elapsed.TotalMilliseconds:F1}ms, visual={VisualSummary(result.Score)}, baseline={VisualSummary(solved.baseline)}, diagnostic={solved.Diagnostic}");
                 yield break;
             }
             applicationStarted = true;
             tx.Apply(result.Placements);
             applied = true;
-            tx.WriteResultSnapshot(result.Placements, "applied");
+            TryWriteDiagnostic("applied result", () => tx.WriteResultSnapshot(result.Placements, "applied"));
             Search.Complete(request, tx.Problem, result.Placements);
             ModRuntime.Msg($"Smart arrange success: mode={DeterministicSolver.DensityMode(tx.Problem)}, occupancy={DeterministicSolver.OccupancyRatio(tx.Problem):P1}, placed={result.Placements.Count}, rotations={result.Placements.Count(p => p.Rotated)}, holes={result.Holes}, narrow={result.NarrowFragments}, elapsed={result.Elapsed.TotalMilliseconds:F1}ms, visual={VisualSummary(result.Score)}, splitGroups={DeterministicSolver.DescribeSplits(result.Placements)}, native34={solved.Diagnostic}");
         }
         catch (Exception ex)
         {
             Search.Reset();
+            string outcome = applied || applicationStarted ? "cancelled-restored" : "cancelled-before-apply";
             try
             {
                 if (applied || applicationStarted) tx.RestoreCapturedSnapshot();
-                tx.WriteResultSnapshot(tx.OriginalPlacements, applied || applicationStarted ? "cancelled-restored" : "cancelled-before-apply");
+                TryWriteDiagnostic(outcome + " result", () => tx.WriteResultSnapshot(tx.OriginalPlacements, outcome));
             }
-            catch (Exception logEx) { ModRuntime.Warning("Final coordinate snapshot failed: " + logEx.Message); }
-            ModRuntime.Error($"Smart arrange {(applied || applicationStarted ? "cancelled-restored" : "cancelled-before-apply")}: " + ex);
+            catch (Exception restoreEx) { ModRuntime.Warning("Smart arrange could not restore the captured inventory: " + restoreEx.Message); }
+            ModRuntime.Error($"Smart arrange {outcome}: " + ex);
         }
         finally { Busy = false; }
+    }
+
+    private static void TryWriteDiagnostic(string description, Action write)
+    {
+        try { write(); }
+        catch (Exception ex)
+        {
+            try { ModRuntime.Warning($"Smart arrange could not write {description}: {ex.Message}"); }
+            catch (Exception) { /* Reporting a diagnostic failure is also best effort. */ }
+        }
     }
 
     private static string VisualSummary(LayoutScore score) =>
@@ -188,20 +200,25 @@ internal static class NativeSmartMenu
         var nativeButtons = ContextNative.NativeSortButtons(owner);
         if (nativeButtons.Any(x => x == null)) throw new InvalidOperationException("One or more native sort buttons are missing.");
         var source = ContextNative.SmallEnd(owner);
+        var padding = ContextNative.Padding(source);
+        int horizontalWindowPadding = 2 * window.xPadding;
         int rowHeight = Math.Max(1, source.heightPixels);
-        int width = Math.Max(window.widthPixels, nativeButtons.Max(x => x.widthPixels));
+        int rowWidth = Math.Max(window.widthPixels - horizontalWindowPadding, nativeButtons.Max(x => x.widthPixels));
         RichTextElement MakeButton(string text)
         {
-            var button = new RichTextElement(false, width, rowHeight, true);
-            var padding = ContextNative.Padding(source);
+            var button = new RichTextElement(false, rowWidth, rowHeight, true);
             button.SetPadding(padding.Left, padding.Right, padding.Top, padding.Bottom);
             button.SetText(text, Math.Max(source.maxCharWidth, text.Length), ContextNative.TextColor(owner));
-            button.Validate();
+            var layout = button.GetText().text;
+            rowWidth = Math.Max(rowWidth, Mathf.CeilToInt(layout.preferredWidth) + padding.Left + padding.Right);
+            rowHeight = Math.Max(rowHeight, Mathf.CeilToInt(layout.preferredHeight) + padding.Top + padding.Bottom);
             return button;
         }
-        var smart = MakeButton(ContextInitPatch.IsChinese() ? "智能排列" : "Smart Arrange");
-        var preserve = MakeButton(ContextInitPatch.IsChinese() ? "智能排列（不动固定物品）" : "Smart Arrange (Keep Fixed Items)");
-        width = Math.Max(width, Math.Max(smart.widthPixels, preserve.widthPixels));
+        bool chinese = ContextInitPatch.IsChinese();
+        var smart = MakeButton(chinese ? "智能排列" : "Smart Arrange");
+        var preserve = MakeButton(chinese ? "智能排列（不动固定物品）" : "Smart Arrange (Keep Fixed Items)");
+        smart.SetFixedSize(rowWidth, rowHeight);
+        preserve.SetFixedSize(rowWidth, rowHeight);
         var grid = new GridPixelElement(1, nativeButtons.Length + 2, false).SetSpacing(ContextNative.XSpacing(oldGrid), ContextNative.YSpacing(oldGrid));
         grid.justifyWidth = oldGrid.justifyWidth;
         grid.searchUsingPriority = oldGrid.searchUsingPriority;
@@ -214,8 +231,11 @@ internal static class NativeSmartMenu
                 if (!grid.AttachPos(nativeButtons[row], 0, row)) throw new InvalidOperationException($"Failed to attach native sort row {row}.");
             if (!grid.AttachPos(smart, 0, nativeButtons.Length) || !grid.AttachPos(preserve, 0, nativeButtons.Length + 1)) throw new InvalidOperationException("Failed to attach smart sort rows.");
             if (!window.Attach(grid)) throw new InvalidOperationException($"Failed to attach the expanded 1x{nativeButtons.Length + 2} sort grid.");
-            window.ResizePixels(width, oldHeight + 2 * (rowHeight + ContextNative.YSpacing(oldGrid)));
+            window.ResizePixels(rowWidth + horizontalWindowPadding, window.heightPixels);
             window.Validate();
+            window.handler.gameObject.tag = "ContextMenuNode";
+            foreach (var child in window.handler.GetComponentsInChildren<Transform>(true))
+                child.gameObject.tag = "ContextMenuNode";
             Button = smart; PreserveButton = preserve; Grid = grid; _window = window;
         }
         catch
@@ -246,7 +266,7 @@ internal static class ContextTriggerPatch
             if (!smart && !preserve) return true;
             ModRuntime.Msg($"Smart arrange button triggered: mode={(preserve ? "preserve-fixed" : "smart")}");
             var inventory = ContextNative.Inventory(__instance);
-            ContextNative.SortWindow(__instance)?.Hide();
+            ContextNative.Reset(__instance);
             if (inventory != null) ModEntry.Run(inventory, preserve);
             return false;
         }

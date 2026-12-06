@@ -993,20 +993,40 @@ static long long PSNexusTimestamp(id value)
     return MAX(0LL, [value longLongValue]);
 }
 
+static BOOL PSNexusLooksLikeSourceArchive(NSDictionary *file)
+{
+    NSCharacterSet *separators = NSCharacterSet.alphanumericCharacterSet.invertedSet;
+    for (NSString *key in @[@"name", @"file_name"]) {
+        NSString *text = PSNexusString(file[key]).lowercaseString;
+        if (!text.length) continue;
+        if ([text containsString:@"source code"] || [text containsString:@"sourcecode"] ||
+            [text containsString:@"源码"] || [text containsString:@"源代码"]) return YES;
+        for (NSString *token in [text componentsSeparatedByCharactersInSet:separators]) {
+            if ([token isEqualToString:@"source"] || [token isEqualToString:@"src"]) return YES;
+        }
+    }
+    return NO;
+}
+
 static NSString *PSNexusMainArchiveFileID(id result)
 {
     NSString *selected = nil;
     long long timestamp = 0;
+    BOOL selectedIsSource = YES;
     for (id item in PSNexusArray(PSNexusDictionary(result)[@"files"])) {
         NSDictionary *file = PSNexusDictionary(item);
         NSString *fileID = PSNexusNumericID(file[@"file_id"]);
         NSString *extension = PSNexusString(file[@"file_name"]).pathExtension.lowercaseString;
         if (!fileID || ![PSNexusString(file[@"category_name"]).uppercaseString isEqualToString:@"MAIN"] ||
             ![@[@"zip", @"7z", @"rar"] containsObject:extension ?: @""]) continue;
+        BOOL isSource = PSNexusLooksLikeSourceArchive(file);
+        if (selected && !selectedIsSource && isSource) continue;
         long long uploaded = PSNexusTimestamp(file[@"uploaded_timestamp"]);
-        if (!selected || uploaded > timestamp || (uploaded == timestamp && fileID.longLongValue > selected.longLongValue)) {
+        if (!selected || (selectedIsSource && !isSource) || uploaded > timestamp ||
+            (uploaded == timestamp && fileID.longLongValue > selected.longLongValue)) {
             selected = fileID;
             timestamp = uploaded;
+            selectedIsSource = isSource;
         }
     }
     return selected;

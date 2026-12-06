@@ -133,7 +133,19 @@ public class ModLoader : MonoBehaviour
 					return text;
 				}
 			}
-			else if (!(assembly == typeof(ModLoader).Assembly))
+			else if (assembly == typeof(ModLoader).Assembly)
+			{
+				string callerNamespace = methodBase.DeclaringType.Namespace;
+				if (callerNamespace == "SmartInventoryArrange" || callerNamespace?.StartsWith("SmartInventoryArrange.", StringComparison.Ordinal) == true)
+				{
+					return "smart_inventory_arrange";
+				}
+				if (callerNamespace == "ItemDetails" || callerNamespace?.StartsWith("ItemDetails.", StringComparison.Ordinal) == true)
+				{
+					return "item_details";
+				}
+			}
+			else
 			{
 				string text2 = ModIdOfAssembly(assembly, folders);
 				if (text2 != null)

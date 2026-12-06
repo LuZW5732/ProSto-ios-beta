@@ -2821,7 +2821,7 @@ API_AVAILABLE(ios(13.0))
 
     [self buildSidebarWithTitles:titles symbols:symbols];
     UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
-    _sidebarWidth = [_sidebar.trailingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:184];
+    _sidebarWidth = [_sidebar.trailingAnchor constraintEqualToAnchor:safe.leadingAnchor constant:208];
     _contentWithSidebar = [_content.leadingAnchor constraintEqualToAnchor:_sidebar.trailingAnchor];
     _contentFullWidth = [_content.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor];
     _contentWithTabs = [_content.bottomAnchor constraintEqualToAnchor:_tabBar.topAnchor];
@@ -2873,8 +2873,12 @@ API_AVAILABLE(ios(13.0))
     UIView *brandIcon = PSIconBadge(@"shippingbox.fill", UIColor.systemBlueColor, 34, 9, 16, YES);
     UILabel *title = PSLabel(@"深空当铺", UIFontTextStyleHeadline, UIColor.labelColor);
     title.numberOfLines = 1;
+    title.adjustsFontSizeToFitWidth = YES;
+    title.minimumScaleFactor = 0.85;
     UILabel *version = PSLabel(PSVersion, UIFontTextStyleCaption2, UIColor.secondaryLabelColor);
     version.numberOfLines = 1;
+    version.adjustsFontSizeToFitWidth = YES;
+    version.minimumScaleFactor = 0.72;
     UIStackView *brandText = [[UIStackView alloc] initWithArrangedSubviews:@[title, version]];
     brandText.axis = UILayoutConstraintAxisVertical;
     brandText.spacing = 1;
@@ -2893,16 +2897,20 @@ API_AVAILABLE(ios(13.0))
         button.layer.cornerRadius = 10;
         button.layer.cornerCurve = kCACornerCurveContinuous;
         button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
-        button.contentEdgeInsets = UIEdgeInsetsMake(8, 10, 8, 10);
+        button.contentEdgeInsets = UIEdgeInsetsMake(10, 12, 10, 44);
         button.titleEdgeInsets = UIEdgeInsetsMake(0, 8, 0, -8);
         button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
         UILabel *badge = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
         badge.textAlignment = NSTextAlignmentRight;
+        badge.userInteractionEnabled = NO;
+        badge.translatesAutoresizingMaskIntoConstraints = NO;
         [badge setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
-        UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[button, badge]];
-        row.alignment = UIStackViewAlignmentCenter;
-        row.spacing = 6;
-        [menu addArrangedSubview:row];
+        [button addSubview:badge];
+        [NSLayoutConstraint activateConstraints:@[
+            [badge.trailingAnchor constraintEqualToAnchor:button.trailingAnchor constant:-12],
+            [badge.centerYAnchor constraintEqualToAnchor:button.centerYAnchor]
+        ]];
+        [menu addArrangedSubview:button];
         [choices addObject:button];
         [badges addObject:badge];
     }
@@ -2938,7 +2946,7 @@ API_AVAILABLE(ios(13.0))
     BOOL pad = self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad;
     BOOL portrait = size.width < size.height;
     BOOL tabs = !pad && portrait;
-    CGFloat sidebarWidth = pad ? (portrait ? 220 : 260) : 184;
+    CGFloat sidebarWidth = pad ? (portrait ? 220 : 260) : 208;
     // Keep content usable in an iPad multitasking window.
     if (pad && size.width > 0 && size.width < 550) sidebarWidth = MIN(sidebarWidth, size.width * 0.38);
     _sidebarWidth.constant = sidebarWidth;

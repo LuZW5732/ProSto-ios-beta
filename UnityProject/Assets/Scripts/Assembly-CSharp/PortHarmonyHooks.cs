@@ -770,7 +770,10 @@ internal static class PortHarmonyHooks
                 (Type Type, bool Pinned)[] locals;
                 lock (SourceGate)
                 {
-                    var original = FindOriginal(GetSource(target.Module.Assembly), target, context);
+                    var module = GetSource(target.Module.Assembly);
+                    var original = FindOriginal(module, target, context);
+                    if (original == null || !original.HasBody)
+                        throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
                     locals = original.Body.Variables.Select(local => (context.ResolveType(local.VariableType),
                         local.VariableType is PinnedType)).ToArray();
                     var localBuilders = generator == null ? null :
@@ -829,24 +832,23 @@ internal static class PortHarmonyHooks
             }
         }
 
-        private static MethodDefinition FindOriginal(ModuleDefinition module, MethodBase target, OperandResolver context)
+        internal static MethodDefinition FindOriginal(ModuleDefinition module, MethodBase target, OperandResolver context)
         {
             var declaringType = target.DeclaringType;
-            var typeName = MetadataName(declaringType.IsGenericType ? declaringType.GetGenericTypeDefinition() : declaringType);
-            var type = module.GetType(typeName) ?? throw new TypeLoadException("Cannot find " + typeName + " in the IL image.");
             var parameters = target.GetParameters();
             var arity = target.IsGenericMethod ? target.GetGenericArguments().Length : 0;
+            if (declaringType == null)
+                return module.GetType("<Module>")?.Methods.SingleOrDefault(method => method.Name == target.Name && Matches(method));
+            var typeName = MetadataName(declaringType.IsGenericType ? declaringType.GetGenericTypeDefinition() : declaringType);
+            var type = module.GetType(typeName);
+            if (type == null) return null;
             var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
             var siblings = type.Methods.Where(method => method.Name.StartsWith(target.Name + "__PortOrig_", StringComparison.Ordinal)
                 && Matches(method)).ToArray();
             var original = marker != null && marker.SlotId >= 0
                 ? siblings.SingleOrDefault(method => method.Name == target.Name + "__PortOrig_" + marker.SlotId)
                 : siblings.SingleOrDefault();
-            if (original == null && (marker == null || marker.SlotId < 0))
-                original = type.Methods.SingleOrDefault(method => method.Name == target.Name && Matches(method));
-            if (original == null || !original.HasBody)
-                throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
-            return original;
+            return original ?? type.Methods.SingleOrDefault(method => method.Name == target.Name && Matches(method));
 
             bool Matches(MethodDefinition method) => method.IsStatic == target.IsStatic &&
                 method.GenericParameters.Count == arity && method.Parameters.Count == parameters.Length &&
@@ -939,7 +941,7 @@ internal static class PortHarmonyHooks
             }
         }
 
-        private sealed class OperandResolver
+        internal sealed class OperandResolver
         {
             private readonly Assembly source;
             private readonly Type[] typeArguments;
@@ -947,10 +949,16 @@ internal static class PortHarmonyHooks
             private readonly Dictionary<string, Assembly> assemblies = new Dictionary<string, Assembly>(StringComparer.Ordinal);
 
             internal OperandResolver(MethodBase target)
+                : this(target.Module.Assembly, target.DeclaringType?.GetGenericArguments(),
+                    target.IsGenericMethod ? target.GetGenericArguments() : null)
             {
-                source = target.Module.Assembly;
-                typeArguments = target.DeclaringType.GetGenericArguments();
-                methodArguments = target.IsGenericMethod ? target.GetGenericArguments() : Type.EmptyTypes;
+            }
+
+            internal OperandResolver(Assembly source, Type[] typeArguments, Type[] methodArguments)
+            {
+                this.source = source;
+                this.typeArguments = typeArguments ?? Type.EmptyTypes;
+                this.methodArguments = methodArguments ?? Type.EmptyTypes;
             }
 
             internal Type ResolveType(TypeReference type) => ResolveType(type, typeArguments, methodArguments);
@@ -961,7 +969,10 @@ internal static class PortHarmonyHooks
                 switch (type)
                 {
                     case GenericParameter parameter:
-                        return (parameter.Type == GenericParameterType.Method ? genericArguments : declaringArguments)[parameter.Position];
+                        var arguments = parameter.Type == GenericParameterType.Method ? genericArguments : declaringArguments;
+                        if ((uint)parameter.Position >= (uint)arguments.Length)
+                            throw new ArgumentException("Missing generic context for " + parameter);
+                        return arguments[parameter.Position];
                     case GenericInstanceType instance:
                         return Element(instance).MakeGenericType(instance.GenericArguments.Select(argument =>
                             ResolveType(argument, declaringArguments, genericArguments)).ToArray());

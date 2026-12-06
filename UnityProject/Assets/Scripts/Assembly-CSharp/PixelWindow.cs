@@ -232,6 +232,7 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 #if UNITY_IOS
         if (canMove)
         {
+            topCloseButton.image.type = UnityEngine.UI.Image.Type.Simple;
             topCloseButton.rectTransform.sizeDelta *= 1.375f;
             titleHeight = Mathf.CeilToInt(topCloseButton.rectTransform.sizeDelta.y);
         }
@@ -274,7 +275,11 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		bottomResizeButton.image.sprite = RenderHandler.LoadFromAtlas("Window/elements_outer", "border_bottom_resizable_button");
 		bottomResizeButton.image.SetNativeSize();
 #if UNITY_IOS
-        if (canMove) bottomResizeButton.rectTransform.sizeDelta *= 1.375f;
+        if (canMove)
+        {
+            bottomResizeButton.image.type = UnityEngine.UI.Image.Type.Simple;
+            bottomResizeButton.rectTransform.sizeDelta *= 1.375f;
+        }
 #endif
 		bottomResizeButton.eventHandler.mouseEnterFunc.Add((PointerEventData r) =>
 		{

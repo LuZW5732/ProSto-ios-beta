@@ -15,6 +15,7 @@
     <Compile Include="../../InterpreterExperiment/HarmonyAbi/HarmonyPatch.cs" Link="HarmonyPatch.cs" />
     <Compile Include="../../InterpreterExperiment/PortIlWeaver.cs" Link="PortIlWeaver.cs" />
     <Compile Include="../../../UnityProject/Assets/Scripts/Assembly-CSharp/PortHarmonyHooks.cs" Link="PortHarmonyHooks.cs" />
+    <Compile Include="../../../UnityProject/Assets/Scripts/Assembly-CSharp/PortIlInspectionShim.cs" Link="PortIlInspectionShim.cs" />
     <None Include="../../../UnityProject/Assets/PortModPreservation/link.xml" Link="link.xml" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="DseCecil" HintPath="../../../UnityProject/Assets/Plugins/DseCecil.dll" />
     <Reference Include="dnlib" HintPath="$(DnlibPath)" />

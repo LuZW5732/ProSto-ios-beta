@@ -17,6 +17,7 @@ if (args.Length == 0)
     MultiAssemblyTests.Run(scratch.Path);
     TierBTests.Run();
     TranspilerTests.Run();
+    IlInspectionTests.RunRewrite();
 }
 else if (args.Length >= 3 && args[0] == "--real")
 {
@@ -307,7 +308,9 @@ void RunFixture(string directory)
         using var stageSubscription = StaticModHooks.Register("delete-stage", compute, postfix: new HookCallback(callback));
         StaticModHooks.Remove("delete-stage", compute, StaticModHooks.Stage.Postfix);
         Check(!StaticModHooks.IsSlotActive(slot) && call(4) == 8, "remove-by-stage clears last owner");
-        TranspilerTests.RunWoven(fixture, File.ReadAllBytes(path));
+        byte[] wovenImage = File.ReadAllBytes(path);
+        TranspilerTests.RunWoven(fixture, wovenImage);
+        IlInspectionTests.RunWoven(fixture, wovenImage);
     }
     finally
     {

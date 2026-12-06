@@ -38,6 +38,25 @@ internal static class ContextNative
 
     internal static GameGridInventory Inventory(ItemContextHandler owner) => CurrentInventoryField(owner);
     internal static PixelWindow SortWindow(ItemContextHandler owner) => SortWindowField(owner);
+
+    internal static void Reset(ItemContextHandler owner)
+    {
+        try
+        {
+            var reset = PortReflection.Method(typeof(ItemContextHandler), "OnEventReset", Type.EmptyTypes);
+            if (reset != null)
+            {
+                reset.Invoke(owner, null);
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            ModRuntime.Warning("Smart arrange could not reset the native context: " + ex.Message);
+        }
+        SortWindow(owner)?.Hide();
+    }
+
     internal static RenderHandler.ColorPalette TextColor(ItemContextHandler owner) => TextColorField(owner);
     internal static RichTextElement SmallEnd(ItemContextHandler owner) => SmallEndField(owner);
     internal static RichTextElement[] NativeSortButtons(ItemContextHandler owner) =>

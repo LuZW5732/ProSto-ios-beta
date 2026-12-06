@@ -198,6 +198,15 @@ private void CreateWindow()
         frame.closeButton.onClick.AddListener(CloseUI);
         frame.resizeButton.onClick.AddListener(OnResizeClick);
         frame.bargainButton.onClick.AddListener(OnBargainClick);
+#if UNITY_IOS
+        foreach (UnityEngine.UI.Button control in new[] { frame.closeButton, frame.resizeButton, frame.bargainButton })
+        {
+            if (control != null && control.targetGraphic is UnityEngine.UI.Graphic graphic)
+            {
+                graphic.raycastPadding = new Vector4(-2f, -8f, -2f, -8f);
+            }
+        }
+#endif
         TabletUI.NoKeyboardFocus(frame.closeButton, frame.resizeButton, frame.bargainButton);
         frame.confirmRoot.SetActive(value: false);
         uiObject.SetActive(value: false);

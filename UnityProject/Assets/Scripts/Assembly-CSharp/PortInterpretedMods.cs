@@ -34,6 +34,7 @@ internal static class PortInterpretedMods
             typeof(System.IO.Compression.ZipFile),
             typeof(HarmonyLib.HarmonyPatch),
             typeof(ProbablyStolen.Port.Mods.StaticModHooks),
+            typeof(ProbablyStolen.Port.Mods.PortIlInspectionShim),
             typeof(Newtonsoft.Json.JsonConvert),
             typeof(UnityEngine.Object),
             typeof(UnityEngine.GUI),
@@ -285,7 +286,9 @@ internal static class PortInterpretedMods
         {
             foreach (var image in loadedImages)
             {
-                var assembly = Assembly.Load(image.Value);
+                var loadBytes = ProbablyStolen.Port.Mods.PortIlInspectionShim.RewriteIfNeeded(image.Value);
+                var assembly = Assembly.Load(loadBytes);
+                ProbablyStolen.Port.Mods.PortIlInspectionShim.RegisterLoadedImage(assembly, loadBytes);
                 loadedList.Add(assembly);
                 modByAssembly[assembly] = mod;
                 loadedAssembliesByName[assembly.GetName().Name] = assembly;
