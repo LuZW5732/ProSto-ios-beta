@@ -2,8 +2,14 @@
 #define _RAR_RARCOMMON_
 
 #include "raros.hpp"
-#include "rartypes.hpp"
 #include "os.hpp"
+
+namespace ps_unrar {
+
+#include "rartypes.hpp"
+#define PS_UNRAR_OS_DECLARATIONS
+#include "os.hpp"
+#undef PS_UNRAR_OS_DECLARATIONS
 
 #ifdef RARDLL
 #include "dll.hpp"
@@ -89,9 +95,6 @@
 
 #include "global.hpp"
 
-
-
-
-
+} // namespace ps_unrar
 
 #endif

@@ -1,5 +1,6 @@
 #include "PS7zExtract.h"
 
+#include "Archive/lzma/PS7zPrefix.h"
 #include "Archive/lzma/7z.h"
 #include "Archive/lzma/7zCrc.h"
 
@@ -161,13 +162,18 @@ static PSArchiveStatus PS7zCheckLimits(const CSzArEx *db, size_t maxEntries, uin
     return PSArchiveStatusOK;
 }
 
+static void PS7zInitializeCRC(void)
+{
+    CrcGenerateTable();
+}
+
 PSArchiveStatus PS7zExtractBuffer(const uint8_t *archiveData, size_t archiveSize,
                                   size_t maxEntries, uint64_t maxTotalBytes,
                                   PS7zFileCallback callback, void *context)
 {
     if (!archiveData || !archiveSize || archiveSize > INT64_MAX || !callback) return PSArchiveStatusInvalid;
     static pthread_once_t crcOnce = PTHREAD_ONCE_INIT;
-    if (pthread_once(&crcOnce, CrcGenerateTable) != 0) return PSArchiveStatusIOError;
+    if (pthread_once(&crcOnce, PS7zInitializeCRC) != 0) return PSArchiveStatusIOError;
 
     PS7zMemStream stream = {{PS7zLook, PS7zSkip, PS7zRead, PS7zSeek}, archiveData, archiveSize, 0};
     const size_t metadataBudget = 32U * 1024U * 1024U;

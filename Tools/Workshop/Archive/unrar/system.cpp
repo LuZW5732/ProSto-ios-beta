@@ -1,10 +1,12 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 static int SleepTime=0;
 
 void InitSystemOptions(int SleepTime)
 {
-  ::SleepTime=SleepTime;
+  ps_unrar::SleepTime=SleepTime;
 }
 
 
@@ -278,3 +280,5 @@ SSE_VERSION GetSSEVersion()
   return SSE_NONE;
 }
 #endif
+
+} // namespace ps_unrar

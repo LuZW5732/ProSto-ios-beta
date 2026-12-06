@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #include "cmdfilter.cpp"
 #include "cmdmix.cpp"
 
@@ -1367,6 +1369,4 @@ void CommandData::GetBriefMaskList(const std::wstring &Masks,StringList &Args)
   }
 }
 
-
-
-
+} // namespace ps_unrar

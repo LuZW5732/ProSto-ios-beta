@@ -1,4 +1,4 @@
-#ifndef _RAR_OS_
+#if !defined(PS_UNRAR_OS_DECLARATIONS) && !defined(_RAR_OS_)
 #define _RAR_OS_
 
 #define FALSE 0
@@ -9,6 +9,7 @@
 #endif
 
 
+#include <stdint.h>
 #include <new>
 #include <string>
 #include <vector>
@@ -183,6 +184,11 @@
 #define USE_LUTIMES
 #endif
 
+#ifdef RAR_SMP
+#include <pthread.h>
+#include <semaphore.h>
+#endif
+
 #define DefConfigName  L".rarrc"
 #define DefLogName     L".rarlog"
 
@@ -229,20 +235,8 @@
 
 #endif // _UNIX
 
-  typedef const wchar* MSGID;
-
 #ifndef SSE_ALIGNMENT // No SSE use and no special data alignment is required.
   #define SSE_ALIGNMENT 1
-#endif
-
-// Alignment 16-bit Reed-Solomon coder data. Align to value required
-// for SSE or Neon vector commands or to 16-bit required by coder itself.
-#ifdef USE_SSE
-static constexpr size_t RS16_ALIGNMENT = SSE_ALIGNMENT;
-#elif defined(USE_NEON)
-static constexpr size_t RS16_ALIGNMENT = NEON_ALIGNMENT;
-#else
-static constexpr size_t RS16_ALIGNMENT = 2;
 #endif
 
 // Solaris defines _LITTLE_ENDIAN or _BIG_ENDIAN.
@@ -278,6 +272,21 @@ static constexpr size_t RS16_ALIGNMENT = 2;
 #if !defined(BIG_ENDIAN) && defined(_WIN_ALL) || defined(__i386__) || defined(__x86_64__) || defined(__aarch64__)
 // Allow unaligned integer access, increases speed in some operations.
 #define ALLOW_MISALIGNED
+#endif
+
+#elif defined(PS_UNRAR_OS_DECLARATIONS)
+
+// Included from rar.hpp inside namespace ps_unrar after the platform headers.
+typedef const wchar* MSGID;
+
+// Alignment 16-bit Reed-Solomon coder data. Align to value required
+// for SSE or Neon vector commands or to 16-bit required by coder itself.
+#ifdef USE_SSE
+static constexpr size_t RS16_ALIGNMENT = SSE_ALIGNMENT;
+#elif defined(USE_NEON)
+static constexpr size_t RS16_ALIGNMENT = NEON_ALIGNMENT;
+#else
+static constexpr size_t RS16_ALIGNMENT = 2;
 #endif
 
 #endif // _RAR_OS_

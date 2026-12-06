@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 ScanTree::ScanTree(StringList *FileMasks,RECURSE_MODE Recurse,bool GetLinks,SCAN_DIRS GetDirs)
 {
   ScanTree::FileMasks=FileMasks;
@@ -518,3 +520,5 @@ void ScanTree::ScanError(bool &Error)
     ErrHandler.SysErrMsg();
   }
 }
+
+} // namespace ps_unrar

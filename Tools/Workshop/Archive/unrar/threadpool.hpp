@@ -10,11 +10,6 @@ const uint MaxPoolThreads=1; // For single threaded version.
 const uint MaxPoolThreads=64;
 
 
-#ifdef _UNIX
-  #include <pthread.h>
-  #include <semaphore.h>
-#endif
-
 // Undefine for debugging.
 #define     USE_THREADS
 

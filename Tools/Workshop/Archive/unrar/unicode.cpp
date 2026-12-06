@@ -1,4 +1,6 @@
 #include "rar.hpp"
+
+namespace ps_unrar {
 #define MBFUNCTIONS
 
 #if defined(_UNIX) && defined(MBFUNCTIONS)
@@ -908,4 +910,4 @@ char* SupportDBCS::charnext(const char *s)
 }
 #endif
 
-
+} // namespace ps_unrar

@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 // We used "Screaming Fast Galois Field Arithmetic Using Intel SIMD
 // Instructions" paper by James S. Plank, Kevin M. Greenan
 // and Ethan L. Miller for fast SSE based multiplication.
@@ -707,3 +709,5 @@ bool RSCoder16::NEON_UpdateECC(uint DataNum, uint ECCNum,
   return true;
 }
 #endif
+
+} // namespace ps_unrar

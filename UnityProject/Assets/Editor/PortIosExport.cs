@@ -106,9 +106,9 @@ public static class PortIosExport
 
     private static void AddArchiveSources(string exportPath, UnityEditor.iOS.Xcode.PBXProject project, string framework)
     {
-        const string lzmaFlags = "-D_7ZIP_ST -Wno-unused-function -Wno-unused-variable";
+        const string lzmaFlags = "-D_7ZIP_ST -fvisibility=hidden -Wno-unused-function -Wno-unused-variable";
         const string unrarFlags = "-std=c++11 -DRARDLL -DSILENT -DUNRAR -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE " +
-            "-fexceptions -Wno-logical-op-parentheses -Wno-switch -Wno-dangling-else -Wno-unused-function -Wno-deprecated-declarations";
+            "-fexceptions -fvisibility=hidden -fvisibility-inlines-hidden -Wno-logical-op-parentheses -Wno-switch -Wno-dangling-else -Wno-unused-function -Wno-deprecated-declarations";
         const string lzmaDirectory = "Classes/Archive/lzma";
         const string unrarDirectory = "Classes/Archive/unrar";
         CopyWorkshopDirectory(exportPath, "Archive/lzma", lzmaDirectory);

@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 FindFile::FindFile()
 {
   FirstCall=true;
@@ -202,3 +204,4 @@ bool FindFile::Win32Find(HANDLE &hFind,const std::wstring &Mask,FindData *fd)
 }
 #endif
 
+} // namespace ps_unrar

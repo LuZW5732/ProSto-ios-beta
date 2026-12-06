@@ -2,6 +2,8 @@
 
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 static const byte blake2s_sigma[10][16] =
 {
   {  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15 } ,
@@ -177,3 +179,4 @@ void blake2s_final( blake2s_state *S, byte *digest )
     RawPut4( S->h[i], digest + 4 * i );
 }
 
+} // namespace ps_unrar

@@ -20,18 +20,18 @@ struct ExtractionSession {
 };
 
 struct ArchiveHandle {
-    HANDLE handle;
+    ps_unrar::HANDLE handle;
 
     ~ArchiveHandle() {
         if (handle != nullptr) {
-            RARCloseArchive(handle);
+            ps_unrar::RARCloseArchive(handle);
         }
     }
 
     int close() {
-        HANDLE openHandle = handle;
+        ps_unrar::HANDLE openHandle = handle;
         handle = nullptr;
-        return RARCloseArchive(openHandle);
+        return ps_unrar::RARCloseArchive(openHandle);
     }
 };
 
@@ -68,24 +68,25 @@ PSArchiveStatus archiveError(int error) {
     }
 }
 
-int CALLBACK unrarCallback(UINT message, LPARAM userData, LPARAM data, LPARAM size) {
+int CALLBACK unrarCallback(ps_unrar::UINT message, ps_unrar::LPARAM userData,
+                           ps_unrar::LPARAM data, ps_unrar::LPARAM size) {
     auto &state = *reinterpret_cast<StreamState *>(userData);
     if (state.status != PSArchiveStatusOK) {
         return -1;
     }
     switch (message) {
-        case UCM_CHANGEVOLUME:
-        case UCM_CHANGEVOLUMEW:
+        case ps_unrar::UCM_CHANGEVOLUME:
+        case ps_unrar::UCM_CHANGEVOLUMEW:
             state.status = PSArchiveStatusUnsupported;
             break;
-        case UCM_NEEDPASSWORD:
-        case UCM_NEEDPASSWORDW:
+        case ps_unrar::UCM_NEEDPASSWORD:
+        case ps_unrar::UCM_NEEDPASSWORDW:
             state.status = PSArchiveStatusEncrypted;
             break;
-        case UCM_LARGEDICT:
+        case ps_unrar::UCM_LARGEDICT:
             state.status = PSArchiveStatusTooLarge;
             break;
-        case UCM_PROCESSDATA:
+        case ps_unrar::UCM_PROCESSDATA:
             if (!state.streaming || size < 0 || static_cast<uint64_t>(size) > state.remaining) {
                 state.status = PSArchiveStatusInvalid;
             } else if (size != 0) {
@@ -119,7 +120,7 @@ bool encodePath(const std::wstring &wide, std::string &utf8) {
             return false;
         }
     }
-    WideToUtf(wide, utf8);
+    ps_unrar::WideToUtf(wide, utf8);
     return true;
 }
 
@@ -129,24 +130,24 @@ int extractFile(const char *utf8ArchivePath, size_t maxEntries, uint64_t maxTota
     std::string archivePathUTF8(utf8ArchivePath);
     std::wstring archivePath;
     std::string canonicalPath;
-    if (!UtfToWide(utf8ArchivePath, archivePath) || !encodePath(archivePath, canonicalPath) ||
+    if (!ps_unrar::UtfToWide(utf8ArchivePath, archivePath) || !encodePath(archivePath, canonicalPath) ||
         canonicalPath != archivePathUTF8) {
         return PSArchiveStatusInvalid;
     }
 
     StreamState state{writeChunk, context, PSArchiveStatusOK, 0, false};
-    RAROpenArchiveDataEx openData{};
+    ps_unrar::RAROpenArchiveDataEx openData{};
     openData.ArcName = &archivePathUTF8[0];
     openData.ArcNameW = &archivePath[0];
     openData.OpenMode = RAR_OM_EXTRACT;
     openData.Callback = unrarCallback;
-    openData.UserData = reinterpret_cast<LPARAM>(&state);
+    openData.UserData = reinterpret_cast<ps_unrar::LPARAM>(&state);
     // Dictionary size is independent of output size. Allow ordinary dictionaries
     // for small archives and cap individual decoder allocations at 256 MiB.
     const uint64_t mib = 1024 * 1024;
     const uint64_t limitMiB = maxTotalBytes / mib + (maxTotalBytes % mib != 0);
     openData.MaxAllocate = static_cast<unsigned int>(limitMiB < 32 ? 32 : (limitMiB > 256 ? 256 : limitMiB));
-    ArchiveHandle archive{RAROpenArchiveEx(&openData)};
+    ArchiveHandle archive{ps_unrar::RAROpenArchiveEx(&openData)};
     if (state.status != PSArchiveStatusOK) {
         return state.status;
     }
@@ -159,17 +160,17 @@ int extractFile(const char *utf8ArchivePath, size_t maxEntries, uint64_t maxTota
     if (openData.Flags & ROADF_VOLUME) {
         return PSArchiveStatusUnsupported;
     }
-    RARSetCallback(archive.handle, unrarCallback, openData.UserData);
+    ps_unrar::RARSetCallback(archive.handle, unrarCallback, openData.UserData);
 
     size_t entryCount = 0;
     uint64_t totalBytes = 0;
     // RARReadHeaderEx's fixed FileNameW field truncates long names.
     std::vector<wchar_t> wideName(MAXPATHSIZE + 1);
     for (;;) {
-        RARHeaderDataEx header{};
+        ps_unrar::RARHeaderDataEx header{};
         header.FileNameEx = wideName.data();
         header.FileNameExSize = static_cast<unsigned int>(wideName.size());
-        const int readResult = RARReadHeaderEx(archive.handle, &header);
+        const int readResult = ps_unrar::RARReadHeaderEx(archive.handle, &header);
         if (state.status != PSArchiveStatusOK) {
             return state.status;
         }
@@ -208,8 +209,8 @@ int extractFile(const char *utf8ArchivePath, size_t maxEntries, uint64_t maxTota
 
         state.remaining = entrySize;
         state.streaming = !isDir;
-        const int processResult = RARProcessFileW(archive.handle, isDir ? RAR_SKIP : RAR_TEST,
-                                                  nullptr, nullptr);
+        const int processResult = ps_unrar::RARProcessFileW(
+            archive.handle, isDir ? RAR_SKIP : RAR_TEST, nullptr, nullptr);
         state.streaming = false;
         if (state.status != PSArchiveStatusOK) {
             return state.status;
@@ -231,6 +232,11 @@ int extractFile(const char *utf8ArchivePath, size_t maxEntries, uint64_t maxTota
 
 } // namespace
 
+#if defined(__GNUC__)
+extern "C" __attribute__((visibility("default")))
+#else
+extern "C"
+#endif
 int PSUnrarExtractFile(const char *utf8ArchivePath, size_t maxEntries,
                        uint64_t maxTotalBytes, PSUnrarBeginEntryCallback beginEntry,
                        PSUnrarWriteChunkCallback writeChunk,

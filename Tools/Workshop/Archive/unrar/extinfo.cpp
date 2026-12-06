@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #include "hardlinks.cpp"
 #include "win32stm.cpp"
 
@@ -183,3 +185,5 @@ bool ExtractSymlink(CommandData *Cmd,ComprDataIO &DataIO,Archive &Arc,
 #endif
   return false;
 }
+
+} // namespace ps_unrar

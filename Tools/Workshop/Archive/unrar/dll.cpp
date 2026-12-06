@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 static int RarErrorToDll(RAR_EXIT ErrCode);
 static int ReadHeader(HANDLE hArcData,RARHeaderDataEx *D,bool &RepeatRead);
 static int ProcessFile(HANDLE hArcData,int Operation,char *DestPath,char *DestName,wchar *DestPathW,wchar *DestNameW);
@@ -565,3 +567,5 @@ static int RarErrorToDll(RAR_EXIT ErrCode)
       return ERAR_UNKNOWN;
   }
 }
+
+} // namespace ps_unrar

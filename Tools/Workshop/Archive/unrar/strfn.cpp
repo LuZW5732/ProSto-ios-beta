@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 const char *NullToEmpty(const char *Str)
 {
   return Str==nullptr ? "":Str;
@@ -591,3 +593,5 @@ void ReplaceUnsafeChars(std::wstring &Str)
     }
   }
 }
+
+} // namespace ps_unrar

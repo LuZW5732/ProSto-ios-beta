@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 /*
 SHA-1 in C
 By Steve Reid <steve@edmweb.com>
@@ -201,4 +203,4 @@ void sha1_done( sha1_context* context, uint32 digest[5])
   sha1_init(context);
 }
 
-
+} // namespace ps_unrar

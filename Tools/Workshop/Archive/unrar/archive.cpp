@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #include "arccmt.cpp"
 
 
@@ -377,3 +379,5 @@ uint64 Archive::GetWinSize(uint64 Size,uint &Flags)
   Flags+=(uint)Fraction*FCI_DICT_FRACT0;
   return Pow2+Fraction*(Pow2/32);
 }
+
+} // namespace ps_unrar

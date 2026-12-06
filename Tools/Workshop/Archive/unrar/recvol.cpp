@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 
 #include "recvol3.cpp"
 #include "recvol5.cpp"
@@ -105,3 +107,5 @@ void RecVolumesTest(CommandData *Cmd,Archive *Arc,const std::wstring &Name)
     RecVol.Test(Cmd,RevName);
   }
 }
+
+} // namespace ps_unrar

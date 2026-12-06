@@ -5,3 +5,7 @@
 #endif
 
 #include "rar.hpp"
+
+namespace ps_unrar {
+
+} // namespace ps_unrar

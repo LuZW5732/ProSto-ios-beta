@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 void FileHeader::Reset(size_t SubDataSize)
 {
   SubData.resize(SubDataSize);
@@ -53,3 +55,5 @@ void MainHeader::Reset()
 {
   *this={};
 }
+
+} // namespace ps_unrar

@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 MKDIR_CODE MakeDir(const std::wstring &Name,bool SetAttr,uint Attr)
 {
 #ifdef _WIN_ALL
@@ -650,3 +652,5 @@ bool LinksToDirs(const std::wstring &SrcName,const std::wstring &SkipPart,std::w
 //#endif
   return true;
 }
+
+} // namespace ps_unrar

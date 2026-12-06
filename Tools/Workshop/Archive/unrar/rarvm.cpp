@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 RarVM::RarVM()
 {
   Mem=NULL;
@@ -362,3 +364,5 @@ void RarVM::FilterItanium_SetBits(byte *Data,uint BitField,uint BitPos,uint BitC
     BitField>>=8;
   }
 }
+
+} // namespace ps_unrar

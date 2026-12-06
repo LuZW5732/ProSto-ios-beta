@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 void HashValue::Init(HASH_TYPE Type)
 {
   HashValue::Type=Type;
@@ -281,3 +283,5 @@ bool DataHash::Cmp(HashValue *CmpValue,byte *Key)
 #endif
   return Final==*CmpValue;
 }
+
+} // namespace ps_unrar

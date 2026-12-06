@@ -187,24 +187,103 @@ def archive_source_checks(sources):
     for action in ("RAR_TEST", "RAR_SKIP"):
         if not any(re.search(rf"\b{action}\b", call) for call in process_calls):
             yield f"PSUnrarExtract.cpp: RARProcessFile does not use {action}"
-    process_data = re.search(r"\bcase\s+UCM_PROCESSDATA\s*:(.*?)(?:\bcase\b|\bdefault\b)", unrar, re.S)
+    process_data = re.search(r"\bcase\s+ps_unrar::UCM_PROCESSDATA\s*:(.*?)(?:\bcase\b|\bdefault\b)", unrar, re.S)
     if not process_data or not re.search(r"\bwriteChunk\s*\(", process_data[1]):
         yield "PSUnrarExtract.cpp: UCM_PROCESSDATA does not stream through the write callback"
     if re.search(r"\bRAR_EXTRACT\b", unrar):
         yield "PSUnrarExtract.cpp: RAR_EXTRACT bypasses callback-based output"
 
 
-def archive_export_wiring(source):
+def archive_symbol_isolation(vendor_files, sources):
+    def read_vendor(vendor, filename):
+        path = WORKSHOP / "Archive" / vendor / filename
+        return mask(path.read_text(encoding="utf-8-sig"), keep_literals=True) if path.is_file() else ""
+
+    include = re.compile(r'^\s*#\s*include\s*([<"])([^">]+)[">]', re.M)
+    namespace = re.compile(r"\bnamespace\s+ps_unrar\s*\{")
+    c_linkage = re.compile(r'\bextern\s+"C"')
+    for filename in vendor_files["unrar"]:
+        source = read_vendor("unrar", filename)
+        opening = namespace.search(source)
+        rar_header = re.search(r'^\s*#\s*include\s*"rar\.hpp"', source, re.M)
+        if not opening or not rar_header or rar_header.end() > opening.start():
+            yield f"Archive/unrar/{filename}: ps_unrar namespace must open after rar.hpp"
+            continue
+        end = closing_brace(mask(source), opening.end() - 1)
+        tail = source[end + 1:].strip()
+        cli_main = re.fullmatch(r"#\s*if\s+!defined\(RARDLL\)\s+int\s+main\([^)]*\)\s*\{"
+                                r"\s*return\s+ps_unrar::RarMain\([^)]*\);\s*\}\s*#\s*endif", tail)
+        if end == len(source) or (tail and not (filename == "rar.cpp" and cli_main)):
+            yield f"Archive/unrar/{filename}: ps_unrar namespace must close at EOF"
+        if any(match[1] == "<" for match in include.finditer(source, opening.end(), end)):
+            yield f"Archive/unrar/{filename}: system headers must stay outside ps_unrar"
+
+    common = read_vendor("unrar", "rar.hpp")
+    opening = namespace.search(common)
+    outer_headers = [match[2] for match in include.finditer(common[:opening.start()])] if opening else []
+    if outer_headers != ["raros.hpp", "os.hpp"]:
+        yield "Archive/unrar/rar.hpp: include raros.hpp and the system section of os.hpp before ps_unrar"
+    if opening:
+        end = closing_brace(mask(common), opening.end() - 1)
+        inner = common[opening.end():end]
+        if any(match[1] == "<" or match[2] == "raros.hpp" for match in include.finditer(inner)):
+            yield "Archive/unrar/rar.hpp: system and platform headers must stay outside ps_unrar"
+        if not re.search(r'#\s*define\s+PS_UNRAR_OS_DECLARATIONS\s*\n\s*#\s*include\s*"os\.hpp"', inner):
+            yield "Archive/unrar/rar.hpp: include the declaration section of os.hpp inside ps_unrar"
+        if include.search(common, end) or not re.search(r'#\s*include\s*"dll\.hpp"', inner):
+            yield "Archive/unrar/rar.hpp: vendor headers must stay inside ps_unrar"
+    for filename in ("dll.hpp", "dll.cpp"):
+        if c_linkage.search(read_vendor("unrar", filename)):
+            yield f"Archive/unrar/{filename}: vendor DLL functions must use C++ linkage"
+
+    wrapper = mask(sources["PSUnrarExtract.cpp"], keep_literals=True)
+    wrapper_code = mask(wrapper)
+    for name in ("HANDLE", "LPARAM", "UINT", "RAROpenArchiveDataEx", "RARHeaderDataEx",
+                 "RAROpenArchiveEx", "RARReadHeaderEx", "RARProcessFileW", "RARCloseArchive", "RARSetCallback",
+                 "UCM_CHANGEVOLUME", "UCM_CHANGEVOLUMEW", "UCM_LARGEDICT", "UCM_NEEDPASSWORD",
+                 "UCM_NEEDPASSWORDW", "UCM_PROCESSDATA", "UtfToWide", "WideToUtf"):
+        if not re.search(rf"\bps_unrar::{name}\b", wrapper_code) or re.search(
+            rf"(?<!ps_unrar::)\b{name}\b", wrapper_code
+        ):
+            yield f"PSUnrarExtract.cpp: qualify {name} with ps_unrar"
+    if not re.search(r'\bextern\s+"C"[^;{}]*?\bint\s+PSUnrarExtractFile\s*\(', wrapper):
+        yield "PSUnrarExtract.cpp: native wrapper entry point must use explicit C linkage"
+
+    precomp = read_vendor("lzma", "Precomp.h")
+    if not any(match[2] == "PS7zPrefix.h" for match in include.finditer(precomp)):
+        yield "Archive/lzma/Precomp.h: missing PS7zPrefix.h"
+    for filename in vendor_files["lzma"]:
+        source = read_vendor("lzma", filename)
+        if not any(match[2] == "Precomp.h" for match in include.finditer(source)):
+            yield f"Archive/lzma/{filename}: missing Precomp.h"
+    wrapper = mask(sources["PS7zExtract.c"], keep_literals=True)
+    vendor_includes = [match[2] for match in include.finditer(wrapper) if match[2].startswith("Archive/lzma/")]
+    if not vendor_includes or vendor_includes[0] != "Archive/lzma/PS7zPrefix.h":
+        yield "PS7zExtract.c: explicitly include PS7zPrefix.h before the LZMA SDK headers"
+    prefix = read_vendor("lzma", "PS7zPrefix.h")
+    mappings = re.findall(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\w+)[ \t]*$", prefix)
+    for name, alias in mappings:
+        if alias != f"PS7z_{name}":
+            yield f"Archive/lzma/PS7zPrefix.h: {name} must map to PS7z_{name}"
+    names = {name for name, _ in mappings}
+    for required in ("SzArEx_Open", "SzArEx_Extract", "CrcGenerateTable", "LzmaDecode", "g_CrcTable"):
+        if required not in names:
+            yield f"Archive/lzma/PS7zPrefix.h: missing prefix mapping for {required}"
+
+
+def archive_export_wiring(source, sources):
     registration = function_body(source, "AddArchiveSources")
     if not registration or not re.search(r"\bAddArchiveSources\s*\(\s*exportPath\s*,\s*project\s*,\s*framework\s*\)", source):
         yield "PortIosExport.cs: archive source registration is missing"
     for filename in ARCHIVE_SOURCES:
         if not re.search(rf'"(?:[^"\r\n]*/)?{re.escape(filename)}"', source):
             yield f"PortIosExport.cs: missing archive wrapper {filename}"
+    vendor_files = {}
     for vendor, ext, expected in (("lzma", "c", 15), ("unrar", "cpp", 48)):
         manifest = re.search(rf"\b{vendor}Sources\s*=\s*new\s*\[\s*\]\s*\{{([^}}]*)\}}", registration)
         files = re.findall(r'"([^"\r\n]+)"', manifest[1]) if manifest else []
         shipped = {path.name for path in (WORKSHOP / "Archive" / vendor).glob(f"*.{ext}")}
+        vendor_files[vendor] = [filename for filename in files if filename in shipped]
         if len(files) != expected or len(set(files)) != expected or not set(files) <= shipped:
             yield f"PortIosExport.cs: expected {expected} distinct {vendor} source files in the build manifest"
         if not re.search(rf'\b{vendor}Directory\s*=\s*"Classes/Archive/{vendor}"', registration) or not re.search(
@@ -213,8 +292,10 @@ def archive_export_wiring(source):
             yield f"PortIosExport.cs: missing mirrored Archive/{vendor} directory"
         if not re.search(rf'\bAddArchiveSource\s*\(\s*{vendor}Directory\s*\+\s*"/"\s*\+\s*\w+\s*,\s*{vendor}Flags\b', registration):
             yield f"PortIosExport.cs: {vendor} manifest is not compiled with its native flags"
-    for variable, required in (("lzmaFlags", ("-D_7ZIP_ST",)),
-                               ("unrarFlags", ("-std=c++11", "-DRARDLL", "-DSILENT", "-DUNRAR", "-fexceptions"))):
+    yield from archive_symbol_isolation(vendor_files, sources)
+    for variable, required in (("lzmaFlags", ("-D_7ZIP_ST", "-fvisibility=hidden")),
+                               ("unrarFlags", ("-std=c++11", "-DRARDLL", "-DSILENT", "-DUNRAR", "-fexceptions",
+                                               "-fvisibility=hidden", "-fvisibility-inlines-hidden"))):
         declaration = re.search(rf"\b{variable}\s*=\s*([^;]+);", registration)
         flags = "".join(re.findall(r'"([^"\r\n]*)"', declaration[1])).split() if declaration else []
         for flag in required:
@@ -313,7 +394,7 @@ def main():
         issues.append("PSNexusWorkshop.mm: Keychain storage must set kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly")
     issues.extend(export_wiring(export))
     issues.extend(archive_source_checks(archive))
-    issues.extend(archive_export_wiring(export))
+    issues.extend(archive_export_wiring(export, archive))
     issues.extend(archive_install_wiring(raw_source, launcher))
     if issues:
         print("\n".join(issues), file=sys.stderr)

@@ -1,0 +1,123 @@
+#ifndef PS_7Z_PREFIX_H
+#define PS_7Z_PREFIX_H
+
+/* Keep the embedded SDK symbols distinct from UnityFramework's LZMA SDK. */
+
+/* Archive, allocation and buffers. */
+#define Buf_Create PS7z_Buf_Create
+#define Buf_Free PS7z_Buf_Free
+#define Buf_Init PS7z_Buf_Init
+#define SzAlloc PS7z_SzAlloc
+#define SzAllocTemp PS7z_SzAllocTemp
+#define SzArEx_Extract PS7z_SzArEx_Extract
+#define SzArEx_Free PS7z_SzArEx_Free
+#define SzArEx_GetFileNameUtf16 PS7z_SzArEx_GetFileNameUtf16
+#define SzArEx_Init PS7z_SzArEx_Init
+#define SzArEx_Open PS7z_SzArEx_Open
+#define SzAr_DecodeFolder PS7z_SzAr_DecodeFolder
+#define SzAr_GetFolderUnpackSize PS7z_SzAr_GetFolderUnpackSize
+#define SzFree PS7z_SzFree
+#define SzFreeTemp PS7z_SzFreeTemp
+#define SzGetNextFolderItem PS7z_SzGetNextFolderItem
+#define k7zSignature PS7z_k7zSignature
+
+/* Streams. */
+#define LookInStream_LookRead PS7z_LookInStream_LookRead
+#define LookInStream_Read PS7z_LookInStream_Read
+#define LookInStream_Read2 PS7z_LookInStream_Read2
+#define LookInStream_SeekTo PS7z_LookInStream_SeekTo
+#define LookToRead2_CreateVTable PS7z_LookToRead2_CreateVTable
+#define SecToLook_CreateVTable PS7z_SecToLook_CreateVTable
+#define SecToRead_CreateVTable PS7z_SecToRead_CreateVTable
+#define SeqInStream_ReadByte PS7z_SeqInStream_ReadByte
+#define SeqInStream_ReadMax PS7z_SeqInStream_ReadMax
+
+/* CRC, including the names generated for each supported table count. */
+#define CrcCalc PS7z_CrcCalc
+#define CrcGenerateTable PS7z_CrcGenerateTable
+#define CrcUpdate PS7z_CrcUpdate
+#define CrcUpdateT12 PS7z_CrcUpdateT12
+#define CrcUpdateT16 PS7z_CrcUpdateT16
+#define CrcUpdateT1_BeT12 PS7z_CrcUpdateT1_BeT12
+#define CrcUpdateT1_BeT16 PS7z_CrcUpdateT1_BeT16
+#define CrcUpdateT1_BeT20 PS7z_CrcUpdateT1_BeT20
+#define CrcUpdateT1_BeT24 PS7z_CrcUpdateT1_BeT24
+#define CrcUpdateT1_BeT4 PS7z_CrcUpdateT1_BeT4
+#define CrcUpdateT1_BeT8 PS7z_CrcUpdateT1_BeT8
+#define CrcUpdateT20 PS7z_CrcUpdateT20
+#define CrcUpdateT24 PS7z_CrcUpdateT24
+#define CrcUpdateT4 PS7z_CrcUpdateT4
+#define CrcUpdateT8 PS7z_CrcUpdateT8
+#define g_CrcTable PS7z_g_CrcTable
+#define g_CrcUpdate PS7z_g_CrcUpdate
+#define z7_GetFunc_CrcUpdate PS7z_z7_GetFunc_CrcUpdate
+
+/* Branch and delta filters. */
+#define Bcj2Dec_Decode PS7z_Bcj2Dec_Decode
+#define Bcj2Dec_Init PS7z_Bcj2Dec_Init
+#define Delta_Decode PS7z_Delta_Decode
+#define Delta_Encode PS7z_Delta_Encode
+#define Delta_Init PS7z_Delta_Init
+#define z7_BranchConvSt_X86_Dec PS7z_z7_BranchConvSt_X86_Dec
+#define z7_BranchConvSt_X86_Enc PS7z_z7_BranchConvSt_X86_Enc
+#define z7_BranchConv_ARM64_Dec PS7z_z7_BranchConv_ARM64_Dec
+#define z7_BranchConv_ARM64_Enc PS7z_z7_BranchConv_ARM64_Enc
+#define z7_BranchConv_ARMT_Dec PS7z_z7_BranchConv_ARMT_Dec
+#define z7_BranchConv_ARMT_Enc PS7z_z7_BranchConv_ARMT_Enc
+#define z7_BranchConv_ARM_Dec PS7z_z7_BranchConv_ARM_Dec
+#define z7_BranchConv_ARM_Enc PS7z_z7_BranchConv_ARM_Enc
+#define z7_BranchConv_IA64_Dec PS7z_z7_BranchConv_IA64_Dec
+#define z7_BranchConv_IA64_Enc PS7z_z7_BranchConv_IA64_Enc
+#define z7_BranchConv_PPC_Dec PS7z_z7_BranchConv_PPC_Dec
+#define z7_BranchConv_PPC_Enc PS7z_z7_BranchConv_PPC_Enc
+#define z7_BranchConv_RISCV_Dec PS7z_z7_BranchConv_RISCV_Dec
+#define z7_BranchConv_RISCV_Enc PS7z_z7_BranchConv_RISCV_Enc
+#define z7_BranchConv_SPARC_Dec PS7z_z7_BranchConv_SPARC_Dec
+#define z7_BranchConv_SPARC_Enc PS7z_z7_BranchConv_SPARC_Enc
+
+/* CPU feature detection across platforms. */
+#define CPU_IsSupported_AES PS7z_CPU_IsSupported_AES
+#define CPU_IsSupported_AVX PS7z_CPU_IsSupported_AVX
+#define CPU_IsSupported_AVX2 PS7z_CPU_IsSupported_AVX2
+#define CPU_IsSupported_CMOV PS7z_CPU_IsSupported_CMOV
+#define CPU_IsSupported_CRC32 PS7z_CPU_IsSupported_CRC32
+#define CPU_IsSupported_CRYPTO PS7z_CPU_IsSupported_CRYPTO
+#define CPU_IsSupported_NEON PS7z_CPU_IsSupported_NEON
+#define CPU_IsSupported_PageGB PS7z_CPU_IsSupported_PageGB
+#define CPU_IsSupported_SHA PS7z_CPU_IsSupported_SHA
+#define CPU_IsSupported_SHA1 PS7z_CPU_IsSupported_SHA1
+#define CPU_IsSupported_SHA2 PS7z_CPU_IsSupported_SHA2
+#define CPU_IsSupported_SHA3 PS7z_CPU_IsSupported_SHA3
+#define CPU_IsSupported_SHA512 PS7z_CPU_IsSupported_SHA512
+#define CPU_IsSupported_SSE PS7z_CPU_IsSupported_SSE
+#define CPU_IsSupported_SSE2 PS7z_CPU_IsSupported_SSE2
+#define CPU_IsSupported_SSE41 PS7z_CPU_IsSupported_SSE41
+#define CPU_IsSupported_SSSE3 PS7z_CPU_IsSupported_SSSE3
+#define CPU_IsSupported_VAES_AVX2 PS7z_CPU_IsSupported_VAES_AVX2
+#define z7_sysctlbyname_Get PS7z_z7_sysctlbyname_Get
+#define z7_sysctlbyname_Get_UInt32 PS7z_z7_sysctlbyname_Get_UInt32
+#define z7_x86_cpuid PS7z_z7_x86_cpuid
+#define z7_x86_cpuid_GetMaxFunc PS7z_z7_x86_cpuid_GetMaxFunc
+#define z7_x86_cpuid_subFunc PS7z_z7_x86_cpuid_subFunc
+
+/* Decoders. */
+#define Lzma2Dec_Allocate PS7z_Lzma2Dec_Allocate
+#define Lzma2Dec_AllocateProbs PS7z_Lzma2Dec_AllocateProbs
+#define Lzma2Dec_DecodeToBuf PS7z_Lzma2Dec_DecodeToBuf
+#define Lzma2Dec_DecodeToDic PS7z_Lzma2Dec_DecodeToDic
+#define Lzma2Dec_Init PS7z_Lzma2Dec_Init
+#define Lzma2Dec_Parse PS7z_Lzma2Dec_Parse
+#define Lzma2Decode PS7z_Lzma2Decode
+#define LzmaDec_Allocate PS7z_LzmaDec_Allocate
+#define LzmaDec_AllocateProbs PS7z_LzmaDec_AllocateProbs
+#define LzmaDec_DecodeReal_3 PS7z_LzmaDec_DecodeReal_3
+#define LzmaDec_DecodeToBuf PS7z_LzmaDec_DecodeToBuf
+#define LzmaDec_DecodeToDic PS7z_LzmaDec_DecodeToDic
+#define LzmaDec_Free PS7z_LzmaDec_Free
+#define LzmaDec_FreeProbs PS7z_LzmaDec_FreeProbs
+#define LzmaDec_Init PS7z_LzmaDec_Init
+#define LzmaDec_InitDicAndState PS7z_LzmaDec_InitDicAndState
+#define LzmaDecode PS7z_LzmaDecode
+#define LzmaProps_Decode PS7z_LzmaProps_Decode
+
+#endif

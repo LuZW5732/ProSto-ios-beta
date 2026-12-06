@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #include "coder.cpp"
 #include "suballoc.cpp"
 #include "model.cpp"
@@ -382,3 +384,5 @@ void Unpack::MakeDecodeTables(byte *LengthTable,DecodeTable *Dec,uint Size)
     }
   }
 }
+
+} // namespace ps_unrar

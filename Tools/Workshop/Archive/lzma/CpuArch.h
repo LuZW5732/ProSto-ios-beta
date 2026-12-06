@@ -697,9 +697,9 @@ BoolInt CPU_IsSupported_NEON(void);
 
 #if defined(_WIN32)
 BoolInt CPU_IsSupported_CRYPTO(void);
-#define CPU_IsSupported_SHA1  CPU_IsSupported_CRYPTO
-#define CPU_IsSupported_SHA2  CPU_IsSupported_CRYPTO
-#define CPU_IsSupported_AES   CPU_IsSupported_CRYPTO
+#define PS7z_CPU_IsSupported_SHA1 PS7z_CPU_IsSupported_CRYPTO
+#define PS7z_CPU_IsSupported_SHA2 PS7z_CPU_IsSupported_CRYPTO
+#define PS7z_CPU_IsSupported_AES PS7z_CPU_IsSupported_CRYPTO
 #else
 BoolInt CPU_IsSupported_SHA1(void);
 BoolInt CPU_IsSupported_SHA2(void);

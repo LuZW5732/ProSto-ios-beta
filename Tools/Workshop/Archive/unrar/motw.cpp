@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 /* Zone.Identifier stream can include the text like:
 
 [ZoneTransfer]
@@ -166,3 +168,5 @@ bool MarkOfTheWeb::IsFileStreamMoreSecure(std::string &FileStream)
   int StreamZone=ParseZoneIdStream(FileStream);
   return StreamZone>ZoneIdValue;
 }
+
+} // namespace ps_unrar

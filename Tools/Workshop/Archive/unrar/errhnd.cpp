@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 ErrorHandler::ErrorHandler()
 {
   Clean();
@@ -275,10 +277,7 @@ void ErrorHandler::SetErrorCode(RAR_EXIT Code)
 #ifdef _WIN_ALL
 BOOL __stdcall ProcessSignal(DWORD SigType)
 #else
-#if defined(__sun)
-extern "C"
-#endif
-void _stdfunction ProcessSignal(int SigType)
+static void _stdfunction ProcessSignal(int SigType)
 #endif
 {
 #ifdef _WIN_ALL
@@ -431,3 +430,5 @@ void ErrorHandler::SetSystemErrorCode(int Code)
   errno=Code;
 #endif
 }
+
+} // namespace ps_unrar

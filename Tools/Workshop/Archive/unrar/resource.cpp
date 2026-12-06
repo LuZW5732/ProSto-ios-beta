@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 
 
 
@@ -11,3 +13,4 @@ const wchar* St(MSGID StringId)
 }
 #endif
 
+} // namespace ps_unrar

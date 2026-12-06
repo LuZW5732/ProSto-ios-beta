@@ -1,7 +1,9 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #if !defined(RARDLL)
-int main(int argc, char *argv[])
+static int RarMain(int argc, char *argv[])
 {
 
 #ifdef _UNIX
@@ -113,4 +115,11 @@ int main(int argc, char *argv[])
 }
 #endif
 
+} // namespace ps_unrar
 
+#if !defined(RARDLL)
+int main(int argc, char *argv[])
+{
+  return ps_unrar::RarMain(argc, argv);
+}
+#endif

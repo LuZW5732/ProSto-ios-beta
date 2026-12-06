@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 /*
 To enable, disable or check Large Memory pages manually:
 - open "Local Security Policy" from "Start Menu";
@@ -210,3 +212,5 @@ bool LargePageAlloc::delete_large(void *Addr)
 #endif
   return false;
 }
+
+} // namespace ps_unrar

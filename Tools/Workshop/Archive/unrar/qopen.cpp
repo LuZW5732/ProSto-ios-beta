@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 QuickOpen::QuickOpen()
 {
   Buf=NULL;
@@ -298,3 +300,5 @@ bool QuickOpen::ReadNext()
   LastReadHeaderPos=QOHeaderPos-Offset;
   return true;
 }
+
+} // namespace ps_unrar

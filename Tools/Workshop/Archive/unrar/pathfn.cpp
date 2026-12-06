@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 const wchar* PointToName(const wchar *Path)
 {
   for (int I=(int)wcslen(Path)-1;I>=0;I--)
@@ -1246,4 +1248,4 @@ bool GetCurDir(std::wstring &Dir)
 }
 #endif
 
-
+} // namespace ps_unrar

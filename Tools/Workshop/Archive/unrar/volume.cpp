@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #ifdef RARDLL
 bool DllVolChange(CommandData *Cmd,std::wstring &NextName);
 static bool DllVolNotify(CommandData *Cmd,const std::wstring &NextName);
@@ -292,3 +294,5 @@ static bool DllVolNotify(CommandData *Cmd,const std::wstring &NextName)
   return true;
 }
 #endif
+
+} // namespace ps_unrar

@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 BitInput::BitInput(bool AllocBuffer)
 {
   ExternalBuffer=false;
@@ -50,3 +52,4 @@ void BitInput::SetExternalBuffer(byte *Buf)
   ExternalBuffer=true;
 }
 
+} // namespace ps_unrar

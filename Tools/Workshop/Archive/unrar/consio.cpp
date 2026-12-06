@@ -1,4 +1,6 @@
 #include "rar.hpp"
+
+namespace ps_unrar {
 #include "log.cpp"
 
 static MESSAGE_TYPE MsgStream=MSG_STDOUT;
@@ -51,13 +53,13 @@ void InitConsole()
 
 void SetConsoleMsgStream(MESSAGE_TYPE MsgStream)
 {
-  ::MsgStream=MsgStream;
+  ps_unrar::MsgStream=MsgStream;
 }
 
 
 void SetConsoleRedirectCharset(RAR_CHARSET RedirectCharset)
 {
-  ::RedirectCharset=RedirectCharset;
+  ps_unrar::RedirectCharset=RedirectCharset;
 }
 
 
@@ -422,3 +424,5 @@ bool IsConsoleOutputPresent()
 {
   return ConsoleOutputPresent;
 }
+
+} // namespace ps_unrar

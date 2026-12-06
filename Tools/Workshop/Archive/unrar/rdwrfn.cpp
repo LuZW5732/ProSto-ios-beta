@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 ComprDataIO::ComprDataIO()
 {
 #ifndef RAR_NOCRYPT
@@ -333,3 +335,5 @@ void ComprDataIO::AdjustTotalArcSize(Archive *Arc)
 
   TotalArcSize-=ArcLength-LastArcSize;
 }
+
+} // namespace ps_unrar

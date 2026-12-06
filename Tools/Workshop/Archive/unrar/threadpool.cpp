@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 
 #ifdef RAR_SMP
 #include "threadmisc.cpp"
@@ -303,3 +305,5 @@ void ThreadPool::WaitDone()
 #endif
 }
 #endif // RAR_SMP
+
+} // namespace ps_unrar

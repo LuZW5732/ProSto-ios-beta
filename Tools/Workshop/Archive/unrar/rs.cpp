@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #define Clean(D,S)  {for (int I=0;I<(S);I++) (D)[I]=0;}
 
 void RSCoder::Init(int ParSize)
@@ -159,3 +161,5 @@ bool RSCoder::Decode(byte *Data,int DataSize,int *EraLoc,int EraSize)
     }
   return(ErrCount<=ParSize); // Return true if success.
 }
+
+} // namespace ps_unrar

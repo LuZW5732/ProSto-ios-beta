@@ -14,6 +14,8 @@
 
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #ifndef SFX_MODULE
 // User suggested to avoid BSD license in SFX module, so they do not need
 // to include the license to SFX archive.
@@ -284,3 +286,5 @@ void TestCRC()
     mprintf(L"\nCRC64 speed: %llu MB/s",BufCount*CLOCKS_PER_SEC/(clock()-StartTime));
 }
 #endif
+
+} // namespace ps_unrar

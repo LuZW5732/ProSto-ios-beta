@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 void RarTime::GetLocal(RarLocalTime *lt)
 {
 #ifdef _WIN_ALL
@@ -323,3 +325,5 @@ bool IsLeapYear(uint Year)
 {
   return (Year&3)==0 && (Year%100!=0 || Year%400==0);
 }
+
+} // namespace ps_unrar

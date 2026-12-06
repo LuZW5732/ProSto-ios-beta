@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 RawRead::RawRead()
 {
   RawRead::SrcFile=nullptr;
@@ -205,3 +207,5 @@ uint64 RawGetV(const byte *Data,uint &ReadPos,uint EndPos,bool &Overflow)
   Overflow=true;
   return 0; // Out of buffer border.
 }
+
+} // namespace ps_unrar

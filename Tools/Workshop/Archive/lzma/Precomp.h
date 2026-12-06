@@ -21,6 +21,7 @@
     _UNICODE 1
 */
 
+#include "PS7zPrefix.h"
 #include "Compiler.h"
 
 #ifdef _MSC_VER

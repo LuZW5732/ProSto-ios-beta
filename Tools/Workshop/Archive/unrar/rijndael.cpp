@@ -7,6 +7,8 @@
 #include <wmmintrin.h>
 #endif
 
+namespace ps_unrar {
+
 static byte S[256]=
 {
    99, 124, 119, 123, 242, 107, 111, 197,  48,   1, 103,  43, 254, 215, 171, 118, 
@@ -643,3 +645,5 @@ void TestRijndael()
   }
 }
 #endif
+
+} // namespace ps_unrar

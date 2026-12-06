@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 EncodeFileName::EncodeFileName()
 {
   Flags=0;
@@ -75,3 +77,5 @@ void EncodeFileName::Decode(const char *Name,size_t NameSize,
     FlagBits-=2;
   }
 }
+
+} // namespace ps_unrar

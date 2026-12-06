@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 // Read text file to std::vector<wchar>
 bool ReadTextFile(
   const std::wstring &Name,
@@ -184,3 +186,5 @@ RAR_CHARSET DetectTextEncoding(const byte *Data,size_t DataSize)
 
   return RCH_DEFAULT;
 }
+
+} // namespace ps_unrar

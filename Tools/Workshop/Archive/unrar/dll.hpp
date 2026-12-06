@@ -43,10 +43,15 @@
 #ifdef _UNIX
 #define CALLBACK
 #define PASCAL
-#define LONG long
-#define HANDLE void *
-#define LPARAM long
-#define UINT unsigned int
+using LONG = long;
+using HANDLE = void *;
+using LPARAM = long;
+using UINT = unsigned int;
+#else
+using ::LONG;
+using ::HANDLE;
+using ::LPARAM;
+using ::UINT;
 #endif
 
 #define RHDF_SPLITBEFORE 0x01
@@ -174,10 +179,6 @@ enum UNRARCALLBACK_MESSAGES {
 typedef int (PASCAL *CHANGEVOLPROC)(char *ArcName,int Mode);
 typedef int (PASCAL *PROCESSDATAPROC)(unsigned char *Addr,int Size);
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 HANDLE PASCAL RAROpenArchive(struct RAROpenArchiveData *ArchiveData);
 HANDLE PASCAL RAROpenArchiveEx(struct RAROpenArchiveDataEx *ArchiveData);
 int    PASCAL RARCloseArchive(HANDLE hArcData);
@@ -190,10 +191,6 @@ void   PASCAL RARSetChangeVolProc(HANDLE hArcData,CHANGEVOLPROC ChangeVolProc);
 void   PASCAL RARSetProcessDataProc(HANDLE hArcData,PROCESSDATAPROC ProcessDataProc);
 void   PASCAL RARSetPassword(HANDLE hArcData,char *Password);
 int    PASCAL RARGetDllVersion();
-
-#ifdef __cplusplus
-}
-#endif
 
 #pragma pack(pop)
 

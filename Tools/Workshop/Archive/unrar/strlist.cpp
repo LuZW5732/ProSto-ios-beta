@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 StringList::StringList()
 {
   Reset();
@@ -185,3 +187,5 @@ void StringList::RestorePosition()
   }
 }
 #endif
+
+} // namespace ps_unrar

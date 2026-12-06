@@ -1,4 +1,6 @@
 #include "rar.hpp"
+
+namespace ps_unrar {
 #include "sha256.hpp"
 
 static const uint32 K[64] = 
@@ -157,3 +159,4 @@ void sha256_get(const void *Data, size_t Size, byte *Digest)
   sha256_done(&ctx, Digest);
 }
 
+} // namespace ps_unrar

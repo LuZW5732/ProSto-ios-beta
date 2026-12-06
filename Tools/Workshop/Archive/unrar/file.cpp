@@ -1,5 +1,11 @@
 #include "rar.hpp"
 
+#ifdef _OSF_SOURCE
+extern "C" int flock(int, int);
+#endif
+
+namespace ps_unrar {
+
 File::File()
 {
   hFile=FILE_BAD_HANDLE;
@@ -123,9 +129,6 @@ bool File::Open(const std::wstring &Name,uint Mode)
   int handle=open(NameA.c_str(),flags);
 #ifdef LOCK_EX
 
-#ifdef _OSF_SOURCE
-  extern "C" int flock(int, int);
-#endif
   if (!OpenShared && UpdateMode && handle>=0 && flock(handle,LOCK_EX|LOCK_NB)==-1)
   {
     close(handle);
@@ -857,3 +860,5 @@ int64 File::Copy(File &Dest,int64 Length)
   return CopySize;
 }
 #endif
+
+} // namespace ps_unrar

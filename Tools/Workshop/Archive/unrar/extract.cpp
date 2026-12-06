@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 CmdExtract::CmdExtract(CommandData *Cmd)
 {
   CmdExtract::Cmd=Cmd;
@@ -1925,3 +1927,5 @@ bool CmdExtract::CheckWinLimit(Archive &Arc,std::wstring &ArcFileName)
   }
   return true;
 }
+
+} // namespace ps_unrar

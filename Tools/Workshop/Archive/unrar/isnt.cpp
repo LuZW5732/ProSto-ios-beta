@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 DWORD WinNT()
 {
   static int dwPlatformId=-1;
@@ -26,10 +28,6 @@ DWORD WinNT()
 // number never reaches 22000. So we do not need WMI anymore.
 #if 0
 // Replace it with documented Windows 11 check when available.
-#include <comdef.h>
-#include <Wbemidl.h>
-#pragma comment(lib, "wbemuuid.lib")
-
 static bool WMI_IsWindows10()
 {
   IWbemLocator *pLoc = NULL;
@@ -109,3 +107,5 @@ bool IsWindows11OrGreater()
   }
   return IsWin11;
 }
+
+} // namespace ps_unrar

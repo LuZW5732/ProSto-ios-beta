@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 // If NewFile==NULL, we delete existing file or folder after user confirmation
 // without creating a new folder. It is useful when user needs to confirm
 // overwriting an existing file or folder to create a folder or link.
@@ -155,3 +157,5 @@ bool UpdateExistingShortName(const std::wstring &Name)
   return true;
 }
 #endif
+
+} // namespace ps_unrar

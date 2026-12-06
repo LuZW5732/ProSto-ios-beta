@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 #ifndef SFX_MODULE
 #include "crypt1.cpp"
 #include "crypt2.cpp"
@@ -122,3 +124,5 @@ void GetRnd(byte *RndBuf,size_t BufSize)
       ErrHandler.OpenError(ErrMsg);
   }
 }
+
+} // namespace ps_unrar

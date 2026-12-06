@@ -1,5 +1,7 @@
 #include "rar.hpp"
 
+namespace ps_unrar {
+
 // Set all non-default values here.
 // Default values are set from CommandData::Init().
 void RAROptions::Init()
@@ -21,3 +23,5 @@ void RAROptions::Init()
   QOpenMode=QOPEN_AUTO;
 #endif
 }
+
+} // namespace ps_unrar
