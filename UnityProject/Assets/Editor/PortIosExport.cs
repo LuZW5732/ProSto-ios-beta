@@ -216,15 +216,15 @@ public static class PortIosExport
 
     private static void CopyWorkshopDirectory(string exportPath, string name, string destination)
     {
-        var source = FindWorkshopPath(name, Directory.Exists);
+        var source = FindWorkshopPath(name, System.IO.Directory.Exists);
         if (source == null)
             throw new BuildFailedException($"Missing Tools/Workshop/{name}");
         var target = Path.Combine(exportPath, destination);
-        Directory.CreateDirectory(target);
-        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        System.IO.Directory.CreateDirectory(target);
+        foreach (var file in System.IO.Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
         {
             var output = Path.Combine(target, file.Substring(source.Length + 1));
-            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            System.IO.Directory.CreateDirectory(Path.GetDirectoryName(output));
             File.Copy(file, output, overwrite: true);
         }
     }
