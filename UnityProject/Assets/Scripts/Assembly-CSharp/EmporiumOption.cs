@@ -736,8 +736,35 @@ public class EmporiumOption : MonoBehaviour
 		return FullScreenMode.Windowed;
 	}
 
+#if UNITY_IOS && !UNITY_EDITOR
+	[System.Runtime.InteropServices.DllImport("__Internal")]
+	private static extern int PSLauncherTargetFps();
+
+	private static int ResolveIosTargetFps()
+	{
+		int fps = PSLauncherTargetFps();
+		if (fps == 30 || fps == 60 || fps == 120)
+		{
+			return fps;
+		}
+		return 60;
+	}
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+	private static void ApplyInitialIosFps()
+	{
+		QualitySettings.vSyncCount = 0;
+		Application.targetFrameRate = ResolveIosTargetFps();
+	}
+#endif
+
 	public void ApplyFpsCap()
 	{
+#if UNITY_IOS && !UNITY_EDITOR
+		QualitySettings.vSyncCount = 0;
+		Application.targetFrameRate = (!appHasFocus && fpsCapWhileMinimized) ? 10 : ResolveIosTargetFps();
+		return;
+#else
 		if (!appHasFocus && !Application.isEditor && fpsCapWhileMinimized)
 		{
 			QualitySettings.vSyncCount = 0;
@@ -753,6 +780,7 @@ public class EmporiumOption : MonoBehaviour
 			QualitySettings.vSyncCount = 0;
 			Application.targetFrameRate = -1;
 		}
+#endif
 	}
 
 	public void OnArriveGameScene()

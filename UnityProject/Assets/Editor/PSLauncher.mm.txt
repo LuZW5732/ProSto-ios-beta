@@ -84,6 +84,24 @@ extern "C" void PSLauncherMirrorMod(const char *identifier, int enabled) {
     [NSUserDefaults.standardUserDefaults setInteger:enabled forKey:PSModKey(@(identifier))];
 }
 
+static NSString *const PSTargetFpsKey = @"PSTargetFps";
+
+static int PSTargetFps(void) {
+    NSInteger value = [NSUserDefaults.standardUserDefaults integerForKey:PSTargetFpsKey];
+    if (value == 30 || value == 60 || value == 120) return (int)value;
+    return 60;
+}
+
+static NSString *PSTargetFpsLabel(int fps) {
+    if (fps == 30) return @"30 FPS（省电）";
+    if (fps == 120) return @"120 FPS（高刷 ProMotion）";
+    return @"60 FPS（标准）";
+}
+
+extern "C" int PSLauncherTargetFps(void) {
+    return PSTargetFps();
+}
+
 extern "C" int PSLauncherProbeEnabled(void) {
     return 0;
 }
@@ -107,7 +125,7 @@ static BOOL PSHasZipExtension(NSURL *url) {
 
 static NSString *const PSVersion = @"VERSION 100-REV13.3";
 static NSString *const PSPortRevision = @"13.3";
-static NSString *const PSCommunity = @"QQ频道：iOS深空当铺\niOS杀戮尖塔2q群：1087477769";
+static NSString *const PSCommunity = @"QQ频道：iOS深空当铺\niOS深空当铺QQ群：835665133";
 static NSString *const PSFilesChanged = @"PSLauncherFilesChanged";
 static NSString *const PSRuntimeChanged = @"PSLauncherRuntimeChanged";
 static NSString *const PSWorkshopChanged = @"PSWorkshopChanged";
@@ -6596,7 +6614,8 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 7; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    if (section == 0 || section == 1 || section == 6) return 2;
+    if (section == 0) return 3;
+    if (section == 1 || section == 6) return 2;
     if (section == 3) return 4;
     return 3;
 }
@@ -6619,8 +6638,9 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     const UITableViewCellAccessoryType disclosure = UITableViewCellAccessoryDisclosureIndicator;
     if (path.section == 0) {
-        return path.row ? PSPageCell(tableView, @"重新检测运行环境", nil, disclosure) :
-            PSPageCell(tableView, @"首选运行模式", PSRuntimeChoices()[PSPreferredRuntime()], disclosure);
+        if (path.row == 0) return PSPageCell(tableView, @"首选运行模式", PSRuntimeChoices()[PSPreferredRuntime()], disclosure);
+        if (path.row == 1) return PSPageCell(tableView, @"游戏目标帧率", PSTargetFpsLabel(PSTargetFps()), disclosure);
+        return PSPageCell(tableView, @"重新检测运行环境", nil, disclosure);
     }
     if (path.section == 1) {
         if (!path.row) {
@@ -6724,6 +6744,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     [tableView deselectRowAtIndexPath:path animated:YES];
     if (path.section == 0) {
         if (path.row == 0) [self chooseRuntime];
+        else if (path.row == 1) [self chooseTargetFpsFromAnchor:[tableView cellForRowAtIndexPath:path]];
         else PSRefreshRuntime();
         return;
     }
@@ -6933,6 +6954,29 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     }
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)chooseTargetFpsFromAnchor:(UIView *)anchor {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"游戏目标帧率"
+                                                                   message:@"120 FPS 需支持 ProMotion 的 iPhone / iPad，开启后画面更流畅但耗电和发热会增加。"
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSSettingsViewController *weakSelf = self;
+    NSArray<NSNumber *> *options = @[@30, @60, @120];
+    int current = PSTargetFps();
+    for (NSNumber *option in options) {
+        int fps = option.intValue;
+        NSString *title = fps == current ? [NSString stringWithFormat:@"%@ ✓", PSTargetFpsLabel(fps)] : PSTargetFpsLabel(fps);
+        [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults setInteger:fps forKey:PSTargetFpsKey];
+            PSSettingsViewController *strongSelf = weakSelf;
+            if (strongSelf) [strongSelf.tableView reloadData];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    UIView *source = anchor ?: self.view;
+    sheet.popoverPresentationController.sourceView = source;
+    sheet.popoverPresentationController.sourceRect = source.bounds;
+    [self presentViewController:sheet animated:YES completion:nil];
 }
 
 - (void)changeDiagnostics:(UISwitch *)toggle {

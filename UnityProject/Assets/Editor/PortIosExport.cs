@@ -18,6 +18,7 @@ public static class PortIosExport
         plist.ReadFromFile(path);
         plist.root.SetBoolean("UIFileSharingEnabled", true);
         plist.root.SetBoolean("LSSupportsOpeningDocumentsInPlace", true);
+        plist.root.SetBoolean("CADisableMinimumFrameDurationOnPhone", true);
         EnsureLauncherOrientations(plist.root, "UISupportedInterfaceOrientations", ipad: false);
         EnsureLauncherOrientations(plist.root, "UISupportedInterfaceOrientations~ipad", ipad: true);
         plist.WriteToFile(path);

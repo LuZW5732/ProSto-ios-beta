@@ -7,7 +7,7 @@ namespace ProbablyStolen.Port
     internal static class PortAuthorNotice
     {
         private const string Authors = "iOS移植作者：樱大路露娜、海森堡";
-        private const string FooterCredits = Authors + "\niOS杀戮尖塔2q群：1087477769\nQQ频道：iOS深空当铺";
+        private const string FooterCredits = Authors + "\niOS深空当铺QQ群：835665133\nQQ频道：iOS深空当铺";
         private const string HideNotice = "iosPortAuthorNoticeOptOut";
         private static bool dismissedThisLaunch;
         private static TMP_FontAsset authorFont;
