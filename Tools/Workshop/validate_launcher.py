@@ -11,6 +11,7 @@ EDITOR = ROOT / "UnityProject/Assets/Editor"
 WORKSHOP_INDEX_URLS = {
     "github": "https://raw.githubusercontent.com/LuZW5732/prosto-ios-modmarket/main/workshop-index.json",
     "mirror": "https://cdn.jsdelivr.net/gh/LuZW5732/prosto-ios-modmarket@main/workshop-index.json",
+    "proxy": "https://modmirror.sakurakouji-luna.com/workshop-index.json",
 }
 WORKSHOP_COUNT_FIELDS = (
     "sizeBytes", "downloadCount", "feedbackCount",
@@ -176,26 +177,62 @@ def check_workshop_refresh(source, code, pairs, errors):
         if not re.search(rf'\b{name}\s*=\s*@"{re.escape(url)}"\s*;', active_sources):
             errors.append(f"Launcher: Workshop source plan must use {url}")
     require_patterns(active_sources, (
-        (r"@\[\s*mirror\s*,\s*github\s*\]", "the mirror and GitHub fallback order"),
+        (r"\*\s*labels\s*=\s*" + objc_string_array_pattern(("国内镜像", "GitHub", "备用反代"))
+         + r"\s*;\s*return\s+@\[\s*mirror\s*,\s*github\s*,\s*proxy\s*\]\s*;\s*$",
+         "the matching labels and default mirror, GitHub, and proxy order"),
         (r"\bPSWorkshopSourceGitHub\b[^{}]*\{[^{}]*@\[\s*github\s*\]", "GitHub-only mode"),
         (r"\bPSWorkshopSourceCustom\b[^{}]*\{.*?\bPSWorkshopURL\s*\(\s*custom\s*\).*?"
          r"@\[\s*custom\s*\]", "HTTPS custom-source mode"),
     ), "Workshop source plan", errors)
+    proxy_url = method_body(source, code, pairs, r"\bPSWorkshopIsProxyURL\s*\(")
+    require_patterns(proxy_url, (
+        (r'return\s*\[\s*PSWorkshopURL\s*\(\s*\w+\s*\)\s*\.\s*host\s*\.\s*lowercaseString'
+         r'\s+isEqualToString\s*:\s*@"modmirror\.sakurakouji-luna\.com"\s*\]\s*;',
+         "recognition by the validated URL's lowercase host"),
+    ), "Workshop proxy recognition", errors)
+    require_patterns(code, (
+        (r"\bstatic\s+const\s+NSTimeInterval\s+PSWorkshopProxyRefreshCooldown\s*=\s*15\.0\s*;",
+         "the 15-second cooldown"),
+    ), "Workshop proxy refresh", errors)
     refresh = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*refresh\b")
     require_patterns(refresh, (
+        (r"if\s*\(\s*_lastSucceededSourceWasProxy\s*&&\s*"
+         r"PSPreferredWorkshopSource\s*\(\s*\)\s*==\s*PSWorkshopSourceMirror\s*&&\s*"
+         r"_lastProxyRefreshUptime\s*>\s*0\s*\)\s*\{\s*"
+         r"NSTimeInterval\s+(\w+)\s*=\s*NSProcessInfo\s*\.\s*processInfo\s*\.\s*systemUptime"
+         r"\s*-\s*_lastProxyRefreshUptime\s*;\s*if\s*\(\s*\1\s*<\s*PSWorkshopProxyRefreshCooldown"
+         r"\s*\)\s*\{[^{}]*\breturn\s*;[^{}]*\}\s*\}[^{}]*\bPSWorkshopActiveSources\s*\(",
+         "the early cooldown return in mirror mode after a successful proxy refresh"),
         (r"\bsources\s*=\s*PSWorkshopActiveSources\s*\(", "the shared Workshop source plan"),
         (r"\bloadIndexFrom\s*:\s*sources\b[^;]*\bat\s*:\s*0\s*\]", "the initial source request"),
     ), "index refresh", errors)
     connection = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*testConnection\s*:")
     require_patterns(connection, (
         (r"\bPSWorkshopActiveSources\s*\(", "the shared Workshop source plan"),
-        (r"\bsources\s+enumerateObjectsUsingBlock\s*:", "a check of each configured source"),
+        (r"\bsources\s+enumerateObjectsUsingBlock\s*:[^{]*\{[^{}]*"
+         r"\bdataTaskWithURL\s*:\s*PSWorkshopURL\s*\(\s*address\s*\)",
+         "a direct request for each configured source"),
         (r"\bPSDecodeWorkshop\s*\(", "validation of each source's index"),
     ), "Workshop connection test", errors)
+    if re.search(
+        r"\b(?:PSWorkshopProxyRefreshCooldown|PSWorkshopIsProxyURL|"
+        r"_lastProxyRefreshUptime|_lastSucceededSourceWasProxy|loadIndexFrom)\b",
+        connection,
+    ):
+        errors.append("Launcher: Workshop connection test must bypass the proxy refresh cooldown")
     load = method_body(code, code, pairs, r"-\s*\(\s*void\s*\)\s*loadIndexFrom\b")
     require_patterns(load, (
         (r"\bif\s*\(\s*!\s*entries\s*\)\s*\{[^{}]*\bloadIndexFrom\s*:\s*sources\b"
-         r"[^;]*\bat\s*:\s*index\s*\+\s*1\s*\]", "fallback on an unavailable or invalid index"),
+         r"[^;]*\bat\s*:\s*index\s*\+\s*1\s*\]\s*;[^{}]*\breturn\s*;\s*\}"
+         r"\s*store\s*->\s*_lastSucceededSourceWasProxy\s*=\s*"
+         r"PSWorkshopIsProxyURL\s*\(\s*sources\s*\[\s*index\s*\]\s*\)\s*;",
+         "fallback on an invalid index and source tracking only after successful decoding"),
+        (r"if\s*\(\s*PSWorkshopIsProxyURL\s*\(\s*sources\s*\[\s*index\s*\]\s*\)\s*\)\s*\{\s*"
+         r"NSTimeInterval\s+(\w+)\s*=\s*NSProcessInfo\s*\.\s*processInfo\s*\.\s*systemUptime\s*;\s*"
+         r"if\s*\(\s*_lastProxyRefreshUptime\s*>\s*0\s*&&\s*\(\s*\1\s*-\s*_lastProxyRefreshUptime"
+         r"\s*\)\s*<\s*PSWorkshopProxyRefreshCooldown\s*\)\s*\{[^{}]*\breturn\s*;[^{}]*\}\s*"
+         r"_lastProxyRefreshUptime\s*=\s*\1\s*;\s*\}[^{}]*\bdataTaskWithURL\s*:",
+         "the per-proxy cooldown guard and uptime timestamp before the index request"),
     ), "index loader", errors)
 
 

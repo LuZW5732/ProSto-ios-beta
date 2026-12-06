@@ -1,8 +1,10 @@
 #import "PSNexusWorkshop.h"
+#import "PSArchiveExtract.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <WebKit/WebKit.h>
 #import <Security/Security.h>
+#include <stdio.h>
 #include <zlib.h>
 
 typedef void (^PSNexusInstallCompletion)(BOOL, NSString *, NSString *);
@@ -342,14 +344,28 @@ static NSString *PSNexusSafeModID(NSString *value)
     return [safe stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"._-"]];
 }
 
-static NSString *PSNexusInstallZIP(NSURL *file, NSURL *mods, NSString *expected, NSString *nexusID, NSString **message)
+static NSString *PSNexusDownloadedExtension(NSURL *file, NSString *filename)
 {
-    NSNumber *size = nil;
-    [file getResourceValue:&size forKey:NSURLFileSizeKey error:NULL];
-    NSData *archive = size && size.unsignedLongLongValue <= PSNexusMaxArchive
-        ? [NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:NULL] : nil;
-    if (archive.length < 4 || PSNexusLE32((const uint8_t *)archive.bytes) != 0x04034b50) {
-        *message = @"下载文件不是可安装的 ZIP，或已超过大小限制。";
+    uint8_t bytes[8];
+    size_t length = 0;
+    const char *path = file.fileSystemRepresentation;
+    FILE *handle = path ? fopen(path, "rb") : NULL;
+    if (handle) {
+        length = fread(bytes, 1, sizeof(bytes), handle);
+        fclose(handle);
+    }
+    if (length >= 4 && PSNexusLE32(bytes) == 0x04034b50) return @"zip";
+    if (length >= 6 && PSNexusLE32(bytes) == 0xAFBC7A37 && PSNexusLE16(bytes + 4) == 0x1C27) return @"7z";
+    if (length >= 6 && PSNexusLE32(bytes) == 0x21726152 && PSNexusLE16(bytes + 4) == 0x071A) return @"rar";
+    return filename.pathExtension.lowercaseString;
+}
+
+static NSString *PSNexusInstallArchive(NSURL *archiveURL, NSURL *mods, NSString *filename,
+                                       NSString *expected, NSString *nexusID, NSString **message)
+{
+    NSString *extension = PSNexusDownloadedExtension(archiveURL, filename ?: archiveURL.lastPathComponent);
+    if (![@[@"zip", @"7z", @"rar"] containsObject:extension ?: @""]) {
+        *message = @"无法识别模组压缩包格式，请选择 ZIP、7Z 或 RAR 文件。";
         return nil;
     }
 
@@ -362,22 +378,41 @@ static NSString *PSNexusInstallZIP(NSURL *file, NSURL *mods, NSString *expected,
         return nil;
     }
     NSString *installed = nil;
-    NSURL *manifest = PSNexusExtractZIP(archive, staging) ? PSNexusFindManifest(staging) : nil;
+    NSString *extractError = nil;
+    BOOL extracted;
+    if ([extension isEqualToString:@"zip"]) {
+        NSNumber *size = nil;
+        [archiveURL getResourceValue:&size forKey:NSURLFileSizeKey error:NULL];
+        NSData *archive = size && size.unsignedLongLongValue <= PSNexusMaxArchive
+            ? [NSData dataWithContentsOfURL:archiveURL options:NSDataReadingMappedIfSafe error:NULL] : nil;
+        extracted = archive.length >= 4 && PSNexusLE32((const uint8_t *)archive.bytes) == 0x04034b50 &&
+            PSNexusExtractZIP(archive, staging);
+        if (!extracted) extractError = @"无法安全解压 ZIP，或压缩包已超过大小限制。";
+    } else if ([extension isEqualToString:@"7z"]) {
+        extracted = PSExtract7zFileToDirectory(archiveURL, staging, &extractError);
+    } else {
+        extracted = PSExtractRarFileToDirectory(archiveURL, staging, &extractError);
+    }
+    NSURL *manifest = extracted ? PSNexusFindManifest(staging) : nil;
     NSNumber *manifestSize = nil;
     [manifest getResourceValue:&manifestSize forKey:NSURLFileSizeKey error:NULL];
     if (!manifest || !manifestSize || manifestSize.unsignedLongLongValue > 1024 * 1024) {
-        *message = @"无法安全解压 ZIP，或找不到唯一可读取的 manifest.xml。";
+        *message = extractError ?: @"找不到唯一可读取的 manifest.xml。";
     } else {
         NSXMLParser *parser = [[NSXMLParser alloc] initWithContentsOfURL:manifest];
         PSNexusManifestReader *reader = [PSNexusManifestReader new];
         parser.delegate = reader;
         parser.shouldResolveExternalEntities = NO;
+        NSString *identifier = nil;
         if (![parser parse]) {
             *message = @"模组 manifest.xml 格式无效。";
         } else {
-            NSString *identifier = PSNexusSafeModID(reader.modID);
+            identifier = PSNexusSafeModID(reader.modID);
             if (!identifier.length) identifier = PSNexusSafeModID(expected);
-            if (!identifier.length) identifier = [@"nexus_" stringByAppendingString:nexusID];
+            if (!identifier.length && nexusID.length) identifier = [@"nexus_" stringByAppendingString:nexusID];
+            if (!identifier.length) *message = @"模组 manifest.xml 缺少可用的模组 ID。";
+        }
+        if (identifier.length) {
             NSURL *source = manifest.URLByDeletingLastPathComponent;
             NSURL *destination = [mods URLByAppendingPathComponent:identifier isDirectory:YES];
             @synchronized (PSNexusManifestReader.class) {
@@ -394,37 +429,12 @@ static NSString *PSNexusInstallZIP(NSURL *file, NSURL *mods, NSString *expected,
     return installed;
 }
 
-static NSString *PSNexusDownloadedExtension(NSURL *file, NSString *filename)
+NSString *PSNexusInstallLocalArchive(NSURL *archiveURL, NSURL *modsDirectory, NSString **errorMessage)
 {
-    NSFileHandle *handle = [NSFileHandle fileHandleForReadingFromURL:file error:NULL];
-    NSData *prefix = nil;
-    if (@available(iOS 13.4, *)) {
-        prefix = [handle readDataUpToLength:8 error:NULL];
-        [handle closeAndReturnError:NULL];
-    }
-    const uint8_t *bytes = (const uint8_t *)prefix.bytes;
-    if (prefix.length >= 4 && PSNexusLE32(bytes) == 0x04034b50) return @"zip";
-    if (prefix.length >= 6 && PSNexusLE32(bytes) == 0xAFBC7A37 && PSNexusLE16(bytes + 4) == 0x1C27) return @"7z";
-    if (prefix.length >= 6 && PSNexusLE32(bytes) == 0x21726152 && PSNexusLE16(bytes + 4) == 0x071A) return @"rar";
-    return filename.pathExtension.lowercaseString;
-}
-
-static BOOL PSNexusSaveUnsupportedArchive(NSURL *file, NSString *filename, NSString *extension)
-{
-    NSFileManager *manager = NSFileManager.defaultManager;
-    NSURL *documents = [manager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
-    NSURL *downloads = [documents URLByAppendingPathComponent:@"Downloads" isDirectory:YES];
-    if (!downloads || ![manager createDirectoryAtURL:downloads withIntermediateDirectories:YES attributes:nil error:NULL]) return NO;
-    NSString *base = filename.lastPathComponent.stringByDeletingPathExtension;
-    if (!base.length || [base hasPrefix:@"."] ||
-        [base rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location != NSNotFound) base = @"nexus_mod";
-    NSString *name = [base stringByAppendingPathExtension:extension];
-    NSURL *destination = [downloads URLByAppendingPathComponent:name isDirectory:NO];
-    NSError *error = nil;
-    if ([manager moveItemAtURL:file toURL:destination error:&error]) return YES;
-    if (error.code != NSFileWriteFileExistsError) return NO;
-    name = [[NSString stringWithFormat:@"%@-%@", base, NSUUID.UUID.UUIDString] stringByAppendingPathExtension:extension];
-    return [manager moveItemAtURL:file toURL:[downloads URLByAppendingPathComponent:name] error:NULL];
+    NSString *message = nil;
+    NSString *identifier = PSNexusInstallArchive(archiveURL, modsDirectory, nil, nil, nil, &message);
+    if (errorMessage) *errorMessage = message;
+    return identifier;
 }
 
 static void PSNexusFetchTranslationToken(void (^completion)(NSString *))
@@ -958,18 +968,9 @@ API_AVAILABLE(ios(13.0))
     self.navigationItem.leftBarButtonItem.enabled = NO;
     _downloadStatus.text = @"正在检查并安装模组…";
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-        NSString *extension = PSNexusDownloadedExtension(file, filename);
-        NSString *identifier = nil;
         NSString *message = nil;
-        if ([extension isEqualToString:@"zip"]) {
-            identifier = PSNexusInstallZIP(file, self->_modsDirectory, self->_expectedID, self->_nexusID, &message);
-        } else if ([extension isEqualToString:@"7z"] || [extension isEqualToString:@"rar"]) {
-            message = PSNexusSaveUnsupportedArchive(file, filename, extension)
-                ? @"该模组为 .7z/.rar 格式，已保存到「文件」App 的 Downloads 目录，请解压重打包为 .zip 后在库中导入。"
-                : @"无法将下载文件保存到 Downloads 目录。";
-        } else {
-            message = @"无法识别下载文件格式，请在 Files 中选择 ZIP 模组包。";
-        }
+        NSString *identifier = PSNexusInstallArchive(file, self->_modsDirectory, filename,
+                                                      self->_expectedID, self->_nexusID, &message);
         [NSFileManager.defaultManager removeItemAtURL:file error:NULL];
         dispatch_async(dispatch_get_main_queue(), ^{ [self finishWithID:identifier message:message]; });
     });
@@ -992,7 +993,7 @@ static long long PSNexusTimestamp(id value)
     return MAX(0LL, [value longLongValue]);
 }
 
-static NSString *PSNexusMainZIPFileID(id result)
+static NSString *PSNexusMainArchiveFileID(id result)
 {
     NSString *selected = nil;
     long long timestamp = 0;
@@ -1001,7 +1002,7 @@ static NSString *PSNexusMainZIPFileID(id result)
         NSString *fileID = PSNexusNumericID(file[@"file_id"]);
         NSString *extension = PSNexusString(file[@"file_name"]).pathExtension.lowercaseString;
         if (!fileID || ![PSNexusString(file[@"category_name"]).uppercaseString isEqualToString:@"MAIN"] ||
-            ![extension isEqualToString:@"zip"]) continue;
+            ![@[@"zip", @"7z", @"rar"] containsObject:extension ?: @""]) continue;
         long long uploaded = PSNexusTimestamp(file[@"uploaded_timestamp"]);
         if (!selected || uploaded > timestamp || (uploaded == timestamp && fileID.longLongValue > selected.longLongValue)) {
             selected = fileID;
@@ -1093,7 +1094,7 @@ API_AVAILABLE(ios(13.0))
         if (self->_finished) return;
         PSNexusAPI([path stringByAppendingString:@"files.json?category=main"], key, ^(id files) {
             if (self->_finished) return;
-            NSString *fileID = PSNexusMainZIPFileID(files);
+            NSString *fileID = PSNexusMainArchiveFileID(files);
             if (!fileID) {
                 [self finish:fallback];
                 return;
@@ -1136,14 +1137,11 @@ API_AVAILABLE(ios(13.0))
             self->_alert.message = @"正在检查并安装模组…";
             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
                 NSString *message = nil;
-                NSString *identifier = PSNexusInstallZIP(temporary, mods, expected, nexusID, &message);
+                NSString *filename = response.suggestedFilename ?: url.lastPathComponent;
+                NSString *identifier = PSNexusInstallArchive(temporary, mods, filename, expected, nexusID, &message);
                 [NSFileManager.defaultManager removeItemAtURL:temporary error:NULL];
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    if (!identifier) {
-                        [self finish:fallback];
-                    } else {
-                        [self finish:^{ if (result) result(YES, identifier, nil); }];
-                    }
+                    [self finish:^{ if (result) result(identifier != nil, identifier, message); }];
                 });
             });
         });

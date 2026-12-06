@@ -8,6 +8,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 WORKSHOP = ROOT / "Tools" / "Workshop"
 EXPORT = ROOT / "UnityProject" / "Assets" / "Editor" / "PortIosExport.cs"
+LAUNCHER = EXPORT.with_name("PSLauncher.mm.txt")
+ARCHIVE_SOURCES = ("PSArchiveExtract.h", "PSArchiveExtract.mm", "PS7zExtract.h",
+                   "PS7zExtract.c", "PSUnrarExtract.h", "PSUnrarExtract.cpp")
 LEXICAL = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', re.S)
 IOS_VERSION = r"14\.(?:[5-9]|[1-9]\d+)(?:\.\d+)?"
 AVAILABLE = rf"API_AVAILABLE\s*\(\s*ios\s*\(\s*{IOS_VERSION}\s*\)"
@@ -150,23 +153,168 @@ def export_wiring(source):
         yield "PortIosExport.cs: Nexus implementation is not compiled with ARC in UnityFramework"
 
 
+def function_body(source, name):
+    signature = re.search(rf"\b{re.escape(name)}\s*\([^;{{}}]*\)\s*\{{", source)
+    if not signature:
+        return ""
+    start = signature.end() - 1
+    return source[start + 1:closing_brace(mask(source), start)]
+
+
+def archive_source_checks(sources):
+    vendor_headers = re.compile(r"(?:^|/)(?:Archive/(?:lzma|unrar)/|(?:7z[^/]*\.h|rar\.hpp|dll\.hpp)$)", re.I)
+    apple_headers = re.compile(r"^(?:Foundation|UIKit|WebKit|Security|UniformTypeIdentifiers)/")
+    wrapper_vendors = {"PS7zExtract.c": "lzma", "PSUnrarExtract.cpp": "unrar"}
+    for name, raw in sources.items():
+        source = mask(raw, keep_literals=True)
+        headers = re.findall(r'^\s*#\s*(?:import|include)\s*[<"]([^">]+)[">]', source, re.M)
+        is_bridge = name.startswith("PSArchiveExtract")
+        if is_bridge and any(vendor_headers.search(header) for header in headers):
+            yield f"{name}: Objective-C bridge must use the native wrapper headers"
+        if not is_bridge and any(apple_headers.search(header) for header in headers):
+            yield f"{name}: native wrappers must not import Apple frameworks"
+        vendor = wrapper_vendors.get(name)
+        if vendor and not any(header.startswith(f"Archive/{vendor}/") for header in headers):
+            yield f"{name}: missing its vendor include"
+
+    bridge = mask(sources["PSArchiveExtract.mm"], keep_literals=True)
+    for header in ("PS7zExtract.h", "PSUnrarExtract.h"):
+        if not re.search(rf'^\s*#\s*(?:import|include)\s*"{re.escape(header)}"', bridge, re.M):
+            yield f"PSArchiveExtract.mm: missing native wrapper include {header}"
+
+    unrar = mask(sources["PSUnrarExtract.cpp"])
+    process_calls = re.findall(r"\bRARProcessFile(?:W)?\s*\([^;]+\);", unrar)
+    for action in ("RAR_TEST", "RAR_SKIP"):
+        if not any(re.search(rf"\b{action}\b", call) for call in process_calls):
+            yield f"PSUnrarExtract.cpp: RARProcessFile does not use {action}"
+    process_data = re.search(r"\bcase\s+UCM_PROCESSDATA\s*:(.*?)(?:\bcase\b|\bdefault\b)", unrar, re.S)
+    if not process_data or not re.search(r"\bwriteChunk\s*\(", process_data[1]):
+        yield "PSUnrarExtract.cpp: UCM_PROCESSDATA does not stream through the write callback"
+    if re.search(r"\bRAR_EXTRACT\b", unrar):
+        yield "PSUnrarExtract.cpp: RAR_EXTRACT bypasses callback-based output"
+
+
+def archive_export_wiring(source):
+    registration = function_body(source, "AddArchiveSources")
+    if not registration or not re.search(r"\bAddArchiveSources\s*\(\s*exportPath\s*,\s*project\s*,\s*framework\s*\)", source):
+        yield "PortIosExport.cs: archive source registration is missing"
+    for filename in ARCHIVE_SOURCES:
+        if not re.search(rf'"(?:[^"\r\n]*/)?{re.escape(filename)}"', source):
+            yield f"PortIosExport.cs: missing archive wrapper {filename}"
+    for vendor, ext, expected in (("lzma", "c", 15), ("unrar", "cpp", 48)):
+        manifest = re.search(rf"\b{vendor}Sources\s*=\s*new\s*\[\s*\]\s*\{{([^}}]*)\}}", registration)
+        files = re.findall(r'"([^"\r\n]+)"', manifest[1]) if manifest else []
+        shipped = {path.name for path in (WORKSHOP / "Archive" / vendor).glob(f"*.{ext}")}
+        if len(files) != expected or len(set(files)) != expected or not set(files) <= shipped:
+            yield f"PortIosExport.cs: expected {expected} distinct {vendor} source files in the build manifest"
+        if not re.search(rf'\b{vendor}Directory\s*=\s*"Classes/Archive/{vendor}"', registration) or not re.search(
+            rf'\bCopyWorkshopDirectory\s*\(\s*exportPath\s*,\s*"Archive/{vendor}"\s*,\s*{vendor}Directory\s*\)', registration
+        ):
+            yield f"PortIosExport.cs: missing mirrored Archive/{vendor} directory"
+        if not re.search(rf'\bAddArchiveSource\s*\(\s*{vendor}Directory\s*\+\s*"/"\s*\+\s*\w+\s*,\s*{vendor}Flags\b', registration):
+            yield f"PortIosExport.cs: {vendor} manifest is not compiled with its native flags"
+    for variable, required in (("lzmaFlags", ("-D_7ZIP_ST",)),
+                               ("unrarFlags", ("-std=c++11", "-DRARDLL", "-DSILENT", "-DUNRAR", "-fexceptions"))):
+        declaration = re.search(rf"\b{variable}\s*=\s*([^;]+);", registration)
+        flags = "".join(re.findall(r'"([^"\r\n]*)"', declaration[1])).split() if declaration else []
+        for flag in required:
+            if flag not in flags:
+                yield f"PortIosExport.cs: {variable} is missing {flag}"
+        if "-fobjc-arc" in flags:
+            yield f"PortIosExport.cs: {variable} must not enable ARC"
+    for wrapper, filename, flags in (("bridge", "PSArchiveExtract.mm", '"-fobjc-arc"'),
+                                     ("sevenZip", "PS7zExtract.c", "lzmaFlags"),
+                                     ("unrar", "PSUnrarExtract.cpp", "unrarFlags")):
+        if not re.search(rf'\b{wrapper}\s*=\s*"Classes/{re.escape(filename)}"', registration) or not re.search(
+            rf"\bAddArchiveSource\s*\(\s*{wrapper}\s*,\s*{re.escape(flags)}\s*\)", registration
+        ):
+            yield f"PortIosExport.cs: {filename} is not compiled with {flags}"
+    if not re.search(r"\bAddFileToBuildWithFlags\s*\(\s*framework\s*,", registration):
+        yield "PortIosExport.cs: archive compiler flags are not assigned per source"
+    copy = function_body(source, "CopyWorkshopDirectory")
+    if not re.search(r"\b(?:CopyWorkshopDirectory\s*\(|SearchOption\.AllDirectories\b)", copy):
+        yield "PortIosExport.cs: archive directory copy is not recursive"
+    license_path = re.search(r'\b(\w+)\s*=\s*"Classes/Archive/unrar/license\.txt"', registration)
+    license_file = re.search(rf"\b(\w+)\s*=\s*project\.AddFile\s*\(\s*{license_path[1]}\s*,", registration) if license_path else None
+    if not license_file or not re.search(
+        rf"project\.AddFileToBuild\s*\(\s*project\.GetUnityMainTargetGuid\(\)\s*,\s*{license_file[1]}\s*\)", registration
+    ):
+        yield "PortIosExport.cs: unrar license must be bundled with the main target"
+
+
+def archive_install_wiring(workshop, launcher):
+    workshop = mask(workshop, keep_literals=True)
+    launcher = mask(launcher, keep_literals=True)
+    install = function_body(workshop, "PSNexusInstallArchive")
+    local = function_body(workshop, "PSNexusInstallLocalArchive")
+    for call in ("PSNexusExtractZIP", "PSExtract7zFileToDirectory", "PSExtractRarFileToDirectory"):
+        if not re.search(rf"\b{call}\s*\(", install):
+            yield f"PSNexusWorkshop.mm: PSNexusInstallArchive does not call {call}"
+    if not re.search(r"\bPSNexusInstallArchive\s*\(", local):
+        yield "PSNexusWorkshop.mm: local imports do not share the archive installer"
+
+    main_file = re.search(r"\b(PSNexusMain\w*FileID)\s*\(", workshop)
+    main_selection = function_body(workshop, main_file[1]) if main_file else ""
+    if not re.search(r'@"category_name".*?@"MAIN"', main_selection, re.S):
+        yield "PSNexusWorkshop.mm: Premium file selection must filter for the MAIN category"
+    format_check = main_selection
+    for helper in re.findall(r"(?:!|\b)(PSNexus\w*(?:Archive|Extension)\w*)\s*\(", main_selection):
+        format_check += function_body(workshop, helper)
+    for extension in ("zip", "7z", "rar"):
+        if not re.search(rf'@"\.?{extension}"', format_check):
+            yield f"PSNexusWorkshop.mm: Premium MAIN selection does not admit .{extension}"
+
+    for controller in ("PSNexusWebViewController", "PSNexusPremium"):
+        implementation = re.search(rf"@implementation\s+{controller}\w*\b(.*?)@end", workshop, re.S)
+        if not implementation or not re.search(r"\bPSNexusInstallArchive\s*\(", implementation[1]):
+            yield f"PSNexusWorkshop.mm: {controller} downloads do not use the archive installer"
+
+    library = re.search(r"@implementation\s+PSLibraryViewController\b(.*?)@end", launcher, re.S)
+    if not library:
+        yield "PSLauncher.mm.txt: library implementation is missing"
+        return
+    picker = re.search(r"-\s*\(void\)documentPicker:.*?\{", library[1], re.S)
+    body = library[1][picker.end():closing_brace(mask(library[1]), picker.end() - 1)] if picker else ""
+    native_route = re.search(r'\bif\b[^\n]*@"7z"[^\n]*@"rar"[^\n]*\{', body)
+    if not native_route:
+        yield "PSLauncher.mm.txt: library document picker has no native 7z/RAR branch"
+    else:
+        branch_start = native_route.end() - 1
+        branch_end = closing_brace(mask(body), branch_start)
+        if "PSNexusInstallLocalArchive" not in body[branch_start:branch_end]:
+            yield "PSLauncher.mm.txt: native branch does not install the selected archive"
+        zip_route = body[branch_end:]
+        if not re.search(r"\bPSHasZipExtension\b.*\bPSZipInbox\b", zip_route, re.S):
+            yield "PSLauncher.mm.txt: ZIP import does not route to the ZIP inbox"
+    for content_type in ("public.zip-archive", "org.7-zip.7-zip-archive", "com.rarlab.rar-archive"):
+        if f'@"{content_type}"' not in library[1]:
+            yield f"PSLauncher.mm.txt: missing document picker type {content_type}"
+
+
 def main():
-    paths = (WORKSHOP / "PSNexusWorkshop.h", WORKSHOP / "PSNexusWorkshop.mm", EXPORT)
+    archive_paths = tuple(WORKSHOP / name for name in ARCHIVE_SOURCES)
+    paths = (WORKSHOP / "PSNexusWorkshop.h", WORKSHOP / "PSNexusWorkshop.mm", EXPORT, LAUNCHER, *archive_paths)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
         return 1
-    header, raw_source, export = (path.read_text(encoding="utf-8-sig") for path in paths)
+    header, raw_source, export, launcher, *archive = (path.read_text(encoding="utf-8-sig") for path in paths)
     header, source, export = mask(header), mask(raw_source), mask(export, keep_literals=True)
     issues = []
-    for exception in re.finditer(r"@(?:try|catch|finally|throw)\b", raw_source):
-        issues.append(f"{location('PSNexusWorkshop.mm', raw_source, exception.start())}: {exception[0]} is forbidden")
+    archive = dict(zip(ARCHIVE_SOURCES, archive))
+    for name, raw in (("PSNexusWorkshop.mm", raw_source), (LAUNCHER.name, launcher),
+                      ("PSArchiveExtract.mm", archive["PSArchiveExtract.mm"])):
+        for exception in re.finditer(r"@(?:try|catch|finally|throw)\b", mask(raw)):
+            issues.append(f"{location(name, raw, exception.start())}: {exception[0]} is forbidden")
     issues.extend(static_helpers(source))
     issues.extend(public_methods(header, source))
     issues.extend(availability(source))
     if not re.search(r"\bkSecAttrAccessible\b\s*(?::|\]\s*=)\s*[^,;]*\bkSecAttrAccessibleAfterFirstUnlockThisDeviceOnly\b", source):
         issues.append("PSNexusWorkshop.mm: Keychain storage must set kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly")
     issues.extend(export_wiring(export))
+    issues.extend(archive_source_checks(archive))
+    issues.extend(archive_export_wiring(export))
+    issues.extend(archive_install_wiring(raw_source, launcher))
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1

@@ -980,6 +980,12 @@ static NSURL *PSWorkshopURL(NSString *text) {
     return [url.scheme.lowercaseString isEqualToString:@"https"] && url.host.length && !url.user && !url.password ? url : nil;
 }
 
+static BOOL PSWorkshopIsProxyURL(NSString *urlString) {
+    return [PSWorkshopURL(urlString).host.lowercaseString isEqualToString:@"modmirror.sakurakouji-luna.com"];
+}
+
+static const NSTimeInterval PSWorkshopProxyRefreshCooldown = 15.0;
+
 static NSURL *PSWorkshopStatsURL(NSString *text) {
     NSURL *url = PSWorkshopURL(text);
     if (!url || url.query || url.fragment) return nil;
@@ -996,6 +1002,7 @@ static PSWorkshopSource PSPreferredWorkshopSource(void) {
 static NSArray<NSString *> *PSWorkshopActiveSources(NSArray<NSString *> **labels) {
     NSString *github = @"https://raw.githubusercontent.com/LuZW5732/prosto-ios-modmarket/main/workshop-index.json";
     NSString *mirror = @"https://cdn.jsdelivr.net/gh/LuZW5732/prosto-ios-modmarket@main/workshop-index.json";
+    NSString *proxy = @"https://modmirror.sakurakouji-luna.com/workshop-index.json";
     PSWorkshopSource mode = PSPreferredWorkshopSource();
     if (mode == PSWorkshopSourceGitHub) {
         *labels = @[@"GitHub"];
@@ -1007,8 +1014,8 @@ static NSArray<NSString *> *PSWorkshopActiveSources(NSArray<NSString *> **labels
         if (PSWorkshopURL(custom)) return @[custom];
         return @[];
     }
-    *labels = @[@"国内镜像", @"GitHub"];
-    return @[mirror, github];
+    *labels = @[@"国内镜像", @"GitHub", @"备用反代"];
+    return @[mirror, github, proxy];
 }
 
 @interface PSWorkshopHTTPSDelegate : NSObject <NSURLSessionTaskDelegate>
@@ -1622,6 +1629,8 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     NSURLSession *_indexSession;
     NSURLSession *_downloadSession;
     NSURLSessionDataTask *_indexTask;
+    NSTimeInterval _lastProxyRefreshUptime;
+    BOOL _lastSucceededSourceWasProxy;
     NSMutableDictionary<NSNumber *, PSWorkshopLiveRanking *> *_liveRankings;
     NSMutableArray<NSURLSessionDataTask *> *_liveRankingTasks;
     NSNumber *_loadingLiveRankingSort;
@@ -2408,6 +2417,15 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
 - (void)refresh {
     [_indexTask cancel];
     _indexTask = nil;
+    if (_lastSucceededSourceWasProxy && PSPreferredWorkshopSource() == PSWorkshopSourceMirror && _lastProxyRefreshUptime > 0) {
+        NSTimeInterval elapsed = NSProcessInfo.processInfo.systemUptime - _lastProxyRefreshUptime;
+        if (elapsed < PSWorkshopProxyRefreshCooldown) {
+            _refreshing = NO;
+            _status = [NSString stringWithFormat:@"备用反代冷却中 · 请 %ld 秒后再刷新", (long)ceil(PSWorkshopProxyRefreshCooldown - elapsed)];
+            [self notify];
+            return;
+        }
+    }
     NSArray<NSString *> *labels = nil;
     NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
     if (!sources.count) {
@@ -2428,6 +2446,18 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
         [self refreshStats];
         return;
     }
+    if (PSWorkshopIsProxyURL(sources[index])) {
+        NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
+        if (_lastProxyRefreshUptime > 0 && (now - _lastProxyRefreshUptime) < PSWorkshopProxyRefreshCooldown) {
+            _refreshing = NO;
+            _status = [NSString stringWithFormat:@"备用反代冷却中 · 请 %ld 秒后再刷新",
+                (long)ceil(PSWorkshopProxyRefreshCooldown - (now - _lastProxyRefreshUptime))];
+            [self notify];
+            [self refreshStats];
+            return;
+        }
+        _lastProxyRefreshUptime = now;
+    }
     _status = [NSString stringWithFormat:@"正在刷新 · %@", labels[index]];
     __weak PSWorkshopStore *weakSelf = self;
     __block __weak NSURLSessionDataTask *weakTask;
@@ -2446,6 +2476,7 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
                 [store loadIndexFrom:sources labels:labels at:index + 1];
                 return;
             }
+            store->_lastSucceededSourceWasProxy = PSWorkshopIsProxyURL(sources[index]);
             [store useEntries:entries statsURL:statsURL];
             store->_refreshing = NO;
             BOOL cached = [data writeToURL:PSWorkshopCacheURL() options:NSDataWritingAtomic error:NULL];
@@ -3457,7 +3488,7 @@ API_AVAILABLE(ios(13.0))
                                    trailingSymbol:@"chevron.right"
                                            target:self action:@selector(manageSaves:)];
     PSActionRow *communityRow = [[PSActionRow alloc] initWithTitle:@"复制社区信息"
-                                                          subtitle:@"QQ 频道：iOS深空当铺 · 群 1087477769"
+                                                          subtitle:@"QQ 频道：iOS深空当铺 · 群 835665133"
                                                             symbol:@"bubble.left.and.bubble.right.fill"
                                                               tint:UIColor.systemTealColor
                                                     trailingSymbol:@"doc.on.doc"
@@ -6540,7 +6571,9 @@ API_AVAILABLE(ios(13.0))
     UIDocumentPickerViewController *picker;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[@"public.zip-archive"] inMode:UIDocumentPickerModeImport];
+    picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[
+        @"public.zip-archive", @"org.7-zip.7-zip-archive", @"com.rarlab.rar-archive", @"public.archive", @"public.data"
+    ] inMode:UIDocumentPickerModeImport];
 #pragma clang diagnostic pop
     picker.delegate = self;
     [self presentViewController:picker animated:YES completion:nil];
@@ -6549,8 +6582,35 @@ API_AVAILABLE(ios(13.0))
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
     NSURL *picked = urls.firstObject;
     if (!picked || _importing) return;
+    NSString *extension = picked.pathExtension.lowercaseString;
+    if ([extension isEqualToString:@"7z"] || [extension isEqualToString:@"rar"]) {
+        _importing = YES;
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSFileManager *manager = NSFileManager.defaultManager;
+            NSString *temporaryName = [NSUUID.UUID.UUIDString stringByAppendingPathExtension:extension];
+            NSURL *temporaryArchive = [manager.temporaryDirectory URLByAppendingPathComponent:temporaryName];
+            NSError *copyError = nil;
+            BOOL accessing = [picked startAccessingSecurityScopedResource];
+            BOOL copied = [manager copyItemAtURL:picked toURL:temporaryArchive error:&copyError];
+            if (accessing) [picked stopAccessingSecurityScopedResource];
+
+            NSString *installError = nil;
+            NSString *installedModId = copied ?
+                PSNexusInstallLocalArchive(temporaryArchive, PSDocumentsFile(@"Mods"), &installError) : nil;
+            [manager removeItemAtURL:temporaryArchive error:NULL];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                self->_importing = NO;
+                if (installedModId) PSNotifyFilesChanged();
+                if (self.viewIfLoaded.window) {
+                    if (installedModId) PSAlert(self, @"安装完成", installedModId);
+                    else PSAlert(self, @"导入失败", installError ?: copyError.localizedDescription ?: @"无法导入模组压缩包。");
+                }
+            });
+        });
+        return;
+    }
     if (!PSHasZipExtension(picked)) {
-        PSAlert(self, @"导入失败", @"请选择 ZIP 文件。");
+        PSAlert(self, @"导入失败", @"请选择 ZIP、7Z 或 RAR 模组压缩包。");
         return;
     }
     _importing = YES;

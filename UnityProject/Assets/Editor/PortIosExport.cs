@@ -84,6 +84,7 @@ public static class PortIosExport
             nexusFile = project.AddFile(nexusSource, nexusSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
             project.AddFileToBuildWithFlags(framework, nexusFile, "-fobjc-arc");
         }
+        AddArchiveSources(exportPath, project, framework);
         project.AddFrameworkToProject(framework, "Security.framework", false);
         project.AddFrameworkToProject(framework, "CoreImage.framework", false);
         project.AddFrameworkToProject(framework, "WebKit.framework", false);
@@ -101,6 +102,74 @@ public static class PortIosExport
             project.AddFileToBuildWithFlags(framework, file, flags);
         }
         project.WriteToFile(projectPath);
+    }
+
+    private static void AddArchiveSources(string exportPath, UnityEditor.iOS.Xcode.PBXProject project, string framework)
+    {
+        const string lzmaFlags = "-D_7ZIP_ST -Wno-unused-function -Wno-unused-variable";
+        const string unrarFlags = "-std=c++11 -DRARDLL -DSILENT -DUNRAR -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE " +
+            "-fexceptions -Wno-logical-op-parentheses -Wno-switch -Wno-dangling-else -Wno-unused-function -Wno-deprecated-declarations";
+        const string lzmaDirectory = "Classes/Archive/lzma";
+        const string unrarDirectory = "Classes/Archive/unrar";
+        CopyWorkshopDirectory(exportPath, "Archive/lzma", lzmaDirectory);
+        CopyWorkshopDirectory(exportPath, "Archive/unrar", unrarDirectory);
+
+        foreach (var header in new[] { "Classes/PSArchiveExtract.h", "Classes/PS7zExtract.h", "Classes/PSUnrarExtract.h" })
+        {
+            CopyWorkshopFile(exportPath, header);
+            if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(header)))
+                project.AddFile(header, header, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        }
+        const string bridge = "Classes/PSArchiveExtract.mm";
+        const string sevenZip = "Classes/PS7zExtract.c";
+        const string unrar = "Classes/PSUnrarExtract.cpp";
+        CopyWorkshopFile(exportPath, bridge);
+        CopyWorkshopFile(exportPath, sevenZip);
+        CopyWorkshopFile(exportPath, unrar);
+        AddArchiveSource(bridge, "-fobjc-arc");
+        AddArchiveSource(sevenZip, lzmaFlags);
+        AddArchiveSource(unrar, unrarFlags);
+
+        var lzmaSources = new[]
+        {
+            "7zAlloc.c", "7zArcIn.c", "7zBuf.c", "7zCrc.c", "7zCrcOpt.c", "7zDec.c", "7zStream.c",
+            "Bcj2.c", "Bra.c", "Bra86.c", "BraIA64.c", "CpuArch.c", "Delta.c", "Lzma2Dec.c", "LzmaDec.c"
+        };
+        foreach (var source in lzmaSources)
+            AddArchiveSource(lzmaDirectory + "/" + source, lzmaFlags);
+
+        var unrarSources = new[]
+        {
+            "rar.cpp", "strlist.cpp", "strfn.cpp", "pathfn.cpp", "smallfn.cpp", "global.cpp", "file.cpp",
+            "filefn.cpp", "filcreat.cpp", "archive.cpp", "arcread.cpp", "unicode.cpp", "system.cpp", "crypt.cpp",
+            "crc.cpp", "rawread.cpp", "encname.cpp", "resource.cpp", "match.cpp", "timefn.cpp", "rdwrfn.cpp",
+            "consio.cpp", "options.cpp", "errhnd.cpp", "rarvm.cpp", "secpassword.cpp", "rijndael.cpp", "getbits.cpp",
+            "sha1.cpp", "sha256.cpp", "blake2s.cpp", "hash.cpp", "extinfo.cpp", "extract.cpp", "volume.cpp",
+            "list.cpp", "find.cpp", "unpack.cpp", "headers.cpp", "threadpool.cpp", "rs16.cpp", "cmddata.cpp", "ui.cpp",
+            "largepage.cpp", "filestr.cpp", "scantree.cpp", "dll.cpp", "qopen.cpp"
+        };
+        foreach (var source in unrarSources)
+            AddArchiveSource(unrarDirectory + "/" + source, unrarFlags);
+
+        const string unrarLicense = "Classes/Archive/unrar/license.txt";
+        if (!File.Exists(Path.Combine(exportPath, unrarLicense)))
+            throw new BuildFailedException("Missing UnRAR license: " + unrarLicense);
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(unrarLicense)))
+        {
+            var license = project.AddFile(unrarLicense, unrarLicense, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuild(project.GetUnityMainTargetGuid(), license);
+        }
+
+        void AddArchiveSource(string path, string flags)
+        {
+            if (!File.Exists(Path.Combine(exportPath, path)))
+                throw new BuildFailedException("Missing archive source: " + path);
+            if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(path)))
+            {
+                var file = project.AddFile(path, path, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+                project.AddFileToBuildWithFlags(framework, file, flags);
+            }
+        }
     }
 
     private static void EnsureLauncherOrientations(UnityEditor.iOS.Xcode.PlistElementDict root, string key, bool ipad)
@@ -142,13 +211,33 @@ public static class PortIosExport
 
     private static string FindWorkshopFile(string name)
     {
+        return FindWorkshopPath(name, File.Exists);
+    }
+
+    private static void CopyWorkshopDirectory(string exportPath, string name, string destination)
+    {
+        var source = FindWorkshopPath(name, Directory.Exists);
+        if (source == null)
+            throw new BuildFailedException($"Missing Tools/Workshop/{name}");
+        var target = Path.Combine(exportPath, destination);
+        Directory.CreateDirectory(target);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var output = Path.Combine(target, file.Substring(source.Length + 1));
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            File.Copy(file, output, overwrite: true);
+        }
+    }
+
+    private static string FindWorkshopPath(string name, Func<string, bool> exists)
+    {
         // The no-JIT export also runs from a staged UnityProject under build/no-jit.
         var checkout = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", ".."));
         var catalog = Path.Combine("Tools", "Workshop", name);
         var direct = Path.Combine(checkout, catalog);
-        if (File.Exists(direct)) return direct;
-        var staged = Path.Combine(checkout, "..", "..", catalog);
-        return File.Exists(staged) ? staged : null;
+        if (exists(direct)) return direct;
+        var staged = Path.GetFullPath(Path.Combine(checkout, "..", "..", catalog));
+        return exists(staged) ? staged : null;
     }
 #endif
 

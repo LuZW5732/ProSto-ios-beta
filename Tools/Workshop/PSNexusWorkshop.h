@@ -4,6 +4,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+NSString * _Nullable PSNexusInstallLocalArchive(NSURL *archiveURL, NSURL *modsDirectory,
+                                                 NSString * _Nullable * _Nullable errorMessage);
+
 API_AVAILABLE(ios(13.0))
 @interface PSNexusWorkshopClient : NSObject
 

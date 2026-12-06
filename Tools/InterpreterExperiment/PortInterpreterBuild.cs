@@ -218,6 +218,7 @@ public static class PortInterpreterBuild
             "Unity.Addressables.dll",
             "Febucci.TextAnimator.Runtime.dll",
             "QFSW.QC.dll",
+            "QFSW.QC.Extras.dll",
             "DOTween.dll",
         };
         var dest = Path.Combine(Application.streamingAssetsPath, "PortInterpreterMetadata");

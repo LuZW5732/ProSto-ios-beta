@@ -527,7 +527,7 @@ internal static class PortHarmonyHooks
 
     private static readonly HashSet<string> WovenAssemblyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "Assembly-CSharp", "Unity.TextMeshPro", "UnityEngine.UI"
+        "Assembly-CSharp", "Unity.TextMeshPro", "UnityEngine.UI", "QFSW.QC", "QFSW.QC.Extras"
     };
 
     private static void ValidateTarget(MethodBase target)
@@ -536,11 +536,19 @@ internal static class PortHarmonyHooks
         if (declaringType == null || (declaringType.Assembly != typeof(IMod).Assembly &&
                 !WovenAssemblyNames.Contains(declaringType.Assembly.GetName().Name)) || target.ContainsGenericParameters ||
             IsModRestricted(target))
-            throw new NotSupportedException("Expected an unrestricted game method: " + target);
+            throw UnsupportedTarget();
         for (var type = declaringType; type != null; type = type.DeclaringType)
         {
             if (IsModRestricted(type))
-                throw new NotSupportedException("Expected an unrestricted game method: " + target);
+                throw UnsupportedTarget();
+        }
+
+        NotSupportedException UnsupportedTarget()
+        {
+            var description = declaringType == null
+                ? target?.ToString()
+                : $"{declaringType.Assembly.GetName().Name}!{declaringType.FullName}.{target.Name} ({target})";
+            return new NotSupportedException("Expected an unrestricted game method: " + description);
         }
     }
 

@@ -12,7 +12,7 @@ internal sealed class PortIlHookBuildProcessor : IPostBuildPlayerScriptDLLs
 {
     private static readonly string[] TargetAssemblies =
     {
-        "Assembly-CSharp.dll", "Unity.TextMeshPro.dll", "UnityEngine.UI.dll"
+        "Assembly-CSharp.dll", "Unity.TextMeshPro.dll", "UnityEngine.UI.dll", "QFSW.QC.dll", "QFSW.QC.Extras.dll"
     };
 
     public int callbackOrder => -100;
