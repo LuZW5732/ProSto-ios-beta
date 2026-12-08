@@ -8,9 +8,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static const size_t PSArchiveMaxEntries = 2048;
-static const uint64_t PSArchiveMaxTotalBytes = 256ULL * 1024ULL * 1024ULL;
-static const uint64_t PSArchiveMaxInputBytes = 512ULL * 1024ULL * 1024ULL;
+static const size_t PSArchiveMaxEntries = 8192;
+static const uint64_t PSArchiveMaxTotalBytes = 1024ULL * 1024ULL * 1024ULL;
+static const uint64_t PSArchiveMaxInputBytes = 1024ULL * 1024ULL * 1024ULL;
 
 struct PSArchiveWriter {
     int rootFD;

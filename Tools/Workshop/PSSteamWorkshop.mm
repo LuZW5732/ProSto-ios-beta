@@ -14,7 +14,7 @@ static const uint32_t PSAppID = 4348910;
 static const uint32_t PSDepotID = 4348910;
 static const NSUInteger PSMaxChunk = 16 * 1024 * 1024;
 static const NSUInteger PSMaxManifest = 32 * 1024 * 1024;
-static const NSUInteger PSMaxArchive = 256 * 1024 * 1024;
+static const NSUInteger PSMaxArchive = 1024UL * 1024UL * 1024UL;
 
 typedef void (^PSAuthCompletion)(BOOL, NSString *, NSString *);
 typedef void (^PSGuardCompletion)(BOOL, NSString *);

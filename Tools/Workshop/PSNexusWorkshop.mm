@@ -11,7 +11,7 @@ typedef void (^PSNexusInstallCompletion)(BOOL, NSString *, NSString *);
 typedef void (^PSNexusJSONCompletion)(id);
 
 static NSString *const PSNexusTranslationPreference = @"PSNexusWebTranslationEnabled";
-static const NSUInteger PSNexusMaxArchive = 512 * 1024 * 1024;
+static const NSUInteger PSNexusMaxArchive = 1024UL * 1024UL * 1024UL;
 static const NSUInteger PSNexusMaxEntry = 128 * 1024 * 1024;
 static const NSUInteger PSNexusMaxExpanded = 1024 * 1024 * 1024;
 

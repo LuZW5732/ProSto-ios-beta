@@ -2,6 +2,8 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -11,6 +13,48 @@ SDK = "https://github.com/focus-creative-games/hybridclr_unity.git#0642726469f34
 SAMPLE = "22c21e0671dd7ee531ca17d93060cda1bf53d8bc00ba62e15620a56fb5355501"
 REPUTATION_SAMPLE = "5b748ee68f0184fe26950db4b4d0e1fc1668bf1cc2d5e0221cf9583e10f5a979"
 PURCHASE_SAMPLE = "803dbaea9568a78eb00e53a6dd4da1aead87038ab7c45f2bef9bd45724e7b4bd"
+
+
+def resolve_commit_suffix(repo_root):
+    sha = os.environ.get("GITHUB_SHA", "").strip()
+    if not sha:
+        try:
+            sha = subprocess.check_output(
+                ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            sha = ""
+    sha = re.sub(r"[^0-9a-fA-F]", "", sha)
+    return sha[-4:].lower() if len(sha) >= 4 else ""
+
+
+def stamp_build_version(repo_root, unity_project):
+    suffix = resolve_commit_suffix(repo_root)
+    if not suffix:
+        return
+    targets = [
+        (
+            unity_project / "Assets/Scripts/Assembly-CSharp/PlayerStore.cs",
+            r'(public\s+const\s+string\s+PORT_DISPLAY_VERSION\s*=\s*"[^"()]+)"',
+            rf'\1({suffix})"',
+        ),
+        (
+            unity_project / "Assets/Editor/PSLauncher.mm.txt",
+            r'(static\s+NSString\s+\*const\s+PSVersion\s*=\s*@"[^"()]+)"',
+            rf'\1({suffix})"',
+        ),
+    ]
+    for path, pattern, replacement in targets:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        updated, count = re.subn(pattern, replacement, text, count=1)
+        if count != 1:
+            raise RuntimeError(f"Could not stamp build version suffix in {path}")
+        path.write_text(updated, encoding="utf-8")
+    print(f"Stamped build version suffix: ({suffix})")
 
 
 def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_dll=None):
@@ -32,6 +76,7 @@ def prepare(destination, dll, sdk_checkout=None, reputation_dll=None, purchase_d
     copy = destination / "UnityProject"
     for folder in ("Assets", "Packages", "ProjectSettings"):
         shutil.copytree(project / folder, copy / folder)
+    stamp_build_version(tools.parent, copy)
     # The game and woven UI assemblies share one hook runtime with no Unity dependencies.
     runtime = copy / "Assets/PortModRuntime"
     runtime.mkdir()
