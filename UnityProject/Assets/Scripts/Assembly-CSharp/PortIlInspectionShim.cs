@@ -219,6 +219,7 @@ namespace ProbablyStolen.Port.Mods
             using var input = new MemoryStream(imageBytes, writable: false);
             using var module = ModuleDefinition.ReadModule(input);
             var imports = new Dictionary<MethodInfo, MethodReference>();
+            TypeReference shimTypeRef = null;
             foreach (var type in module.GetTypes())
             foreach (var method in type.Methods)
             {
@@ -232,7 +233,7 @@ namespace ProbablyStolen.Port.Mods
                     if (replacement == null) continue;
                     if (!imports.TryGetValue(replacement, out var reference))
                     {
-                        reference = module.ImportReference(replacement);
+                        reference = ImportShimMethod(module, ref shimTypeRef, target, replacement.Name);
                         imports.Add(replacement, reference);
                     }
                     instruction.OpCode = Cil.OpCodes.Call;
@@ -243,6 +244,38 @@ namespace ProbablyStolen.Port.Mods
             using var output = new MemoryStream();
             module.Write(output);
             return output.ToArray();
+        }
+
+        // Build the MethodReference directly from Cecil metadata to avoid
+        // DefaultReflectionImporter -> RuntimeParameterInfo.GetCustomModifiers (unsupported on IL2CPP).
+        private static MethodReference ImportShimMethod(ModuleDefinition module, ref TypeReference shimTypeRef,
+            MethodReference originalTarget, string shimMethodName)
+        {
+            if (shimTypeRef == null)
+            {
+                var shimAssembly = typeof(PortIlInspectionShim).Assembly.GetName();
+                var scope = module.AssemblyReferences.FirstOrDefault(r =>
+                    string.Equals(r.Name, shimAssembly.Name, StringComparison.OrdinalIgnoreCase));
+                if (scope == null)
+                {
+                    scope = new AssemblyNameReference(shimAssembly.Name, shimAssembly.Version ?? new Version(0, 0, 0, 0))
+                    {
+                        PublicKeyToken = shimAssembly.GetPublicKeyToken() ?? Array.Empty<byte>()
+                    };
+                    module.AssemblyReferences.Add(scope);
+                }
+                var shimType = typeof(PortIlInspectionShim);
+                shimTypeRef = new TypeReference(shimType.Namespace, shimType.Name, module, scope, false);
+            }
+            var methodRef = new MethodReference(shimMethodName, originalTarget.ReturnType, shimTypeRef)
+            {
+                HasThis = false
+            };
+            if (originalTarget.HasThis)
+                methodRef.Parameters.Add(new ParameterDefinition(originalTarget.DeclaringType));
+            foreach (var parameter in originalTarget.Parameters)
+                methodRef.Parameters.Add(new ParameterDefinition(parameter.ParameterType));
+            return methodRef;
         }
 
         private static MethodInfo GetReplacement(MethodReference target)
