@@ -19,6 +19,7 @@ if (args.Length == 0)
     TranspilerTests.Run();
     HarmonyHelpersTests.Run();
     IlInspectionTests.RunRewrite();
+    StaticConstructorTests.Run(scratch.Path);
 }
 else if (args.Length >= 3 && args[0] == "--real")
 {
@@ -53,6 +54,14 @@ void RunFixture(string directory)
         public static class GenericHolder<T>
         {
             public static T First<TSecond>(T value, TSecond ignored) => value;
+        }
+
+        public sealed class OperandHolder
+        {
+            public static int Offset = 7;
+            public int Value;
+
+            public OperandHolder(int value) => Value = value;
         }
 
         [ModRestricted]

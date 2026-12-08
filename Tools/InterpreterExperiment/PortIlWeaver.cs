@@ -59,7 +59,8 @@ public static class PortIlWeaver
                         if (restrictedAccessors.Contains(method) || !IsEligibleMethod(method)) continue;
                         int methodSlot = slot;
                         slot = checked(slot + 1);
-                        WeaveMethod(method, methodSlot, runtime);
+                        if (method.IsStaticConstructor) WeaveStaticConstructor(method, methodSlot, runtime);
+                        else WeaveMethod(method, methodSlot, runtime);
                         report.WovenMethods++;
                     }
                     if (!type.IsClass || type.IsValueType || type.IsInterface || type.IsDelegate) continue;
@@ -113,10 +114,14 @@ public static class PortIlWeaver
     private static bool IsEligibleMethod(MethodDef method)
     {
         if (IsExcludedMember(method) || method.CustomAttributes.IsDefined(HookAttribute) ||
-            method.CustomAttributes.IsDefined(FieldAttribute) || method.IsConstructor || method.IsAbstract ||
+            method.CustomAttributes.IsDefined(FieldAttribute) || method.IsAbstract ||
             method.IsPinvokeImpl || method.IsInternalCall || !method.IsIL || !method.IsManaged ||
             !method.HasBody || method.HasGenericParameters || !method.MethodSig.IsDefault)
             return false;
+        if (method.IsConstructor)
+            return method.IsStaticConstructor && method.IsStatic && !method.MethodSig.HasThis &&
+                method.MethodSig.Params.Count == 0 && method.ReturnType.ElementType == ElementType.Void &&
+                method.Body.Instructions.Count != 0;
         if (!IsSupportedType(method.ReturnType, allowByRef: false)) return false;
         return method.MethodSig.Params.All(parameter => IsSupportedType(parameter, allowByRef: true));
     }
@@ -226,12 +231,93 @@ public static class PortIlWeaver
         return method;
     }
 
-    private static void WeaveMethod(MethodDef method, int slot, RuntimeReferences runtime)
+    private static void MarkHookTarget(MethodDef method, int slot, RuntimeReferences runtime)
     {
-        var type = method.DeclaringType;
         var marker = new CustomAttribute(runtime.HookMarker);
         marker.ConstructorArguments.Add(new CAArgument(runtime.Int32, slot));
         method.CustomAttributes.Add(marker);
+    }
+
+    private static void WeaveStaticConstructor(MethodDef method, int slot, RuntimeReferences runtime)
+    {
+        MarkHookTarget(method, slot, runtime);
+        var body = method.Body;
+        body.SimplifyMacros(method.Parameters);
+        body.SimplifyBranches();
+        var instructions = body.Instructions;
+        var original = instructions.ToArray();
+        var il = new Emitter(body);
+        var state = il.Local(runtime.Object);
+        var error = il.Local(runtime.Exception.ToTypeSig());
+        var end = Instruction.CreateLdcI4(slot);
+
+        instructions.Clear();
+        il.Emit(OpCodes.Ldnull);
+        il.Emit(OpCodes.Stloc, error);
+        il.Int(slot);
+        il.Emit(OpCodes.Ldloca, state);
+        il.Emit(OpCodes.Call, runtime.BeginStaticConstructor);
+        il.Emit(OpCodes.Brfalse, end);
+        var tryStart = il.Emit(OpCodes.Nop);
+
+        // Preserve instruction identities for branches, exception regions and debug info.
+        foreach (var instruction in original)
+        {
+            switch (instruction.OpCode.Code)
+            {
+                case Code.Ret:
+                    instruction.OpCode = OpCodes.Leave;
+                    instruction.Operand = end;
+                    break;
+                case Code.Tailcall:
+                    // Remove tail. while leaving any other call prefixes adjacent to the call.
+                    var removed = instruction;
+                    for (int i = instructions.Count - 1; instructions[i].OpCode.OpCodeType == OpCodeType.Prefix; i--)
+                    {
+                        var prefix = instructions[i];
+                        removed.OpCode = prefix.OpCode;
+                        removed.Operand = prefix.Operand;
+                        removed = prefix;
+                    }
+                    removed.OpCode = OpCodes.Nop;
+                    removed.Operand = null;
+                    break;
+                case Code.Jmp:
+                    // A static constructor has no arguments and returns void.
+                    instruction.OpCode = OpCodes.Call;
+                    il.Mark(instruction);
+                    il.Emit(OpCodes.Leave, end);
+                    continue;
+            }
+            il.Mark(instruction);
+        }
+
+        // An open-ended original region ended at the old end of the method.
+        var boundary = il.Emit(OpCodes.Leave, end);
+        foreach (var handler in body.ExceptionHandlers)
+        {
+            if (handler.TryEnd == null) handler.TryEnd = boundary;
+            if (handler.HandlerEnd == null) handler.HandlerEnd = boundary;
+        }
+        var catchStart = il.Emit(OpCodes.Stloc, error);
+        il.Emit(OpCodes.Leave, end);
+        il.Mark(end);
+        il.Emit(OpCodes.Ldloc, state);
+        il.Emit(OpCodes.Ldloc, error);
+        il.Emit(OpCodes.Call, runtime.EndStaticConstructor);
+        il.Emit(OpCodes.Ret);
+        body.ExceptionHandlers.Add(new ExceptionHandler(ExceptionHandlerType.Catch)
+        {
+            TryStart = tryStart, TryEnd = catchStart,
+            HandlerStart = catchStart, HandlerEnd = end, CatchType = runtime.Exception
+        });
+        body.OptimizeBranches();
+    }
+
+    private static void WeaveMethod(MethodDef method, int slot, RuntimeReferences runtime)
+    {
+        var type = method.DeclaringType;
+        MarkHookTarget(method, slot, runtime);
 
         var original = NewMethod(type, method.Name + "__PortOrig_" + slot, method.MethodSig.Clone(),
             MethodAttributes.Private | (method.IsStatic ? MethodAttributes.Static : 0));
@@ -484,6 +570,8 @@ public static class PortIlWeaver
         public readonly ClassSig InvokerType;
         public readonly ICustomAttributeType HookMarker, FieldMarker;
         public readonly IMethod IsSlotActive, InvokeWoven, PublishInvoker, InvokerConstructor;
+        public readonly IMethod BeginStaticConstructor, EndStaticConstructor;
+        public readonly ITypeDefOrRef Exception;
         public readonly IMethodDefOrRef FieldRefAccess;
         public readonly ITypeDefOrRef FieldRefDelegate;
 
@@ -518,6 +606,10 @@ public static class PortIlWeaver
             FieldMarker = Marker(FieldAttribute, ElementType.String);
             IsSlotActive = importer.Import(runtimeType.FindMethod("IsSlotActive"));
             InvokeWoven = importer.Import(runtimeType.FindMethod("InvokeWoven"));
+            BeginStaticConstructor = importer.Import(runtimeType.FindMethod("BeginStaticConstructor"));
+            var endStaticConstructor = runtimeType.FindMethod("EndStaticConstructor");
+            EndStaticConstructor = importer.Import(endStaticConstructor);
+            Exception = importer.Import(endStaticConstructor.MethodSig.Params[2].ToTypeDefOrRef());
             PublishInvoker = importer.Import(runtimeType.FindMethod("PublishWovenInvoker"));
             InvokerConstructor = importer.Import(invoker.FindMethod(".ctor"));
 

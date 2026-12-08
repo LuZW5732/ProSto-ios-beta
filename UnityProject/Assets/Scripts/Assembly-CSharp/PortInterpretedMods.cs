@@ -323,7 +323,11 @@ internal static class PortInterpretedMods
 
     internal static void Stop(LoadedMod mod)
     {
-        try { mod.Instance?.OnDisable(); }
+        try
+        {
+            if (mod.IsEnabled)
+                mod.Instance?.OnDisable();
+        }
         catch (Exception error) { UnityEngine.Debug.LogException(error); }
         finally
         {

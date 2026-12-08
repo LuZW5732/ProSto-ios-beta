@@ -832,6 +832,7 @@ internal static class PortHarmonyHooks
         var remaining = patches.Where(patch => patch.Stage == Stage.Transpiler)
             .OrderByDescending(patch => patch.Priority).ThenBy(patch => patch.Sequence).ToList();
         if (remaining.Count == 0) return null;
+        StaticModHooks.EnsureTranspilerTarget(target);
         var ordered = new List<MethodInfo>(remaining.Count);
         while (remaining.Count != 0)
         {
@@ -1324,6 +1325,93 @@ internal static class PortHarmonyHooks
             }
         }
 
+        private static ModuleParameters CreateTranspilerModuleParameters()
+        {
+            // DseCecil's constructor queries Assembly.ImageRuntimeVersion, an unsupported IL2CPP icall.
+            var parameters = (ModuleParameters)FormatterServices.GetUninitializedObject(typeof(ModuleParameters));
+            parameters.Kind = ModuleKind.Dll;
+            parameters.Runtime = TargetRuntime.Net_4_0;
+            parameters.Architecture = TargetArchitecture.I386;
+            parameters.ReflectionImporterProvider = Il2CppSafeReflectionImporterProvider.Instance;
+            return parameters;
+        }
+
+        private sealed class Il2CppSafeReflectionImporterProvider : IReflectionImporterProvider
+        {
+            internal static readonly Il2CppSafeReflectionImporterProvider Instance = new Il2CppSafeReflectionImporterProvider();
+
+            public IReflectionImporter GetReflectionImporter(ModuleDefinition module) => new Il2CppSafeReflectionImporter(module);
+        }
+
+        private sealed class Il2CppSafeReflectionImporter : DefaultReflectionImporter
+        {
+            internal Il2CppSafeReflectionImporter(ModuleDefinition module) : base(module) { }
+
+            // The base type importer handles type specifications and imports scope through Assembly.GetName().
+            // Only the base member importers query the unsupported reflection custom-modifier APIs.
+            public override FieldReference ImportReference(FieldInfo field, IGenericParameterProvider context)
+            {
+                var declaringType = base.ImportReference(field.DeclaringType, context);
+                var definition = GetOpenDeclaringType(field);
+                if (definition != null)
+                {
+                    int token = field.MetadataToken;
+                    field = definition.GetFields(DeclaredMembers).SingleOrDefault(candidate => candidate.MetadataToken == token)
+                        ?? throw new MissingFieldException(definition.FullName, field.Name);
+                }
+
+                return new FieldReference(field.Name, base.ImportReference(field.FieldType, declaringType), declaringType);
+            }
+
+            public override MethodReference ImportReference(MethodBase method, IGenericParameterProvider context)
+            {
+                if (method is MethodInfo info && info.IsGenericMethod && !info.IsGenericMethodDefinition)
+                {
+                    var instance = new GenericInstanceMethod(ImportReference(info.GetGenericMethodDefinition(), context));
+                    foreach (var argument in info.GetGenericArguments())
+                        instance.GenericArguments.Add(base.ImportReference(argument, context ?? instance.ElementMethod));
+                    return instance;
+                }
+
+                var declaringType = base.ImportReference(method.DeclaringType, context);
+                var definition = GetOpenDeclaringType(method);
+                if (definition != null)
+                {
+                    // Generic substitution can make distinct overloads appear to have the same signature.
+                    int token = method.MetadataToken;
+                    IEnumerable<MethodBase> candidates = method is ConstructorInfo
+                        ? definition.GetConstructors(DeclaredMembers)
+                        : definition.GetMethods(DeclaredMembers);
+                    method = candidates.SingleOrDefault(candidate => candidate.MetadataToken == token)
+                        ?? throw new MissingMethodException(definition.FullName, method.Name);
+                }
+
+                var conventions = method.CallingConvention;
+                var reference = new MethodReference(method.Name, module.TypeSystem.Void, declaringType)
+                {
+                    HasThis = (conventions & CallingConventions.HasThis) != 0,
+                    ExplicitThis = (conventions & CallingConventions.ExplicitThis) != 0,
+                    CallingConvention = (conventions & CallingConventions.VarArgs) != 0
+                        ? MethodCallingConvention.VarArg : MethodCallingConvention.Default
+                };
+                if (method.IsGenericMethod)
+                    foreach (var argument in method.GetGenericArguments())
+                        reference.GenericParameters.Add(new GenericParameter(argument.Name, reference));
+
+                if (method is MethodInfo signature)
+                    reference.ReturnType = base.ImportReference(signature.ReturnType, reference);
+                foreach (var parameter in method.GetParameters())
+                    reference.Parameters.Add(new ParameterDefinition(base.ImportReference(parameter.ParameterType, reference)));
+                return reference;
+            }
+
+            private static Type GetOpenDeclaringType(MemberInfo member)
+            {
+                var type = member.DeclaringType;
+                return type.IsGenericType && !type.IsGenericTypeDefinition ? type.GetGenericTypeDefinition() : null;
+            }
+        }
+
         private static Func<object, object[], object> EmitBody(MethodBase target, (Type Type, bool Pinned)[] locals,
             List<CodeInstruction> codes, IEnumerable<Emit.LocalBuilder> declaredLocals, MethodInfo[] callbacks)
         {
@@ -1337,7 +1425,7 @@ internal static class PortHarmonyHooks
 
             string name = "PortTranspiled_" + Interlocked.Increment(ref assemblySequence);
             using (var assembly = AssemblyDefinition.CreateAssembly(new AssemblyNameDefinition(name, new Version(1, 0, 0, 0)),
-                name, ModuleKind.Dll))
+                name, CreateTranspilerModuleParameters()))
             {
                 var module = assembly.MainModule;
                 var holder = new TypeDefinition("", "TranspiledHolder", DseCecil.TypeAttributes.Public |

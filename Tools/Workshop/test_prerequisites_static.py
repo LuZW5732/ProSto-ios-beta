@@ -35,10 +35,14 @@ def harmony_checks(loaded, interpreted, hooks):
     cleanup_body = stop[cleanup.end():closing_brace(stop, cleanup.end() - 1)] if cleanup else ""
     if not re.search(HARMONY_CLEAR, cleanup_body):
         yield f"{INTERPRETED_MODS.name}: Stop must clear Harmony in finally"
-    disabling = re.match(r"\s*try\s*\{\s*mod\.Instance\s*\?\.\s*OnDisable\s*\(\s*\)\s*;\s*\}", stop)
+    disabling = re.match(
+        r"\s*try\s*\{\s*if\s*\(\s*mod\.IsEnabled\s*\)\s*"
+        r"mod\.Instance\s*\?\.\s*OnDisable\s*\(\s*\)\s*;\s*\}",
+        stop,
+    )
     removals = list(re.finditer(r"\bRemoveHooks\s*\(", stop))
     if not disabling or not removals or disabling.end() > removals[0].start():
-        yield f"{INTERPRETED_MODS.name}: Stop must call OnDisable before any RemoveHooks"
+        yield f"{INTERPRETED_MODS.name}: Stop must call OnDisable only when enabled and before any RemoveHooks"
     if len(removals) != 1 or not re.match(
         r"\s*if\s*\(\s*mod\.Assembly\s*!=\s*null\s*\)\s*RemoveHooks\s*\(\s*mod\s*\)\s*;",
         cleanup_body,
@@ -58,6 +62,36 @@ def harmony_checks(loaded, interpreted, hooks):
     returns = re.findall(r"\breturn\s+([^;]+?)\s*;", validate)
     if writes != ["manual=false;", f"manual|={bulk_detection};"] or returns != ["false", "manual"]:
         yield f"{HARMONY_HOOKS.name}: ValidateImage must set manual only for Harmony.PatchAll or Harmony.PatchAllUncategorized"
+
+    yield from transpiler_importer_checks(hooks)
+
+
+def transpiler_importer_checks(hooks):
+    create_assembly = r"\bAssemblyDefinition\s*\.\s*CreateAssembly\s*\("
+    safe_parameters = r",\s*CreateTranspilerModuleParameters\s*\(\s*\)\s*$"
+    calls = list(re.finditer(create_assembly, hooks))
+    if not calls:
+        yield f"{HARMONY_HOOKS.name}: no transpiler assembly creation found"
+    for call in calls:
+        depth = 1
+        for paren in re.finditer(r"[()]", hooks[call.end():]):
+            depth += 1 if paren[0] == "(" else -1
+            if depth == 0:
+                break
+        if depth != 0 or not re.search(safe_parameters, hooks[call.end():call.end() + paren.start()]):
+            yield f"{location(HARMONY_HOOKS.name, hooks, call.start())}: CreateAssembly must end with CreateTranspilerModuleParameters()"
+
+    parameters = function_body(hooks, "CreateTranspilerModuleParameters")
+    configure_importer = (
+        r"\bparameters\.ReflectionImporterProvider\s*=\s*"
+        r"Il2CppSafeReflectionImporterProvider\.Instance\s*;"
+    )
+    if not re.search(configure_importer, parameters):
+        yield f"{HARMONY_HOOKS.name}: CreateTranspilerModuleParameters must configure the IL2CPP-safe reflection importer"
+
+    new_parameters = r"\bnew\s+(?:[\w.]+\.|\w+::)?ModuleParameters\b"
+    if re.search(new_parameters, hooks):
+        yield f"{HARMONY_HOOKS.name}: avoid the ModuleParameters constructor on IL2CPP"
 
 
 def workshop_checks(raw):

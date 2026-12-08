@@ -5,6 +5,7 @@ using HarmonyLib;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using ProbablyStolen.Port.Mods;
+using Cecil = DseCecil;
 
 internal static class TranspilerTests
 {
@@ -195,6 +196,8 @@ internal static class TranspilerTests
             : previousProvider?.Invoke(assembly);
         try
         {
+            CheckReflectionImporter(fixture);
+
             var transform = fixture.GetMethod("Transform");
             var invoke = transform.CreateDelegate<Func<int, int>>();
             Check(invoke(4) == 21, "Original woven method");
@@ -207,6 +210,9 @@ internal static class TranspilerTests
                 Check(invoke(-4) == 41, "Prefix result cancellation skips the transformed body");
             });
             Check(invoke(4) == 21, "Removing a replacement restores woven fast path");
+            WithBody(transform, nameof(EmitImportedOperands), () =>
+                Check(invoke(4) == 11 && invoke(-9) == 16,
+                    "Transformed body executes imported constructor, field, and method operands"));
 
             var instance = Activator.CreateInstance(fixture);
             var readField = fixture.GetMethod("ReadField");
@@ -276,6 +282,91 @@ internal static class TranspilerTests
         }
 
         Console.WriteLine("Transpiler woven-body fixtures passed.");
+    }
+
+    private static void CheckReflectionImporter(Type fixture)
+    {
+        var parametersFactory = typeof(PortHarmonyHooks.PortTranspilerEngine).GetMethod(
+            "CreateTranspilerModuleParameters", BindingFlags.Static | BindingFlags.NonPublic);
+        Check(parametersFactory != null, "Transpiler module parameter factory is available");
+        var parameters = (Cecil.ModuleParameters)parametersFactory.Invoke(null, null);
+        Check(parameters.Kind == Cecil.ModuleKind.Dll && parameters.Runtime == Cecil.TargetRuntime.Net_4_0 &&
+            parameters.Architecture == Cecil.TargetArchitecture.I386,
+            "Transpiler module parameters retain the DLL kind, CLR runtime, and architecture");
+        Check(parameters.ReflectionImporterProvider?.GetType().Name == "Il2CppSafeReflectionImporterProvider",
+            "Transpiler module parameters install the IL2CPP-safe reflection importer provider");
+
+        using var module = Cecil.ModuleDefinition.CreateModule("TranspilerImporterFixture", parameters);
+        Check(parameters.ReflectionImporterProvider.GetReflectionImporter(module).GetType().Name ==
+            "Il2CppSafeReflectionImporter", "The transpiler provider creates the IL2CPP-safe reflection importer");
+
+        var listType = typeof(List<int>);
+        var add = module.ImportReference(listType.GetMethod(nameof(List<int>.Add)));
+        var listElement = (Cecil.GenericParameter)add.Parameters[0].ParameterType;
+        var addOwner = (Cecil.GenericInstanceType)add.DeclaringType;
+        Check(add.HasThis && !add.ExplicitThis && add.CallingConvention == Cecil.MethodCallingConvention.Default &&
+            addOwner.GenericArguments[0].MetadataType == Cecil.MetadataType.Int32 &&
+            listElement.Position == 0 && ReferenceEquals(listElement.Owner, addOwner.ElementType),
+            "Closed List<int>.Add references the declaring type parameter in its definition signature");
+
+        var genericHolder = fixture.Assembly.GetType("GenericHolder`1", throwOnError: true).MakeGenericType(typeof(int));
+        var first = (Cecil.GenericInstanceMethod)module.ImportReference(
+            genericHolder.GetMethod("First").MakeGenericMethod(typeof(string)));
+        var firstOwner = (Cecil.GenericInstanceType)first.ElementMethod.DeclaringType;
+        var firstParameter = (Cecil.GenericParameter)first.ElementMethod.ReturnType;
+        var secondParameter = (Cecil.GenericParameter)first.ElementMethod.Parameters[1].ParameterType;
+        Check(!first.HasThis && firstOwner.GenericArguments[0].MetadataType == Cecil.MetadataType.Int32 &&
+            first.GenericArguments[0].MetadataType == Cecil.MetadataType.String &&
+            firstParameter.Position == 0 && ReferenceEquals(firstParameter.Owner, firstOwner.ElementType) &&
+            secondParameter.Position == 0 && ReferenceEquals(secondParameter.Owner, first.ElementMethod),
+            "Closed generic method distinguishes declaring type parameters from method parameters");
+
+        var tupleField = module.ImportReference(typeof(ValueTuple<string, int>).GetField("Item2"));
+        var tupleOwner = (Cecil.GenericInstanceType)tupleField.DeclaringType;
+        var fieldParameter = (Cecil.GenericParameter)tupleField.FieldType;
+        Check(tupleOwner.GenericArguments[1].MetadataType == Cecil.MetadataType.Int32 && fieldParameter.Position == 1 &&
+            ReferenceEquals(fieldParameter.Owner, tupleOwner.ElementType),
+            "Constructed generic field retains the open type parameter in its definition signature");
+
+        var holder = fixture.Assembly.GetType("OperandHolder", throwOnError: true);
+        var constructor = module.ImportReference(holder.GetConstructor(new[] { typeof(int) }));
+        Check(constructor.Name == ".ctor" && constructor.HasThis && !constructor.ExplicitThis &&
+            constructor.ReturnType.MetadataType == Cecil.MetadataType.Void &&
+            constructor.Parameters[0].ParameterType.MetadataType == Cecil.MetadataType.Int32,
+            "Imported constructor preserves instance calling convention and signature");
+        var counter = fixture.Assembly.GetType("Counter", throwOnError: true);
+        var bump = module.ImportReference(counter.GetMethod("Bump"));
+        var reference = module.ImportReference(fixture.GetMethod("Reference"));
+        Check(bump.Parameters[0].ParameterType is Cecil.ByReferenceType { ElementType.MetadataType: Cecil.MetadataType.Int32 } &&
+            reference.ReturnType is Cecil.ByReferenceType { ElementType.MetadataType: Cecil.MetadataType.Int32 },
+            "Imported by-reference parameters and return types preserve their element type");
+    }
+
+    private static IEnumerable<CodeInstruction> EmitImportedOperands(IEnumerable<CodeInstruction> instructions,
+        MethodBase __originalMethod)
+    {
+        var holder = __originalMethod.DeclaringType.Assembly.GetType("OperandHolder", throwOnError: true);
+        var list = typeof(List<int>);
+        var tuple = typeof(ValueTuple<int, string>);
+        var single = typeof(Enumerable).GetMethods().Single(method => method.Name == nameof(Enumerable.Single) &&
+            method.GetParameters().Length == 1).MakeGenericMethod(typeof(int));
+        return new[]
+        {
+            new CodeInstruction(OpCodes.Newobj, list.GetConstructor(Type.EmptyTypes)),
+            new CodeInstruction(OpCodes.Dup),
+            new CodeInstruction(OpCodes.Ldarg_0),
+            new CodeInstruction(OpCodes.Callvirt, list.GetMethod(nameof(List<int>.Add))),
+            new CodeInstruction(OpCodes.Call, single),
+            new CodeInstruction(OpCodes.Call, typeof(Math).GetMethod(nameof(Math.Abs), new[] { typeof(int) })),
+            new CodeInstruction(OpCodes.Newobj, holder.GetConstructor(new[] { typeof(int) })),
+            new CodeInstruction(OpCodes.Ldfld, holder.GetField("Value")),
+            new CodeInstruction(OpCodes.Ldsfld, holder.GetField("Offset")),
+            new CodeInstruction(OpCodes.Add),
+            new CodeInstruction(OpCodes.Ldstr, nameof(EmitImportedOperands)),
+            new CodeInstruction(OpCodes.Newobj, tuple.GetConstructor(new[] { typeof(int), typeof(string) })),
+            new CodeInstruction(OpCodes.Ldfld, tuple.GetField("Item1")),
+            new CodeInstruction(OpCodes.Ret)
+        };
     }
 
     private static void WithBody(MethodInfo target, string callback, Action verify)
