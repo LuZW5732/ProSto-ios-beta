@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-ios:
@@ -183,6 +183,26 @@ jobs:
           path: build/ProbablyStolen-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish unsigned IPA as Pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          short_sha="${GITHUB_SHA::7}"
+          tag="beta-${short_sha}-r${GITHUB_RUN_NUMBER}"
+          asset="build/ProbablyStolen-unsigned-${short_sha}.ipa"
+          cp build/ProbablyStolen-unsigned.ipa "$asset"
+          commit_msg="$(git log -1 --pretty=%s)"
+          printf -v notes "Automated iOS unsigned IPA build from \`%s\` (%s).\n\nWorkflow run: %s/%s/actions/runs/%s" \
+            "$short_sha" "$commit_msg" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          gh release create "$tag" "$asset" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Beta ${short_sha} (#${GITHUB_RUN_NUMBER})" \
+            --notes "$notes"
 
       - name: Upload Xcode build log on failure
         if: failure()
