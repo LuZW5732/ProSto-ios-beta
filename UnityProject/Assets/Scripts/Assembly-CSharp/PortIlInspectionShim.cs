@@ -217,7 +217,13 @@ namespace ProbablyStolen.Port.Mods
         internal static byte[] RewriteIfNeeded(byte[] imageBytes)
         {
             using var input = new MemoryStream(imageBytes, writable: false);
-            using var module = ModuleDefinition.ReadModule(input);
+            using var resolver = new PortRewriteAssemblyResolver();
+            using var module = ModuleDefinition.ReadModule(input, new ReaderParameters
+            {
+                ReadingMode = ReadingMode.Deferred,
+                InMemory = true,
+                AssemblyResolver = resolver
+            });
             var imports = new Dictionary<MethodInfo, MethodReference>();
             TypeReference shimTypeRef = null;
             foreach (var type in module.GetTypes())
@@ -276,6 +282,68 @@ namespace ProbablyStolen.Port.Mods
             foreach (var parameter in originalTarget.Parameters)
                 methodRef.Parameters.Add(new ParameterDefinition(parameter.ParameterType));
             return methodRef;
+        }
+
+        private sealed class PortRewriteAssemblyResolver : DefaultAssemblyResolver
+        {
+            private readonly Dictionary<string, AssemblyDefinition> cache =
+                new Dictionary<string, AssemblyDefinition>(StringComparer.OrdinalIgnoreCase);
+
+            public override AssemblyDefinition Resolve(AssemblyNameReference name, ReaderParameters parameters)
+            {
+                if (name == null || string.IsNullOrEmpty(name.Name)) return base.Resolve(name, parameters);
+                if (cache.TryGetValue(name.Name, out var cached)) return cached;
+                try
+                {
+                    return base.Resolve(name, parameters);
+                }
+                catch (AssemblyResolutionException)
+                {
+                    var resolved = TryLoadMetadataAssembly(name.Name);
+                    if (resolved != null)
+                    {
+                        cache[name.Name] = resolved;
+                        return resolved;
+                    }
+                    throw;
+                }
+            }
+
+            private AssemblyDefinition TryLoadMetadataAssembly(string simpleName)
+            {
+                byte[] bytes = null;
+#if UNITY_IOS || UNITY_EDITOR
+                var metadataPath = Path.Combine(UnityEngine.Application.streamingAssetsPath, "PortInterpreterMetadata",
+                    simpleName + ".dll.bytes");
+                if (File.Exists(metadataPath)) bytes = File.ReadAllBytes(metadataPath);
+#endif
+                if (bytes == null)
+                {
+                    foreach (var loaded in AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        if (!string.Equals(loaded.GetName().Name, simpleName, StringComparison.OrdinalIgnoreCase)) continue;
+                        bytes = ReadImage(loaded);
+                        if (bytes != null) break;
+                    }
+                }
+                if (bytes == null) return null;
+                return AssemblyDefinition.ReadAssembly(new MemoryStream(bytes, writable: false), new ReaderParameters
+                {
+                    ReadingMode = ReadingMode.Deferred,
+                    InMemory = true,
+                    AssemblyResolver = this
+                });
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing)
+                {
+                    foreach (var assembly in cache.Values) assembly?.Dispose();
+                    cache.Clear();
+                }
+                base.Dispose(disposing);
+            }
         }
 
         private static MethodInfo GetReplacement(MethodReference target)

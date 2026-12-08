@@ -198,6 +198,7 @@ public static class PortInterpreterBuild
         var optionalNames = new[]
         {
             "mscorlib.dll",
+            "netstandard.dll",
             "System.dll",
             "System.Core.dll",
             "System.Xml.dll",
@@ -210,6 +211,14 @@ public static class PortInterpreterBuild
             "UnityEngine.IMGUIModule.dll",
             "UnityEngine.SpriteMaskModule.dll",
             "UnityEngine.UI.dll",
+            "UnityEngine.UIModule.dll",
+            "UnityEngine.InputLegacyModule.dll",
+            "UnityEngine.TextRenderingModule.dll",
+            "UnityEngine.ImageConversionModule.dll",
+            "UnityEngine.AudioModule.dll",
+            "UnityEngine.JSONSerializeModule.dll",
+            "UnityEngine.Physics2DModule.dll",
+            "UnityEngine.AnimationModule.dll",
             "Unity.TextMeshPro.dll",
             "PortModRuntime.dll",
             "Assembly-CSharp.dll",
