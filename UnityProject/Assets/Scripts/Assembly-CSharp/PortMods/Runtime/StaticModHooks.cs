@@ -37,12 +37,13 @@ namespace ProbablyStolen.Port.Mods
         internal readonly string[] Before;
         internal readonly string[] After;
         internal readonly bool Debug;
+        private readonly string[] argumentNames;
         public HookCallback(MethodInfo method, int priority = 400,
             string ownerId = null, string[] before = null, string[] after = null)
             : this(method, priority, ownerId, before, after, false) { }
 
         internal HookCallback(MethodInfo method, int priority, string ownerId, string[] before,
-            string[] after, bool debug)
+            string[] after, bool debug, string[] argumentNames = null)
         {
             Method = method ?? throw new ArgumentNullException(nameof(method));
             Priority = priority;
@@ -50,9 +51,15 @@ namespace ProbablyStolen.Port.Mods
             Before = before?.ToArray() ?? Array.Empty<string>();
             After = after?.ToArray() ?? Array.Empty<string>();
             Debug = debug;
+            this.argumentNames = argumentNames?.ToArray() ?? Array.Empty<string>();
             if (!method.IsStatic || method.ContainsGenericParameters)
                 throw new NotSupportedException("Callbacks must be closed static methods.");
         }
+
+        internal string ArgumentName(ParameterInfo parameter)
+            => parameter.Position < argumentNames.Length
+                ? argumentNames[parameter.Position] ?? parameter.Name
+                : parameter.Name;
     }
 
     public static class StaticModHooks
@@ -301,7 +308,7 @@ namespace ProbablyStolen.Port.Mods
             void Add(Stage stage, HookCallback callback)
             {
                 if (callback == null) return;
-                var fields = stage == Stage.Transpiler ? null : Validate(target, callback.Method, stage);
+                var fields = stage == Stage.Transpiler ? null : Validate(target, callback, stage);
                 pending.Add(new Entry { Owner = owner, Stage = stage, Callback = callback, Fields = fields });
             }
         }
@@ -359,8 +366,9 @@ namespace ProbablyStolen.Port.Mods
                 attribute.AttributeType.FullName == "ModRestrictedAttribute");
         }
 
-        private static FieldInfo[] Validate(MethodBase target, MethodInfo callback, Stage stage)
+        private static FieldInfo[] Validate(MethodBase target, HookCallback hook, Stage stage)
         {
+            var callback = hook.Method;
             var returnType = callback.ReturnType;
             if (returnType != typeof(void) && !(stage == Stage.Prefix && returnType == typeof(bool))
                 && !(stage == Stage.Finalizer && returnType == typeof(Exception)))
@@ -370,7 +378,7 @@ namespace ProbablyStolen.Port.Mods
             for (int i = 0; i < parameters.Length; i++)
             {
                 var parameter = parameters[i];
-                var name = parameter.Name;
+                var name = hook.ArgumentName(parameter);
                 var type = ElementType(parameter.ParameterType);
                 Type source;
                 switch (name)
@@ -490,7 +498,8 @@ namespace ProbablyStolen.Port.Mods
                         continue;
                     }
                     var parameter = parameters[i];
-                    switch (parameter.Name)
+                    var name = entry.Callback.ArgumentName(parameter);
+                    switch (name)
                     {
                         case "__instance": values[i] = instance; break;
                         case "__result": values[i] = result; break;
@@ -505,7 +514,7 @@ namespace ProbablyStolen.Port.Mods
                                 values[i] = type.IsValueType ? Activator.CreateInstance(type) : null;
                             }
                             break;
-                        default: values[i] = arguments[ArgumentIndex(target, parameter.Name)]; break;
+                        default: values[i] = arguments[ArgumentIndex(target, name)]; break;
                     }
                 }
                 object value;
@@ -521,12 +530,13 @@ namespace ProbablyStolen.Port.Mods
                         field.SetValue(field.IsStatic ? null : instance, values[i]);
                         continue;
                     }
-                    switch (parameters[i].Name)
+                    var name = entry.Callback.ArgumentName(parameters[i]);
+                    switch (name)
                     {
                         case "__result": result = values[i]; break;
                         case "__exception": exception = (Exception)values[i]; break;
                         case "__state": states[stateKey] = values[i]; break;
-                        default: arguments[ArgumentIndex(target, parameters[i].Name)] = values[i]; break;
+                        default: arguments[ArgumentIndex(target, name)] = values[i]; break;
                     }
                 }
                 return value;

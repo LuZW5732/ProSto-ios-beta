@@ -2016,6 +2016,142 @@ public static class ModScanner
 
 	public static bool REFUSE_REFLECTION_EXTERNAL => REFUSE_UNSCANNABLE_CAPABILITIES;
 
+#if UNITY_IOS || PROSTO_INTERP
+	private sealed class PortMetadataAssemblyResolver : DefaultAssemblyResolver
+	{
+		private readonly string metadataDirectory = Path.Combine(Application.streamingAssetsPath, "PortInterpreterMetadata");
+		private readonly Dictionary<string, byte[]> siblingImages = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+		private readonly Dictionary<string, AssemblyDefinition> resolvedAssemblies = new Dictionary<string, AssemblyDefinition>(StringComparer.Ordinal);
+		private readonly Dictionary<string, (AssemblyDefinition Assembly, MemoryStream Stream)> fallbackAssemblies =
+			new Dictionary<string, (AssemblyDefinition Assembly, MemoryStream Stream)>(StringComparer.OrdinalIgnoreCase);
+
+		public PortMetadataAssemblyResolver(IReadOnlyList<KeyValuePair<string, byte[]>> preloadedImages)
+		{
+			if (preloadedImages == null)
+			{
+				return;
+			}
+			foreach (KeyValuePair<string, byte[]> image in preloadedImages)
+			{
+				string simpleName = Path.GetFileNameWithoutExtension(image.Key);
+				if (!string.IsNullOrEmpty(simpleName) && image.Value != null && !siblingImages.ContainsKey(simpleName))
+				{
+					siblingImages.Add(simpleName, image.Value);
+				}
+			}
+		}
+
+		public override AssemblyDefinition Resolve(AssemblyNameReference name)
+		{
+			// Cecil's default one-argument overload would also own the returned fallback assembly.
+			return ResolveCore(name, new ReaderParameters(), cacheBaseResolution: true);
+		}
+
+		public override AssemblyDefinition Resolve(AssemblyNameReference name, ReaderParameters parameters)
+		{
+			return ResolveCore(name, parameters, cacheBaseResolution: false);
+		}
+
+		private AssemblyDefinition ResolveCore(AssemblyNameReference name, ReaderParameters parameters, bool cacheBaseResolution)
+		{
+			if (name == null)
+			{
+				throw new ArgumentNullException(nameof(name));
+			}
+
+			string simpleName = name.Name;
+			if (!IsSafeSimpleName(simpleName))
+			{
+				throw new AssemblyResolutionException(name);
+			}
+
+			if (cacheBaseResolution && resolvedAssemblies.TryGetValue(name.FullName, out AssemblyDefinition cached))
+			{
+				return cached;
+			}
+			try
+			{
+				AssemblyDefinition assembly = base.Resolve(name, parameters);
+				if (cacheBaseResolution)
+				{
+					resolvedAssemblies.Add(name.FullName, assembly);
+				}
+				return assembly;
+			}
+			catch (AssemblyResolutionException)
+			{
+				if (fallbackAssemblies.TryGetValue(simpleName, out var fallback))
+				{
+					return fallback.Assembly;
+				}
+
+				if (TryReadFallback(simpleName, () => File.ReadAllBytes(Path.Combine(metadataDirectory, simpleName + ".dll.bytes")), out AssemblyDefinition assembly))
+				{
+					return assembly;
+				}
+				if (siblingImages.TryGetValue(simpleName, out byte[] image) && TryReadFallback(simpleName, () => image, out assembly))
+				{
+					return assembly;
+				}
+				throw;
+			}
+		}
+
+		private static bool IsSafeSimpleName(string name)
+		{
+			return !string.IsNullOrEmpty(name) && name != "." && name != ".."
+				&& name.IndexOfAny(new[] { '/', '\\', ':' }) < 0
+				&& name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0;
+		}
+
+		private bool TryReadFallback(string simpleName, Func<byte[]> readImage, out AssemblyDefinition assembly)
+		{
+			MemoryStream stream = null;
+			try
+			{
+				stream = new MemoryStream(readImage(), writable: false);
+				assembly = AssemblyDefinition.ReadAssembly(stream, new ReaderParameters
+				{
+					ReadingMode = ReadingMode.Deferred,
+					InMemory = true,
+					AssemblyResolver = this
+				});
+				fallbackAssemblies.Add(simpleName, (assembly, stream));
+				stream = null;
+				return true;
+			}
+			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is BadImageFormatException)
+			{
+				assembly = null;
+				return false;
+			}
+			finally
+			{
+				stream?.Dispose();
+			}
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+			{
+				foreach (AssemblyDefinition assembly in resolvedAssemblies.Values)
+				{
+					assembly.Dispose();
+				}
+				resolvedAssemblies.Clear();
+				foreach (var fallback in fallbackAssemblies.Values)
+				{
+					fallback.Assembly.Dispose();
+					fallback.Stream.Dispose();
+				}
+				fallbackAssemblies.Clear();
+			}
+			base.Dispose(disposing);
+		}
+	}
+#endif
+
 	public static ModScanResult Scan(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences = null, string folderPath = null, bool localFolder = false)
 	{
 		return ScanCore(dllPaths, allowedReferences, folderPath, localFolder, null);
@@ -2041,10 +2177,11 @@ public static class ModScanner
 #if UNITY_IOS || PROSTO_INTERP
 		// IL2CPP has no on-disk framework assemblies for Cecil to resolve eagerly.
 		const ReadingMode readingMode = ReadingMode.Deferred;
+		using DefaultAssemblyResolver defaultAssemblyResolver = new PortMetadataAssemblyResolver(preloadedImages);
 #else
 		ReadingMode readingMode = preloadedImages == null ? ReadingMode.Immediate : ReadingMode.Deferred;
-#endif
 		using DefaultAssemblyResolver defaultAssemblyResolver = new DefaultAssemblyResolver();
+#endif
 		foreach (string item in ResolverDirectories(list))
 		{
 			defaultAssemblyResolver.AddSearchDirectory(item);

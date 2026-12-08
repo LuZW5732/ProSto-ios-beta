@@ -12,6 +12,7 @@
     <Compile Include="../PortModRuntime/StaticModHooks.cs" Link="StaticModHooks.cs" />
     <None Include="../PortModRuntime/StaticModHooks.cs" Link="Fixtures/StaticModHooks.cs" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../PortModRuntime/PortReflection.cs" Link="PortReflection.cs" />
+    <Compile Include="../../InterpreterExperiment/HarmonyAbi/HarmonyHelpers.cs" Link="HarmonyHelpers.cs" />
     <Compile Include="../../InterpreterExperiment/HarmonyAbi/HarmonyPatch.cs" Link="HarmonyPatch.cs" />
     <Compile Include="../../InterpreterExperiment/PortIlWeaver.cs" Link="PortIlWeaver.cs" />
     <Compile Include="../../../UnityProject/Assets/Scripts/Assembly-CSharp/PortHarmonyHooks.cs" Link="PortHarmonyHooks.cs" />

@@ -57,6 +57,90 @@ namespace ProbablyStolen.Port.Mods
             return File.Exists(location) ? File.ReadAllBytes(location) : null;
         }
 
+#if UNITY_IOS || UNITY_EDITOR
+        [UnityEngine.Scripting.Preserve]
+#endif
+        public static Stream GetManifestResourceStream(Assembly assembly, string name)
+        {
+            if (assembly == null) throw new NullReferenceException();
+            if (LoadedImages.TryGetValue(assembly, out var loaded))
+                return ReadResourceStream(loaded.Value, name);
+            return assembly.GetManifestResourceStream(name) ?? ReadResourceStream(GetImage(assembly), name);
+        }
+
+#if UNITY_IOS || UNITY_EDITOR
+        [UnityEngine.Scripting.Preserve]
+#endif
+        public static Stream GetManifestResourceStream(Assembly assembly, Type type, string name)
+        {
+            if (assembly == null) throw new NullReferenceException();
+            if (LoadedImages.TryGetValue(assembly, out var loaded))
+                return ReadResourceStream(loaded.Value, GetResourceName(type, name));
+            var nativeStream = assembly.GetManifestResourceStream(type, name);
+            return nativeStream ?? ReadResourceStream(GetImage(assembly), GetResourceName(type, name));
+        }
+
+#if UNITY_IOS || UNITY_EDITOR
+        [UnityEngine.Scripting.Preserve]
+#endif
+        public static string[] GetManifestResourceNames(Assembly assembly)
+        {
+            if (assembly == null) throw new NullReferenceException();
+            if (LoadedImages.TryGetValue(assembly, out var loaded))
+                return loaded.Value.GetResourceNames();
+            var names = assembly.GetManifestResourceNames();
+            return names?.Length > 0 ? names : GetImage(assembly)?.GetResourceNames() ?? Array.Empty<string>();
+        }
+
+#if UNITY_IOS || UNITY_EDITOR
+        [UnityEngine.Scripting.Preserve]
+#endif
+        public static ManifestResourceInfo GetManifestResourceInfo(Assembly assembly, string resourceName)
+        {
+            if (assembly == null) throw new NullReferenceException();
+            if (LoadedImages.TryGetValue(assembly, out var loaded))
+                return ReadResourceInfo(loaded.Value, resourceName);
+            return assembly.GetManifestResourceInfo(resourceName) ?? ReadResourceInfo(GetImage(assembly), resourceName);
+        }
+
+        private static string GetResourceName(Type type, string name)
+        {
+            if (type == null && name == null) throw new ArgumentNullException(nameof(type));
+            string resourceNamespace = type?.Namespace;
+            if (string.IsNullOrEmpty(resourceNamespace)) return name;
+            return name == null ? resourceNamespace : resourceNamespace + "." + name;
+        }
+
+        private static Stream ReadResourceStream(PeImage image, string name)
+        {
+            var bytes = image?.ReadResource(name);
+            return bytes == null ? null : new MemoryStream(bytes, writable: false);
+        }
+
+        private static ManifestResourceInfo ReadResourceInfo(PeImage image, string name) =>
+            image?.HasResource(name) == true
+                ? new ManifestResourceInfo(null, null, ResourceLocation.Embedded | ResourceLocation.ContainedInManifestFile)
+                : null;
+
+#if UNITY_IOS || UNITY_EDITOR
+        [UnityEngine.Scripting.Preserve]
+        public static UnityEngine.Vector3 GetMousePosition() => PortInput.mousePosition;
+        [UnityEngine.Scripting.Preserve]
+        public static UnityEngine.Vector2 GetMouseScrollDelta() => PortInput.mouseScrollDelta;
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetMouseButton(int button) => PortInput.GetMouseButton(button);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetMouseButtonDown(int button) => PortInput.GetMouseButtonDown(button);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetMouseButtonUp(int button) => PortInput.GetMouseButtonUp(button);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKey(UnityEngine.KeyCode key) => PortInput.GetKey(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKeyDown(UnityEngine.KeyCode key) => PortInput.GetKeyDown(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKeyUp(UnityEngine.KeyCode key) => PortInput.GetKeyUp(key);
+#endif
+
         public static MethodBody GetMethodBody(MethodBase method)
         {
             var module = method.Module;
@@ -143,6 +227,7 @@ namespace ProbablyStolen.Port.Mods
                 {
                     if (instruction.OpCode.Code != Cil.Code.Call && instruction.OpCode.Code != Cil.Code.Callvirt) continue;
                     if (!(instruction.Operand is MethodReference target)) continue;
+                    if (instruction.OpCode.Code == Cil.Code.Callvirt && !target.HasThis) continue;
                     var replacement = GetReplacement(target);
                     if (replacement == null) continue;
                     if (!imports.TryGetValue(replacement, out var reference))
@@ -162,8 +247,14 @@ namespace ProbablyStolen.Port.Mods
 
         private static MethodInfo GetReplacement(MethodReference target)
         {
-            if (!target.HasThis || target.HasGenericParameters ||
+            if (target.HasGenericParameters || target is GenericInstanceMethod ||
                 !(target.DeclaringType.Scope is AssemblyNameReference scope)) return null;
+#if UNITY_IOS || UNITY_EDITOR
+            if (!target.HasThis && target.DeclaringType.FullName == "UnityEngine.Input" &&
+                (scope.Name == "UnityEngine.InputLegacyModule" || scope.Name == "UnityEngine"))
+                return GetInputReplacement(target);
+#endif
+            if (!target.HasThis) return null;
             switch (scope.Name)
             {
                 case "mscorlib":
@@ -179,6 +270,7 @@ namespace ProbablyStolen.Port.Mods
             if (owner == "System.Reflection.MethodBase" && target.Name == nameof(GetMethodBody) &&
                 target.Parameters.Count == 0 && target.ReturnType.FullName == "System.Reflection.MethodBody")
                 return typeof(PortIlInspectionShim).GetMethod(nameof(GetMethodBody), new[] { typeof(MethodBase) });
+            if (owner == "System.Reflection.Assembly") return GetResourceReplacement(target);
             if (owner != "System.Reflection.Module") return null;
             switch (target.Name)
             {
@@ -203,6 +295,59 @@ namespace ProbablyStolen.Port.Mods
             return replacement?.ReturnType.FullName == target.ReturnType.FullName ? replacement : null;
         }
 
+        private static MethodInfo GetResourceReplacement(MethodReference target)
+        {
+            switch (target.Name)
+            {
+                case nameof(GetManifestResourceNames):
+                case nameof(GetManifestResourceInfo):
+                case nameof(GetManifestResourceStream):
+                    return GetExactReplacement(target, target.Name, typeof(Assembly));
+                default:
+                    return null;
+            }
+        }
+
+#if UNITY_IOS || UNITY_EDITOR
+        private static MethodInfo GetInputReplacement(MethodReference target)
+        {
+            switch (target.Name)
+            {
+                case "get_mousePosition":
+                    return GetExactReplacement(target, nameof(GetMousePosition));
+                case "get_mouseScrollDelta":
+                    return GetExactReplacement(target, nameof(GetMouseScrollDelta));
+                case nameof(GetMouseButton):
+                case nameof(GetMouseButtonDown):
+                case nameof(GetMouseButtonUp):
+                case nameof(GetKey):
+                case nameof(GetKeyDown):
+                case nameof(GetKeyUp):
+                    return GetExactReplacement(target, target.Name);
+                default:
+                    return null;
+            }
+        }
+#endif
+
+        private static MethodInfo GetExactReplacement(MethodReference target, string replacementName, Type receiver = null)
+        {
+            foreach (var candidate in typeof(PortIlInspectionShim).GetMethods(BindingFlags.Public | BindingFlags.Static))
+            {
+                if (candidate.Name != replacementName || candidate.ReturnType.FullName != target.ReturnType.FullName)
+                    continue;
+                var parameters = candidate.GetParameters();
+                int firstParameter = receiver == null ? 0 : 1;
+                if (parameters.Length != target.Parameters.Count + firstParameter ||
+                    (receiver != null && parameters[0].ParameterType != receiver))
+                    continue;
+                if (target.Parameters.Select(parameter => parameter.ParameterType.FullName)
+                    .SequenceEqual(parameters.Skip(firstParameter).Select(parameter => parameter.ParameterType.FullName)))
+                    return candidate;
+            }
+            return null;
+        }
+
         private sealed class PeImage
         {
             private readonly byte[] bytes;
@@ -220,6 +365,28 @@ namespace ProbablyStolen.Port.Mods
                 sectionTable = checked(pe + 24 + ReadUInt16(pe + 20));
                 userStrings = new Lazy<(int, int)>(() => FindUserStrings(pe + 24));
                 Module = ModuleDefinition.ReadModule(new MemoryStream(bytes, writable: false));
+            }
+
+            internal string[] GetResourceNames()
+            {
+                lock (this) return Module.Resources.OfType<EmbeddedResource>().Select(resource => resource.Name).ToArray();
+            }
+
+            internal bool HasResource(string name)
+            {
+                lock (this) return FindResource(name) != null;
+            }
+
+            internal byte[] ReadResource(string name)
+            {
+                lock (this) return FindResource(name)?.GetResourceData();
+            }
+
+            private EmbeddedResource FindResource(string name)
+            {
+                if (name == null) throw new ArgumentNullException(nameof(name));
+                if (name.Length == 0) throw new ArgumentException("Resource name cannot be empty.", nameof(name));
+                return Module.Resources.OfType<EmbeddedResource>().FirstOrDefault(resource => resource.Name == name);
             }
 
             internal byte[] ReadMethodIl(int rva, out int localSignature)

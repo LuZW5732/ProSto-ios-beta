@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Runtime.Serialization;
 using System.Threading;
 using DseCecil;
@@ -30,7 +31,12 @@ internal static class PortHarmonyHooks
         typeof(ArgumentType), typeof(HarmonyPatchType), typeof(HarmonyReversePatchType), typeof(Priority),
         typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>),
         typeof(HarmonyTranspiler), typeof(CodeInstruction), typeof(CodeInstructionExtensions),
-        typeof(ExceptionBlock), typeof(ExceptionBlockType), typeof(Transpilers)
+        typeof(ExceptionBlock), typeof(ExceptionBlockType), typeof(Transpilers),
+        typeof(PatchClassProcessor), typeof(PatchProcessor), typeof(Traverse), typeof(Traverse<>),
+        typeof(CodeMatcher), typeof(CodeMatch), typeof(HarmonyPatchCategory), typeof(HarmonyPatchAll),
+        typeof(HarmonyCleanup), typeof(HarmonyDebug), typeof(HarmonyArgument), typeof(HarmonyDelegate),
+        typeof(HarmonyReversePatch), typeof(MethodDispatchType), typeof(SymbolExtensions),
+        typeof(GeneralExtensions), typeof(HarmonyLib.CollectionExtensions), typeof(FileLog)
     };
 
     private static readonly HashSet<string> SupportedTypes = new HashSet<string>(ApiTypes.Select(MetadataName));
@@ -109,8 +115,12 @@ internal static class PortHarmonyHooks
                 signature = Signature(declaringType, member.Name, SignatureType(method.ReturnType)) +
                     MethodSignature(method.HasThis, method.GenericParameters.Count,
                         method.Parameters.Select(p => SignatureType(p.ParameterType)));
-                manual |= member.DeclaringType.FullName == typeof(Harmony).FullName &&
-                    (member.Name == nameof(Harmony.PatchAll) || member.Name == nameof(Harmony.Patch));
+                manual |= (declaringType == typeof(Harmony).FullName &&
+                    (member.Name == nameof(Harmony.PatchAll) || member.Name == nameof(Harmony.Patch) ||
+                     member.Name == nameof(Harmony.PatchAllUncategorized) || member.Name == nameof(Harmony.PatchCategory))) ||
+                    (declaringType == typeof(PatchClassProcessor).FullName &&
+                     (member.Name == nameof(PatchClassProcessor.Patch) || member.Name == nameof(PatchClassProcessor.PatchWithAttributes))) ||
+                    (declaringType == typeof(PatchProcessor).FullName && member.Name == nameof(PatchProcessor.Patch));
             }
             if (!SupportedMembers.Contains(signature))
                 throw new NotSupportedException("Unsupported Harmony member: " + member.FullName);
@@ -148,6 +158,8 @@ internal static class PortHarmonyHooks
     {
         AccessTools.FieldRefResolver = StaticModHooks.ResolveFieldRefAccessor;
         Harmony.PatchAssembly = PatchFromMod;
+        Harmony.ProcessClass = ProcessClass;
+        Harmony.ProcessCategory = ProcessCategory;
         Harmony.PatchSingle = PatchSingle;
         Harmony.UnpatchSingleByType = UnpatchByType;
         Harmony.UnpatchSingleByMethod = UnpatchByMethod;
@@ -191,6 +203,63 @@ internal static class PortHarmonyHooks
         }
     }
 
+    private static List<MethodInfo> ProcessClass(Assembly caller, Harmony instance, Type patchType,
+        bool allowUnannotatedType, bool remove)
+    {
+        lock (Gate)
+        {
+            caller = ResolveEffectiveCaller(caller, instance.Id, patchType.Assembly);
+            var scope = RequirePatchAssembly(caller, patchType.Assembly);
+            if (remove)
+            {
+                RemoveClasses(scope, instance.Id, new HashSet<Type> { patchType });
+                return null;
+            }
+            return RegisterClasses(scope, instance.Id, new[] { patchType }, instance, allowUnannotatedType);
+        }
+    }
+
+    private static void ProcessCategory(Assembly caller, Harmony instance, Assembly assembly, string category, bool remove)
+    {
+        lock (Gate)
+        {
+            caller = ResolveEffectiveCaller(caller, instance.Id, assembly);
+            var scope = RequirePatchAssembly(caller, assembly);
+            var types = assembly.GetTypes().Where(type =>
+                string.Equals(type.GetCustomAttribute<HarmonyPatchCategory>(false)?.info.category ?? string.Empty,
+                    category, StringComparison.Ordinal));
+            if (remove)
+                RemoveClasses(scope, instance.Id, new HashSet<Type>(types));
+            else
+                RegisterClasses(scope, instance.Id, types, instance);
+        }
+    }
+
+    private static PatchScope RequirePatchAssembly(Assembly caller, Assembly assembly)
+    {
+        if (caller != assembly)
+            throw new UnauthorizedAccessException("Harmony can only process patch classes from the calling mod.");
+        return RequireScope(caller);
+    }
+
+    private static void RemoveClasses(PatchScope scope, string id, HashSet<Type> types)
+    {
+        if (OwnedIds(scope, id).Length == 0) return;
+        var owner = scope.Key(id);
+        var matches = StaticModHooks.GetPatchedMethods().SelectMany(target => StaticModHooks.GetPatchSnapshot(target)
+            .Where(Matches).Select(patch => (Target: target, patch.Method))).Distinct().ToArray();
+        if (matches.Length == 0) return;
+        RemoveCallbacks(matches.Select(match => match.Target).Distinct(), Matches, () =>
+        {
+            foreach (var match in matches)
+                StaticModHooks.Remove(owner, match.Target, match.Method);
+        });
+        scope.PatchedAssemblies.Remove(id);
+
+        bool Matches(StaticModHooks.PatchSnapshot patch) =>
+            patch.Owner == owner && types.Contains(patch.Method.DeclaringType);
+    }
+
     private static MethodInfo PatchSingle(Assembly caller, string id, MethodBase target, HarmonyMethod prefix,
         HarmonyMethod postfix, HarmonyMethod transpiler, HarmonyMethod finalizer)
     {
@@ -217,7 +286,7 @@ internal static class PortHarmonyHooks
 
                 void Add(HarmonyMethod descriptor, Stage stage)
                 {
-                    var callback = ManualCallback(caller, id, descriptor, stage);
+                    var callback = ManualCallback(caller, id, target, descriptor, stage);
                     if (callback != null) pending.Add((target, stage, callback));
                 }
             }
@@ -227,13 +296,13 @@ internal static class PortHarmonyHooks
         }
     }
 
-    private static HookCallback ManualCallback(Assembly caller, string owner, HarmonyMethod descriptor, Stage stage)
+    private static HookCallback ManualCallback(Assembly caller, string owner, MethodBase target, HarmonyMethod descriptor, Stage stage)
     {
         if (descriptor == null) return null;
         var method = descriptor.method;
         if (method?.DeclaringType?.Assembly != caller)
             throw new UnauthorizedAccessException("Harmony callbacks must be static methods declared by the calling mod.");
-        return FindCallback(method, stage, owner,
+        return FindCallback(target, method, stage, owner,
             descriptor.priority == -1 ? Priority.Normal : descriptor.priority,
             descriptor.before, descriptor.after, descriptor.debug ?? Harmony.DEBUG);
     }
@@ -377,16 +446,27 @@ internal static class PortHarmonyHooks
     private static void PatchAll(PatchScope scope, Assembly assembly, string ownerId)
     {
         EnsureCanMutate();
-        if (scope.PatchedAssemblies.Contains(ownerId) || !scope.Registering.Add(ownerId)) return;
+        if (scope.PatchedAssemblies.Contains(ownerId)) return;
+        if (RegisterClasses(scope, ownerId, assembly.GetTypes(), new Harmony(ownerId)) != null)
+            scope.PatchedAssemblies.Add(ownerId);
+    }
+
+    private static List<MethodInfo> RegisterClasses(PatchScope scope, string ownerId, IEnumerable<Type> types,
+        Harmony instance, bool allowUnannotatedType = false)
+    {
+        EnsureCanMutate();
+        if (!scope.Registering.Add(ownerId)) return null;
+        var owner = scope.Key(ownerId);
         var pending = new List<(MethodBase Target, Stage Stage, HookCallback Callback)>();
+        var targets = new HashSet<MethodBase>();
         try
         {
-            foreach (var type in assembly.GetTypes())
-                CollectPatch(scope.Key(ownerId), ownerId, type, pending);
-            RegisterCallbacks(scope.Key(ownerId), pending);
-            scope.PatchedAssemblies.Add(ownerId);
+            foreach (var type in types)
+                CollectPatch(owner, instance, type, allowUnannotatedType, pending, targets);
+            RegisterCallbacks(owner, pending);
             scope.Owners.Add(ownerId);
             PortInterpretedMods.Trace($"Harmony {ownerId}: registered {pending.Count} callbacks");
+            return targets.Select(target => target as MethodInfo).ToList();
         }
         finally
         {
@@ -394,67 +474,102 @@ internal static class PortHarmonyHooks
         }
     }
 
-    private static void CollectPatch(string owner, string ownerId, Type patchType,
-        List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration)
+    private static void CollectPatch(string owner, Harmony instance, Type patchType, bool allowUnannotatedType,
+        List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration, HashSet<MethodBase> targets)
     {
         var classPatches = patchType.GetCustomAttributes<HarmonyPatch>(false).ToArray();
         var methods = patchType.GetMethods(DeclaredMembers);
-        if (classPatches.Length == 0 && !methods.Any(method => method.IsDefined(typeof(HarmonyPatch), false))) return;
-        foreach (var method in methods)
-            if (method.Name == "Cleanup" || method.Name == "ILManipulator")
-                throw new NotSupportedException("Unsupported Harmony convention: " + patchType.FullName + "." + method.Name);
+        bool patchAll = patchType.IsDefined(typeof(HarmonyPatchAll), false);
+        bool classAnnotated = classPatches.Length != 0 || patchAll ||
+            patchType.IsDefined(typeof(HarmonyPatchCategory), false) ||
+            patchType.IsDefined(typeof(HarmonyReversePatch), false);
+        if (!allowUnannotatedType && !classAnnotated &&
+            !methods.Any(method => method.IsDefined(typeof(HarmonyPatch), false))) return;
 
-        var prepare = FindPatchMethod(methods, "Prepare", typeof(HarmonyPrepare));
-        if (prepare != null)
+        var cleanup = FindPatchMethod(methods, "Cleanup", typeof(HarmonyCleanup));
+        if (cleanup == null)
         {
-            ValidateFactory(prepare, typeof(bool));
-            if (!(bool)prepare.Invoke(null, null)) return;
+            CollectClassCallbacks();
+            return;
         }
 
-        var classTarget = HarmonyMethod.Merge(classPatches.Select(patch => patch.info).ToList());
-        var priority = patchType.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? Priority.Normal;
-        var before = patchType.GetCustomAttribute<HarmonyBefore>(false)?.info.before;
-        var after = patchType.GetCustomAttribute<HarmonyAfter>(false)?.info.after;
-        var callbacks = new Dictionary<MethodBase, List<(Stage Stage, HookCallback Callback)>>();
-        MethodBase[] sharedTargets = null;
-        foreach (var method in methods)
+        var cleanupParameters = cleanup.GetParameters();
+        if (!cleanup.IsStatic || cleanup.ContainsGenericParameters ||
+            (cleanup.ReturnType != typeof(void) && cleanup.ReturnType != typeof(Exception)) ||
+            cleanupParameters.Any(parameter => parameter.ParameterType != typeof(Harmony) &&
+                parameter.ParameterType != typeof(Exception) && parameter.ParameterType != typeof(MethodBase)))
+            throw new NotSupportedException("Unsupported Harmony cleanup signature: " + cleanup);
+        Exception failure = null;
+        try
         {
-            var patches = method.GetCustomAttributes<HarmonyPatch>(false).ToArray();
-            if (classPatches.Length == 0 && patches.Length == 0) continue;
-            foreach (var stage in CallbackStages(method))
-            {
-                MethodBase[] targets;
-                if (patches.Length == 0)
-                {
-                    targets = sharedTargets ?? (sharedTargets = ResolveTargets(patchType, classTarget, methods));
-                }
-                else
-                {
-                    var target = HarmonyMethod.Merge(new[] { classTarget }.Concat(patches.Select(patch => patch.info)).ToList());
-                    targets = ResolveTargets(patchType, target, methods);
-                }
+            CollectClassCallbacks();
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+        var cleanupArgs = cleanupParameters.Select(parameter => parameter.ParameterType == typeof(Harmony)
+            ? (object)instance : parameter.ParameterType == typeof(Exception) ? failure : null).ToArray();
+        var cleanupResult = cleanup.Invoke(null, cleanupArgs);
+        if (cleanup.ReturnType == typeof(Exception)) failure = (Exception)cleanupResult;
+        if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
 
-                var callback = FindCallback(method, stage, ownerId,
-                    method.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? priority,
-                    method.GetCustomAttribute<HarmonyBefore>(false)?.info.before ?? before,
-                    method.GetCustomAttribute<HarmonyAfter>(false)?.info.after ?? after, Harmony.DEBUG);
-                foreach (var target in targets)
+        void CollectClassCallbacks()
+        {
+            if (patchType.IsDefined(typeof(HarmonyReversePatch), false) ||
+                methods.Any(method => method.IsDefined(typeof(HarmonyReversePatch), false)))
+                throw new NotSupportedException("The static Harmony backend does not support reverse patches: " + patchType.FullName);
+            if (methods.Any(method => method.Name == "ILManipulator"))
+                throw new NotSupportedException("Unsupported Harmony convention: " + patchType.FullName + ".ILManipulator");
+
+            var prepare = FindPatchMethod(methods, "Prepare", typeof(HarmonyPrepare));
+            if (prepare != null)
+            {
+                ValidateFactory(prepare, typeof(bool));
+                if (!(bool)prepare.Invoke(null, null)) return;
+            }
+
+            var classTarget = HarmonyMethod.Merge(classPatches.Select(patch => patch.info).ToList());
+            var priority = patchType.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? Priority.Normal;
+            var before = patchType.GetCustomAttribute<HarmonyBefore>(false)?.info.before;
+            var after = patchType.GetCustomAttribute<HarmonyAfter>(false)?.info.after;
+            var debug = patchType.GetCustomAttribute<HarmonyDebug>(false)?.info.debug ?? Harmony.DEBUG;
+            var callbacks = new Dictionary<MethodBase, List<(Stage Stage, HookCallback Callback)>>();
+            MethodBase[] sharedTargets = null;
+            foreach (var method in methods)
+            {
+                var patches = method.GetCustomAttributes<HarmonyPatch>(false).ToArray();
+                if (!classAnnotated && !allowUnannotatedType && patches.Length == 0) continue;
+                foreach (var stage in CallbackStages(method))
                 {
-                    ValidateTarget(target);
-                    if (!callbacks.TryGetValue(target, out var entries))
-                        callbacks.Add(target, entries = new List<(Stage, HookCallback)>());
-                    entries.Add((stage, callback));
+                    var targetInfo = patches.Length == 0 ? classTarget : HarmonyMethod.Merge(new[] { classTarget }
+                        .Concat(patches.Select(patch => patch.info)).ToList());
+                    var originals = patches.Length == 0
+                        ? sharedTargets ?? (sharedTargets = ResolveTargets(patchType, targetInfo, methods, patchAll))
+                        : ResolveTargets(patchType, targetInfo, methods, patchAll);
+                    foreach (var target in originals)
+                    {
+                        ValidateTarget(target);
+                        var callback = FindCallback(target, method, stage, instance.Id,
+                            method.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? priority,
+                            method.GetCustomAttribute<HarmonyBefore>(false)?.info.before ?? before,
+                            method.GetCustomAttribute<HarmonyAfter>(false)?.info.after ?? after,
+                            method.GetCustomAttribute<HarmonyDebug>(false)?.info.debug ?? debug);
+                        if (!callbacks.TryGetValue(target, out var entries))
+                            callbacks.Add(target, entries = new List<(Stage, HookCallback)>());
+                        entries.Add((stage, callback));
+                    }
                 }
             }
-        }
 
-        foreach (var group in callbacks)
-        {
-            var existing = StaticModHooks.GetPatchSnapshot(group.Key).Where(patch => patch.Owner == owner).ToArray();
-            var pending = group.Value.Where(entry => !existing.Any(patch =>
-                patch.Stage == entry.Stage && patch.Method == entry.Callback.Method)).ToArray();
-            foreach (var entry in pending)
-                registration.Add((group.Key, entry.Stage, entry.Callback));
+            foreach (var group in callbacks)
+            {
+                targets.Add(group.Key);
+                var existing = StaticModHooks.GetPatchSnapshot(group.Key).Where(patch => patch.Owner == owner).ToArray();
+                foreach (var entry in group.Value)
+                    if (!existing.Any(patch => patch.Stage == entry.Stage && patch.Method == entry.Callback.Method))
+                        registration.Add((group.Key, entry.Stage, entry.Callback));
+            }
         }
     }
 
@@ -466,10 +581,18 @@ internal static class PortHarmonyHooks
         if (method.Name == "Transpiler" || method.IsDefined(typeof(HarmonyTranspiler), false)) yield return Stage.Transpiler;
     }
 
-    private static MethodBase[] ResolveTargets(Type patchType, HarmonyMethod patch, MethodInfo[] methods)
+    private static MethodBase[] ResolveTargets(Type patchType, HarmonyMethod patch, MethodInfo[] methods, bool patchAll)
     {
         var single = FindPatchMethod(methods, "TargetMethod", typeof(HarmonyTargetMethod));
         var multiple = FindPatchMethod(methods, "TargetMethods", typeof(HarmonyTargetMethods));
+        if (patchAll)
+        {
+            if (patch.declaringType == null || single != null || multiple != null || patch.methodName != null ||
+                patch.methodType != null || patch.argumentTypes != null)
+                throw new NotSupportedException("HarmonyPatchAll requires a declaring type without a target selector: " + patchType);
+            var type = patch.declaringType;
+            return type.GetConstructors(DeclaredMembers).Cast<MethodBase>().Concat(type.GetMethods(DeclaredMembers)).ToArray();
+        }
         if (single == null && multiple == null && patch.declaringType != null)
         {
             var target = ResolveNamedTarget(patch);
@@ -527,7 +650,8 @@ internal static class PortHarmonyHooks
 
     private static readonly HashSet<string> WovenAssemblyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "Assembly-CSharp", "Unity.TextMeshPro", "UnityEngine.UI", "QFSW.QC", "QFSW.QC.Extras"
+        "Assembly-CSharp", "Assembly-CSharp-firstpass", "Unity.Localization",
+        "Unity.TextMeshPro", "UnityEngine.UI", "QFSW.QC", "QFSW.QC.Extras"
     };
 
     private static void ValidateTarget(MethodBase target)
@@ -571,7 +695,7 @@ internal static class PortHarmonyHooks
         return candidates[0];
     }
 
-    private static HookCallback FindCallback(MethodInfo method, Stage stage, string ownerId,
+    private static HookCallback FindCallback(MethodBase target, MethodInfo method, Stage stage, string ownerId,
         int priority, string[] before, string[] after, bool debug)
     {
         if (stage == Stage.Transpiler)
@@ -588,7 +712,31 @@ internal static class PortHarmonyHooks
                 p.Name != "__state" && p.Name.StartsWith("__", StringComparison.Ordinal) &&
                 !int.TryParse(p.Name.Substring(2), out _))
                 throw new NotSupportedException("Unsupported Harmony callback parameter: " + method + " " + p.Name);
-        return new HookCallback(method, priority, ownerId, before, after, debug);
+        return new HookCallback(method, priority, ownerId, before, after, debug, GetArgumentAliases(target, method));
+    }
+
+    private static string[] GetArgumentAliases(MethodBase target, MethodInfo callback)
+    {
+        var methodAliases = callback.GetCustomAttributes<HarmonyArgument>(false).ToArray();
+        var typeAliases = callback.DeclaringType.GetCustomAttributes<HarmonyArgument>(false).ToArray();
+        var parameters = callback.GetParameters();
+        string[] aliases = null;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            var parameter = parameters[i];
+            if (parameter.Name.StartsWith("__", StringComparison.Ordinal)) continue;
+            var alias = parameter.GetCustomAttribute<HarmonyArgument>(false) ??
+                methodAliases.FirstOrDefault(candidate => candidate.NewName == parameter.Name) ??
+                typeAliases.FirstOrDefault(candidate => candidate.NewName == parameter.Name);
+            if (alias == null) continue;
+            var original = target.GetParameters();
+            int index = alias.OriginalName == null ? alias.Index : Array.FindIndex(original, p => p.Name == alias.OriginalName);
+            if (index < 0 || index >= original.Length)
+                throw new NotSupportedException("Missing original argument for HarmonyArgument on " + callback + ": " + parameter.Name);
+            if (aliases == null) aliases = new string[parameters.Length];
+            aliases[i] = "__" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+        return aliases;
     }
 
     private static void ValidateState(IEnumerable<(Stage Stage, MethodInfo Method)> callbacks)

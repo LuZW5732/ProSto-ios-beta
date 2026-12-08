@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.Loader;
 using System.Xml.Linq;
 using HarmonyLib;
@@ -37,6 +38,9 @@ internal static class TierBTests
             [MethodImpl(MethodImplOptions.NoInlining)]
             public static void UnpatchAll(Harmony harmony, string id) => harmony.UnpatchAll(id);
 
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void UnpatchSelf(Harmony harmony) => harmony.UnpatchSelf();
+
             public static void Postfix(ref int __result) => __result++;
         }
         """;
@@ -47,6 +51,7 @@ internal static class TierBTests
         var b = CompileMod("TierBModB");
         CheckCallerResolution(a, b);
         CheckScopeIsolation(a, b);
+        CheckReflectionAndInstructionHelpers();
         CheckLinkPreservation();
         Console.WriteLine("Tier B Harmony caller, scope and link preservation fixtures passed.");
     }
@@ -94,7 +99,9 @@ internal static class TierBTests
             var patchA = Bind<Func<Harmony, MethodBase, MethodInfo, MethodInfo>>(a, "Patch");
             var patchB = Bind<Func<Harmony, MethodBase, MethodInfo, MethodInfo>>(b, "Patch");
             var unpatchA = Bind<Action<Harmony, string>>(a, "UnpatchAll");
+            var unpatchSelfA = Bind<Action<Harmony>>(a, "UnpatchSelf");
             var aShared = fromA("shared");
+            var aOnly = fromA("a-only");
             var bShared = fromB("shared");
             var bOnly = fromB("b-only");
 
@@ -114,6 +121,16 @@ internal static class TierBTests
             var remaining = Harmony.GetPatchInfo(target).Postfixes;
             Check(TierBGameTarget.Value() == 12 && remaining.Count == 2 &&
                 remaining.All(patch => patch.PatchMethod == callbackB), "same owner ID removal stays within caller scope");
+
+            patchA(aShared, target, callbackA);
+            patchA(aOnly, target, callbackA);
+            Check(TierBGameTarget.Value() == 14, "both caller owner IDs can patch the same target");
+            unpatchSelfA(aShared);
+            remaining = Harmony.GetPatchInfo(target).Postfixes;
+            Check(TierBGameTarget.Value() == 13 && remaining.Count == 3 &&
+                remaining.Count(patch => patch.PatchMethod == callbackB) == 2 &&
+                remaining.Any(patch => patch.PatchMethod == callbackA && patch.owner == "a-only"),
+                "UnpatchSelf preserves a foreign patch with the same owner ID and a local patch with a different ID");
         }
         finally
         {
@@ -121,6 +138,23 @@ internal static class TierBTests
             PortHarmonyHooks.Remove(modB);
         }
         Check(TierBGameTarget.Value() == 10, "unloading mod scopes removes their callbacks");
+    }
+
+    private static void CheckReflectionAndInstructionHelpers()
+    {
+        var type = typeof(TierBGameTarget);
+        var method = type.GetMethod(nameof(TierBGameTarget.Value));
+        Check(AccessTools.AllAssemblies().Contains(type.Assembly) && AccessTools.AllTypes().Contains(type),
+            "assembly and type enumeration includes loaded fixtures");
+        Check(AccessTools.MethodNames(type).SequenceEqual(AccessTools.GetMethodNames(type)) &&
+            AccessTools.MethodNames(type).Contains(method.Name) && !AccessTools.MethodNames(type).Contains(nameof(object.ToString)),
+            "method name lists contain declared methods only");
+        Check(AccessTools.MethodDelegate<Func<int>>(method)() == 10 &&
+            AccessTools.MethodDelegate<Func<int>>(method, delegateArgs: Type.EmptyTypes)() == 10,
+            "MethodDelegate supports default parameters and named delegate arguments");
+        Check(new CodeInstruction(OpCodes.Ldnull).LoadsConstant(), "ldnull loads a constant");
+        Check(!new CodeInstruction(OpCodes.Jmp, method).Branches(out var label) && label == null,
+            "jmp has a method operand");
     }
 
     private static void CheckLinkPreservation()

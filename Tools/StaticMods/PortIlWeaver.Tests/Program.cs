@@ -17,6 +17,7 @@ if (args.Length == 0)
     MultiAssemblyTests.Run(scratch.Path);
     TierBTests.Run();
     TranspilerTests.Run();
+    HarmonyHelpersTests.Run();
     IlInspectionTests.RunRewrite();
 }
 else if (args.Length >= 3 && args[0] == "--real")

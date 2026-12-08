@@ -1375,6 +1375,8 @@ static NSDictionary<NSString *, id> *PSInstalledModRecord(NSURL *folder) {
 - (PSWorkshopEntry *)entryForInstalledMod:(NSDictionary<NSString *, id> *)installed
                                 matchTier:(NSString * _Nullable * _Nullable)outTier;
 - (NSDictionary<NSString *, id> *)updateInfoForModID:(NSString *)modID;
+- (NSDictionary<NSString *, id> *)updateInfoForEntry:(PSWorkshopEntry *)entry;
+- (BOOL)hasUpdateForEntry:(PSWorkshopEntry *)entry;
 - (BOOL)canUpdateEntry:(PSWorkshopEntry *)entry;
 - (void)downloadUpdateForEntry:(PSWorkshopEntry *)entry;
 - (void)checkInstalledModUpdatesManual:(BOOL)manual
@@ -1810,6 +1812,20 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
 
 - (NSDictionary<NSString *, id> *)updateInfoForModID:(NSString *)modID {
     return modID.length ? _installedModUpdates[modID.lowercaseString] : nil;
+}
+- (NSDictionary<NSString *, id> *)updateInfoForEntry:(PSWorkshopEntry *)entry {
+    NSString *entryId = PSWorkshopText(entry[@"id"]) ? entry[@"id"] : nil;
+    if (!entryId.length) return nil;
+    NSDictionary<NSString *, id> *direct = _installedModUpdates[entryId.lowercaseString];
+    if (direct) return direct;
+    for (NSDictionary<NSString *, id> *info in _installedModUpdates.allValues) {
+        NSString *matchedId = PSWorkshopText(info[@"entryId"]) ? info[@"entryId"] : nil;
+        if (matchedId.length && [matchedId caseInsensitiveCompare:entryId] == NSOrderedSame) return info;
+    }
+    return nil;
+}
+- (BOOL)hasUpdateForEntry:(PSWorkshopEntry *)entry {
+    return [self updateInfoForEntry:entry] != nil;
 }
 
 - (void)cancelUpdateCheck {
@@ -2584,7 +2600,17 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
         float progress = [self progressForEntry:entry];
         return progress < 0 ? @"下载中…" : [NSString stringWithFormat:@"下载中 %.0f%%", progress * 100];
     }
-    if ([self isInstalled:entry]) return @"已安装";
+    if ([self isInstalled:entry]) {
+        if ([self hasUpdateForEntry:entry]) {
+            if ([self isQueued:entry]) return @"等待安装";
+            if (!PSWorkshopCompatible(entry)) return @"版本过低";
+            if (!PSWorkshopUsesWebpage(entry)) return [entry[@"downloadUrls"] count] ? @"更新" : @"已安装";
+            NSArray<NSDictionary<NSString *, id> *> *sources = PSWorkshopAvailableSources(entry, YES);
+            if (!sources.count && !PSWorkshopDownloadPageURL(entry)) return @"已安装";
+            return @"更新";
+        }
+        return @"已安装";
+    }
     if ([self isQueued:entry]) return @"等待安装";
     if (!PSWorkshopCompatible(entry)) return @"版本过低";
     if (PSWorkshopUsesWebpage(entry)) {
@@ -2601,8 +2627,11 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
 }
 - (BOOL)canTransferEntry:(PSWorkshopEntry *)entry {
     if ([self isDownloadingEntry:entry]) return YES;
-    if (!PSWorkshopUsesWebpage(entry)) return [self canDownloadEntry:entry];
-    return PSWorkshopCompatible(entry) && ![self isInstalled:entry] && ![self isQueued:entry] &&
+    BOOL canReinstallForUpdate = [self isInstalled:entry] && [self hasUpdateForEntry:entry];
+    if (!PSWorkshopUsesWebpage(entry)) {
+        return canReinstallForUpdate ? [self canUpdateEntry:entry] : [self canDownloadEntry:entry];
+    }
+    return PSWorkshopCompatible(entry) && (![self isInstalled:entry] || canReinstallForUpdate) && ![self isQueued:entry] &&
            (PSWorkshopDownloadPageURL(entry) != nil || PSWorkshopAvailableSources(entry, YES).count > 0);
 }
 - (BOOL)canUpdateEntry:(PSWorkshopEntry *)entry {
@@ -4694,7 +4723,11 @@ static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *st
         return;
     }
     if (!PSWorkshopUsesWebpage(entry)) {
-        [store downloadEntry:entry];
+        if ([store isInstalled:entry] && [store hasUpdateForEntry:entry]) {
+            [store downloadUpdateForEntry:entry];
+        } else {
+            [store downloadEntry:entry];
+        }
         return;
     }
     NSArray<NSDictionary<NSString *, id> *> *sources = PSWorkshopAvailableSources(entry, YES);
@@ -4961,6 +4994,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
                                      PSWorkshopEntry *entry, PSWorkshopStore *store) {
     BOOL downloading = [store isDownloadingEntry:entry];
     BOOL installed = [store isInstalled:entry];
+    BOOL hasUpdate = installed && [store hasUpdateForEntry:entry];
     BOOL queued = [store isQueued:entry];
     BOOL compatible = PSWorkshopCompatible(entry);
     BOOL enabled = [store canTransferEntry:entry];
@@ -4973,6 +5007,14 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
         bgColor = [UIColor.systemBlueColor colorWithAlphaComponent:0.14];
         fgColor = UIColor.systemBlueColor;
         symbolName = @"xmark.circle.fill";
+    } else if (hasUpdate && enabled) {
+        bgColor = UIColor.systemOrangeColor;
+        fgColor = UIColor.whiteColor;
+        symbolName = @"arrow.triangle.2.circlepath.circle.fill";
+    } else if (hasUpdate && queued) {
+        bgColor = [UIColor.systemOrangeColor colorWithAlphaComponent:0.14];
+        fgColor = UIColor.systemOrangeColor;
+        symbolName = @"clock.fill";
     } else if (installed) {
         bgColor = [UIColor.systemGreenColor colorWithAlphaComponent:0.14];
         fgColor = UIColor.systemGreenColor;
@@ -5754,12 +5796,13 @@ API_AVAILABLE(ios(13.0))
                      width:(CGFloat)width {
     if (path.item < 0 || path.item >= (NSInteger)_visibleEntries.count) return 120.0;
     PSWorkshopEntry *entry = _visibleEntries[path.item];
-    NSString *cacheKey = [NSString stringWithFormat:@"%@|%@|%ld|%ld|%d|%d|%.0f",
+    NSString *cacheKey = [NSString stringWithFormat:@"%@|%@|%ld|%ld|%d|%d|%d|%.0f",
                           entry[@"id"] ?: @"",
                           entry[@"version"] ?: @"",
                           (long)_sort,
                           (long)_layoutMode,
                           (int)[self.store isInstalled:entry],
+                          (int)[self.store hasUpdateForEntry:entry],
                           (int)[self.store isDownloadingEntry:entry],
                           width];
     NSNumber *cached = _heightCache[cacheKey];

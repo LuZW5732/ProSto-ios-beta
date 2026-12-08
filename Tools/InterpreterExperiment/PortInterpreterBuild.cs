@@ -204,6 +204,7 @@ public static class PortInterpreterBuild
             "System.Xml.Linq.dll",
             "System.Data.dll",
             "System.Net.Http.dll",
+            "0Harmony.dll",
             "Newtonsoft.Json.dll",
             "UnityEngine.CoreModule.dll",
             "UnityEngine.IMGUIModule.dll",

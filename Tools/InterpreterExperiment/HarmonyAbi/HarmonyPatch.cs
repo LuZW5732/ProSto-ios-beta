@@ -29,6 +29,7 @@ namespace HarmonyLib
     public enum ArgumentType { Normal, Ref, Out, Pointer }
     public enum HarmonyPatchType { All, Prefix, Postfix, Transpiler, Finalizer, ReversePatch, InnerPrefix, InnerPostfix }
     public enum HarmonyReversePatchType { Original, Snapshot }
+    public enum MethodDispatchType { VirtualCall, Call }
 
     public static class Priority
     {
@@ -48,7 +49,7 @@ namespace HarmonyLib
         public HarmonyMethod info = new HarmonyMethod();
     }
 
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method | AttributeTargets.Delegate, AllowMultiple = true)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Method | AttributeTargets.Delegate, AllowMultiple = true)]
     public class HarmonyPatch : HarmonyAttribute
     {
         public HarmonyPatch() { }
@@ -97,6 +98,93 @@ namespace HarmonyLib
             }
             return result;
         }
+    }
+
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    public class HarmonyPatchCategory : HarmonyAttribute
+    {
+        public HarmonyPatchCategory(string category) => info.category = category;
+    }
+
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    public class HarmonyPatchAll : HarmonyAttribute { }
+
+    [AttributeUsage(AttributeTargets.Method)]
+    public class HarmonyCleanup : Attribute { }
+
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Method)]
+    public class HarmonyDebug : HarmonyAttribute
+    {
+        public HarmonyDebug() => info.debug = true;
+    }
+
+    [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Method | AttributeTargets.Class |
+        AttributeTargets.Struct, AllowMultiple = true)]
+    public class HarmonyArgument : Attribute
+    {
+        public string OriginalName { get; }
+        public int Index { get; }
+        public string NewName { get; }
+
+        public HarmonyArgument(string originalName) : this(originalName, null) { }
+        public HarmonyArgument(int index) : this(index, null) { }
+
+        public HarmonyArgument(string originalName, string newName)
+        {
+            OriginalName = originalName;
+            NewName = newName;
+            Index = -1;
+        }
+
+        public HarmonyArgument(int index, string name)
+        {
+            Index = index;
+            NewName = name;
+        }
+    }
+
+    [AttributeUsage(AttributeTargets.Delegate, AllowMultiple = true)]
+    public class HarmonyDelegate : HarmonyPatch
+    {
+        public HarmonyDelegate(Type declaringType) : base(declaringType) { }
+        public HarmonyDelegate(Type declaringType, Type[] argumentTypes) : base(declaringType, argumentTypes) { }
+        public HarmonyDelegate(Type declaringType, string methodName) : base(declaringType, methodName) { }
+        public HarmonyDelegate(Type declaringType, string methodName, params Type[] argumentTypes)
+            : base(declaringType, methodName, argumentTypes) { }
+        public HarmonyDelegate(Type declaringType, string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)
+            : base(declaringType, methodName, argumentTypes, argumentVariations) { }
+        public HarmonyDelegate(Type declaringType, MethodDispatchType methodDispatchType)
+            : base(declaringType, MethodType.Normal) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(Type declaringType, MethodDispatchType methodDispatchType, params Type[] argumentTypes)
+            : base(declaringType, MethodType.Normal, argumentTypes) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(Type declaringType, MethodDispatchType methodDispatchType, Type[] argumentTypes,
+            ArgumentType[] argumentVariations)
+            : base(declaringType, MethodType.Normal, argumentTypes, argumentVariations) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(Type declaringType, string methodName, MethodDispatchType methodDispatchType)
+            : base(declaringType, methodName, MethodType.Normal) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(string methodName) : base(methodName) { }
+        public HarmonyDelegate(string methodName, params Type[] argumentTypes) : base(methodName, argumentTypes) { }
+        public HarmonyDelegate(string methodName, Type[] argumentTypes, ArgumentType[] argumentVariations)
+            : base(methodName, argumentTypes, argumentVariations) { }
+        public HarmonyDelegate(string methodName, MethodDispatchType methodDispatchType)
+            : base(methodName, MethodType.Normal) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(MethodDispatchType methodDispatchType) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(MethodDispatchType methodDispatchType, params Type[] argumentTypes)
+            : base(MethodType.Normal, argumentTypes) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(MethodDispatchType methodDispatchType, Type[] argumentTypes, ArgumentType[] argumentVariations)
+            : base(MethodType.Normal, argumentTypes, argumentVariations) => SetDispatch(methodDispatchType);
+        public HarmonyDelegate(Type[] argumentTypes) : base(argumentTypes) { }
+        public HarmonyDelegate(Type[] argumentTypes, ArgumentType[] argumentVariations)
+            : base(argumentTypes, argumentVariations) { }
+
+        private void SetDispatch(MethodDispatchType dispatch) => info.nonVirtualDelegate = dispatch == MethodDispatchType.Call;
+    }
+
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Method, AllowMultiple = true)]
+    public class HarmonyReversePatch : HarmonyAttribute
+    {
+        public HarmonyReversePatch(HarmonyReversePatchType type = HarmonyReversePatchType.Original) =>
+            info.reversePatchType = type;
     }
 
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
@@ -258,6 +346,7 @@ namespace HarmonyLib
         public readonly ReadOnlyCollection<Patch> Postfixes;
         public readonly ReadOnlyCollection<Patch> Transpilers;
         public readonly ReadOnlyCollection<Patch> Finalizers;
+        public readonly ReadOnlyCollection<Patch> ILManipulators;
         public readonly ReadOnlyCollection<Patch> InnerPrefixes;
         public readonly ReadOnlyCollection<Patch> InnerPostfixes;
 
@@ -268,6 +357,7 @@ namespace HarmonyLib
             Postfixes = Freeze(postfixes);
             Transpilers = Freeze(transpilers);
             Finalizers = Freeze(finalizers);
+            ILManipulators = Freeze(null);
             InnerPrefixes = Freeze(innerprefixes);
             InnerPostfixes = Freeze(innerpostfixes);
         }
@@ -282,6 +372,8 @@ namespace HarmonyLib
     public class Harmony
     {
         internal static Action<Assembly, string, Assembly> PatchAssembly;
+        internal static Func<Assembly, Harmony, Type, bool, bool, List<MethodInfo>> ProcessClass;
+        internal static Action<Assembly, Harmony, Assembly, string, bool> ProcessCategory;
         internal static Func<Assembly, string, MethodBase, HarmonyMethod, HarmonyMethod, HarmonyMethod, HarmonyMethod, MethodInfo> PatchSingle;
         internal static Action<Assembly, string, MethodBase, HarmonyPatchType, string> UnpatchSingleByType;
         internal static Action<Assembly, MethodBase, MethodInfo> UnpatchSingleByMethod;
@@ -302,7 +394,7 @@ namespace HarmonyLib
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private Assembly ResolveCaller(Assembly direct, Assembly hint = null)
+        internal Assembly ResolveCaller(Assembly direct, Assembly hint = null)
         {
             if (IsCallerAssembly(direct)) return direct;
 
@@ -340,6 +432,49 @@ namespace HarmonyLib
         public void PatchAll(Assembly assembly) => PatchAssembly(ResolveCaller(Assembly.GetCallingAssembly(), assembly), Id, assembly);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchClassProcessor CreateClassProcessor(Type type) =>
+            new PatchClassProcessor(this, type, false, ResolveCaller(Assembly.GetCallingAssembly(), type?.Assembly));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchClassProcessor CreateClassProcessor(Type type, bool allowUnannotatedType) =>
+            new PatchClassProcessor(this, type, allowUnannotatedType, ResolveCaller(Assembly.GetCallingAssembly(), type?.Assembly));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchProcessor CreateProcessor(MethodBase original) =>
+            new PatchProcessor(this, original, ResolveCaller(Assembly.GetCallingAssembly()));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void PatchAllUncategorized() =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), null, string.Empty, false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void PatchAllUncategorized(Assembly assembly = null) =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), assembly, string.Empty, false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void PatchCategory(string category) =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), null, category, false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void PatchCategory(Assembly assembly, string category) =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), assembly, category, false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void UnpatchCategory(string category) =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), null, category, true);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void UnpatchCategory(Assembly assembly, string category) =>
+            ProcessAssemblyCategory(Assembly.GetCallingAssembly(), assembly, category, true);
+
+        private void ProcessAssemblyCategory(Assembly direct, Assembly assembly, string category, bool remove)
+        {
+            if (category == null) throw new ArgumentNullException(nameof(category));
+            var caller = ResolveCaller(direct, assembly);
+            ProcessCategory(caller, this, assembly ?? caller, category, remove);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public MethodInfo Patch(MethodBase original, HarmonyMethod prefix = null, HarmonyMethod postfix = null,
             HarmonyMethod transpiler = null, HarmonyMethod finalizer = null) =>
             ApplyPatch(Assembly.GetCallingAssembly(), original, prefix, postfix, transpiler, finalizer, null);
@@ -349,7 +484,7 @@ namespace HarmonyLib
             HarmonyMethod transpiler, HarmonyMethod finalizer, HarmonyMethod ilmanipulator) =>
             ApplyPatch(Assembly.GetCallingAssembly(), original, prefix, postfix, transpiler, finalizer, ilmanipulator);
 
-        private MethodInfo ApplyPatch(Assembly caller, MethodBase original, HarmonyMethod prefix, HarmonyMethod postfix,
+        internal MethodInfo ApplyPatch(Assembly caller, MethodBase original, HarmonyMethod prefix, HarmonyMethod postfix,
             HarmonyMethod transpiler, HarmonyMethod finalizer, HarmonyMethod ilmanipulator)
         {
             if (ilmanipulator != null)
@@ -368,7 +503,13 @@ namespace HarmonyLib
             UnpatchSingleByMethod(ResolveCaller(Assembly.GetCallingAssembly(), patch?.DeclaringType?.Assembly), original, patch);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        public void UnpatchAll(string harmonyID = null) => RemovePatches(ResolveCaller(Assembly.GetCallingAssembly()), harmonyID);
+        public void UnpatchAll(string harmonyID = null) => UnpatchAll(harmonyID, Assembly.GetCallingAssembly());
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void UnpatchSelf() => UnpatchAll(Id, Assembly.GetCallingAssembly());
+
+        private void UnpatchAll(string harmonyID, Assembly caller) =>
+            RemovePatches(ResolveCaller(caller), harmonyID);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         public IEnumerable<MethodBase> GetPatchedMethods() => QueryPatches(ResolveCaller(Assembly.GetCallingAssembly()), Id);
@@ -376,6 +517,121 @@ namespace HarmonyLib
         public static Patches GetPatchInfo(MethodBase method) => QueryPatchInfo?.Invoke(method);
         public static IEnumerable<MethodBase> GetAllPatchedMethods() =>
             QueryAllPatchedMethods?.Invoke() ?? Array.Empty<MethodBase>();
+    }
+
+    public class PatchClassProcessor
+    {
+        private readonly Harmony instance;
+        private readonly Type type;
+        private readonly bool allowUnannotatedType;
+        private readonly Assembly caller;
+
+        public string Category { get; set; }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchClassProcessor(Harmony instance, Type type)
+            : this(instance, type, false, instance?.ResolveCaller(Assembly.GetCallingAssembly(), type?.Assembly)) { }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchClassProcessor(Harmony instance, Type type, bool allowUnannotatedType)
+            : this(instance, type, allowUnannotatedType, instance?.ResolveCaller(Assembly.GetCallingAssembly(), type?.Assembly)) { }
+
+        internal PatchClassProcessor(Harmony instance, Type type, bool allowUnannotatedType, Assembly caller)
+        {
+            this.instance = instance ?? throw new ArgumentNullException(nameof(instance));
+            this.type = type ?? throw new ArgumentNullException(nameof(type));
+            this.allowUnannotatedType = allowUnannotatedType;
+            this.caller = caller;
+            Category = type.GetCustomAttribute<HarmonyPatchCategory>(false)?.info.category;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public List<MethodInfo> Patch() => Process(Assembly.GetCallingAssembly(), false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public List<MethodInfo> PatchWithAttributes() => Process(Assembly.GetCallingAssembly(), false);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public void Unpatch() => Process(Assembly.GetCallingAssembly(), true);
+
+        private List<MethodInfo> Process(Assembly direct, bool remove) =>
+            Harmony.ProcessClass(instance.ResolveCaller(direct, caller), instance, type, allowUnannotatedType, remove);
+    }
+
+    public class PatchProcessor
+    {
+        private readonly Harmony instance;
+        private readonly MethodBase original;
+        private readonly Assembly caller;
+        private HarmonyMethod prefix;
+        private HarmonyMethod postfix;
+        private HarmonyMethod transpiler;
+        private HarmonyMethod finalizer;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchProcessor(Harmony instance, MethodBase original)
+            : this(instance, original, instance?.ResolveCaller(Assembly.GetCallingAssembly())) { }
+
+        internal PatchProcessor(Harmony instance, MethodBase original, Assembly caller)
+        {
+            this.instance = instance ?? throw new ArgumentNullException(nameof(instance));
+            this.original = original ?? throw new ArgumentNullException(nameof(original));
+            this.caller = caller;
+        }
+
+        public PatchProcessor AddPrefix(HarmonyMethod prefix)
+        {
+            this.prefix = prefix;
+            return this;
+        }
+
+        public PatchProcessor AddPrefix(MethodInfo fixMethod) => AddPrefix(new HarmonyMethod(fixMethod));
+
+        public PatchProcessor AddPostfix(HarmonyMethod postfix)
+        {
+            this.postfix = postfix;
+            return this;
+        }
+
+        public PatchProcessor AddPostfix(MethodInfo fixMethod) => AddPostfix(new HarmonyMethod(fixMethod));
+
+        public PatchProcessor AddTranspiler(HarmonyMethod transpiler)
+        {
+            this.transpiler = transpiler;
+            return this;
+        }
+
+        public PatchProcessor AddTranspiler(MethodInfo fixMethod) => AddTranspiler(new HarmonyMethod(fixMethod));
+
+        public PatchProcessor AddFinalizer(HarmonyMethod finalizer)
+        {
+            this.finalizer = finalizer;
+            return this;
+        }
+
+        public PatchProcessor AddFinalizer(MethodInfo fixMethod) => AddFinalizer(new HarmonyMethod(fixMethod));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public MethodInfo Patch() => instance.ApplyPatch(instance.ResolveCaller(Assembly.GetCallingAssembly(), caller),
+            original, prefix, postfix, transpiler, finalizer, null);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchProcessor Unpatch(HarmonyPatchType type, string harmonyID)
+        {
+            Harmony.UnpatchSingleByType(instance.ResolveCaller(Assembly.GetCallingAssembly(), caller),
+                instance.Id, original, type, harmonyID);
+            return this;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public PatchProcessor Unpatch(MethodInfo patch)
+        {
+            Harmony.UnpatchSingleByMethod(instance.ResolveCaller(Assembly.GetCallingAssembly(), caller), original, patch);
+            return this;
+        }
+
+        public static Patches GetPatchInfo(MethodBase method) => Harmony.GetPatchInfo(method);
+        public static IEnumerable<MethodBase> GetAllPatchedMethods() => Harmony.GetAllPatchedMethods();
     }
 
     public enum ExceptionBlockType
@@ -607,7 +863,7 @@ namespace HarmonyLib
 
         public static bool LoadsConstant(this CodeInstruction code) =>
             code.LoadsInteger() || code.opcode == OpCodes.Ldc_R4 || code.opcode == OpCodes.Ldc_R8 ||
-            code.opcode == OpCodes.Ldstr;
+            code.opcode == OpCodes.Ldstr || code.opcode == OpCodes.Ldnull;
 
         private static bool LoadsInteger(this CodeInstruction code) =>
             (code.opcode.Value >= OpCodes.Ldc_I4_M1.Value && code.opcode.Value <= OpCodes.Ldc_I4_8.Value) ||
@@ -652,8 +908,8 @@ namespace HarmonyLib
         public static bool Branches(this CodeInstruction code, out Label? label)
         {
             var opcode = code.opcode;
-            if ((opcode.FlowControl == FlowControl.Branch || opcode.FlowControl == FlowControl.Cond_Branch) &&
-                opcode != OpCodes.Leave && opcode != OpCodes.Leave_S && opcode != OpCodes.Switch)
+            if ((opcode.OperandType == OperandType.InlineBrTarget || opcode.OperandType == OperandType.ShortInlineBrTarget) &&
+                opcode != OpCodes.Leave && opcode != OpCodes.Leave_S)
             {
                 label = (Label)code.operand;
                 return true;
@@ -793,13 +1049,18 @@ namespace HarmonyLib
             BindingFlags.GetProperty | BindingFlags.SetProperty;
         private const BindingFlags Declared = AnyMember | BindingFlags.DeclaredOnly;
 
+        public static IEnumerable<Assembly> AllAssemblies() =>
+            AppDomain.CurrentDomain.GetAssemblies().Where(assembly =>
+                !assembly.FullName.StartsWith("Microsoft.VisualStudio", StringComparison.Ordinal));
+
+        public static IEnumerable<Type> AllTypes() => AllAssemblies().SelectMany(GetTypesFromAssembly);
+
         public static Type TypeByName(string name)
         {
             var type = Type.GetType(name, throwOnError: false);
             if (type != null) return type;
 
-            var assemblies = AppDomain.CurrentDomain.GetAssemblies().Where(assembly =>
-                !assembly.FullName.StartsWith("Microsoft.VisualStudio", StringComparison.Ordinal)).ToArray();
+            var assemblies = AllAssemblies().ToArray();
             foreach (var assembly in assemblies)
             {
                 type = assembly.GetType(name, throwOnError: false);
@@ -819,6 +1080,19 @@ namespace HarmonyLib
                 return error.Types.Where(type => type != null).ToArray();
             }
         }
+
+        public static Type Inner(Type type, string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            for (var declaring = type; declaring != null; declaring = declaring.BaseType)
+            {
+                var inner = declaring.GetNestedType(name, AnyMember);
+                if (inner != null) return inner;
+            }
+            return null;
+        }
+
+        public static IEnumerable<Type> InnerTypes(Type type) => type.GetNestedTypes(AnyMember);
 
         public static FieldInfo DeclaredField(Type type, string name) =>
             string.IsNullOrEmpty(name) ? null : type?.GetField(name, Declared);
@@ -888,6 +1162,14 @@ namespace HarmonyLib
 
         public static T CreateInstance<T>() => CreateInstance(typeof(T)) is T instance ? instance : default(T);
 
+        public static List<ConstructorInfo> GetDeclaredConstructors(Type type, bool? searchForStatic = null)
+        {
+            var flags = Declared;
+            if (searchForStatic.HasValue)
+                flags &= searchForStatic.Value ? ~BindingFlags.Instance : ~BindingFlags.Static;
+            return type?.GetConstructors(flags).ToList() ?? new List<ConstructorInfo>();
+        }
+
         public static List<FieldInfo> GetDeclaredFields(Type type) =>
             type?.GetFields(Declared).ToList() ?? new List<FieldInfo>();
 
@@ -896,6 +1178,14 @@ namespace HarmonyLib
 
         public static List<PropertyInfo> GetDeclaredProperties(Type type) =>
             type?.GetProperties(Declared).ToList() ?? new List<PropertyInfo>();
+
+        public static List<string> FieldNames(Type type) => GetDeclaredFields(type).Select(field => field.Name).ToList();
+        public static List<string> PropertyNames(Type type) => GetDeclaredProperties(type).Select(property => property.Name).ToList();
+        public static List<string> MethodNames(Type type) => GetDeclaredMethods(type).Select(method => method.Name).ToList();
+
+        public static List<string> GetFieldNames(Type type) => FieldNames(type);
+        public static List<string> GetPropertyNames(Type type) => PropertyNames(type);
+        public static List<string> GetMethodNames(Type type) => MethodNames(type);
 
         public static List<FieldInfo> AllFields(Type type) => AllMembers(type, GetDeclaredFields);
         public static List<MethodInfo> AllMethods(Type type) => AllMembers(type, GetDeclaredMethods);
@@ -912,11 +1202,20 @@ namespace HarmonyLib
         public static MethodInfo FirstMethod(Type type, Func<MethodInfo, bool> predicate) =>
             predicate == null ? null : type?.GetMethods(Declared).FirstOrDefault(predicate);
 
-        public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance, bool virtualCall)
+        public static ConstructorInfo FirstConstructor(Type type, Func<ConstructorInfo, bool> predicate) =>
+            predicate == null ? null : type?.GetConstructors(Declared).FirstOrDefault(predicate);
+
+        public static PropertyInfo FirstProperty(Type type, Func<PropertyInfo, bool> predicate) =>
+            predicate == null ? null : type?.GetProperties(Declared).FirstOrDefault(predicate);
+
+        public static Type FirstInner(Type type, Func<Type, bool> predicate) =>
+            predicate == null ? null : type?.GetNestedTypes(AnyMember).FirstOrDefault(predicate);
+
+        public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance = null, bool virtualCall = true)
             where DelegateType : Delegate => MethodDelegate<DelegateType>(method, instance, virtualCall, null);
 
         public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance = null,
-            bool virtualCall = true, Type[] delegateArgs = null) where DelegateType : Delegate
+            bool virtualCall = true, params Type[] delegateArgs) where DelegateType : Delegate
         {
             if (method == null) throw new ArgumentNullException(nameof(method));
             var delegateType = typeof(DelegateType);

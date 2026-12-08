@@ -20,6 +20,29 @@ internal static class TranspilerTests
         public static class ModFixture
         {
             public static Harmony Create(string id) => new Harmony(id);
+            public static void ClassPatch(Harmony harmony, bool withAttributes)
+            {
+                var processor = harmony.CreateClassProcessor(typeof(Attributed));
+                if (withAttributes) processor.PatchWithAttributes();
+                else processor.Patch();
+            }
+            [HarmonyDebug]
+            public static bool Override([HarmonyArgument(0)] int renamed, ref int __result)
+            { __result = renamed + 12; return false; }
+            public static void ProcessorPatch(Harmony harmony, MethodBase target) =>
+                harmony.CreateProcessor(target).AddPrefix(typeof(ModFixture).GetMethod(nameof(Override))).Patch();
+            public static void Category(Harmony harmony, bool remove)
+            {
+                if (remove) harmony.UnpatchCategory("test-category");
+                else harmony.PatchCategory("test-category");
+            }
+            private class State { private int count = 2; }
+            public static int TraverseField()
+            {
+                var field = Traverse.Create(new State()).Field<int>("count");
+                field.Value += 3;
+                return field.Value;
+            }
             public static void Patch(Harmony harmony, MethodBase target, HarmonyMethod callback) =>
                 harmony.Patch(target, transpiler: callback);
             public static void PatchInvalid(Harmony harmony, MethodBase target) =>
@@ -36,15 +59,9 @@ internal static class TranspilerTests
 
             public static IEnumerable<CodeInstruction> Replace(IEnumerable<CodeInstruction> instructions, int from, int to)
             {
-                foreach (var instruction in instructions)
-                {
-                    if (instruction.LoadsConstant((long)from))
-                    {
-                        instruction.opcode = OpCodes.Ldc_I4;
-                        instruction.operand = to;
-                    }
-                    yield return instruction;
-                }
+                return new CodeMatcher(instructions).MatchStartForward(
+                    new CodeMatch(i => i.LoadsConstant((long)from)))
+                    .Repeat(m => m.Set(OpCodes.Ldc_I4, to).Advance(1)).InstructionEnumeration();
             }
         }
 
@@ -58,6 +75,7 @@ internal static class TranspilerTests
 
         [HarmonyPatch("TranspilerDispatchTarget", "Value")]
         [HarmonyPriority(200)]
+        [HarmonyPatchCategory("test-category")]
         public static class Attributed
         {
             [HarmonyTranspiler]
@@ -100,6 +118,28 @@ internal static class TranspilerTests
         PortHarmonyHooks.Register(mod);
         try
         {
+            Check(Bind<Func<int>>("TraverseField")() == 5, "External mod reads and writes a typed private field");
+            var processorOwner = create("processor");
+            var classPatch = Bind<Action<Harmony, bool>>("ClassPatch");
+            foreach (bool withAttributes in new[] { false, true })
+            {
+                classPatch(processorOwner, withAttributes);
+                Check(TranspilerDispatchTarget.Value() == 13, "Class processor applies the selected transpiler");
+                removeOwner(processorOwner);
+            }
+            var category = Bind<Action<Harmony, bool>>("Category");
+            var categoryOwner = create("category");
+            classPatch(processorOwner, true);
+            category(categoryOwner, false);
+            category(categoryOwner, true);
+            Check(Harmony.GetPatchInfo(target).Transpilers.Select(p => p.owner).SequenceEqual(new[] { processorOwner.Id }),
+                "Category removal preserves another owner's identical callback");
+            removeOwner(processorOwner);
+            var parameterizedTarget = typeof(TranspilerDispatchTarget).GetMethod(nameof(TranspilerDispatchTarget.Echo));
+            Bind<Action<Harmony, MethodBase>>("ProcessorPatch")(processorOwner, parameterizedTarget);
+            Check(TranspilerDispatchTarget.Echo(7) == 19 && TranspilerDispatchTarget.Echo(9) == 21,
+                "Manual processor binds a renamed argument to its original index on a HarmonyDebug callback");
+            removeOwner(processorOwner);
             var early = create("early");
             var late = create("late");
             patch(late, target, new HarmonyMethod(second, priority: 800));
@@ -427,4 +467,12 @@ public static class TranspilerDispatchTarget
         : Value__PortOrig_512();
 
     private static int Value__PortOrig_512() => 5;
+
+    private const int EchoSlot = 513;
+    private static readonly MethodInfo EchoTarget = typeof(TranspilerDispatchTarget).GetMethod(nameof(Echo));
+    [StaticHookTarget(EchoSlot)]
+    public static int Echo(int value) => StaticModHooks.IsSlotActive(EchoSlot)
+        ? StaticModHooks.Invoke<int>(EchoTarget, null, new object[] { value }, args => Echo__PortOrig_513((int)args[0]))
+        : Echo__PortOrig_513(value);
+    private static int Echo__PortOrig_513(int value) => value;
 }

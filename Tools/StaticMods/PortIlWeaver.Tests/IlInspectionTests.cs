@@ -12,7 +12,10 @@ internal static class IlInspectionTests
 {
     private const string RewriteSource = """
         using System;
+        using System.IO;
         using System.Reflection;
+
+        namespace Inspection;
 
         public static class InspectionMod
         {
@@ -21,12 +24,19 @@ internal static class IlInspectionTests
             public static MemberInfo Member(Module module, int token) => module.ResolveMember(token);
             public static MemberInfo GenericMember(Module module, int token, Type[] types, Type[] methods) =>
                 module.ResolveMember(token, types, methods);
+            public static Stream Resource(Assembly assembly, string name) => assembly.GetManifestResourceStream(name);
+            public static Stream TypedResource(Assembly assembly, Type type, string name) =>
+                assembly.GetManifestResourceStream(type, name);
+            public static string[] ResourceNames(Assembly assembly) => assembly.GetManifestResourceNames();
+            public static ManifestResourceInfo ResourceInfo(Assembly assembly, string name) =>
+                assembly.GetManifestResourceInfo(name);
             public static string Unchanged(MemberInfo member) => member.Name;
             public static string Literal() => "inspection mod";
         }
         """;
 
     private delegate MemberInfo GenericMemberCall(Module module, int token, Type[] types, Type[] methods);
+    private const string ResourceName = "Inspection.payload";
 
     internal static void RunWoven(Type fixture, byte[] wovenImage)
     {
@@ -87,7 +97,8 @@ internal static class IlInspectionTests
         byte[] unchanged = Compile("NoInspectionCalls", "public class NoInspectionCalls {}");
         Check(ReferenceEquals(unchanged, PortIlInspectionShim.RewriteIfNeeded(unchanged)), "no matching calls preserves original image");
 
-        byte[] compiled = Compile("InspectionMod", RewriteSource);
+        byte[] payload = { 3, 1, 4 };
+        byte[] compiled = Compile("InspectionMod", RewriteSource, payload);
         byte[] rewritten = PortIlInspectionShim.RewriteIfNeeded(compiled);
         Check(!ReferenceEquals(compiled, rewritten), "reflection calls trigger image rewrite");
         Check(ReferenceEquals(rewritten, PortIlInspectionShim.RewriteIfNeeded(rewritten)), "image rewrite is idempotent");
@@ -98,6 +109,10 @@ internal static class IlInspectionTests
             CheckCall("String", "ResolveString", "System.Reflection.Module", "System.Int32");
             CheckCall("Member", "ResolveMember", "System.Reflection.Module", "System.Int32");
             CheckCall("GenericMember", "ResolveMember", "System.Reflection.Module", "System.Int32", "System.Type[]", "System.Type[]");
+            CheckCall("Resource", "GetManifestResourceStream", "System.Reflection.Assembly", "System.String");
+            CheckCall("TypedResource", "GetManifestResourceStream", "System.Reflection.Assembly", "System.Type", "System.String");
+            CheckCall("ResourceNames", "GetManifestResourceNames", "System.Reflection.Assembly");
+            CheckCall("ResourceInfo", "GetManifestResourceInfo", "System.Reflection.Assembly", "System.String");
             var unchangedCall = methods.Single(method => method.Name == "Unchanged").Body.Instructions
                 .Single(instruction => instruction.Operand is IMethod);
             Check(unchangedCall.OpCode.Code == Code.Callvirt &&
@@ -119,8 +134,52 @@ internal static class IlInspectionTests
 
         using var image = new MemoryStream(rewritten);
         var mod = AssemblyLoadContext.Default.LoadFromStream(image);
+        var fixture = mod.GetType("Inspection.InspectionMod", throwOnError: true);
+        var resource = fixture.GetMethod("Resource").CreateDelegate<Func<Assembly, string, Stream>>();
+        var typedResource = fixture.GetMethod("TypedResource").CreateDelegate<Func<Assembly, Type, string, Stream>>();
+        var resourceNames = fixture.GetMethod("ResourceNames").CreateDelegate<Func<Assembly, string[]>>();
+        var resourceInfo = fixture.GetMethod("ResourceInfo").CreateDelegate<Func<Assembly, string, ManifestResourceInfo>>();
+
+        var previousProvider = PortIlInspectionShim.SourceProvider;
+        using var resourceFreeImage = new MemoryStream(unchanged);
+        var resourceFreeAssembly = AssemblyLoadContext.Default.LoadFromStream(resourceFreeImage);
+        PortIlInspectionShim.SourceProvider = assembly => assembly == resourceFreeAssembly ? rewritten :
+            assembly == mod ? throw new InvalidOperationException("Native resource should win.") : previousProvider?.Invoke(assembly);
+        try
+        {
+            using var native = resource(mod, ResourceName);
+            Check(native != null && native.ReadByte() == payload[0] && resourceNames(mod).SequenceEqual(new[] { ResourceName }) &&
+                resourceInfo(mod, ResourceName) != null, "native manifest resources win for unregistered assemblies");
+            using var fallback = typedResource(resourceFreeAssembly, fixture, "payload");
+            Check(fallback != null && fallback.ReadByte() == payload[0] &&
+                resourceNames(resourceFreeAssembly).SequenceEqual(new[] { ResourceName }) &&
+                resourceInfo(resourceFreeAssembly, ResourceName) != null, "missing native resources use the provided PE image");
+        }
+        finally
+        {
+            PortIlInspectionShim.SourceProvider = previousProvider;
+        }
+
         PortIlInspectionShim.RegisterLoadedImage(mod, rewritten);
-        var fixture = mod.GetType("InspectionMod", throwOnError: true);
+        // The second assembly has no native resources, so its registered image is the only source.
+        PortIlInspectionShim.RegisterLoadedImage(resourceFreeAssembly, rewritten);
+        using (var first = resource(resourceFreeAssembly, ResourceName))
+        using (var second = typedResource(resourceFreeAssembly, fixture, "payload"))
+        using (var copy = new MemoryStream())
+        {
+            Check(first != null && second != null && !first.CanWrite && !second.CanWrite && !ReferenceEquals(first, second),
+                "registered resources return fresh read-only streams");
+            Check(first.ReadByte() == payload[0] && second.Position == 0,
+                "registered resource streams have independent positions");
+            second.CopyTo(copy);
+            Check(copy.ToArray().SequenceEqual(payload), "registered image supplies the exact embedded payload");
+        }
+        var info = resourceInfo(resourceFreeAssembly, ResourceName);
+        Check(resourceNames(resourceFreeAssembly).SequenceEqual(new[] { ResourceName }) && info != null &&
+            info.ResourceLocation == (ResourceLocation.Embedded | ResourceLocation.ContainedInManifestFile) &&
+            info.FileName == null && info.ReferencedAssembly == null, "registered image supplies embedded manifest metadata");
+        Check(resource(mod, "missing") == null && typedResource(mod, fixture, "missing") == null &&
+            resourceInfo(mod, "missing") == null, "missing registered resources return null");
         var body = fixture.GetMethod("Body").CreateDelegate<Func<MethodBase, MethodBody>>();
         var resolveString = fixture.GetMethod("String").CreateDelegate<Func<Module, int, string>>();
         var resolveMember = fixture.GetMethod("Member").CreateDelegate<Func<Module, int, MemberInfo>>();
@@ -163,14 +222,16 @@ internal static class IlInspectionTests
         return BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset + 1, sizeof(int)));
     }
 
-    private static byte[] Compile(string name, string source)
+    private static byte[] Compile(string name, string source, byte[] payload = null)
     {
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
             .Select(file => MetadataReference.CreateFromFile(file));
         var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source) }, references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
         using var image = new MemoryStream();
-        var emitted = compilation.Emit(image);
+        var resources = payload == null ? null :
+            new[] { new ResourceDescription(ResourceName, () => new MemoryStream(payload, writable: false), isPublic: true) };
+        var emitted = compilation.Emit(image, manifestResources: resources);
         Check(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         return image.ToArray();
     }
