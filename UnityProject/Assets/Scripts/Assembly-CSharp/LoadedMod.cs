@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-#if !UNITY_IOS
+#if !UNITY_IOS || PROSTO_INTERP
 using HarmonyLib;
 #endif
 using UnityEngine;
@@ -18,7 +18,7 @@ public class LoadedMod
 	internal bool ManagesHarmonyPatches;
 #endif
 
-#if !UNITY_IOS
+#if !UNITY_IOS || PROSTO_INTERP
 	public Harmony HarmonyInstance;
 #endif
 

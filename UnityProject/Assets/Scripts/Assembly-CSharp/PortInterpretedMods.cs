@@ -218,6 +218,7 @@ internal static class PortInterpretedMods
 
     internal static IMod LoadEntry(LoadedMod mod)
     {
+        mod.HarmonyInstance = null;
         var refusedCapabilities = ModCapability.Order(mod.Manifest.Capabilities.Where(ModCapability.IsRefused)).ToList();
         if (refusedCapabilities.Count > 0)
             throw new NotSupportedException("模组声明了已禁用的权限：" + string.Join(", ", refusedCapabilities));
@@ -328,6 +329,7 @@ internal static class PortInterpretedMods
         finally
         {
             if (mod.Assembly != null && mod.ManagesHarmonyPatches) RemoveHooks(mod);
+            mod.HarmonyInstance = null;
             mod.Instance = null;
             mod.IsEnabled = false;
         }
@@ -349,7 +351,11 @@ internal static class PortInterpretedMods
         mod.Instance = LoadEntry(mod);
         try
         {
-            if (mod.Assembly != null) PortHarmonyHooks.Register(mod);
+            if (mod.Assembly != null)
+            {
+                mod.HarmonyInstance = new HarmonyLib.Harmony("mod." + mod.Manifest.ID);
+                PortHarmonyHooks.Register(mod);
+            }
             Trace(mod.Manifest.ID + ": Init (manual Harmony: " + mod.ManagesHarmonyPatches + ")");
             mod.Instance.Init(mod.Manifest);
             mod.IsEnabled = true;

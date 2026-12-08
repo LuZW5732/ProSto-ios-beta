@@ -139,6 +139,14 @@ namespace ProbablyStolen.Port.Mods
         public static bool GetKeyDown(UnityEngine.KeyCode key) => PortInput.GetKeyDown(key);
         [UnityEngine.Scripting.Preserve]
         public static bool GetKeyUp(UnityEngine.KeyCode key) => PortInput.GetKeyUp(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKey(string key) => PortInput.GetKey(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKeyDown(string key) => PortInput.GetKeyDown(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetKeyUp(string key) => PortInput.GetKeyUp(key);
+        [UnityEngine.Scripting.Preserve]
+        public static bool GetAnyKeyDown() => PortInput.anyKeyDown;
 #endif
 
         public static MethodBody GetMethodBody(MethodBase method)
@@ -418,6 +426,8 @@ namespace ProbablyStolen.Port.Mods
                     return GetExactReplacement(target, nameof(GetMousePosition));
                 case "get_mouseScrollDelta":
                     return GetExactReplacement(target, nameof(GetMouseScrollDelta));
+                case "get_anyKeyDown":
+                    return GetExactReplacement(target, nameof(GetAnyKeyDown));
                 case nameof(GetMouseButton):
                 case nameof(GetMouseButtonDown):
                 case nameof(GetMouseButtonUp):

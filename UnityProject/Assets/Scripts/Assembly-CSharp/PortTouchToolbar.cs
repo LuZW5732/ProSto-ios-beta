@@ -104,6 +104,12 @@ namespace ProbablyStolen.Port
             AddTransfer(3, "ToStorage", "移入仓库", "To storage", FontLoader.FontRole.Noto_Sans, "quick_move_storage");
 
             // Group 2: Expanded actions
+            Add(2, "Keyboard", "键盘", "Keyboard", FontLoader.FontRole.Noto_Sans, () =>
+            {
+                PortInput.ToggleVirtualKeyboard();
+                expanded = false;
+                dirty = true;
+            });
             AddAction(2, "Sort", "排序", "Sort", FontLoader.FontRole.Noto_Sans, "sort_menu");
             AddAction(2, "Discard", "丢弃", "Discard", FontLoader.FontRole.Noto_Sans, "trash_item");
             AddAction(2, "PinMode", "固定模式", "Pin mode", FontLoader.FontRole.Noto_Sans, "pin_mode");

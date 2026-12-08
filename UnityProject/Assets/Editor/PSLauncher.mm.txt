@@ -695,7 +695,8 @@ static NSString *PSAssemblyStemFromName(NSString *raw) {
 - (void)parser:(NSXMLParser *)parser didStartElement:(NSString *)name namespaceURI:(NSString *)uri
  qualifiedName:(NSString *)qualified attributes:(NSDictionary<NSString *, NSString *> *)attributes {
     ++_depth;
-    if (_depth == 2 && [@[@"ID", @"Name", @"Author", @"Version", @"ModVersion"] containsObject:name]) {
+    if (_depth == 2 && [@[@"ID", @"Name", @"Author", @"Version", @"ModVersion",
+                           @"WorkshopId", @"WorkshopID", @"SteamWorkshopId", @"SteamWorkshopID"] containsObject:name]) {
         _value = [NSMutableString string];
     } else if (_depth == 2 && [name isEqualToString:@"Assemblies"]) {
         _inAssemblies = YES;
@@ -1355,6 +1356,8 @@ static NSDictionary<NSString *, id> *PSInstalledModRecord(NSURL *folder) {
         @"key": modId.lowercaseString,
         @"id": modId,
         @"modId": modId,
+        @"steamWorkshopId": fields[@"SteamWorkshopId"] ?: fields[@"SteamWorkshopID"] ?:
+                            fields[@"WorkshopId"] ?: fields[@"WorkshopID"] ?: @"",
         @"name": fields[@"Name"] ?: @"",
         @"author": fields[@"Author"] ?: @"",
         @"localVersion": fields[@"Version"] ?: @"",
@@ -1398,6 +1401,10 @@ static NSDictionary<NSString *, id> *PSInstalledModRecord(NSURL *folder) {
 - (void)reportDownloadForEntry:(PSWorkshopEntry *)entry;
 - (NSString *)actionTitleForEntry:(PSWorkshopEntry *)entry;
 - (BOOL)isInstalled:(PSWorkshopEntry *)entry;
+- (PSWorkshopEntry *)entryForPrerequisite:(NSDictionary<NSString *, id> *)prereq;
+- (BOOL)isPrerequisiteInstalled:(NSDictionary<NSString *, id> *)prereq;
+- (NSDictionary<NSString *, id> *)prerequisiteDetails:(NSDictionary<NSString *, id> *)prereq;
+- (NSArray<NSDictionary<NSString *, id> *> *)missingPrerequisitesForEntry:(PSWorkshopEntry *)entry;
 - (BOOL)isQueued:(PSWorkshopEntry *)entry;
 - (BOOL)canDownloadEntry:(PSWorkshopEntry *)entry;
 - (BOOL)canTransferEntry:(PSWorkshopEntry *)entry;
@@ -1450,6 +1457,41 @@ static NSURL *PSWorkshopCacheURL(void) {
 static BOOL PSWorkshopText(id value) {
     return [value isKindOfClass:NSString.class] &&
         [[value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] length] > 0;
+}
+
+static NSString *PSWorkshopTrimmedText(id value) {
+    return [value isKindOfClass:NSString.class]
+        ? [value stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : nil;
+}
+
+static NSArray<NSDictionary<NSString *, id> *> *PSWorkshopPrerequisites(PSWorkshopEntry *entry) {
+    id raw = entry[@"prerequisites"];
+    if (![raw isKindOfClass:NSArray.class]) return @[];
+    NSMutableArray<NSDictionary<NSString *, id> *> *prerequisites = [NSMutableArray array];
+    for (id item in raw) {
+        NSDictionary *record = [item isKindOfClass:NSDictionary.class] ? item : nil;
+        NSString *manifestId = PSWorkshopTrimmedText(record[@"manifestId"]);
+        NSString *steamId = PSWorkshopTrimmedText(record[@"steamWorkshopId"]);
+        NSString *identifier = PSWorkshopTrimmedText(record ? record[@"id"] : item);
+        if (!identifier.length) identifier = manifestId.length ? manifestId : steamId;
+        if (!identifier.length) continue;
+        NSMutableDictionary<NSString *, id> *prereq = [@{@"id": identifier} mutableCopy];
+        NSString *name = PSWorkshopTrimmedText(record[@"name"]);
+        if (name.length) prereq[@"name"] = name;
+        if (steamId.length) prereq[@"steamWorkshopId"] = steamId;
+        if (manifestId.length) prereq[@"manifestId"] = manifestId;
+        [prerequisites addObject:prereq];
+    }
+    return prerequisites;
+}
+
+static NSSet<NSString *> *PSWorkshopIdentityKeys(id identifier, id manifestId, id steamId) {
+    NSMutableSet<NSString *> *keys = [NSMutableSet set];
+    for (id value in @[identifier ?: @"", manifestId ?: @"", steamId ?: @""]) {
+        NSString *key = PSWorkshopTrimmedText(value).lowercaseString;
+        if (key.length) [keys addObject:key];
+    }
+    return keys;
 }
 
 static BOOL PSWorkshopCountIsValid(id value) {
@@ -2591,6 +2633,55 @@ static BOOL PSWorkshopRankingResponseOK(NSURLResponse *response, NSError *error)
     if (!key.length) return NO;
     return [_installed containsObject:key] || [_installedMatchedEntryIds containsObject:key];
 }
+
+- (PSWorkshopEntry *)entryForPrerequisite:(NSDictionary<NSString *, id> *)prereq {
+    PSWorkshopEntry *direct = [self entryForModID:prereq[@"id"]];
+    if (direct) return direct;
+    NSSet<NSString *> *keys = PSWorkshopIdentityKeys(prereq[@"id"], prereq[@"manifestId"], prereq[@"steamWorkshopId"]);
+    for (PSWorkshopEntry *entry in self.entries) {
+        if ([keys intersectsSet:PSWorkshopIdentityKeys(entry[@"id"], entry[@"manifestId"], PSWorkshopSteamWorkshopId(entry))]) {
+            return entry;
+        }
+    }
+    return nil;
+}
+
+- (BOOL)isPrerequisiteInstalled:(NSDictionary<NSString *, id> *)prereq {
+    PSWorkshopEntry *resolved = [self entryForPrerequisite:prereq];
+    if (resolved && [self isInstalled:resolved]) return YES;
+
+    NSMutableSet<NSString *> *keys = [PSWorkshopIdentityKeys(prereq[@"id"], prereq[@"manifestId"], prereq[@"steamWorkshopId"]) mutableCopy];
+    [keys unionSet:PSWorkshopIdentityKeys(resolved[@"id"], resolved[@"manifestId"], PSWorkshopSteamWorkshopId(resolved))];
+    for (NSDictionary<NSString *, id> *record in _installedRecords) {
+        NSURL *folder = record[@"folder"];
+        NSString *folderName = folder.lastPathComponent;
+        NSString *workshopId = record[@"steamWorkshopId"];
+        // Steam direct install uses steam_<id> when neither a manifest nor a catalog ID names the folder.
+        if (!workshopId.length && [folderName.lowercaseString hasPrefix:@"steam_"]) {
+            NSString *suffix = [folderName substringFromIndex:6];
+            if (PSWorkshopIsNumericId(suffix)) workshopId = suffix;
+        }
+        if ([keys intersectsSet:PSWorkshopIdentityKeys(record[@"id"], folderName, workshopId)]) return YES;
+    }
+    return NO;
+}
+
+- (NSDictionary<NSString *, id> *)prerequisiteDetails:(NSDictionary<NSString *, id> *)prereq {
+    PSWorkshopEntry *resolved = [self entryForPrerequisite:prereq];
+    NSMutableDictionary<NSString *, id> *details = [prereq mutableCopy];
+    if (resolved) details[@"entry"] = resolved;
+    details[@"displayName"] = resolved[@"name"] ?: prereq[@"name"] ?: prereq[@"id"];
+    return details;
+}
+
+- (NSArray<NSDictionary<NSString *, id> *> *)missingPrerequisitesForEntry:(PSWorkshopEntry *)entry {
+    NSMutableArray<NSDictionary<NSString *, id> *> *missing = [NSMutableArray array];
+    for (NSDictionary<NSString *, id> *prereq in PSWorkshopPrerequisites(entry)) {
+        if (![self isPrerequisiteInstalled:prereq]) [missing addObject:[self prerequisiteDetails:prereq]];
+    }
+    return missing;
+}
+
 - (BOOL)isQueued:(PSWorkshopEntry *)entry {
     NSString *filename = entry[@"filename"];
     return filename.length && [_queued containsObject:filename.lowercaseString];
@@ -4716,12 +4807,82 @@ static void PSWorkshopOpenSource(UIViewController *controller, PSWorkshopEntry *
 }
 
 API_AVAILABLE(ios(13.0))
-static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry, UIView *anchorView) {
-    if (![store canTransferEntry:entry]) return;
-    if ([store isDownloadingEntry:entry]) {
-        [store cancelEntry:entry];
+static void PSWorkshopOpenDetail(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry) {
+    if (!entry) return;
+    UINavigationController *navigation = controller.navigationController;
+    BOOL insideDetail = [controller isKindOfClass:PSWorkshopDetailViewController.class];
+    if (insideDetail) {
+        for (UIViewController *existing in navigation.viewControllers) {
+            if (![existing isKindOfClass:PSWorkshopDetailViewController.class]) continue;
+            PSWorkshopDetailViewController *detail = (PSWorkshopDetailViewController *)existing;
+            if ([[detail.entry[@"id"] lowercaseString] isEqualToString:[entry[@"id"] lowercaseString]]) {
+                if (existing != controller) [navigation popToViewController:existing animated:YES];
+                return;
+            }
+        }
+    }
+
+    PSWorkshopDetailViewController *detail = [[PSWorkshopDetailViewController alloc] init];
+    detail.store = store;
+    detail.entry = entry;
+    if (navigation && (insideDetail || controller.traitCollection.userInterfaceIdiom != UIUserInterfaceIdiomPad)) {
+        [navigation pushViewController:detail animated:YES];
         return;
     }
+
+    UINavigationController *sheet = [[UINavigationController alloc] initWithRootViewController:detail];
+    sheet.modalPresentationStyle = UIModalPresentationFormSheet;
+    [controller presentViewController:sheet animated:YES completion:nil];
+}
+
+API_AVAILABLE(ios(13.0))
+static void PSWorkshopConfirmPrerequisites(UIViewController *controller, PSWorkshopStore *store,
+                                           PSWorkshopEntry *entry, void (^proceed)(void)) {
+    NSArray<NSDictionary<NSString *, id> *> *missing = [store missingPrerequisitesForEntry:entry];
+    if (!missing.count) {
+        proceed();
+        return;
+    }
+
+    NSMutableArray<NSString *> *lines = [NSMutableArray array];
+    for (NSDictionary<NSString *, id> *prereq in missing) {
+        [lines addObject:[NSString stringWithFormat:@"• %@", prereq[@"displayName"]]];
+    }
+    NSString *message = [NSString stringWithFormat:@"「%@」需要以下前置模组才能正常运行：\n%@\n\n建议先前往安装前置模组。",
+                         entry[@"name"], [lines componentsJoinedByString:@"\n"]];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"缺少前置模组"
+        message:message preferredStyle:UIAlertControllerStyleAlert];
+    __weak UIAlertController *weakAlert = alert;
+    void (^afterAlert)(void (^)(void)) = ^(void (^completion)(void)) {
+        UIAlertController *current = weakAlert;
+        if (current.isBeingDismissed && [current.transitionCoordinator animateAlongsideTransition:nil
+            completion:^(id<UIViewControllerTransitionCoordinatorContext> context) { completion(); }]) {
+            return;
+        }
+        if (current.presentingViewController) {
+            [current dismissViewControllerAnimated:YES completion:completion];
+        } else {
+            completion();
+        }
+    };
+    for (NSDictionary<NSString *, id> *prereq in missing) {
+        PSWorkshopEntry *resolved = prereq[@"entry"];
+        if (!resolved) continue;
+        NSString *title = [NSString stringWithFormat:@"前往安装「%@」", prereq[@"displayName"]];
+        [alert addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            afterAlert(^{ PSWorkshopOpenDetail(controller, store, resolved); });
+        }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"仍然继续下载" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        afterAlert(proceed);
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+API_AVAILABLE(ios(13.0))
+static void PSWorkshopPerformTransfer(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry,
+                                      UIView *anchorView) {
     if (!PSWorkshopUsesWebpage(entry)) {
         if ([store isInstalled:entry] && [store hasUpdateForEntry:entry]) {
             [store downloadUpdateForEntry:entry];
@@ -4790,6 +4951,20 @@ static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *st
         [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
     }]];
     [controller presentViewController:alert animated:YES completion:nil];
+}
+
+API_AVAILABLE(ios(13.0))
+static void PSWorkshopTransfer(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry, UIView *anchorView) {
+    if (![store canTransferEntry:entry]) return;
+    if ([store isDownloadingEntry:entry]) {
+        [store cancelEntry:entry];
+        return;
+    }
+    PSWorkshopConfirmPrerequisites(controller, store, entry, ^{
+        if ([store canTransferEntry:entry] && ![store isDownloadingEntry:entry]) {
+            PSWorkshopPerformTransfer(controller, store, entry, anchorView);
+        }
+    });
 }
 
 API_AVAILABLE(ios(13.0))
@@ -5822,16 +5997,7 @@ API_AVAILABLE(ios(13.0))
 
 - (void)openDetailForEntry:(PSWorkshopEntry *)entry {
     [_search resignFirstResponder];
-    PSWorkshopDetailViewController *detail = [[PSWorkshopDetailViewController alloc] init];
-    detail.store = self.store;
-    detail.entry = entry;
-    if (self.traitCollection.userInterfaceIdiom == UIUserInterfaceIdiomPad) {
-        UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:detail];
-        navigation.modalPresentationStyle = UIModalPresentationFormSheet;
-        [self presentViewController:navigation animated:YES completion:nil];
-    } else {
-        [self.navigationController pushViewController:detail animated:YES];
-    }
+    PSWorkshopOpenDetail(self, self.store, entry);
 }
 @end
 
@@ -5930,6 +6096,8 @@ static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorksh
 
 @implementation PSWorkshopDetailViewController {
     UIStackView *_content;
+    NSArray<NSDictionary<NSString *, id> *> *_prerequisites;
+    UIStackView *_prerequisiteRows;
     UIStackView *_statsCardStack;
     NSArray<NSNumber *> *_sourceMetricCounts;
     UIStackView *_sourceMetricsGrid;
@@ -6016,6 +6184,22 @@ static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorksh
     _failure = PSLabel(nil, UIFontTextStyleFootnote, UIColor.systemRedColor);
     [heroStack addArrangedSubview:_failure];
     [_content addArrangedSubview:heroCard];
+
+    _prerequisites = PSWorkshopPrerequisites(self.entry);
+    if (_prerequisites.count) {
+        PSCardView *card = [[PSCardView alloc] initWithCornerRadius:14];
+        UILabel *heading = PSLabel(@"前置模组", UIFontTextStyleHeadline, UIColor.labelColor);
+        heading.accessibilityTraits |= UIAccessibilityTraitHeader;
+        _prerequisiteRows = PSPageStack();
+        _prerequisiteRows.spacing = 0;
+        UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[heading, _prerequisiteRows]];
+        stack.axis = UILayoutConstraintAxisVertical;
+        stack.spacing = 4;
+        card.layoutMargins = UIEdgeInsetsMake(14, 14, 14, 14);
+        [card addSubview:stack];
+        PSPin(stack, card.layoutMarginsGuide, 0);
+        [_content addArrangedSubview:card];
+    }
 
     // Stats & Self-Test Feedback Card
     PSCardView *statsCard = [[PSCardView alloc] initWithCornerRadius:14];
@@ -6112,6 +6296,7 @@ static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorksh
 
 - (void)workshopChanged:(NSNotification *)note {
     [self updateTransfer:note];
+    [self updatePrerequisites];
     [self updateSourceMetrics];
     BOOL voted = [self.store hasFeedbackForEntry:self.entry];
     BOOL pending = [self.store isFeedbackPendingForEntry:self.entry];
@@ -6126,6 +6311,64 @@ static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorksh
     _feedback.alpha = pending ? 0.55 : 1;
     _feedbackNote.text = pending ? @"正在提交反馈…" : [self.store feedbackNoteForEntry:self.entry];
     _feedbackNote.hidden = !_feedbackNote.text.length;
+}
+
+- (void)updatePrerequisites {
+    if (!_prerequisites.count) return;
+    for (UIView *row in _prerequisiteRows.arrangedSubviews) [row removeFromSuperview];
+    for (NSUInteger index = 0; index < _prerequisites.count; index++) {
+        NSDictionary<NSString *, id> *prereq = _prerequisites[index];
+        NSDictionary<NSString *, id> *details = [self.store prerequisiteDetails:prereq];
+        BOOL installed = [self.store isPrerequisiteInstalled:prereq];
+        BOOL navigable = details[@"entry"] != nil;
+        NSString *status = installed ? @"已安装" : (navigable ? @"未安装 · 前往查看" : @"未安装");
+        UIColor *color = installed ? UIColor.systemGreenColor : (navigable ? UIColor.systemBlueColor : UIColor.secondaryLabelColor);
+
+        UILabel *title = PSLabel(details[@"displayName"], UIFontTextStyleSubheadline, UIColor.labelColor);
+        PSWorkshopStatusPill *pill = [[PSWorkshopStatusPill alloc] init];
+        pill.text = status;
+        pill.textColor = color;
+        pill.backgroundColor = (installed || navigable) ? [color colorWithAlphaComponent:0.14] : UIColor.tertiarySystemFillColor;
+        pill.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
+        pill.adjustsFontForContentSizeCategory = YES;
+        pill.textAlignment = NSTextAlignmentCenter;
+        pill.clipsToBounds = YES;
+        [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [pill setContentCompressionResistancePriority:UILayoutPriorityDefaultHigh + 1 forAxis:UILayoutConstraintAxisHorizontal];
+
+        UIStackView *labels = [[UIStackView alloc] initWithArrangedSubviews:@[title, pill]];
+        labels.axis = UIContentSizeCategoryIsAccessibilityCategory(self.traitCollection.preferredContentSizeCategory)
+            ? UILayoutConstraintAxisVertical : UILayoutConstraintAxisHorizontal;
+        labels.alignment = labels.axis == UILayoutConstraintAxisVertical ? UIStackViewAlignmentLeading : UIStackViewAlignmentCenter;
+        labels.spacing = 8;
+        labels.userInteractionEnabled = NO;
+        labels.translatesAutoresizingMaskIntoConstraints = NO;
+
+        UIControl *row = navigable ? [UIButton buttonWithType:UIButtonTypeCustom] : [[UIControl alloc] init];
+        row.tag = index;
+        row.isAccessibilityElement = YES;
+        row.accessibilityLabel = title.text;
+        row.accessibilityValue = status;
+        row.accessibilityTraits = navigable ? UIAccessibilityTraitButton : UIAccessibilityTraitStaticText;
+        if (navigable) {
+            [row addTarget:self action:@selector(prerequisitePressed:) forControlEvents:UIControlEventTouchUpInside];
+        }
+        [row addSubview:labels];
+        [NSLayoutConstraint activateConstraints:@[
+            [labels.leadingAnchor constraintEqualToAnchor:row.leadingAnchor],
+            [labels.trailingAnchor constraintEqualToAnchor:row.trailingAnchor],
+            [labels.centerYAnchor constraintEqualToAnchor:row.centerYAnchor],
+            [labels.topAnchor constraintGreaterThanOrEqualToAnchor:row.topAnchor constant:5],
+            [row.heightAnchor constraintGreaterThanOrEqualToConstant:navigable ? 44 : 34],
+        ]];
+        [_prerequisiteRows addArrangedSubview:row];
+    }
+}
+
+- (void)prerequisitePressed:(UIControl *)sender {
+    NSDictionary<NSString *, id> *details = [self.store prerequisiteDetails:_prerequisites[sender.tag]];
+    PSWorkshopEntry *entry = details[@"entry"];
+    if (entry) PSWorkshopOpenDetail(self, self.store, entry);
 }
 
 - (void)feedbackPressed {
@@ -6451,12 +6694,19 @@ API_AVAILABLE(ios(13.0))
         if ([self.store isDownloadingEntry:entry]) {
             [self.store cancelEntry:entry];
         } else if ([self.store canUpdateEntry:entry]) {
-            [self.store downloadUpdateForEntry:entry];
+            PSWorkshopConfirmPrerequisites(self, self.store, entry, ^{
+                [self.store downloadUpdateForEntry:entry];
+            });
         }
         return;
     }
     NSURL *url = PSWorkshopURL(updateInfo[@"url"]);
-    if (url) [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+    if (!url) return;
+    void (^openURL)(void) = ^{
+        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+    };
+    if (entry) PSWorkshopConfirmPrerequisites(self, self.store, entry, openURL);
+    else openURL();
 }
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 3; }

@@ -70,7 +70,9 @@ namespace ProbablyStolen.Port
 
         private void OnApplicationPause(bool value)
         {
-            if (value) ResetState();
+            if (!value) return;
+            PortInput.HideVirtualKeyboard();
+            ResetState();
         }
 
         private void OnDestroy()
@@ -133,6 +135,7 @@ namespace ProbablyStolen.Port
             TwoFinger.Update(Gestures, ppp);
 
             // Step 4: Advance simulated input keys
+            PortInput.PollNativeKeyboard();
             PortInput.SnapshotKeys();
         }
 

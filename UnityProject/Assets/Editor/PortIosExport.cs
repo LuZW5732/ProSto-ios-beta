@@ -40,6 +40,8 @@ public static class PortIosExport
         const string zstdLicense = "Classes/PSZstdLICENSE.txt";
         const string nexusHeader = "Classes/PSNexusWorkshop.h";
         const string nexusSource = "Classes/PSNexusWorkshop.mm";
+        const string keyboardHeader = "Classes/PSVirtualKeyboard.h";
+        const string keyboardSource = "Classes/PSVirtualKeyboard.mm";
         CopyWorkshopFile(exportPath, workshopHeader);
         CopyWorkshopFile(exportPath, workshopSource);
         CopyWorkshopFile(exportPath, zstdHeader);
@@ -48,6 +50,8 @@ public static class PortIosExport
         CopyWorkshopFile(exportPath, zstdLicense);
         CopyWorkshopFile(exportPath, nexusHeader);
         CopyWorkshopFile(exportPath, nexusSource);
+        CopyWorkshopFile(exportPath, keyboardHeader);
+        CopyWorkshopFile(exportPath, keyboardSource);
         var projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(exportPath);
         var project = new UnityEditor.iOS.Xcode.PBXProject();
         project.ReadFromFile(projectPath);
@@ -83,6 +87,14 @@ public static class PortIosExport
         {
             nexusFile = project.AddFile(nexusSource, nexusSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
             project.AddFileToBuildWithFlags(framework, nexusFile, "-fobjc-arc");
+        }
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(keyboardHeader)))
+            project.AddFile(keyboardHeader, keyboardHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var keyboardFile = project.FindFileGuidByProjectPath(keyboardSource);
+        if (string.IsNullOrEmpty(keyboardFile))
+        {
+            keyboardFile = project.AddFile(keyboardSource, keyboardSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuildWithFlags(framework, keyboardFile, "-fobjc-arc -fno-objc-exceptions");
         }
         AddArchiveSources(exportPath, project, framework);
         project.AddFrameworkToProject(framework, "Security.framework", false);

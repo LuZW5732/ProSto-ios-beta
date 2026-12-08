@@ -1,0 +1,109 @@
+"""Check interpreted Harmony lifecycle and Workshop prerequisites in source."""
+
+import re
+import sys
+
+from test_nexus_workshop_static import LAUNCHER, ROOT, closing_brace, function_body, location, mask
+
+
+SCRIPTS = ROOT / "UnityProject" / "Assets" / "Scripts" / "Assembly-CSharp"
+LOADED_MOD = SCRIPTS / "LoadedMod.cs"
+INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
+HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
+HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
+
+
+def harmony_checks(loaded, interpreted):
+    for declaration in (r"using\s+HarmonyLib\s*;", r"public\s+Harmony\s+HarmonyInstance\s*;"):
+        if not re.search(rf"{HARMONY_GUARD}\s+{declaration}\s+#endif\b", loaded):
+            yield f"{LOADED_MOD.name}: Harmony using and field must be guarded for desktop and interpreted iOS"
+            break
+
+    start = function_body(interpreted, "Start")
+    calls = (
+        r'\bmod\.HarmonyInstance\s*=\s*new\s+HarmonyLib\.Harmony\s*\(\s*"mod\."\s*\+\s*mod\.Manifest\.ID\s*\)',
+        r"\bPortHarmonyHooks\.Register\s*\(\s*mod\s*\)",
+        r"\bmod\.Instance\.Init\s*\(",
+    )
+    matches = [re.search(pattern, start) for pattern in calls]
+    if not all(matches) or not matches[0].start() < matches[1].start() < matches[2].start():
+        yield f'{INTERPRETED_MODS.name}: Start must create Harmony with owner "mod." + mod.Manifest.ID before Register and Init'
+
+    stop = function_body(interpreted, "Stop")
+    cleanup = re.search(r"\bfinally\s*\{", stop)
+    if not cleanup or not re.search(HARMONY_CLEAR, stop[cleanup.end():closing_brace(stop, cleanup.end() - 1)]):
+        yield f"{INTERPRETED_MODS.name}: Stop must clear Harmony in finally"
+
+    if not re.match(r"\s*" + HARMONY_CLEAR, function_body(interpreted, "LoadEntry")):
+        yield f"{INTERPRETED_MODS.name}: LoadEntry must reset Harmony before loading the entry"
+
+
+def workshop_checks(raw):
+    source = mask(raw)
+    with_literals = mask(raw, keep_literals=True)
+    for match in re.finditer(r"@(?:try|catch|finally|throw)\b", source):
+        yield f"{location(LAUNCHER.name, raw, match.start())}: {match[0]} is forbidden"
+
+    if not function_body(source, "PSWorkshopPrerequisites").strip():
+        yield f"{LAUNCHER.name}: missing PSWorkshopPrerequisites helper"
+    if not re.search(r"(?m)^\s*-\s*\([^\n]+?\)\s*missingPrerequisitesForEntry\s*:[^;{}]*\{", source):
+        yield f"{LAUNCHER.name}: missing missingPrerequisitesForEntry: store implementation"
+
+    confirm = function_body(with_literals, "PSWorkshopConfirmPrerequisites")
+    for title in ("缺少前置模组", "前往安装", "仍然继续下载"):
+        if f'@"{title}' not in confirm:
+            yield f"{LAUNCHER.name}: prerequisite confirmation is missing {title}"
+    if not re.search(r"\bmissingPrerequisitesForEntry\s*:", confirm):
+        yield f"{LAUNCHER.name}: prerequisite confirmation must query missing prerequisites"
+
+    transfer = function_body(source, "PSWorkshopTransfer")
+    proceed = re.search(r"\bPSWorkshopConfirmPrerequisites\s*\([^{}]*?\^\s*\{", transfer)
+    callback = transfer[proceed.end():closing_brace(transfer, proceed.end() - 1)] if proceed else ""
+    if not re.search(r"\bPSWorkshopPerformTransfer\s*\(", callback):
+        yield f"{LAUNCHER.name}: Workshop transfer must confirm prerequisites before performing the transfer"
+
+    detail = re.search(r"@implementation\s+PSWorkshopDetailViewController\b([\s\S]*?)@end\b", with_literals)
+    if not detail or '@"前置模组"' not in detail[1]:
+        yield f"{LAUNCHER.name}: Workshop details are missing the prerequisite section"
+        return
+
+    update = re.search(r"(?m)^\s*-\s*\(void\)\s*updatePrerequisites\s*\{", detail[1])
+    if not update:
+        yield f"{LAUNCHER.name}: Workshop detail prerequisite status update is missing"
+        return
+    detail_source = mask(detail[1])
+    update_end = closing_brace(detail_source, update.end() - 1)
+    update_body = detail_source[update.end():update_end]
+    if not re.search(r"\bPSWorkshopPrerequisites\s*\(", detail_source) or not re.search(
+        r"\bisPrerequisiteInstalled\s*:", update_body
+    ):
+        yield f"{LAUNCHER.name}: Workshop details must look up prerequisites and their installed status"
+    update_literals = detail[1][update.end():update_end]
+    if not all(token in update_literals for token in ('PSWorkshopStatusPill', '@"已安装"', '@"未安装')):
+        yield f"{LAUNCHER.name}: Workshop prerequisites must show installed and missing status pills"
+    press = re.search(r"(?m)^\s*-\s*\(void\)\s*prerequisitePressed\s*:[^;{}]*\{", detail_source)
+    press_body = detail_source[press.end():closing_brace(detail_source, press.end() - 1)] if press else ""
+    if "@selector(prerequisitePressed:)" not in update_body or not re.search(r"\bPSWorkshopOpenDetail\s*\(", press_body):
+        yield f"{LAUNCHER.name}: Workshop prerequisite link must open the linked mod details"
+    if not re.search(r"\[self\s+updatePrerequisites\s*\]", detail_source):
+        yield f"{LAUNCHER.name}: Workshop details must call the prerequisite status update"
+
+
+def main():
+    paths = (LOADED_MOD, INTERPRETED_MODS, LAUNCHER)
+    missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
+    if missing:
+        print("Missing source files: " + ", ".join(missing), file=sys.stderr)
+        return 1
+
+    loaded, interpreted, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
+    issues = [*harmony_checks(mask(loaded), mask(interpreted, keep_literals=True)), *workshop_checks(launcher)]
+    if issues:
+        print("\n".join(issues), file=sys.stderr)
+        return 1
+    print("Harmony and Workshop prerequisite static checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
