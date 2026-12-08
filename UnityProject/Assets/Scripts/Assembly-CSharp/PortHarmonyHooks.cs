@@ -115,12 +115,8 @@ internal static class PortHarmonyHooks
                 signature = Signature(declaringType, member.Name, SignatureType(method.ReturnType)) +
                     MethodSignature(method.HasThis, method.GenericParameters.Count,
                         method.Parameters.Select(p => SignatureType(p.ParameterType)));
-                manual |= (declaringType == typeof(Harmony).FullName &&
-                    (member.Name == nameof(Harmony.PatchAll) || member.Name == nameof(Harmony.Patch) ||
-                     member.Name == nameof(Harmony.PatchAllUncategorized) || member.Name == nameof(Harmony.PatchCategory))) ||
-                    (declaringType == typeof(PatchClassProcessor).FullName &&
-                     (member.Name == nameof(PatchClassProcessor.Patch) || member.Name == nameof(PatchClassProcessor.PatchWithAttributes))) ||
-                    (declaringType == typeof(PatchProcessor).FullName && member.Name == nameof(PatchProcessor.Patch));
+                manual |= declaringType == typeof(Harmony).FullName &&
+                    (member.Name == nameof(Harmony.PatchAll) || member.Name == nameof(Harmony.PatchAllUncategorized));
             }
             if (!SupportedMembers.Contains(signature))
                 throw new NotSupportedException("Unsupported Harmony member: " + member.FullName);

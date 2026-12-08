@@ -5,7 +5,13 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <CoreImage/CoreImage.h>
 #import <compression.h>
+#import <os/lock.h>
 #import <zlib.h>
+#include <atomic>
+#include <cerrno>
+#include <chrono>
+#include <fcntl.h>
+#include <unistd.h>
 
 static NSString *const PSDisclaimerKey = @"PSSteamDisclaimerAcceptedV1";
 static NSString *const PSDeviceName = @"ProbablyStolen iOS Launcher";
@@ -13,6 +19,7 @@ static NSString *const PSNetworkError = @"无法连接 Steam，请检查网络�
 static const uint32_t PSAppID = 4348910;
 static const uint32_t PSDepotID = 4348910;
 static const NSUInteger PSMaxChunk = 16 * 1024 * 1024;
+static const NSInteger PSMaxConcurrentChunks = 4;
 static const NSUInteger PSMaxManifest = 32 * 1024 * 1024;
 static const NSUInteger PSMaxArchive = 1024UL * 1024UL * 1024UL;
 
@@ -395,9 +402,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response newRequest:(NSURLReques
 @end
 
 API_AVAILABLE(ios(13.0))
-static NSURLSession *PSNetworkSession(void)
+static NSURLSession *PSNetworkSession(NSInteger maximumConnectionsPerHost = 0)
 {
     NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
+    if (maximumConnectionsPerHost > 0) config.HTTPMaximumConnectionsPerHost = maximumConnectionsPerHost;
     config.timeoutIntervalForRequest = 25;
     config.timeoutIntervalForResource = 180;
     config.HTTPCookieStorage = nil;
@@ -886,29 +894,43 @@ static NSArray<NSDictionary *> *PSManifestFiles(NSData *data, NSData *key, uint6
 @implementation PSSteamDownload
 @end
 
-static NSData *PSDownloadData(PSSteamDownload *operation, NSURLRequest *request, NSUInteger limit)
+static bool PSDownloadStopped(PSSteamDownload *operation, const std::atomic<bool> *failed)
 {
-    if (!request || operation.cancelled) return nil;
+    return (failed && failed->load()) || operation.cancelled;
+}
+
+static NSData *PSDownloadData(PSSteamDownload *operation, NSURLRequest *request, NSUInteger limit,
+                              const std::atomic<bool> *failed = nullptr)
+{
+    if (!request || PSDownloadStopped(operation, failed)) return nil;
     dispatch_semaphore_t done = dispatch_semaphore_create(0);
     __block NSData *data = nil;
-    // Download tasks keep untrusted response bodies off the heap until their sizes are known.
-    NSURLSessionDownloadTask *task = [operation.network downloadTaskWithRequest:request
-           completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
-        NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
-        if (!error && http.statusCode >= 200 && http.statusCode < 300 && location) {
-            NSNumber *size = nil;
-            if ([location getResourceValue:&size forKey:NSURLFileSizeKey error:NULL] &&
-                size && size.unsignedLongLongValue <= limit)
-                data = [NSData dataWithContentsOfURL:location options:NSDataReadingMappedIfSafe error:NULL];
-        }
-        dispatch_semaphore_signal(done);
-    }];
-    [task resume];
-    if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 185LL * NSEC_PER_SEC))) {
-        [task cancel];
-        return nil;
+    NSURLSessionDownloadTask *task;
+    // Serialize task creation with the cancellation flag set before session invalidation.
+    @synchronized (operation) {
+        if (PSDownloadStopped(operation, failed)) return nil;
+        // Download tasks keep untrusted response bodies off the heap until their sizes are known.
+        task = [operation.network downloadTaskWithRequest:request
+               completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
+            NSHTTPURLResponse *http = (NSHTTPURLResponse *)response;
+            if (!error && http.statusCode >= 200 && http.statusCode < 300 && location) {
+                NSNumber *size = nil;
+                if ([location getResourceValue:&size forKey:NSURLFileSizeKey error:NULL] &&
+                    size && size.unsignedLongLongValue <= limit)
+                    data = [NSData dataWithContentsOfURL:location options:NSDataReadingMappedIfSafe error:NULL];
+            }
+            dispatch_semaphore_signal(done);
+        }];
+        if (!task) return nil;
+        [task resume];
     }
-    return operation.cancelled ? nil : data;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(185);
+    while (!PSDownloadStopped(operation, failed) && std::chrono::steady_clock::now() < deadline) {
+        if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC)) == 0)
+            return PSDownloadStopped(operation, failed) ? nil : data;
+    }
+    [task cancel];
+    return nil;
 }
 
 static NSDictionary *PSGetJSON(PSSteamDownload *operation, NSString *endpoint)
@@ -1202,14 +1224,15 @@ static void PSOnMain(dispatch_block_t work)
     else dispatch_async(dispatch_get_main_queue(), work);
 }
 
-static NSData *PSFetchCDN(PSSteamDownload *operation, NSString *host, NSString *path, NSUInteger limit)
+static NSData *PSFetchCDN(PSSteamDownload *operation, NSString *host, NSString *path, NSUInteger limit,
+                          const std::atomic<bool> *failed = nullptr)
 {
     NSURL *url = PSHostURL(@"https", host, path);
-    return url ? PSDownloadData(operation, [NSURLRequest requestWithURL:url], limit) : nil;
+    return url ? PSDownloadData(operation, [NSURLRequest requestWithURL:url], limit, failed) : nil;
 }
 
 static NSData *PSFetchChunk(PSSteamDownload *operation, NSArray<NSString *> *hosts, NSDictionary *chunk,
-                            NSData *key)
+                             NSData *key, const std::atomic<bool> *failed)
 {
     NSData *sha = chunk[@"sha"];
     NSUInteger size = [chunk[@"size"] unsignedIntegerValue];
@@ -1217,8 +1240,9 @@ static NSData *PSFetchChunk(PSSteamDownload *operation, NSArray<NSString *> *hos
     NSString *path = [NSString stringWithFormat:@"/depot/%u/chunk/%@", PSDepotID, PSShaHex(sha)];
     for (NSString *host in hosts) {
         @autoreleasepool {
-            if (operation.cancelled) return nil;
-            NSData *encrypted = PSFetchCDN(operation, host, path, PSMaxChunk);
+            if (PSDownloadStopped(operation, failed)) return nil;
+            NSData *encrypted = PSFetchCDN(operation, host, path, PSMaxChunk, failed);
+            if (PSDownloadStopped(operation, failed)) return nil;
             if (packed && encrypted.length != packed) continue;
             NSData *decrypted = PSSteamSymmetricDecrypt(encrypted, key);
             NSData *data = PSUnpackChunk(decrypted, size);
@@ -1238,58 +1262,109 @@ static BOOL PSCreateParent(NSURL *file)
                                   withIntermediateDirectories:YES attributes:nil error:NULL];
 }
 
-static BOOL PSWriteStream(NSOutputStream *stream, NSData *data)
-{
-    const uint8_t *bytes = (const uint8_t *)data.bytes;
-    NSUInteger offset = 0;
-    while (offset < data.length) {
-        NSInteger written = [stream write:bytes + offset maxLength:data.length - offset];
-        if (written <= 0) return NO;
-        offset += (NSUInteger)written;
-    }
-    return YES;
-}
-
 static BOOL PSWriteDepot(PSSteamDownload *operation, NSArray<NSDictionary *> *files, NSArray<NSString *> *hosts,
                          NSData *key, NSURL *staging, NSString **errorText)
 {
-    uint64_t total = 0, written = 0;
-    for (NSDictionary *file in files) total += [file[@"size"] unsignedLongLongValue];
-    NSUInteger lastPercent = 10;
+    NSString *const pathConflict = @"创意工坊清单包含冲突的文件路径。";
+    NSString *const writeError = @"无法将创意工坊文件写入暂存目录。";
+    uint64_t total = 0;
+    NSMutableArray<NSDictionary *> *work = [NSMutableArray array];
     NSFileManager *manager = NSFileManager.defaultManager;
     for (NSDictionary *file in files) {
         if (operation.cancelled) return NO;
         NSURL *destination = [staging URLByAppendingPathComponent:file[@"path"]];
         if (!PSCreateParent(destination) || [manager fileExistsAtPath:destination.path]) {
-            *errorText = @"创意工坊清单包含冲突的文件路径。";
+            *errorText = pathConflict;
             return NO;
         }
-        NSOutputStream *stream = [NSOutputStream outputStreamWithURL:destination append:NO];
-        [stream open];
-        BOOL ok = stream.streamStatus == NSStreamStatusOpen;
+        int fd = open(destination.path.fileSystemRepresentation, O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW, 0644);
+        if (fd < 0) {
+            *errorText = errno == EEXIST ? pathConflict : writeError;
+            return NO;
+        }
+        if (close(fd) != 0) {
+            *errorText = writeError;
+            return NO;
+        }
+        total += [file[@"size"] unsignedLongLongValue];
         for (NSDictionary *chunk in file[@"chunks"]) {
-            @autoreleasepool {
-                if (!ok || operation.cancelled) break;
-                NSData *data = PSFetchChunk(operation, hosts, chunk, key);
-                if (!data && !*errorText)
-                    *errorText = @"创意工坊数据块下载或校验失败。请检查网络或 Steam 加速器后重试。";
-                ok = data && PSWriteStream(stream, data);
-                if (!ok) break;
-                written += data.length;
-                NSUInteger percent = total ? 10 + (NSUInteger)(85 * written / total) : 95;
-                if (percent > lastPercent) {
-                    PSReport(operation, percent / 100.0f, @"正在下载创意工坊内容…");
-                    lastPercent = percent;
-                }
-            }
-        }
-        [stream close];
-        if (!ok) {
-            if (!*errorText) *errorText = @"无法将创意工坊文件写入暂存目录。";
-            return NO;
+            [work addObject:@{@"destination": destination, @"chunk": chunk}];
         }
     }
-    return !operation.cancelled;
+
+    std::atomic<bool> failed(false);
+    auto *const failure = &failed;
+    __block os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
+    __block uint64_t written = 0;
+    __block NSUInteger lastPercent = 10;
+    __block NSString *firstError = nil;
+    dispatch_semaphore_t slots = dispatch_semaphore_create(PSMaxConcurrentChunks);
+    dispatch_group_t group = dispatch_group_create();
+    dispatch_queue_t queue = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
+    for (NSDictionary *item in work) {
+        dispatch_semaphore_wait(slots, DISPATCH_TIME_FOREVER);
+        if (PSDownloadStopped(operation, failure)) {
+            failed.store(true);
+            dispatch_semaphore_signal(slots);
+            break;
+        }
+        dispatch_group_async(group, queue, ^{
+            @autoreleasepool {
+                if (!PSDownloadStopped(operation, failure)) {
+                    NSDictionary *chunk = item[@"chunk"];
+                    NSData *data = PSFetchChunk(operation, hosts, chunk, key, failure);
+                    NSString *chunkError = nil;
+                    if (!data) {
+                        chunkError = @"创意工坊数据块下载或校验失败。请检查网络或 Steam 加速器后重试。";
+                    } else if (!PSDownloadStopped(operation, failure)) {
+                        NSURL *destination = item[@"destination"];
+                        int fd = open(destination.path.fileSystemRepresentation, O_WRONLY | O_NOFOLLOW);
+                        if (fd < 0) {
+                            chunkError = writeError;
+                        } else {
+                            // Manifest validation guarantees non-overlapping ranges within each file.
+                            off_t offset = (off_t)[chunk[@"offset"] unsignedLongLongValue];
+                            const uint8_t *bytes = (const uint8_t *)data.bytes;
+                            NSUInteger chunkWritten = 0;
+                            while (chunkWritten < data.length && !PSDownloadStopped(operation, failure)) {
+                                ssize_t count = pwrite(fd, bytes + chunkWritten, data.length - chunkWritten,
+                                                       offset + (off_t)chunkWritten);
+                                if (count < 0 && errno == EINTR) continue;
+                                if (count <= 0) break;
+                                chunkWritten += (NSUInteger)count;
+                            }
+                            if (close(fd) != 0 || chunkWritten != data.length) chunkError = writeError;
+                        }
+                    }
+
+                    os_unfair_lock_lock(&lock);
+                    if (!PSDownloadStopped(operation, failure)) {
+                        if (chunkError) {
+                            firstError = chunkError;
+                            failure->store(true);
+                        } else {
+                            written += data.length;
+                            NSUInteger percent = 10 + (NSUInteger)(85 * written / total);
+                            if (percent > lastPercent) {
+                                lastPercent = percent;
+                                PSReport(operation, percent / 100.0f, @"正在下载创意工坊内容…");
+                            }
+                        }
+                    }
+                    os_unfair_lock_unlock(&lock);
+                }
+                if (operation.cancelled) failure->store(true);
+            }
+            dispatch_semaphore_signal(slots);
+        });
+    }
+    dispatch_group_wait(group, DISPATCH_TIME_FOREVER);
+    if (operation.cancelled) return NO;
+    if (failed.load()) {
+        *errorText = firstError;
+        return NO;
+    }
+    return YES;
 }
 
 
@@ -1943,7 +2018,7 @@ static BOOL PSStageWorkshop(PSSteamDownload *operation, NSString *account, NSStr
             return;
         }
         PSSteamDownload *operation = [PSSteamDownload new];
-        operation.network = PSNetworkSession();
+        operation.network = PSNetworkSession(6);
         operation.progress = progress;
         operation.completion = completion;
         self->_download = operation;

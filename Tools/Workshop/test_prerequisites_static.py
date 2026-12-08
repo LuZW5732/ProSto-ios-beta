@@ -9,11 +9,12 @@ from test_nexus_workshop_static import LAUNCHER, ROOT, closing_brace, function_b
 SCRIPTS = ROOT / "UnityProject" / "Assets" / "Scripts" / "Assembly-CSharp"
 LOADED_MOD = SCRIPTS / "LoadedMod.cs"
 INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
+HARMONY_HOOKS = SCRIPTS / "PortHarmonyHooks.cs"
 HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
 HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
 
 
-def harmony_checks(loaded, interpreted):
+def harmony_checks(loaded, interpreted, hooks):
     for declaration in (r"using\s+HarmonyLib\s*;", r"public\s+Harmony\s+HarmonyInstance\s*;"):
         if not re.search(rf"{HARMONY_GUARD}\s+{declaration}\s+#endif\b", loaded):
             yield f"{LOADED_MOD.name}: Harmony using and field must be guarded for desktop and interpreted iOS"
@@ -29,13 +30,34 @@ def harmony_checks(loaded, interpreted):
     if not all(matches) or not matches[0].start() < matches[1].start() < matches[2].start():
         yield f'{INTERPRETED_MODS.name}: Start must create Harmony with owner "mod." + mod.Manifest.ID before Register and Init'
 
-    stop = function_body(interpreted, "Stop")
+    stop = function_body(mask(interpreted), "Stop")
     cleanup = re.search(r"\bfinally\s*\{", stop)
-    if not cleanup or not re.search(HARMONY_CLEAR, stop[cleanup.end():closing_brace(stop, cleanup.end() - 1)]):
+    cleanup_body = stop[cleanup.end():closing_brace(stop, cleanup.end() - 1)] if cleanup else ""
+    if not re.search(HARMONY_CLEAR, cleanup_body):
         yield f"{INTERPRETED_MODS.name}: Stop must clear Harmony in finally"
+    disabling = re.match(r"\s*try\s*\{\s*mod\.Instance\s*\?\.\s*OnDisable\s*\(\s*\)\s*;\s*\}", stop)
+    removals = list(re.finditer(r"\bRemoveHooks\s*\(", stop))
+    if not disabling or not removals or disabling.end() > removals[0].start():
+        yield f"{INTERPRETED_MODS.name}: Stop must call OnDisable before any RemoveHooks"
+    if len(removals) != 1 or not re.match(
+        r"\s*if\s*\(\s*mod\.Assembly\s*!=\s*null\s*\)\s*RemoveHooks\s*\(\s*mod\s*\)\s*;",
+        cleanup_body,
+    ):
+        yield f"{INTERPRETED_MODS.name}: Stop must remove hooks in finally whenever the assembly is nonnull"
 
     if not re.match(r"\s*" + HARMONY_CLEAR, function_body(interpreted, "LoadEntry")):
         yield f"{INTERPRETED_MODS.name}: LoadEntry must reset Harmony before loading the entry"
+
+    validate = function_body(hooks, "ValidateImage")
+    manual_writes = re.findall(r"\bmanual\s*(?:\|=|=)\s*[^;]+;", validate)
+    writes = [re.sub(r"\s+", "", write) for write in manual_writes]
+    bulk_detection = (
+        "declaringType==typeof(Harmony).FullName&&"
+        "(member.Name==nameof(Harmony.PatchAll)||member.Name==nameof(Harmony.PatchAllUncategorized))"
+    )
+    returns = re.findall(r"\breturn\s+([^;]+?)\s*;", validate)
+    if writes != ["manual=false;", f"manual|={bulk_detection};"] or returns != ["false", "manual"]:
+        yield f"{HARMONY_HOOKS.name}: ValidateImage must set manual only for Harmony.PatchAll or Harmony.PatchAllUncategorized"
 
 
 def workshop_checks(raw):
@@ -43,6 +65,19 @@ def workshop_checks(raw):
     with_literals = mask(raw, keep_literals=True)
     for match in re.finditer(r"@(?:try|catch|finally|throw)\b", source):
         yield f"{location(LAUNCHER.name, raw, match.start())}: {match[0]} is forbidden"
+
+    for identifier in (
+        "PSWorkshopShowNsfwKey",
+        "PSWorkshopShowNsfwEnabled",
+        "PSWorkshopEntryIsNsfw",
+        "PSWorkshopShowNsfwDidChangeNotification",
+    ):
+        if not re.search(rf"\b{identifier}\b", source):
+            yield f"{LAUNCHER.name}: missing Workshop NSFW identifier {identifier}"
+    for title in ("显示 R18 / NSFW 模组", "确认开启"):
+        matches = re.finditer(re.escape(f'@"{title}"'), with_literals)
+        if not any(source[match.start()] == "@" for match in matches):
+            yield f"{LAUNCHER.name}: missing Workshop NSFW label {title}"
 
     if not function_body(source, "PSWorkshopPrerequisites").strip():
         yield f"{LAUNCHER.name}: missing PSWorkshopPrerequisites helper"
@@ -90,14 +125,14 @@ def workshop_checks(raw):
 
 
 def main():
-    paths = (LOADED_MOD, INTERPRETED_MODS, LAUNCHER)
+    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, LAUNCHER)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
         return 1
 
-    loaded, interpreted, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
-    issues = [*harmony_checks(mask(loaded), mask(interpreted, keep_literals=True)), *workshop_checks(launcher)]
+    loaded, interpreted, hooks, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
+    issues = [*harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)), *workshop_checks(launcher)]
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1

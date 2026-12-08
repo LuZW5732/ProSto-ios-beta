@@ -194,18 +194,34 @@ jobs:
           suffix="${GITHUB_SHA: -4}"
           rev="$(python3 -c 'import re, pathlib; m = re.search(r"REV[0-9.]+", pathlib.Path("UnityProject/Assets/Scripts/Assembly-CSharp/PlayerStore.cs").read_text(encoding="utf-8")); print(m.group(0) if m else "REV")')"
           display_ver="${rev}(${suffix})"
-          tag="beta-${rev}-${suffix}-r${GITHUB_RUN_NUMBER}"
+          tag="beta-latest"
           asset="build/ProbablyStolen-${rev}-${suffix}-unsigned.ipa"
           cp build/ProbablyStolen-unsigned.ipa "$asset"
           commit_msg="$(git log -1 --pretty=%s)"
           printf -v notes "Automated iOS unsigned IPA build \`%s\` from commit \`%s\` (%s).\n\nWorkflow run: %s/%s/actions/runs/%s" \
             "$display_ver" "$short_sha" "$commit_msg" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
-          gh release create "$tag" "$asset" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "${display_ver} (#${GITHUB_RUN_NUMBER})" \
-            --notes "$notes"
+          git tag -f "$tag" "$GITHUB_SHA"
+          git push --force origin "refs/tags/$tag"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            old_assets="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+            while IFS= read -r old_name; do
+              [[ -z "$old_name" || "$old_name" == "$(basename "$asset")" ]] && continue
+              gh release delete-asset "$tag" "$old_name" --repo "$GITHUB_REPOSITORY" --yes
+            done <<< "$old_assets"
+            gh release upload "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$tag" \
+              --repo "$GITHUB_REPOSITORY" \
+              --prerelease \
+              --title "${display_ver} (#${GITHUB_RUN_NUMBER})" \
+              --notes "$notes"
+          else
+            gh release create "$tag" "$asset" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "${display_ver} (#${GITHUB_RUN_NUMBER})" \
+              --notes "$notes"
+          fi
 
       - name: Upload Xcode build log on failure
         if: failure()

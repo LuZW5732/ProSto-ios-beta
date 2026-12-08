@@ -323,12 +323,11 @@ internal static class PortInterpretedMods
 
     internal static void Stop(LoadedMod mod)
     {
-        if (mod.Assembly != null && !mod.ManagesHarmonyPatches) RemoveHooks(mod);
         try { mod.Instance?.OnDisable(); }
         catch (Exception error) { UnityEngine.Debug.LogException(error); }
         finally
         {
-            if (mod.Assembly != null && mod.ManagesHarmonyPatches) RemoveHooks(mod);
+            if (mod.Assembly != null) RemoveHooks(mod);
             mod.HarmonyInstance = null;
             mod.Instance = null;
             mod.IsEnabled = false;

@@ -181,6 +181,22 @@ class SteamWorkshopStaticTests(unittest.TestCase):
         self.assertIsNotNone(helper, "Missing Zstandard chunk helper")
         self.assertRegex(helper.group(1), r"\bPSZstdDecode\s*\(")
 
+    def test_depot_download_limits_concurrent_chunks_and_uses_positioned_writes(self):
+        self.assertRegex(
+            self.code, r"(?m)^static\s+const\s+NSInteger\s+PSMaxConcurrentChunks\s*=\s*4\s*;"
+        )
+        write_depot = re.search(
+            r"^static BOOL PSWriteDepot\([^;{}]*\)\s*\{([\s\S]*?)^\}",
+            self.code,
+            re.MULTILINE,
+        )
+        self.assertIsNotNone(write_depot, "Missing depot writer")
+        body = write_depot.group(1)
+        self.assertRegex(body, r"\bdispatch_semaphore_create\s*\(\s*PSMaxConcurrentChunks\s*\)")
+        self.assertRegex(body, r"\bdispatch_group_wait\s*\(\s*group\s*,\s*DISPATCH_TIME_FOREVER\s*\)")
+        self.assertRegex(body, r"\bpwrite\s*\(")
+        self.assertRegex(body, r"\bO_NOFOLLOW\b")
+
     def test_credentials_stay_device_local(self):
         self.assertIn("kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly", self.code)
         self.assertNotRegex(self.code, r"\bkSecAttrSynchronizable(?:Any)?\b")

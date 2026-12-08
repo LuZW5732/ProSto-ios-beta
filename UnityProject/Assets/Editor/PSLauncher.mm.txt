@@ -970,6 +970,24 @@ static void PSPin(UIView *view, UILayoutGuide *guide, CGFloat inset) {
 }
 
 typedef NSDictionary<NSString *, id> PSWorkshopEntry;
+
+static NSString *const PSWorkshopShowNsfwKey = @"port.workshop.showNsfw";
+static NSString *const PSWorkshopShowNsfwDidChangeNotification = @"PSWorkshopShowNsfwDidChangeNotification";
+
+static BOOL PSWorkshopShowNsfwEnabled(void) {
+    return [NSUserDefaults.standardUserDefaults boolForKey:PSWorkshopShowNsfwKey];
+}
+
+static void PSWorkshopSetShowNsfwEnabled(BOOL enabled) {
+    [NSUserDefaults.standardUserDefaults setBool:enabled forKey:PSWorkshopShowNsfwKey];
+    [NSNotificationCenter.defaultCenter postNotificationName:PSWorkshopShowNsfwDidChangeNotification object:nil];
+}
+
+static BOOL PSWorkshopEntryIsNsfw(PSWorkshopEntry *entry) {
+    return ([entry[@"nsfw"] respondsToSelector:@selector(boolValue)] && [entry[@"nsfw"] boolValue]) ||
+           ([entry[@"r18"] respondsToSelector:@selector(boolValue)] && [entry[@"r18"] boolValue]);
+}
+
 typedef NS_ENUM(NSInteger, PSWorkshopSource) {
     PSWorkshopSourceMirror, PSWorkshopSourceGitHub, PSWorkshopSourceCustom,
 };
@@ -4809,6 +4827,11 @@ static void PSWorkshopOpenSource(UIViewController *controller, PSWorkshopEntry *
 API_AVAILABLE(ios(13.0))
 static void PSWorkshopOpenDetail(UIViewController *controller, PSWorkshopStore *store, PSWorkshopEntry *entry) {
     if (!entry) return;
+    if (PSWorkshopEntryIsNsfw(entry) && !PSWorkshopShowNsfwEnabled()) {
+        PSAlert(controller, @"R18 / NSFW 模组已隐藏",
+                @"该前置模组包含 R18 / NSFW 内容，请先在「设置」中开启「显示 R18 / NSFW 模组」后再查看。");
+        return;
+    }
     UINavigationController *navigation = controller.navigationController;
     BOOL insideDetail = [controller isKindOfClass:PSWorkshopDetailViewController.class];
     if (insideDetail) {
@@ -4997,7 +5020,7 @@ static void PSWorkshopUpdateStatusPill(UILabel *pill, PSWorkshopEntry *entry) {
 }
 
 API_AVAILABLE(ios(13.0))
-static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, PSWorkshopEntry *entry) {
+static UILabel *PSWorkshopTitlePill(void) {
     UILabel *pill = [[PSWorkshopStatusPill alloc] init];
     UIFont *caption = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
     pill.font = [UIFont systemFontOfSize:caption.pointSize weight:UIFontWeightSemibold];
@@ -5006,15 +5029,28 @@ static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, PSW
     pill.clipsToBounds = YES;
     [pill setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [pill setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    return pill;
+}
+
+API_AVAILABLE(ios(13.0))
+static UIStackView *PSWorkshopTitleRow(UILabel *title, UILabel **statusPill, UILabel **nsfwPill, PSWorkshopEntry *entry) {
+    UILabel *pill = PSWorkshopTitlePill();
     PSWorkshopUpdateStatusPill(pill, entry);
     if (statusPill) *statusPill = pill;
+
+    UILabel *badge = PSWorkshopTitlePill();
+    badge.text = @"R18";
+    badge.textColor = UIColor.systemPinkColor;
+    badge.backgroundColor = [UIColor.systemPinkColor colorWithAlphaComponent:0.14];
+    badge.hidden = !PSWorkshopShowNsfwEnabled() || !PSWorkshopEntryIsNsfw(entry);
+    if (nsfwPill) *nsfwPill = badge;
 
     [title setContentCompressionResistancePriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
     UIView *remainder = [[UIView alloc] init];
     remainder.isAccessibilityElement = NO;
     [remainder.widthAnchor constraintGreaterThanOrEqualToConstant:0].active = YES;
     [remainder.heightAnchor constraintEqualToConstant:0].active = YES;
-    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[title, pill, remainder]];
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[title, badge, pill, remainder]];
     row.alignment = UIStackViewAlignmentCenter;
     row.spacing = 6;
     [row setCustomSpacing:0 afterView:pill];
@@ -5242,6 +5278,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     NSLayoutConstraint *_previewZeroHeightConstraint;
     UILabel *_name;
     UILabel *_statusPill;
+    UILabel *_nsfwPill;
     UILabel *_version;
     UILabel *_summary;
     UIView *_compatBanner;
@@ -5288,8 +5325,10 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
         _name = PSLabel(nil, UIFontTextStyleHeadline, UIColor.labelColor);
         _name.numberOfLines = 2;
         UILabel *statusPill = nil;
-        [_details addArrangedSubview:PSWorkshopTitleRow(_name, &statusPill, nil)];
+        UILabel *nsfwPill = nil;
+        [_details addArrangedSubview:PSWorkshopTitleRow(_name, &statusPill, &nsfwPill, nil)];
         _statusPill = statusPill;
+        _nsfwPill = nsfwPill;
         _version = PSLabel(nil, UIFontTextStyleCaption1, UIColor.secondaryLabelColor);
         _version.numberOfLines = 1;
         _summary = PSLabel(nil, UIFontTextStyleSubheadline, UIColor.secondaryLabelColor);
@@ -5408,6 +5447,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     else if (_hidePreview) [_preview showEntry:nil];
     _name.text = entry[@"name"];
     PSWorkshopUpdateStatusPill(_statusPill, entry);
+    _nsfwPill.hidden = !PSWorkshopShowNsfwEnabled() || !PSWorkshopEntryIsNsfw(entry);
     NSString *ver = PSWorkshopVersion(entry);
     NSString *author = entry[@"author"];
     if (ver.length && author.length) _version.text = [NSString stringWithFormat:@"%@ · %@", ver, author];
@@ -5449,8 +5489,8 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     else _sourceMetrics.text = steam ?: nexus;
     _sourceMetrics.hidden = !_sourceMetrics.text.length;
     NSMutableArray<NSString *> *accessibility = [NSMutableArray array];
-    for (UILabel *label in @[_name, _statusPill, _version, _summary]) {
-        if (label.text.length) [accessibility addObject:label.text];
+    for (UILabel *label in @[_name, _nsfwPill, _statusPill, _version, _summary]) {
+        if (!label.hidden && label.text.length) [accessibility addObject:label.text];
     }
     [accessibility addObject:[NSString stringWithFormat:@"下载量 %lld，自测反馈可用用户数 %lld", downloads, feedback]];
     if (!_sourceMetrics.hidden) [accessibility addObject:_sourceMetrics.text];
@@ -5465,7 +5505,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     _lastTraits = traits;
     if (_compact) {
         _name.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
-        _statusPill.font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];
+        _nsfwPill.font = _statusPill.font = [UIFont systemFontOfSize:10 weight:UIFontWeightSemibold];
         _sourceMetrics.font = [UIFont systemFontOfSize:10.5 weight:UIFontWeightRegular];
         _version.font = _metrics.font = [UIFont systemFontOfSize:11 weight:UIFontWeightRegular];
         _compatLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
@@ -5475,7 +5515,7 @@ static void PSWorkshopUpdateTransfer(UIButton *button, UIProgressView *progress,
     }
     _name.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline compatibleWithTraitCollection:traits];
     UIFont *caption2 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2 compatibleWithTraitCollection:traits];
-    _statusPill.font = [UIFont systemFontOfSize:caption2.pointSize weight:UIFontWeightSemibold];
+    _nsfwPill.font = _statusPill.font = [UIFont systemFontOfSize:caption2.pointSize weight:UIFontWeightSemibold];
     _sourceMetrics.font = caption2;
     UIFont *caption1 = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1 compatibleWithTraitCollection:traits];
     _version.font = _metrics.font = caption1;
@@ -5736,7 +5776,12 @@ API_AVAILABLE(ios(13.0))
     [self updateMasonryLayoutMetrics];
     PSObserve(self, @selector(storeChanged:), PSWorkshopChanged, self.store);
     PSObserve(self, @selector(progressChanged:), PSWorkshopProgress, self.store);
+    PSObserve(self, @selector(nsfwVisibilityChanged:), PSWorkshopShowNsfwDidChangeNotification, nil);
     [self refreshEntries];
+}
+
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
 - (void)updateMasonryLayoutMetrics {
@@ -5789,7 +5834,9 @@ API_AVAILABLE(ios(13.0))
 - (void)refreshEntries {
     NSMutableArray<PSWorkshopEntry *> *matches = [NSMutableArray array];
     NSString *query = [_search.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    BOOL showNsfw = PSWorkshopShowNsfwEnabled();
     for (PSWorkshopEntry *entry in self.store.entries) {
+        if (!showNsfw && PSWorkshopEntryIsNsfw(entry)) continue;
         if ((_filter.selectedSegmentIndex == 1 && !PSWorkshopVerified(entry)) ||
             (_filter.selectedSegmentIndex == 2 && PSWorkshopVerified(entry))) continue;
         NSString *searchable = [NSString stringWithFormat:@"%@ %@ %@", entry[@"name"], entry[@"author"], entry[@"id"]];
@@ -5845,6 +5892,21 @@ API_AVAILABLE(ios(13.0))
 }
 
 - (void)storeChanged:(NSNotification *)note { [self refreshEntries]; }
+- (void)nsfwVisibilityChanged:(NSNotification *)note {
+    [self refreshEntries];
+    if (PSWorkshopShowNsfwEnabled()) return;
+
+    UINavigationController *navigation = self.navigationController;
+    NSArray<UIViewController *> *pages = navigation.viewControllers;
+    NSMutableArray<UIViewController *> *visiblePages = [NSMutableArray arrayWithCapacity:pages.count];
+    for (UIViewController *page in pages) {
+        if ([page isKindOfClass:PSWorkshopDetailViewController.class] &&
+            PSWorkshopEntryIsNsfw(((PSWorkshopDetailViewController *)page).entry)) continue;
+        [visiblePages addObject:page];
+    }
+    if (visiblePages.count < pages.count) [navigation setViewControllers:visiblePages animated:NO];
+}
+
 - (void)progressChanged:(NSNotification *)note {
     for (NSIndexPath *indexPath in _collection.indexPathsForVisibleItems) {
         if (indexPath.item >= _visibleEntries.count) continue;
@@ -6148,7 +6210,7 @@ static UIStackView *PSWorkshopSourceMetricsGrid(PSWorkshopEntry *entry, PSWorksh
     UILabel *name = PSLabel(self.entry[@"name"], UIFontTextStyleTitle2, UIColor.labelColor);
     name.font = [UIFont systemFontOfSize:name.font.pointSize weight:UIFontWeightBold];
     name.accessibilityTraits |= UIAccessibilityTraitHeader;
-    [heroStack addArrangedSubview:PSWorkshopTitleRow(name, NULL, self.entry)];
+    [heroStack addArrangedSubview:PSWorkshopTitleRow(name, NULL, NULL, self.entry)];
 
     NSMutableArray<NSString *> *metadata = [NSMutableArray arrayWithArray:@[
         [NSString stringWithFormat:@"作者：%@", self.entry[@"author"]],
@@ -6977,7 +7039,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     if (section == 0) return 3;
     if (section == 1 || section == 6) return 2;
-    if (section == 3) return 4;
+    if (section == 3 || section == 5) return 4;
     return 3;
 }
 
@@ -7096,6 +7158,16 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     if (path.row == 1) {
         NSString *url = [NSUserDefaults.standardUserDefaults stringForKey:PSCustomURLKey];
         return PSPageCell(tableView, @"修改模组仓库地址", _sourceURLError ?: (url.length ? url : @"未设置自定义 HTTPS 地址"), disclosure);
+    }
+    if (path.row == 3) {
+        NSString *title = @"显示 R18 / NSFW 模组";
+        UITableViewCell *cell = PSPageCell(tableView, title, @"默认隐藏 R18 / NSFW 模组；开启后将在工坊中显示此类模组。", UITableViewCellAccessoryNone);
+        UISwitch *toggle = [[UISwitch alloc] init];
+        toggle.on = PSWorkshopShowNsfwEnabled();
+        toggle.accessibilityLabel = title;
+        [toggle addTarget:self action:@selector(changeWorkshopNsfwVisibility:) forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = toggle;
+        return cell;
     }
     return PSPageCell(tableView, @"测试仓库连通性", _testingRepository ? @"正在测试…" : _repositoryTestResult,
                       _testingRepository ? UITableViewCellAccessoryNone : disclosure);
@@ -7262,6 +7334,26 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 - (void)changeNexusTranslation:(UISwitch *)toggle {
     [PSNexusWorkshopClient sharedClient].webTranslationEnabled = toggle.on;
     [NSNotificationCenter.defaultCenter postNotificationName:PSNexusAuthChanged object:nil];
+}
+
+- (void)changeWorkshopNsfwVisibility:(UISwitch *)toggle {
+    if (!toggle.on) {
+        PSWorkshopSetShowNsfwEnabled(NO);
+        return;
+    }
+
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"开启 R18 / NSFW 模组显示"
+        message:@"确认您已年满 18 周岁并希望在工坊中显示 R18 / NSFW 模组？"
+        preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        [toggle setOn:NO animated:YES];
+    }]];
+    __weak PSSettingsViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"确认开启" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSWorkshopSetShowNsfwEnabled(YES);
+        [weakSelf.tableView reloadData];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)confirmCacheClear:(BOOL)workshop {
