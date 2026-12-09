@@ -1,4 +1,4 @@
-"""Check interpreted Harmony lifecycle and Workshop prerequisites in source."""
+"""Check interpreted Harmony, Workshop prerequisites, and app updates in source."""
 
 import re
 import sys
@@ -8,6 +8,7 @@ from test_nexus_workshop_static import LAUNCHER, ROOT, closing_brace, function_b
 
 SCRIPTS = ROOT / "UnityProject" / "Assets" / "Scripts" / "Assembly-CSharp"
 LOADED_MOD = SCRIPTS / "LoadedMod.cs"
+MOD_LOADER = SCRIPTS / "ModLoader.cs"
 INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
 HARMONY_HOOKS = SCRIPTS / "PortHarmonyHooks.cs"
 HOOK_BUILD = ROOT / "Tools" / "InterpreterExperiment" / "PortIlHookBuildProcessor.cs"
@@ -15,6 +16,24 @@ STATIC_HOOKS_SOURCE = ROOT / "Tools" / "StaticMods" / "PortModRuntime" / "Static
 STATIC_HOOKS_MIRROR = SCRIPTS / "PortMods" / "Runtime" / "StaticModHooks.cs"
 HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
 HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
+
+
+def caller_attribution_checks(loader, interpreted):
+    signature = (
+        r"\binternal\s+static\s+string\s+TryGetModIdFromStackTrace\s*"
+        r"\(\s*string\s+stackTrace\s*\)\s*\{"
+    )
+    if not re.search(signature, mask(interpreted)):
+        yield f"{INTERPRETED_MODS.name}: missing internal static string TryGetModIdFromStackTrace(string stackTrace)"
+
+    caller = function_body(mask(loader), "CallingModId")
+    guarded_branch = (
+        r"(?m)^[ \t]*#[ \t]*if[ \t]+PROSTO_INTERP[ \t]*\n"
+        r"(?:(?!^[ \t]*#[ \t]*(?:if|elif|else|endif)\b)[\s\S])*?"
+        r"\bPortInterpretedMods\s*\.\s*TryGetModIdFromStackTrace\s*\("
+    )
+    if not re.search(guarded_branch, caller):
+        yield f"{MOD_LOADER.name}: CallingModId must call TryGetModIdFromStackTrace under #if PROSTO_INTERP"
 
 
 def harmony_checks(loaded, interpreted, hooks):
@@ -189,8 +208,38 @@ def workshop_checks(raw):
         yield f"{LAUNCHER.name}: Workshop details must call the prerequisite status update"
 
 
+def app_update_checks(raw):
+    source = mask(raw)
+    with_literals = mask(raw, keep_literals=True)
+    for identifier in ("PSAppUpdateAutoCheckKey", "PSAppUpdateAutoCheckEnabled"):
+        if not re.search(rf"\b{identifier}\b", source):
+            yield f"{LAUNCHER.name}: missing app update identifier {identifier}"
+
+    for title in ("启动时自动检测更新", "立即检查应用更新"):
+        matches = re.finditer(re.escape(f'@"{title}"'), with_literals)
+        if not any(source[match.start()] == "@" for match in matches):
+            yield f"{LAUNCHER.name}: missing app update label {title}"
+
+    release_endpoint = '@"https://api.github.com/repos/LuZW5732/ProSto-ios-beta/releases/latest"'
+    if not any(source[match.start()] == "@" for match in re.finditer(re.escape(release_endpoint), with_literals)):
+        yield f"{LAUNCHER.name}: app updates must use the ProSto-ios-beta releases/latest endpoint"
+
+    flag_read = r"!\s*\[\s*json\s*\[\s*@{}\s*\]\s*boolValue\s*\]"
+    eligibility = r"\bif\s*\(\s*" + flag_read + r"\s*&&\s*" + flag_read + r"\s*\)"
+    flags = ('"draft"', '"prerelease"')
+    masked_eligibility = eligibility.format(r"\s+", r"\s+")
+    conditions = (
+        match
+        for order in (flags, flags[::-1])
+        for match in re.finditer(eligibility.format(*order), with_literals)
+    )
+    if not any(re.fullmatch(masked_eligibility, source[match.start():match.end()]) for match in conditions):
+        yield f"{LAUNCHER.name}: app updates must exclude GitHub drafts and prereleases"
+
+
 def main():
-    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR)
+    sources = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER, MOD_LOADER)
+    paths = (*sources, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
@@ -204,16 +253,18 @@ def main():
         )
         return 1
 
-    loaded, interpreted, hooks, build, launcher = (path.read_text(encoding="utf-8-sig") for path in paths[:5])
+    loaded, interpreted, hooks, build, launcher, loader = (path.read_text(encoding="utf-8-sig") for path in sources)
     issues = [
+        *caller_attribution_checks(loader, interpreted),
         *harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)),
         *woven_assembly_checks(build, hooks),
         *workshop_checks(launcher),
+        *app_update_checks(launcher),
     ]
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1
-    print("Harmony and Workshop prerequisite static checks passed")
+    print("Harmony, Workshop prerequisite, and app update static checks passed")
     return 0
 
 

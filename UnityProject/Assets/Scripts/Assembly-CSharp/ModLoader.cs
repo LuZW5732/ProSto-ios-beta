@@ -154,6 +154,13 @@ public class ModLoader : MonoBehaviour
 				}
 			}
 		}
+#if PROSTO_INTERP
+		string interpretedCaller = PortInterpretedMods.TryGetModIdFromStackTrace(UnityEngine.StackTraceUtility.ExtractStackTrace());
+		if (interpretedCaller != null)
+		{
+			return interpretedCaller;
+		}
+#endif
 		return null;
 	}
 

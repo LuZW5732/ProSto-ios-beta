@@ -95,12 +95,77 @@ internal static class PortInterpretedMods
     private static readonly Dictionary<LoadedMod, List<Assembly>> loadedAssembliesByMod = new Dictionary<LoadedMod, List<Assembly>>();
     private static readonly Dictionary<Assembly, LoadedMod> modByAssembly = new Dictionary<Assembly, LoadedMod>();
     private static readonly Dictionary<string, Assembly> loadedAssembliesByName = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, string> TypeNames = new Dictionary<string, string>(StringComparer.Ordinal);
+    private static readonly object typeNamesLock = new object();
     private static LoadedMod currentlyLoadingMod;
 
     internal static string TryGetModId(Assembly assembly)
     {
         if (assembly == null) return null;
         return modByAssembly.TryGetValue(assembly, out var mod) ? mod.Manifest?.ID : null;
+    }
+
+    private static void RegisterTypeNames(Type[] types, string modId)
+    {
+        lock (typeNamesLock)
+        {
+            foreach (var type in types)
+            {
+                string name = type.FullName;
+                if (string.IsNullOrEmpty(name)) continue;
+                RegisterTypeName(name, modId);
+                if (name.IndexOf('+') >= 0)
+                    RegisterTypeName(name.Replace('+', '.'), modId);
+            }
+        }
+    }
+
+    private static void RegisterTypeName(string name, string modId)
+    {
+        if (!TypeNames.TryGetValue(name, out var owner))
+            TypeNames.Add(name, modId);
+        else if (owner != modId)
+            TypeNames[name] = null; // Ambiguous names stay unresolved for the lifetime of the loaded assemblies.
+    }
+
+    internal static string TryGetModIdFromStackTrace(string stackTrace)
+    {
+        if (string.IsNullOrEmpty(stackTrace)) return null;
+
+        using (var reader = new StringReader(stackTrace))
+        lock (typeNamesLock)
+        {
+            string line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                int arguments = line.IndexOf('(');
+                if (arguments <= 0 || line.IndexOf(')', arguments + 1) < 0) continue;
+
+                string frame = line.Substring(0, arguments).Trim();
+                if (frame.StartsWith("at ", StringComparison.Ordinal))
+                    frame = frame.Substring(3).TrimStart();
+                int separator = frame.IndexOf(':');
+                if (separator < 0) separator = frame.LastIndexOf('.');
+                if (separator <= 0 || string.IsNullOrWhiteSpace(frame.Substring(separator + 1))) continue;
+
+                string name = frame.Substring(0, separator).Trim();
+                switch (name)
+                {
+                    case "":
+                    case nameof(ModLoader):
+                    case nameof(ModHelper):
+                    case nameof(PortInterpretedMods):
+                    case nameof(PortHarmonyHooks):
+                    case nameof(ProbablyStolen.Port.Mods.StaticModHooks):
+                    case "ProbablyStolen.Port.Mods.StaticModHooks":
+                        continue;
+                }
+
+                if (TypeNames.TryGetValue(name, out var owner) && owner != null)
+                    return owner;
+            }
+        }
+        return null;
     }
 
     internal static Assembly ResolveAssembly(string assemblyName, Assembly requestingAssembly)
@@ -298,7 +363,9 @@ internal static class PortInterpretedMods
             for (int i = 0; i < loadedImages.Count; i++)
             {
                 var assembly = loadedList[i];
-                var found = assembly.GetTypes().Where(t => typeof(IMod).IsAssignableFrom(t)
+                var types = assembly.GetTypes();
+                RegisterTypeNames(types, mod.Manifest.ID);
+                var found = types.Where(t => typeof(IMod).IsAssignableFrom(t)
                     && !t.IsInterface && !t.IsAbstract && !t.ContainsGenericParameters);
                 foreach (var type in found)
                     entries.Add((loadedImages[i].Key, assembly, type));

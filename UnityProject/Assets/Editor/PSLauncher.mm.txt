@@ -125,6 +125,8 @@ static BOOL PSHasZipExtension(NSURL *url) {
 
 static NSString *const PSVersion = @"VERSION 100-REV13.3";
 static NSString *const PSPortRevision = @"13.3";
+static NSString *const PSAppUpdateAutoCheckKey = @"port.appUpdate.autoCheck";
+static NSString *const PSAppUpdateIgnoredTagKey = @"port.appUpdate.ignoredTag";
 static NSString *const PSCommunity = @"QQ频道：iOS深空当铺\niOS深空当铺QQ群：835665133";
 static NSString *const PSFilesChanged = @"PSLauncherFilesChanged";
 static NSString *const PSRuntimeChanged = @"PSLauncherRuntimeChanged";
@@ -2873,6 +2875,171 @@ API_AVAILABLE(ios(13.0))
 - (void)prepareToLaunch;
 @end
 
+static BOOL PSAppUpdateAutoCheckEnabled(void) {
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    return [defaults objectForKey:PSAppUpdateAutoCheckKey] == nil ||
+           [defaults boolForKey:PSAppUpdateAutoCheckKey];
+}
+
+static NSString *PSAppUpdateRevision(NSString *text, NSString **commit) {
+    *commit = nil;
+    if (!text.length) return nil;
+    static NSRegularExpression *regex;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:
+            @"(?:^.*?REV|^\\s*v?)([0-9]+(?:\\.[0-9]+)*)(?:\\s*\\(([0-9a-f]{4,8})\\)|-([0-9a-f]{4,8})(?![0-9a-z]))?"
+            options:NSRegularExpressionCaseInsensitive error:NULL];
+    });
+    NSTextCheckingResult *match = [regex firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
+    if (!match) return nil;
+    NSRange suffix = [match rangeAtIndex:2];
+    if (suffix.location == NSNotFound) suffix = [match rangeAtIndex:3];
+    if (suffix.location != NSNotFound) *commit = [text substringWithRange:suffix];
+    return [text substringWithRange:[match rangeAtIndex:1]];
+}
+
+static NSComparisonResult PSAppUpdateCompareRevisions(NSString *lhs, NSString *rhs) {
+    NSArray<NSString *> *left = [lhs componentsSeparatedByString:@"."];
+    NSArray<NSString *> *right = [rhs componentsSeparatedByString:@"."];
+    for (NSUInteger i = 0; i < MAX(left.count, right.count); ++i) {
+        NSString *a = i < left.count ? left[i] : @"0";
+        NSString *b = i < right.count ? right[i] : @"0";
+        NSComparisonResult order = [a compare:b options:NSNumericSearch];
+        if (order != NSOrderedSame) return order;
+    }
+    return NSOrderedSame;
+}
+
+static BOOL PSAppUpdateIsNewer(NSString *tag, NSString *name) {
+    NSString *remoteCommit = nil;
+    NSString *remoteRevision = PSAppUpdateRevision(tag, &remoteCommit);
+    if (!remoteCommit) {
+        NSString *nameCommit = nil;
+        NSString *nameRevision = PSAppUpdateRevision(name, &nameCommit);
+        if (!remoteRevision || (nameRevision && PSAppUpdateCompareRevisions(remoteRevision, nameRevision) == NSOrderedSame)) {
+            remoteRevision = nameRevision;
+            remoteCommit = nameCommit;
+        }
+    }
+    if (!remoteRevision) return tag.length && ![PSVersion containsString:tag];
+    NSComparisonResult order = PSAppUpdateCompareRevisions(remoteRevision, PSPortRevision);
+    if (order != NSOrderedSame) return order == NSOrderedDescending;
+
+    NSString *localCommit = nil;
+    PSAppUpdateRevision(PSVersion, &localCommit);
+    return remoteCommit && ![remoteCommit.lowercaseString isEqualToString:localCommit.lowercaseString];
+}
+
+static UIViewController *PSAppUpdatePresenter(UIWindow *window) {
+    if (!window || window.hidden) return nil;
+    UIViewController *root = window.rootViewController;
+    UIViewController *visible = root;
+    while (visible) {
+        UIViewController *next = visible.presentedViewController;
+        if (!next && [visible isKindOfClass:UINavigationController.class]) {
+            next = ((UINavigationController *)visible).visibleViewController;
+        }
+        if (!next && visible == root) next = root.childViewControllers.firstObject;
+        if (!next) break;
+        visible = next;
+    }
+    return visible.viewIfLoaded.window == window ? visible : nil;
+}
+
+static void PSPresentAppUpdateResult(UIWindow *window, BOOL manual, NSDictionary *release, NSString *failure) {
+    if (!manual && !release) return;
+    UIViewController *controller = PSAppUpdatePresenter(window);
+    if (!controller) return;
+    if (!release) {
+        PSAlert(controller, failure ?: @"当前暂无已发布的正式版 Release", nil);
+        return;
+    }
+
+    NSString *tag = release[@"tag_name"];
+    NSString *name = PSWorkshopText(release[@"name"]) ? release[@"name"] : nil;
+    if (!PSAppUpdateIsNewer(tag, name)) {
+        if (manual) PSAlert(controller, @"当前已是最新正式版", PSVersion);
+        return;
+    }
+    if (!manual && (!PSAppUpdateAutoCheckEnabled() ||
+        [[NSUserDefaults.standardUserDefaults stringForKey:PSAppUpdateIgnoredTagKey] isEqualToString:tag])) return;
+
+    NSString *displayTitle = name ?: tag;
+    NSString *notes = PSWorkshopTrimmedText(release[@"body"]);
+    if (notes.length > 240) {
+        NSRange excerpt = [notes rangeOfComposedCharacterSequencesForRange:NSMakeRange(0, 240)];
+        notes = [[notes substringWithRange:excerpt] stringByAppendingString:@"…"];
+    }
+    NSString *message = [NSString stringWithFormat:@"当前版本：%@\n最新正式版：%@", PSVersion, displayTitle];
+    if (notes.length) message = [message stringByAppendingFormat:@"\n\n%@", notes];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:
+        [NSString stringWithFormat:@"发现新版本 %@", displayTitle] message:message preferredStyle:UIAlertControllerStyleAlert];
+    NSURL *url = [NSURL URLWithString:release[@"html_url"]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"前往下载" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+    }]];
+    if (!manual) {
+        [alert addAction:[UIAlertAction actionWithTitle:@"暂不提示此版本" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults setObject:tag forKey:PSAppUpdateIgnoredTagKey];
+        }]];
+    }
+    [alert addAction:[UIAlertAction actionWithTitle:@"稍后" style:UIAlertActionStyleCancel handler:nil]];
+    [controller presentViewController:alert animated:YES completion:nil];
+}
+
+// Called on the main thread. A manual check can take over an in-flight automatic check.
+static void PSCheckAppUpdate(UIViewController *controller, dispatch_block_t manualCompletion) {
+    static BOOL checking;
+    static __weak UIWindow *launcherWindow;
+    static dispatch_block_t finishManualCheck;
+    if (manualCompletion || !checking) {
+        launcherWindow = controller.viewIfLoaded.window;
+        finishManualCheck = [manualCompletion copy];
+    }
+    if (checking) return;
+    checking = YES;
+
+    NSURL *endpoint = [NSURL URLWithString:@"https://api.github.com/repos/LuZW5732/ProSto-ios-beta/releases/latest"];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:endpoint
+        cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:12.0];
+    [request setValue:@"application/vnd.github+json" forHTTPHeaderField:@"Accept"];
+    [request setValue:@"ProbablyStolen-iOS" forHTTPHeaderField:@"User-Agent"];
+    NSURLSessionDataTask *task = [NSURLSession.sharedSession dataTaskWithRequest:request
+        completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+            NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+            NSDictionary *release = nil;
+            NSString *failure = nil;
+            if (error || (status != 404 && status != 200)) {
+                failure = @"无法连接 GitHub 检查更新，请稍后重试。";
+            } else if (status == 200) {
+                id object = data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL] : nil;
+                NSDictionary *json = [object isKindOfClass:NSDictionary.class] ? object : nil;
+                if (![json[@"draft"] isKindOfClass:NSNumber.class] || ![json[@"prerelease"] isKindOfClass:NSNumber.class]) {
+                    failure = @"GitHub 返回的发布信息无效，请稍后重试。";
+                } else if (![json[@"draft"] boolValue] && ![json[@"prerelease"] boolValue]) {
+                    NSURL *url = PSWorkshopText(json[@"html_url"]) ? [NSURL URLWithString:json[@"html_url"]] : nil;
+                    if (PSWorkshopText(json[@"tag_name"]) && [url.scheme isEqualToString:@"https"] &&
+                        [url.host isEqualToString:@"github.com"]) {
+                        release = json;
+                    } else {
+                        failure = @"GitHub 返回的发布信息无效，请稍后重试。";
+                    }
+                }
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                UIWindow *window = launcherWindow;
+                dispatch_block_t finish = finishManualCheck;
+                checking = NO;
+                launcherWindow = nil;
+                finishManualCheck = nil;
+                if (finish) finish();
+                PSPresentAppUpdateResult(window, finish != nil, release, failure);
+            });
+        }];
+    [task resume];
+}
+
 @implementation PSLauncherRootController {
     PSWorkshopStore *_store;
     PSHomeViewController *_home;
@@ -2896,6 +3063,7 @@ API_AVAILABLE(ios(13.0))
     BOOL _laidOutShell;
     BOOL _usesTabs;
     BOOL _openedWorkshop;
+    BOOL _didCheckAppUpdate;
 }
 
 - (void)viewDidLoad {
@@ -2990,6 +3158,13 @@ API_AVAILABLE(ios(13.0))
     [notifications addObserver:self selector:@selector(workshopChanged:) name:PSWorkshopChanged object:_store];
     PSRefreshRuntime();
     [_store checkInstalledModUpdatesManual:NO completion:nil];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    if (_didCheckAppUpdate) return;
+    _didCheckAppUpdate = YES;
+    if (PSAppUpdateAutoCheckEnabled()) PSCheckAppUpdate(self, nil);
 }
 
 - (void)buildSidebarWithTitles:(NSArray<NSString *> *)titles symbols:(NSArray<NSString *> *)symbols {
@@ -7009,6 +7184,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     NSString *_sourceURLError;
     NSString *_repositoryTestResult;
     BOOL _testingRepository;
+    BOOL _checkingAppUpdate;
     PSSaveTransferCoordinator *_saveTransfer;
 }
 
@@ -7035,16 +7211,16 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 
 - (void)settingsChanged:(NSNotification *)note { [self.tableView reloadData]; }
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 7; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 8; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     if (section == 0) return 3;
-    if (section == 1 || section == 6) return 2;
+    if (section == 1 || section == 6 || section == 7) return 2;
     if (section == 3 || section == 5) return 4;
     return 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"运行环境", @"存档管理", @"Steam 账号与工坊下载", @"Nexus Mods（N 站）账号与下载", @"模组诊断", @"模组仓库", @"清除缓存"][section];
+    return @[@"运行环境", @"存档管理", @"Steam 账号与工坊下载", @"Nexus Mods（N 站）账号与下载", @"模组诊断", @"模组仓库", @"清除缓存", @"应用更新"][section];
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
@@ -7147,6 +7323,20 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     if (path.section == 6) {
         return PSPageCell(tableView, path.row == 0 ? @"清除模组市场缓存" : @"清除游戏启动日志", nil, disclosure);
     }
+    if (path.section == 7) {
+        if (path.row == 1) {
+            return PSPageCell(tableView, @"立即检查应用更新", _checkingAppUpdate ? @"正在检查…" : nil,
+                              _checkingAppUpdate ? UITableViewCellAccessoryNone : disclosure);
+        }
+        NSString *title = @"启动时自动检测更新";
+        UITableViewCell *cell = PSPageCell(tableView, title, @"每次进入启动器自动从 GitHub 正式 Release 检测新版；仅检测正式版，不包含测试版。", UITableViewCellAccessoryNone);
+        UISwitch *toggle = [[UISwitch alloc] init];
+        toggle.on = PSAppUpdateAutoCheckEnabled();
+        toggle.accessibilityLabel = title;
+        [toggle addTarget:self action:@selector(changeAppUpdateAutoCheck:) forControlEvents:UIControlEventValueChanged];
+        cell.accessoryView = toggle;
+        return cell;
+    }
     if (path.row == 0) {
         NSArray<NSString *> *labels = nil;
         NSArray<NSString *> *sources = PSWorkshopActiveSources(&labels);
@@ -7235,9 +7425,27 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         [self confirmCacheClear:path.row == 0];
         return;
     }
+    if (path.section == 7) {
+        if (path.row == 1 && !_checkingAppUpdate) {
+            _checkingAppUpdate = YES;
+            [tableView reloadData];
+            __weak PSSettingsViewController *weakSelf = self;
+            PSCheckAppUpdate(self, ^{
+                PSSettingsViewController *strongSelf = weakSelf;
+                if (!strongSelf) return;
+                strongSelf->_checkingAppUpdate = NO;
+                [strongSelf.tableView reloadData];
+            });
+        }
+        return;
+    }
     if (path.row == 0) [self chooseSource];
     if (path.row == 1) [self editSourceURL];
     if (path.row == 2) [self testRepository];
+}
+
+- (void)changeAppUpdateAutoCheck:(UISwitch *)toggle {
+    [NSUserDefaults.standardUserDefaults setBool:toggle.on forKey:PSAppUpdateAutoCheckKey];
 }
 
 - (void)confirmSteamLogout {
