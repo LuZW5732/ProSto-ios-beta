@@ -10,6 +10,7 @@ SCRIPTS = ROOT / "UnityProject" / "Assets" / "Scripts" / "Assembly-CSharp"
 LOADED_MOD = SCRIPTS / "LoadedMod.cs"
 INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
 HARMONY_HOOKS = SCRIPTS / "PortHarmonyHooks.cs"
+HOOK_BUILD = ROOT / "Tools" / "InterpreterExperiment" / "PortIlHookBuildProcessor.cs"
 HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
 HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
 
@@ -94,6 +95,19 @@ def transpiler_importer_checks(hooks):
         yield f"{HARMONY_HOOKS.name}: avoid the ModuleParameters constructor on IL2CPP"
 
 
+def woven_assembly_checks(build, hooks):
+    for path, source, field, assembly in (
+        (HOOK_BUILD, build, "TargetAssemblies", "Febucci.TextAnimator.Runtime.dll"),
+        (HARMONY_HOOKS, hooks, "WovenAssemblyNames", "Febucci.TextAnimator.Runtime"),
+    ):
+        initializer = re.search(
+            rf"\b{field}\s*=\s*(?:new\s+HashSet<string>\([^)]*\)\s*)?\{{([^}}]*)\}}\s*;",
+            mask(source, keep_literals=True),
+        )
+        if not initializer or not re.search(rf'(?:^|,)\s*"{re.escape(assembly)}"\s*(?:,|$)', initializer[1]):
+            yield f"{path.name}: {field} must include {assembly}"
+
+
 def workshop_checks(raw):
     source = mask(raw)
     with_literals = mask(raw, keep_literals=True)
@@ -159,14 +173,18 @@ def workshop_checks(raw):
 
 
 def main():
-    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, LAUNCHER)
+    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
         return 1
 
-    loaded, interpreted, hooks, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
-    issues = [*harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)), *workshop_checks(launcher)]
+    loaded, interpreted, hooks, build, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
+    issues = [
+        *harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)),
+        *woven_assembly_checks(build, hooks),
+        *workshop_checks(launcher),
+    ]
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1

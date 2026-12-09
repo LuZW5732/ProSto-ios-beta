@@ -20,6 +20,7 @@ if (args.Length == 0)
     HarmonyHelpersTests.Run();
     IlInspectionTests.RunRewrite();
     StaticConstructorTests.Run(scratch.Path);
+    LambdaTests.Run(scratch.Path);
 }
 else if (args.Length >= 3 && args[0] == "--real")
 {

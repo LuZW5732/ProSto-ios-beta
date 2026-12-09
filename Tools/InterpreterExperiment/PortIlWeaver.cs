@@ -63,7 +63,7 @@ public static class PortIlWeaver
                         else WeaveMethod(method, methodSlot, runtime);
                         report.WovenMethods++;
                     }
-                    if (!type.IsClass || type.IsValueType || type.IsInterface || type.IsDelegate) continue;
+                    if (IsClosureType(type) || !type.IsClass || type.IsValueType || type.IsInterface || type.IsDelegate) continue;
                     report.FieldRefAccessors += AddFieldAccessors(type, runtime);
                 }
 
@@ -97,7 +97,7 @@ public static class PortIlWeaver
         for (var current = type; current != null; current = current.DeclaringType)
         {
             string ns = current.Namespace;
-            if (current.IsGlobalModuleType || current.HasGenericParameters || IsExcludedMember(current) ||
+            if (current.IsGlobalModuleType || current.HasGenericParameters || IsExcludedMember(current, IsClosureType(current)) ||
                 current.CustomAttributes.IsDefined("System.Runtime.CompilerServices.IsByRefLikeAttribute") ||
                 ExcludedTypes.Contains(current.Name) || ns.StartsWith("ProbablyStolen.Port", StringComparison.Ordinal) ||
                 ns.StartsWith("HarmonyLib", StringComparison.Ordinal) || ns.StartsWith("DseCecil", StringComparison.Ordinal) ||
@@ -106,14 +106,30 @@ public static class PortIlWeaver
         return true;
     }
 
-    private static bool IsExcludedMember(IMemberDef member) =>
-        member.Name.String.StartsWith("<", StringComparison.Ordinal) ||
-        member.CustomAttributes.IsDefined("ModRestrictedAttribute") ||
-        member.CustomAttributes.IsDefined("System.Runtime.CompilerServices.CompilerGeneratedAttribute");
+    private static bool IsClosureType(TypeDef type) =>
+        type.IsNested && (type.Name == "<>c" || type.Name.String.StartsWith("<>c__DisplayClass", StringComparison.Ordinal));
+
+    private static bool IsExcludedMember(IMemberDef member) => IsExcludedMember(member, false);
+
+    private static bool IsExcludedMember(IMemberDef member, bool allowCompilerGenerated)
+    {
+        string name = member.Name;
+        return member.CustomAttributes.IsDefined("ModRestrictedAttribute") ||
+            (allowCompilerGenerated
+                ? name.Contains("__PortOrig_") || name.Contains("__PortInvoke_") ||
+                    name.StartsWith("<__PortFieldRefAotReferences_", StringComparison.Ordinal)
+                : name.StartsWith("<", StringComparison.Ordinal) ||
+                    member.CustomAttributes.IsDefined("System.Runtime.CompilerServices.CompilerGeneratedAttribute"));
+    }
 
     private static bool IsEligibleMethod(MethodDef method)
     {
-        if (IsExcludedMember(method) || method.CustomAttributes.IsDefined(HookAttribute) ||
+        bool inClosure = IsClosureType(method.DeclaringType);
+        string name = method.Name;
+        int lambdaMarker = name.IndexOf(">b__", StringComparison.Ordinal);
+        bool isLambda = inClosure && !method.IsSpecialName && name.StartsWith("<", StringComparison.Ordinal) &&
+            lambdaMarker > 1 && lambdaMarker + ">b__".Length < name.Length;
+        if ((inClosure && !isLambda) || IsExcludedMember(method, isLambda) || method.CustomAttributes.IsDefined(HookAttribute) ||
             method.CustomAttributes.IsDefined(FieldAttribute) || method.IsAbstract ||
             method.IsPinvokeImpl || method.IsInternalCall || !method.IsIL || !method.IsManaged ||
             !method.HasBody || method.HasGenericParameters || !method.MethodSig.IsDefault)

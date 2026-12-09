@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Runtime.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading;
 using DseCecil;
 using HarmonyLib;
@@ -21,6 +22,7 @@ internal static class PortHarmonyHooks
     private const string AssemblyName = "0Harmony";
     private const BindingFlags DeclaredMembers = BindingFlags.Public | BindingFlags.NonPublic |
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+    private static readonly Regex OrdinalLambdaName = new Regex(@"^<([^>]+)>b__\d+_(\d+)$");
 
     private static readonly Type[] ApiTypes =
     {
@@ -636,7 +638,8 @@ internal static class PortHarmonyHooks
                     : method?.GetCustomAttribute<IteratorStateMachineAttribute>();
                 return machine?.StateMachineType.GetMethods(DeclaredMembers).SingleOrDefault(candidate =>
                     candidate.Name == "MoveNext" || candidate.Name.EndsWith(".MoveNext", StringComparison.Ordinal));
-            case MethodType.Normal: return AccessTools.DeclaredMethod(type, name, args);
+            case MethodType.Normal:
+                return AccessTools.DeclaredMethod(type, name, args) ?? ResolveShiftedLambda(type, name, args);
             default:
                 if (kind >= MethodType.OperatorImplicit && kind <= MethodType.OperatorComma)
                     return AccessTools.DeclaredMethod(type, "op_" + kind.ToString().Substring("Operator".Length), args);
@@ -644,10 +647,30 @@ internal static class PortHarmonyHooks
         }
     }
 
+    private static MethodInfo ResolveShiftedLambda(Type type, string name, Type[] args)
+    {
+        if (type == null || string.IsNullOrEmpty(name)) return null;
+        var requested = OrdinalLambdaName.Match(name);
+        if (!requested.Success) return null;
+        MethodInfo result = null;
+        foreach (var candidate in type.GetMethods(DeclaredMembers))
+        {
+            var actual = OrdinalLambdaName.Match(candidate.Name);
+            if (!actual.Success || actual.Groups[1].Value != requested.Groups[1].Value ||
+                actual.Groups[2].Value != requested.Groups[2].Value ||
+                (args != null && !candidate.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(args)))
+                continue;
+            if (result != null) return null;
+            result = candidate;
+        }
+        return result;
+    }
+
     private static readonly HashSet<string> WovenAssemblyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "Assembly-CSharp", "Assembly-CSharp-firstpass", "Unity.Localization",
-        "Unity.TextMeshPro", "UnityEngine.UI", "QFSW.QC", "QFSW.QC.Extras"
+        "Unity.TextMeshPro", "UnityEngine.UI", "QFSW.QC", "QFSW.QC.Extras",
+        "Febucci.TextAnimator.Runtime"
     };
 
     private static void ValidateTarget(MethodBase target)
