@@ -14,7 +14,7 @@ namespace ProbablyStolen.Port.Mods
 {
     // Only methods explicitly wrapped at build time can accept callbacks.
     // Wrapped methods can also select an interpreted replacement body.
-    [AttributeUsage(AttributeTargets.Method)]
+    [AttributeUsage(AttributeTargets.Method | AttributeTargets.Constructor)]
     public sealed class StaticHookTargetAttribute : Attribute
     {
         public readonly int SlotId;
@@ -121,7 +121,7 @@ namespace ProbablyStolen.Port.Mods
         }
 
         // Slot state and method-cache resizing are serialized with hook registration.
-        private static void UpdateSlot(int slotId, bool active)
+        private static void UpdateSlot(int slotId, MethodBase target)
         {
             if (slotId < 0) return;
             var slots = slotHasHooks;
@@ -130,18 +130,17 @@ namespace ProbablyStolen.Port.Mods
                 int size = Math.Max(slotId + 1, Math.Max(16, slots.Length * 2));
                 Array.Resize(ref slotTargets, size);
                 Array.Resize(ref slots, size);
-                slots[slotId] = active;
-                Volatile.Write(ref slotHasHooks, slots);
-                return;
             }
-            Volatile.Write(ref slots[slotId], active);
+            slotTargets[slotId] = target;
+            Volatile.Write(ref slots[slotId], target != null);
+            if (slots != slotHasHooks) Volatile.Write(ref slotHasHooks, slots);
         }
 
         private static void UpdateAfterRemoval(MethodBase target, TargetHooks hooks)
         {
             if (hooks.Entries.Count != 0 || hooks.Body != null) return;
             Targets.Remove(target);
-            UpdateSlot(target.GetCustomAttribute<StaticHookTargetAttribute>(false).SlotId, false);
+            UpdateSlot(target.GetCustomAttribute<StaticHookTargetAttribute>(false).SlotId, null);
         }
 
         private static void RemoveEntries(MethodBase target, TargetHooks hooks, Predicate<Entry> matches)
@@ -168,6 +167,7 @@ namespace ProbablyStolen.Port.Mods
         public static void SetTranspiledBody(MethodBase target, Func<object, object[], object> body)
         {
             if (target == null) throw new ArgumentNullException(nameof(target));
+            if (body != null) EnsureTranspilerTarget(target);
             var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
             if (marker == null)
                 throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
@@ -180,8 +180,14 @@ namespace ProbablyStolen.Port.Mods
                 }
                 hooks.Body = body;
                 if (body == null) UpdateAfterRemoval(target, hooks);
-                else UpdateSlot(marker.SlotId, true);
+                else UpdateSlot(marker.SlotId, target);
             }
+        }
+
+        internal static void EnsureTranspilerTarget(MethodBase target)
+        {
+            if (target is ConstructorInfo && target.IsStatic)
+                throw new NotSupportedException("Transpilers on static constructors are not supported.");
         }
 
         public static object InvokeWoven(int slotId, RuntimeMethodHandle methodHandle,
@@ -290,6 +296,7 @@ namespace ProbablyStolen.Port.Mods
         {
             if (string.IsNullOrWhiteSpace(owner)) throw new ArgumentException("A mod ID is required.", nameof(owner));
             if (target == null) throw new ArgumentNullException(nameof(target));
+            if (transpiler != null) EnsureTranspilerTarget(target);
             var marker = target.GetCustomAttribute<StaticHookTargetAttribute>(false);
             if (marker == null)
                 throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
@@ -301,7 +308,7 @@ namespace ProbablyStolen.Port.Mods
             {
                 if (!Targets.TryGetValue(target, out var hooks)) Targets[target] = hooks = new TargetHooks();
                 foreach (var entry in pending) { entry.Sequence = ++sequence; hooks.Entries.Add(entry); }
-                UpdateSlot(marker.SlotId, true);
+                UpdateSlot(marker.SlotId, target);
             }
             return new Subscription(target, pending);
 
@@ -388,7 +395,7 @@ namespace ProbablyStolen.Port.Mods
                         source = target.DeclaringType; break;
                     case "__result": source = (target as MethodInfo)?.ReturnType; break;
                     case "__exception": source = typeof(Exception); break;
-                    case "__originalMethod": source = typeof(MethodBase); break;
+                    case "__originalMethod": source = target is ConstructorInfo ? typeof(ConstructorInfo) : typeof(MethodBase); break;
                     case "__runOriginal": source = typeof(bool); break;
                     case "__args": source = typeof(object[]); break;
                     case "__state": continue;
@@ -429,6 +436,52 @@ namespace ProbablyStolen.Port.Mods
             Func<object, object[], object> original)
             => InvokeCore<object>(target, instance, arguments, null, null, original);
 
+        public static bool BeginStaticConstructor(int slot, out object state)
+        {
+            state = null;
+            if (!IsSlotActive(slot)) return true;
+
+            MethodBase target;
+            Entry[] snapshot;
+            lock (Gate)
+            {
+                target = slotTargets[slot];
+                if (target == null || !Targets.TryGetValue(target, out var hooks)) return true;
+                snapshot = SnapshotCallbacks(hooks);
+            }
+            if (snapshot.Length == 0) return true;
+
+            var invocation = new Invocation(snapshot, target, null, Array.Empty<object>(), null);
+            state = invocation;
+            try { invocation.RunPrefixes(skipAfterCancellation: false); }
+            catch (Exception error)
+            {
+                invocation.Error = error;
+                return false;
+            }
+            return invocation.RunOriginal;
+        }
+
+        public static void EndStaticConstructor(int slot, object state, Exception error)
+        {
+            // Begin captures the callback set for the whole call, even if registrations change.
+            if (state is Invocation invocation)
+            {
+                if (error != null) invocation.Error = error;
+                if (invocation.Error == null)
+                {
+                    try { invocation.RunPostfixes(); }
+                    catch (Exception caught) { invocation.Error = caught; }
+                }
+                invocation.RunFinalizers();
+            }
+            else if (error != null) ExceptionDispatchInfo.Capture(error).Throw();
+        }
+
+        private static Entry[] SnapshotCallbacks(TargetHooks hooks)
+            => hooks == null ? Array.Empty<Entry>() : hooks.Entries.Where(e => e.Stage != Stage.Transpiler)
+                .OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
+
         private static T InvokeCore<T>(MethodBase target, object instance, object[] arguments,
             Func<object[], T> original, WovenOriginalInvoker woven, Func<object, object[], object> boxedOriginal = null)
         {
@@ -438,43 +491,24 @@ namespace ProbablyStolen.Port.Mods
             {
                 Targets.TryGetValue(target, out var hooks);
                 body = hooks?.Body;
-                snapshot = hooks == null ? Array.Empty<Entry>() : hooks.Entries.Where(e => e.Stage != Stage.Transpiler)
-                    .OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
+                snapshot = SnapshotCallbacks(hooks);
             }
             if (snapshot.Length == 0) return RunOriginal();
-            if (snapshot.Any(entry => entry.Callback.Before.Length != 0 || entry.Callback.After.Length != 0))
-                snapshot = OrderCallbacks(snapshot);
+
             object result = default(T);
             if ((woven != null || boxedOriginal != null) && target is MethodInfo targetMethod && targetMethod.ReturnType != typeof(void) &&
                 targetMethod.ReturnType.IsValueType)
                 result = Array.CreateInstance(targetMethod.ReturnType, 1).GetValue(0);
-            Exception exception = null;
-            bool runOriginal = true;
-            var states = new Dictionary<(string, Type), object>();
+            var invocation = new Invocation(snapshot, target, instance, arguments, result);
             try
             {
-                foreach (var entry in snapshot.Where(e => e.Stage == Stage.Prefix))
-                {
-                    // After cancellation, side-effect-free prefixes can still observe the call.
-                    if (!runOriginal && (entry.Callback.Method.ReturnType != typeof(void)
-                        || entry.Callback.Method.GetParameters().Any(p => p.ParameterType.IsByRef))) continue;
-                    if (Call(entry) is bool run && !run) runOriginal = false;
-                }
-                if (runOriginal) result = RunOriginal();
-                foreach (var entry in snapshot.Where(e => e.Stage == Stage.Postfix)) Call(entry);
+                invocation.RunPrefixes(skipAfterCancellation: true);
+                if (invocation.RunOriginal) invocation.Result = RunOriginal();
+                invocation.RunPostfixes();
             }
-            catch (Exception error) { exception = error; }
-            foreach (var entry in snapshot.Where(e => e.Stage == Stage.Finalizer))
-            {
-                try
-                {
-                    var value = Call(entry);
-                    if (entry.Callback.Method.ReturnType == typeof(Exception)) exception = (Exception)value;
-                }
-                catch (Exception error) { if (exception == null) exception = error; }
-            }
-            if (exception != null) ExceptionDispatchInfo.Capture(exception).Throw();
-            return (T)result;
+            catch (Exception error) { invocation.Error = error; }
+            invocation.RunFinalizers();
+            return (T)invocation.Result;
 
             T RunOriginal()
             {
@@ -482,8 +516,61 @@ namespace ProbablyStolen.Port.Mods
                 if (boxedBody != null) return (T)boxedBody(instance, arguments);
                 return woven == null ? original(arguments) : (T)woven(instance, arguments);
             }
+        }
 
-            object Call(Entry entry)
+        private sealed class Invocation
+        {
+            private readonly Entry[] snapshot;
+            private readonly MethodBase target;
+            private readonly object instance;
+            private readonly object[] arguments;
+            private readonly Dictionary<(string, Type), object> states = new Dictionary<(string, Type), object>();
+
+            public bool RunOriginal { get; private set; } = true;
+            public object Result;
+            public Exception Error;
+
+            public Invocation(Entry[] snapshot, MethodBase target, object instance, object[] arguments, object result)
+            {
+                this.snapshot = snapshot.Any(entry => entry.Callback.Before.Length != 0 || entry.Callback.After.Length != 0)
+                    ? OrderCallbacks(snapshot) : snapshot;
+                this.target = target;
+                this.instance = instance;
+                this.arguments = arguments;
+                Result = result;
+            }
+
+            public void RunPrefixes(bool skipAfterCancellation)
+            {
+                foreach (var entry in snapshot.Where(e => e.Stage == Stage.Prefix))
+                {
+                    // After cancellation, side-effect-free prefixes can still observe the call.
+                    if (skipAfterCancellation && !RunOriginal && (entry.Callback.Method.ReturnType != typeof(void)
+                        || entry.Callback.Method.GetParameters().Any(p => p.ParameterType.IsByRef))) continue;
+                    if (Call(entry) is bool run && !run) RunOriginal = false;
+                }
+            }
+
+            public void RunPostfixes()
+            {
+                foreach (var entry in snapshot.Where(e => e.Stage == Stage.Postfix)) Call(entry);
+            }
+
+            public void RunFinalizers()
+            {
+                foreach (var entry in snapshot.Where(e => e.Stage == Stage.Finalizer))
+                {
+                    try
+                    {
+                        var value = Call(entry);
+                        if (entry.Callback.Method.ReturnType == typeof(Exception)) Error = (Exception)value;
+                    }
+                    catch (Exception error) { if (Error == null) Error = error; }
+                }
+                if (Error != null) ExceptionDispatchInfo.Capture(Error).Throw();
+            }
+
+            private object Call(Entry entry)
             {
                 var method = entry.Callback.Method;
                 var parameters = method.GetParameters();
@@ -502,10 +589,10 @@ namespace ProbablyStolen.Port.Mods
                     switch (name)
                     {
                         case "__instance": values[i] = instance; break;
-                        case "__result": values[i] = result; break;
-                        case "__exception": values[i] = exception; break;
+                        case "__result": values[i] = Result; break;
+                        case "__exception": values[i] = Error; break;
                         case "__originalMethod": values[i] = target; break;
-                        case "__runOriginal": values[i] = runOriginal; break;
+                        case "__runOriginal": values[i] = RunOriginal; break;
                         case "__args": values[i] = arguments; break;
                         case "__state":
                             if (!states.TryGetValue(stateKey, out values[i]))
@@ -533,8 +620,8 @@ namespace ProbablyStolen.Port.Mods
                     var name = entry.Callback.ArgumentName(parameters[i]);
                     switch (name)
                     {
-                        case "__result": result = values[i]; break;
-                        case "__exception": exception = (Exception)values[i]; break;
+                        case "__result": Result = values[i]; break;
+                        case "__exception": Error = (Exception)values[i]; break;
                         case "__state": states[stateKey] = values[i]; break;
                         default: arguments[ArgumentIndex(target, name)] = values[i]; break;
                     }
