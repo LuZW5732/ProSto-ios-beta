@@ -73,8 +73,8 @@ internal static class MultiAssemblyTests
                 "The loaded wrappers carry distinct slots from the shared runtime.");
 
             var validate = typeof(PortHarmonyHooks).GetMethod("ValidateTarget", BindingFlags.NonPublic | BindingFlags.Static);
-            validate.Invoke(null, [tmp]);
-            validate.Invoke(null, [ui]);
+            validate.Invoke(null, [tmp, null]);
+            validate.Invoke(null, [ui, null]);
             RejectTarget(validate, otherType.GetMethod("Compute"));
             RejectTarget(validate, uiType.GetMethod("Restricted"));
             RejectTarget(validate, uiType.GetMethod("Generic"));
@@ -151,7 +151,7 @@ internal static class MultiAssemblyTests
     {
         try
         {
-            validate.Invoke(null, [target]);
+            validate.Invoke(null, [target, null]);
         }
         catch (TargetInvocationException error) when (error.InnerException is NotSupportedException)
         {

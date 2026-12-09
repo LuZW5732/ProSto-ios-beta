@@ -12,7 +12,7 @@ using System.Threading;
 
 namespace ProbablyStolen.Port.Mods
 {
-    // Only methods explicitly wrapped at build time can accept callbacks.
+    // Only explicitly woven methods can accept callbacks.
     // Wrapped methods can also select an interpreted replacement body.
     [AttributeUsage(AttributeTargets.Method | AttributeTargets.Constructor)]
     public sealed class StaticHookTargetAttribute : Attribute
@@ -109,9 +109,12 @@ namespace ProbablyStolen.Port.Mods
         private static readonly Dictionary<MethodBase, TargetHooks> Targets = new Dictionary<MethodBase, TargetHooks>();
         private static bool[] slotHasHooks = Array.Empty<bool>();
         private static MethodBase[] slotTargets = Array.Empty<MethodBase>();
+        private static int nextDynamicSlot = 50000;
         private static long sequence;
 
         public delegate object WovenOriginalInvoker(object instance, object[] args);
+
+        public static int AllocateDynamicSlot() => Interlocked.Increment(ref nextDynamicSlot);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsSlotActive(int slotId)
@@ -203,6 +206,15 @@ namespace ProbablyStolen.Port.Mods
                     target = MethodBase.GetMethodFromHandle(methodHandle, declaringTypeHandle);
             }
             return InvokeCore<object>(target, instance, args, null, original);
+        }
+
+        public static object Invoke(int slotId, object instance, object[] args, WovenOriginalInvoker original)
+        {
+            MethodBase target;
+            lock (Gate)
+                target = (uint)slotId < (uint)slotTargets.Length ? slotTargets[slotId] : null;
+            // A concurrent unpatch can clear the slot after the wrapper checks it.
+            return target == null ? original(instance, args) : InvokeCore<object>(target, instance, args, null, original);
         }
 
         public static WovenOriginalInvoker PublishWovenInvoker(ref WovenOriginalInvoker cache, WovenOriginalInvoker candidate)

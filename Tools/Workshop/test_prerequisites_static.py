@@ -11,6 +11,8 @@ LOADED_MOD = SCRIPTS / "LoadedMod.cs"
 INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
 HARMONY_HOOKS = SCRIPTS / "PortHarmonyHooks.cs"
 HOOK_BUILD = ROOT / "Tools" / "InterpreterExperiment" / "PortIlHookBuildProcessor.cs"
+STATIC_HOOKS_SOURCE = ROOT / "Tools" / "StaticMods" / "PortModRuntime" / "StaticModHooks.cs"
+STATIC_HOOKS_MIRROR = SCRIPTS / "PortMods" / "Runtime" / "StaticModHooks.cs"
 HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
 HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
 
@@ -65,6 +67,21 @@ def harmony_checks(loaded, interpreted, hooks):
         yield f"{HARMONY_HOOKS.name}: ValidateImage must set manual only for Harmony.PatchAll or Harmony.PatchAllUncategorized"
 
     yield from transpiler_importer_checks(hooks)
+    yield from transpiler_generator_checks(hooks)
+
+
+def transpiler_generator_checks(hooks):
+    for method, shim_call in (
+        ("Compile", "DeclareLocal"),
+        ("Compile", "GetDeclaredLocals"),
+        ("ReadBody", "DefineLabel"),
+    ):
+        body = function_body(hooks, method)
+        if not re.search(rf"\bPortIlInspectionShim\s*\.\s*{shim_call}\s*\(\s*generator\b", body):
+            yield f"{HARMONY_HOOKS.name}: {method} must call PortIlInspectionShim.{shim_call} with the generator"
+
+    for match in re.finditer(r"\bgenerator\s*\.\s*(?:DeclareLocal|DefineLabel)\s*\(", hooks):
+        yield f"{location(HARMONY_HOOKS.name, hooks, match.start())}: use the ILGenerator shim"
 
 
 def transpiler_importer_checks(hooks):
@@ -173,13 +190,21 @@ def workshop_checks(raw):
 
 
 def main():
-    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER)
+    paths = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
         return 1
 
-    loaded, interpreted, hooks, build, launcher = (path.read_text(encoding="utf-8-sig") for path in paths)
+    if STATIC_HOOKS_SOURCE.read_bytes() != STATIC_HOOKS_MIRROR.read_bytes():
+        print(
+            f"{STATIC_HOOKS_MIRROR.relative_to(ROOT)}: must be byte-for-byte identical to "
+            f"{STATIC_HOOKS_SOURCE.relative_to(ROOT)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    loaded, interpreted, hooks, build, launcher = (path.read_text(encoding="utf-8-sig") for path in paths[:5])
     issues = [
         *harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)),
         *woven_assembly_checks(build, hooks),

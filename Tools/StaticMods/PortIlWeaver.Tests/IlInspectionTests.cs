@@ -1,11 +1,13 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Runtime.Serialization;
 using dnlib.DotNet;
 using dnlib.DotNet.Emit;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using ProbablyStolen.Port.Mods;
+using Emit = System.Reflection.Emit;
 using MethodBody = System.Reflection.MethodBody;
 
 internal static class IlInspectionTests
@@ -37,6 +39,135 @@ internal static class IlInspectionTests
 
     private delegate MemberInfo GenericMemberCall(Module module, int token, Type[] types, Type[] methods);
     private const string ResourceName = "Inspection.payload";
+
+    private const string SelfPatchSource = """
+        using System;
+        using System.Reflection;
+        using HarmonyLib;
+
+        public static class HomeCloset
+        {
+            public static bool SlotAccepts(int index, string item) => index > 0 && item == "book";
+            public static int Unrelated() => 42;
+            public static int ManualTarget() => 12;
+
+            public sealed class Shelf
+            {
+                public int Offset { get; } = 5;
+
+                public int Put(ref int count, out int written)
+                {
+                    count += Offset;
+                    written = count * 2;
+                    return written + 1;
+                }
+
+                public int Put(int count, int written) => count + written;
+                public int this[int index] => index + Offset;
+            }
+        }
+
+        [HarmonyPatch(typeof(HomeCloset), nameof(HomeCloset.SlotAccepts), typeof(int), typeof(string))]
+        public static class ClosetPatch
+        {
+            public static void Prefix(ref int index) => index = -index;
+            public static void Postfix(ref bool __result) => __result = !__result;
+        }
+
+        [HarmonyPatch(typeof(HomeCloset.Shelf))]
+        public static class ShelfPatch
+        {
+            [HarmonyPatch(nameof(HomeCloset.Shelf.Put), new[] { typeof(int), typeof(int) },
+                new[] { ArgumentType.Ref, ArgumentType.Out })]
+            [HarmonyPrefix]
+            public static void BeforePut(HomeCloset.Shelf __instance, ref int count) => count += __instance.Offset;
+
+            [HarmonyPatch(nameof(HomeCloset.Shelf.Put), new[] { typeof(int), typeof(int) },
+                new[] { ArgumentType.Ref, ArgumentType.Out })]
+            [HarmonyPostfix]
+            public static void AfterPut(ref int written, ref int __result)
+            {
+                written += 7;
+                __result += 11;
+            }
+        }
+
+        [HarmonyPatch(typeof(HomeCloset.Shelf), "Item", MethodType.Getter)]
+        [HarmonyPatch(new[] { typeof(int) })]
+        public static class ShelfIndexerPatch
+        {
+            public static void Postfix(ref int __result) => __result *= 2;
+        }
+
+        public sealed class BulkTarget
+        {
+            public int Number => 10;
+            public int ReadDay(DayOfWeek day) => (int)day;
+            public int ReadSpan(Span<int> values) => values.Length;
+            public T Identity<T>(T value) => value;
+        }
+
+        [HarmonyPatch(typeof(BulkTarget))]
+        [HarmonyPatchAll]
+        public static class BulkPatch
+        {
+            public static void Postfix(ref int __result) => __result += 20;
+        }
+
+        public static class PatchEntry
+        {
+            public static void Apply(Harmony harmony, Assembly target) => harmony.PatchAll(target);
+            public static void ApplyOwn(Harmony harmony) => harmony.PatchAll();
+            public static void ApplyManual(Harmony harmony, MethodBase target) =>
+                harmony.Patch(target, postfix: new HarmonyMethod(typeof(PatchEntry).GetMethod(nameof(AddToResult))));
+
+            [HarmonyPatch(typeof(HomeCloset), nameof(HomeCloset.ManualTarget))]
+            public static void AddToResult(ref int __result) => __result += 30;
+
+            public static void Remove(Harmony harmony) => harmony.UnpatchSelf();
+        }
+        """;
+
+    private const string GeneratorSource = """
+        using System;
+        using System.Collections.Generic;
+        using System.Linq;
+        using System.Reflection.Emit;
+        using HarmonyLib;
+
+        public static class GeneratorMod
+        {
+            public static IEnumerable<CodeInstruction> Transpile(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+            {
+                var body = instructions.ToList();
+                var originalLabel = (Label)body.Single(instruction => instruction.opcode.FlowControl == FlowControl.Cond_Branch).operand;
+                var number = generator.DeclareLocal(typeof(int));
+                var text = generator.DeclareLocal(typeof(string), true);
+                var destination = generator.DefineLabel();
+                if (number.LocalIndex != 1 || text.LocalIndex != 2 || !text.IsPinned || destination.Equals(originalLabel))
+                    throw new InvalidOperationException("The added locals and label must follow the original body allocations.");
+
+                // Leave the original branch and local in place, and extend the return path.
+                var result = body.Single(instruction => instruction.opcode == OpCodes.Ret);
+                var load = new CodeInstruction(OpCodes.Ldloc, number.LocalIndex);
+                load.labels.Add(destination);
+                body.InsertRange(body.IndexOf(result), new[]
+                {
+                    new CodeInstruction(OpCodes.Ldstr, "extension"),
+                    new CodeInstruction(OpCodes.Stloc, text.LocalIndex),
+                    new CodeInstruction(OpCodes.Ldloc, text.LocalIndex),
+                    new CodeInstruction(OpCodes.Callvirt, typeof(string).GetProperty(nameof(string.Length)).GetMethod),
+                    new CodeInstruction(OpCodes.Stloc, number.LocalIndex),
+                    new CodeInstruction(OpCodes.Br, destination),
+                    new CodeInstruction(OpCodes.Ldc_I4_1),
+                    new CodeInstruction(OpCodes.Add),
+                    load,
+                    new CodeInstruction(OpCodes.Add)
+                });
+                return body;
+            }
+        }
+        """;
 
     internal static void RunWoven(Type fixture, byte[] wovenImage)
     {
@@ -94,6 +225,9 @@ internal static class IlInspectionTests
 
     internal static void RunRewrite()
     {
+        CheckGeneratorAllocations();
+        CheckExternalSlotReservation();
+        CheckExternalSelfPatches();
         byte[] unchanged = Compile("NoInspectionCalls", "public class NoInspectionCalls {}");
         Check(ReferenceEquals(unchanged, PortIlInspectionShim.RewriteIfNeeded(unchanged)), "no matching calls preserves original image");
 
@@ -203,6 +337,203 @@ internal static class IlInspectionTests
         Console.WriteLine("IL inspection rewrite and execution tests passed.");
     }
 
+    private static void CheckExternalSlotReservation()
+    {
+        const string source = """
+            using HarmonyLib;
+            using ProbablyStolen.Port.Mods;
+
+            [HarmonyPatch]
+            public static class ExternalMod
+            {
+                [StaticHookTarget(50001)]
+                public static int Target() => 10;
+            }
+            """;
+        byte[] compiled = Compile("ReservedSlotMod", source, referencePath: typeof(HarmonyLib.Harmony).Assembly.Location);
+        using var image = new MemoryStream(compiled);
+        using var module = DseCecil.ModuleDefinition.ReadModule(image);
+        try
+        {
+            PortHarmonyHooks.ValidateImage(module);
+        }
+        catch (NotSupportedException exception) when (exception.Message == "External Harmony images cannot declare woven hook slots.")
+        {
+            return;
+        }
+        throw new InvalidOperationException("Unrewritten external Harmony image declared a reserved woven slot.");
+    }
+
+    private static void CheckExternalSelfPatches()
+    {
+        byte[] compiled = Compile("SelfPatchMod", SelfPatchSource, referencePath: typeof(HarmonyLib.Harmony).Assembly.Location);
+        byte[] rewritten = PortIlInspectionShim.RewriteIfNeeded(compiled);
+        Check(!ReferenceEquals(compiled, rewritten) && ReferenceEquals(rewritten, PortIlInspectionShim.RewriteIfNeeded(rewritten)),
+            "external self-patch targets trigger an idempotent image rewrite");
+
+        using var image = new MemoryStream(rewritten);
+        var assembly = AssemblyLoadContext.Default.LoadFromStream(image);
+        PortIlInspectionShim.RegisterLoadedImage(assembly, rewritten);
+        var closet = assembly.GetType("HomeCloset", throwOnError: true);
+        var shelf = closet.GetNestedType("Shelf");
+        var shelfInstance = Activator.CreateInstance(shelf);
+        var slot = closet.GetMethod("SlotAccepts");
+        var byRefInt = typeof(int).MakeByRefType();
+        var put = shelf.GetMethod("Put", new[] { byRefInt, byRefInt });
+        var otherPut = shelf.GetMethod("Put", new[] { typeof(int), typeof(int) });
+        int slotId = slot.GetCustomAttribute<StaticHookTargetAttribute>()?.SlotId ?? 0;
+        int putId = put.GetCustomAttribute<StaticHookTargetAttribute>()?.SlotId ?? 0;
+        Check(slotId > 50000 && putId > 50000 && slotId != putId, "self-patch targets have distinct external slots");
+        Check(closet.GetMethod("Unrelated").GetCustomAttribute<StaticHookTargetAttribute>() == null &&
+            otherPut.GetCustomAttribute<StaticHookTargetAttribute>() == null, "unrelated methods and overloads remain unwoven");
+
+        var indexer = shelf.GetProperty("Item", new[] { typeof(int) }).GetMethod;
+        var bulkType = assembly.GetType("BulkTarget", throwOnError: true);
+        var bulkInstance = Activator.CreateInstance(bulkType);
+        var number = bulkType.GetProperty("Number").GetMethod;
+        var readDay = bulkType.GetMethod("ReadDay");
+        Check(new[] { indexer, number, readDay }.All(method => method.IsDefined(typeof(StaticHookTargetAttribute), false)),
+            "named indexer and eligible bulk methods are woven");
+        Check(!bulkType.GetMethod("ReadSpan").IsDefined(typeof(StaticHookTargetAttribute), false) &&
+            !bulkType.GetMethod("Identity").IsDefined(typeof(StaticHookTargetAttribute), false) &&
+            !bulkType.GetConstructor(Type.EmptyTypes).IsDefined(typeof(StaticHookTargetAttribute), false),
+            "bulk selector leaves ref-like parameters, generic methods, and constructors unwoven");
+
+        var accepts = slot.CreateDelegate<Func<int, string, bool>>();
+        var entry = assembly.GetType("PatchEntry", throwOnError: true);
+        var apply = entry.GetMethod("Apply").CreateDelegate<Action<HarmonyLib.Harmony, Assembly>>();
+        var applyOwn = entry.GetMethod("ApplyOwn").CreateDelegate<Action<HarmonyLib.Harmony>>();
+        var applyManual = entry.GetMethod("ApplyManual").CreateDelegate<Action<HarmonyLib.Harmony, MethodBase>>();
+        var remove = entry.GetMethod("Remove").CreateDelegate<Action<HarmonyLib.Harmony>>();
+        var harmony = new HarmonyLib.Harmony("self-patch-fixture");
+        var mod = new LoadedMod(assembly, "self-patch-fixture");
+        Check(accepts(3, "book") && !accepts(3, "other") && !accepts(0, "book"),
+            "static self-patch target executes its baseline");
+        Check(InvokePut() == (17, 8, 16), "instance self-patch target executes its ref/out baseline");
+        Check(InvokeAccessors() == (8, 10, 5), "indexer and bulk targets execute their baselines");
+        PortHarmonyHooks.Register(mod);
+        try
+        {
+            apply(harmony, assembly);
+            Check(accepts(3, "book") && accepts(0, "book") && !accepts(-3, "book") && accepts(-3, "other"),
+                "static prefix and postfix execute together");
+            Check(InvokePut() == (38, 13, 33), "nested instance prefix and postfix preserve ref/out writeback");
+            Check((int)otherPut.Invoke(shelfInstance, new object[] { 3, 4 }) == 7, "untargeted overload retains its behavior");
+            Check(InvokeAccessors() == (16, 30, 25), "named indexer and eligible bulk methods run their postfixes");
+            remove(harmony);
+            Check(accepts(3, "book") && !accepts(0, "book") && InvokePut() == (17, 8, 16),
+                "unpatch restores both original bodies");
+            Check(InvokeAccessors() == (8, 10, 5), "unpatch restores indexer and bulk target bodies");
+            applyOwn(harmony);
+            Check(accepts(0, "book") && InvokePut() == (38, 13, 33), "parameterless PatchAll reapplies the calling mod's patches");
+        }
+        finally
+        {
+            PortHarmonyHooks.Remove(mod);
+        }
+
+        var manualTarget = closet.GetMethod("ManualTarget");
+        byte[] foreignCompiled = Compile("ForeignSelfPatchMod", SelfPatchSource,
+            referencePath: typeof(HarmonyLib.Harmony).Assembly.Location);
+        byte[] foreignRewritten = PortIlInspectionShim.RewriteIfNeeded(foreignCompiled);
+        using var foreignImage = new MemoryStream(foreignRewritten);
+        var foreignAssembly = AssemblyLoadContext.Default.LoadFromStream(foreignImage);
+        PortIlInspectionShim.RegisterLoadedImage(foreignAssembly, foreignRewritten);
+        var foreignMod = new LoadedMod(foreignAssembly, "foreign-self-patch-fixture");
+        var foreignTarget = foreignAssembly.GetType("HomeCloset", throwOnError: true).GetMethod("ManualTarget");
+        var invokeManual = manualTarget.CreateDelegate<Func<int>>();
+        var invokeForeign = foreignTarget.CreateDelegate<Func<int>>();
+        Check(new[] { manualTarget, foreignTarget }.All(method => method.IsDefined(typeof(StaticHookTargetAttribute), false)),
+            "method-level selectors weave both manual targets");
+        PortHarmonyHooks.Register(mod);
+        try
+        {
+            PortHarmonyHooks.Register(foreignMod);
+            Check(invokeManual() == 12 && invokeForeign() == 12, "manual targets execute their original bodies");
+            applyManual(harmony, manualTarget);
+            Check(invokeManual() == 42, "manual patch invokes the nonstandard callback on its own target");
+            try
+            {
+                applyManual(harmony, foreignTarget);
+                throw new InvalidOperationException("Manual patch accepted a woven target from another mod.");
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Check(invokeManual() == 42 && invokeForeign() == 12, "foreign rejection preserves both manual targets");
+            }
+            remove(harmony);
+            Check(invokeManual() == 12, "manual unpatch restores the original body");
+        }
+        finally
+        {
+            PortHarmonyHooks.Remove(mod);
+            PortHarmonyHooks.Remove(foreignMod);
+        }
+
+        (int Result, int Count, int Written) InvokePut()
+        {
+            object[] arguments = { 3, 0 };
+            int result = (int)put.Invoke(shelfInstance, arguments);
+            return (result, (int)arguments[0], (int)arguments[1]);
+        }
+
+        (int Indexer, int Number, int Day) InvokeAccessors() =>
+            ((int)indexer.Invoke(shelfInstance, new object[] { 3 }), (int)number.Invoke(bulkInstance, null),
+                (int)readDay.Invoke(bulkInstance, new object[] { DayOfWeek.Friday }));
+    }
+
+    internal static MethodInfo LoadRewrittenGeneratorTranspiler()
+    {
+        byte[] compiled = Compile("GeneratorMod", GeneratorSource, referencePath: typeof(HarmonyLib.CodeInstruction).Assembly.Location);
+        byte[] rewritten = PortIlInspectionShim.RewriteIfNeeded(compiled);
+        Check(!ReferenceEquals(compiled, rewritten) && ReferenceEquals(rewritten, PortIlInspectionShim.RewriteIfNeeded(rewritten)),
+            "ILGenerator calls trigger an idempotent image rewrite");
+        using var module = ModuleDefMD.Load(rewritten);
+        var calls = module.Types.Single(type => type.Name == "GeneratorMod").Methods.Single(method => method.Name == "Transpile")
+            .Body.Instructions.Where(instruction => instruction.Operand is IMethod method &&
+                (method.Name == "DeclareLocal" || method.Name == "DefineLabel")).ToArray();
+        Check(calls.Length == 3, "all three ILGenerator calls remain in the rewritten transpiler");
+        CheckCall(calls[0], "DeclareLocal", "System.Reflection.Emit.LocalBuilder", "System.Type");
+        CheckCall(calls[1], "DeclareLocal", "System.Reflection.Emit.LocalBuilder", "System.Type", "System.Boolean");
+        CheckCall(calls[2], "DefineLabel", "System.Reflection.Emit.Label");
+
+        using var image = new MemoryStream(rewritten);
+        return AssemblyLoadContext.Default.LoadFromStream(image).GetType("GeneratorMod", throwOnError: true).GetMethod("Transpile");
+
+        static void CheckCall(Instruction instruction, string name, string returnType, params string[] argumentTypes)
+        {
+            var target = (IMethod)instruction.Operand;
+            Check(instruction.OpCode.Code == Code.Call && !target.MethodSig.HasThis && target.Name == name &&
+                target.DeclaringType.FullName == typeof(PortIlInspectionShim).FullName &&
+                target.DeclaringType.DefinitionAssembly.Name == typeof(PortIlInspectionShim).Assembly.GetName().Name &&
+                target.MethodSig.RetType.FullName == returnType &&
+                target.MethodSig.Params.Select(type => type.FullName)
+                    .SequenceEqual(argumentTypes.Prepend("System.Reflection.Emit.ILGenerator")),
+                "rewrites the exact static ILGenerator shim overload for " + name);
+        }
+    }
+
+    private static void CheckGeneratorAllocations()
+    {
+        var runtimeType = new Emit.DynamicMethod("GeneratorType", typeof(void), Type.EmptyTypes).GetILGenerator().GetType();
+#pragma warning disable SYSLIB0050
+        var generator = (Emit.ILGenerator)FormatterServices.GetUninitializedObject(runtimeType);
+        var otherGenerator = (Emit.ILGenerator)FormatterServices.GetUninitializedObject(runtimeType);
+#pragma warning restore SYSLIB0050
+        Check(!PortIlInspectionShim.GetDeclaredLocals(generator).Any(), "uninitialized ILGenerator starts with no shim locals");
+        var first = PortIlInspectionShim.DeclareLocal(generator, typeof(int));
+        var snapshot = PortIlInspectionShim.GetDeclaredLocals(generator);
+        var second = PortIlInspectionShim.DeclareLocal(generator, typeof(string), true);
+        var firstLabel = PortIlInspectionShim.DefineLabel(generator);
+        var secondLabel = PortIlInspectionShim.DefineLabel(generator);
+        Check(Local(first) == (0, typeof(int), false) && Local(second) == (1, typeof(string), true),
+            "shim does not require native ILGenerator state to assign local metadata");
+        Check(snapshot.SequenceEqual(new[] { first }) &&
+            PortIlInspectionShim.GetDeclaredLocals(generator).SequenceEqual(new[] { first, second }) &&
+            !PortIlInspectionShim.GetDeclaredLocals(otherGenerator).Any(), "local snapshots preserve order and generator isolation");
+        Check(!firstLabel.Equals(secondLabel), "shim assigns distinct labels on an uninitialized ILGenerator");
+    }
+
     private static MethodInfo OriginalSibling(MethodInfo target)
     {
         int slot = target.GetCustomAttribute<StaticHookTargetAttribute>().SlotId;
@@ -222,10 +553,11 @@ internal static class IlInspectionTests
         return BinaryPrimitives.ReadInt32LittleEndian(il.AsSpan(offset + 1, sizeof(int)));
     }
 
-    private static byte[] Compile(string name, string source, byte[] payload = null)
+    private static byte[] Compile(string name, string source, byte[] payload = null, string referencePath = null)
     {
-        var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator)
-            .Select(file => MetadataReference.CreateFromFile(file));
+        IEnumerable<string> paths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator);
+        if (referencePath != null) paths = paths.Append(referencePath).Distinct(StringComparer.OrdinalIgnoreCase);
+        var references = paths.Select(file => MetadataReference.CreateFromFile(file));
         var compilation = CSharpCompilation.Create(name, new[] { CSharpSyntaxTree.ParseText(source) }, references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
         using var image = new MemoryStream();

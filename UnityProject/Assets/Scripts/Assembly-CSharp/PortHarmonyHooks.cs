@@ -99,9 +99,17 @@ internal static class PortHarmonyHooks
         var shim = typeof(HarmonyPatch).Assembly.GetName();
         if (references.Length != 1 || !string.Equals(references[0].FullName, shim.FullName, StringComparison.Ordinal))
             throw new NotSupportedException("Unsupported Harmony identity: " + string.Join(", ", references.Select(r => r.FullName)));
+        var markerType = typeof(StaticHookTargetAttribute);
+        string runtimeName = markerType.Assembly.GetName().Name;
         foreach (var type in module.GetTypeReferences())
+        {
+            // Only the loader can assign external hook slots. A declared slot could alias an existing target.
+            if (type.FullName == markerType.FullName &&
+                string.Equals(type.Scope?.Name, runtimeName, StringComparison.OrdinalIgnoreCase))
+                throw new NotSupportedException("External Harmony images cannot declare woven hook slots.");
             if (type.Scope?.Name == AssemblyName && !SupportedTypes.Contains(type.FullName))
                 throw new NotSupportedException("Unsupported Harmony type: " + type.FullName);
+        }
 
         bool manual = false;
         foreach (var member in module.GetMemberReferences())
@@ -131,10 +139,12 @@ internal static class PortHarmonyHooks
         internal readonly HashSet<string> Owners = new HashSet<string>(StringComparer.Ordinal);
         internal readonly HashSet<string> PatchedAssemblies = new HashSet<string>(StringComparer.Ordinal);
         internal readonly HashSet<string> Registering = new HashSet<string>(StringComparer.Ordinal);
+        internal readonly Assembly Assembly;
         private readonly string prefix;
 
-        internal PatchScope(string modId)
+        internal PatchScope(Assembly assembly, string modId)
         {
+            Assembly = assembly;
             prefix = "external-harmony:" + modId.Length + ":" + modId + ":" + (++scopeSequence) + ":";
         }
 
@@ -174,7 +184,7 @@ internal static class PortHarmonyHooks
         {
             EnsureCanMutate();
             if (Scopes.ContainsKey(mod.Assembly)) return;
-            var scope = new PatchScope(mod.Manifest.ID);
+            var scope = new PatchScope(mod.Assembly, mod.Manifest.ID);
             Scopes.Add(mod.Assembly, scope);
             try
             {
@@ -267,10 +277,7 @@ internal static class PortHarmonyHooks
                 transpiler?.method?.DeclaringType?.Assembly ?? finalizer?.method?.DeclaringType?.Assembly;
             caller = ResolveEffectiveCaller(caller, id, hint);
             var scope = RequireScope(caller);
-            var targetAssembly = target?.DeclaringType?.Assembly;
-            if (targetAssembly != null && targetAssembly != caller && Scopes.ContainsKey(targetAssembly))
-                throw new UnauthorizedAccessException("Harmony cannot patch methods in another mod.");
-            ValidateTarget(target);
+            ValidateTarget(target, caller);
             if (prefix != null || postfix != null || transpiler != null || finalizer != null)
             {
                 var owner = scope.Key(id);
@@ -460,7 +467,7 @@ internal static class PortHarmonyHooks
         try
         {
             foreach (var type in types)
-                CollectPatch(owner, instance, type, allowUnannotatedType, pending, targets);
+                CollectPatch(scope.Assembly, owner, instance, type, allowUnannotatedType, pending, targets);
             RegisterCallbacks(owner, pending);
             scope.Owners.Add(ownerId);
             PortInterpretedMods.Trace($"Harmony {ownerId}: registered {pending.Count} callbacks");
@@ -472,7 +479,7 @@ internal static class PortHarmonyHooks
         }
     }
 
-    private static void CollectPatch(string owner, Harmony instance, Type patchType, bool allowUnannotatedType,
+    private static void CollectPatch(Assembly caller, string owner, Harmony instance, Type patchType, bool allowUnannotatedType,
         List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration, HashSet<MethodBase> targets)
     {
         var classPatches = patchType.GetCustomAttributes<HarmonyPatch>(false).ToArray();
@@ -547,7 +554,7 @@ internal static class PortHarmonyHooks
                         : ResolveTargets(patchType, targetInfo, methods, patchAll);
                     foreach (var target in originals)
                     {
-                        ValidateTarget(target);
+                        ValidateTarget(target, caller);
                         var callback = FindCallback(target, method, stage, instance.Id,
                             method.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? priority,
                             method.GetCustomAttribute<HarmonyBefore>(false)?.info.before ?? before,
@@ -589,6 +596,10 @@ internal static class PortHarmonyHooks
                 patch.methodType != null || patch.argumentTypes != null)
                 throw new NotSupportedException("HarmonyPatchAll requires a declaring type without a target selector: " + patchType);
             var type = patch.declaringType;
+            // The load-time weaver only marks eligible methods. Exclude constructors and generated helpers.
+            if (type.Assembly == patchType.Assembly)
+                return type.GetMethods(DeclaredMembers).Where(method =>
+                    method.IsDefined(typeof(StaticHookTargetAttribute), false)).Cast<MethodBase>().ToArray();
             return type.GetConstructors(DeclaredMembers).Cast<MethodBase>().Concat(type.GetMethods(DeclaredMembers)).ToArray();
         }
         if (single == null && multiple == null && patch.declaringType != null)
@@ -673,11 +684,16 @@ internal static class PortHarmonyHooks
         "Febucci.TextAnimator.Runtime"
     };
 
-    private static void ValidateTarget(MethodBase target)
+    private static void ValidateTarget(MethodBase target, Assembly caller = null)
     {
         var declaringType = target?.DeclaringType;
-        if (declaringType == null || (declaringType.Assembly != typeof(IMod).Assembly &&
-                !WovenAssemblyNames.Contains(declaringType.Assembly.GetName().Name)) || target.ContainsGenericParameters ||
+        var targetAssembly = declaringType?.Assembly;
+        bool selfPatch = targetAssembly != null && targetAssembly == caller;
+        if (targetAssembly != null && !selfPatch && Scopes.ContainsKey(targetAssembly))
+            throw new UnauthorizedAccessException("Harmony cannot patch methods in another mod.");
+        if (targetAssembly == null || (!selfPatch && targetAssembly != typeof(IMod).Assembly &&
+                !WovenAssemblyNames.Contains(targetAssembly.GetName().Name)) || target.ContainsGenericParameters ||
+            (selfPatch && (target.IsGenericMethod || declaringType.IsGenericType)) ||
             IsModRestricted(target))
             throw UnsupportedTarget();
         for (var type = declaringType; type != null; type = type.DeclaringType)
@@ -691,7 +707,7 @@ internal static class PortHarmonyHooks
             var description = declaringType == null
                 ? target?.ToString()
                 : $"{declaringType.Assembly.GetName().Name}!{declaringType.FullName}.{target.Name} ({target})";
-            return new NotSupportedException("Expected an unrestricted game method: " + description);
+            return new NotSupportedException("Expected an unrestricted game method or a method in the calling mod: " + description);
         }
     }
 
@@ -783,7 +799,7 @@ internal static class PortHarmonyHooks
         foreach (var group in pending.GroupBy(entry => entry.Target))
         {
             if (!group.Key.IsDefined(typeof(StaticHookTargetAttribute), false))
-                throw new NotSupportedException("No build-time callback entry: " + group.Key);
+                throw new NotSupportedException("No woven callback entry: " + group.Key);
             var existing = StaticModHooks.GetPatchSnapshot(group.Key);
             ValidateState(existing.Where(patch => patch.Owner == owner).Select(patch => (patch.Stage, patch.Method))
                 .Concat(group.Select(entry => (entry.Stage, entry.Callback.Method))));
@@ -945,18 +961,13 @@ internal static class PortHarmonyHooks
                     locals = original.Body.Variables.Select(local => (context.ResolveType(local.VariableType),
                         local.VariableType is PinnedType)).ToArray();
                     var localBuilders = generator == null ? null :
-                        locals.Select(local => generator.DeclareLocal(local.Type, local.Pinned)).ToArray();
+                        locals.Select(local => PortIlInspectionShim.DeclareLocal(generator, local.Type, local.Pinned)).ToArray();
                     instructions = ReadBody(original, context, generator, localBuilders);
                 }
                 foreach (var callback in callbacks)
                     instructions = RunTranspiler(callback, target, generator, instructions);
-                var declared = instructions.Select(code => code?.operand).OfType<Emit.LocalBuilder>();
-#if UNITY_IOS || UNITY_EDITOR
-                // Mono keeps the builders for DeclareLocal, including those referenced by numeric IL operands.
-                if (generator != null && typeof(Emit.ILGenerator).GetField("locals", BindingFlags.Instance |
-                    BindingFlags.NonPublic)?.GetValue(generator) is Emit.LocalBuilder[] declaredLocals)
-                    declared = declared.Concat(declaredLocals);
-#endif
+                var declared = instructions.Select(code => code?.operand).OfType<Emit.LocalBuilder>()
+                    .Concat(PortIlInspectionShim.GetDeclaredLocals(generator));
                 return EmitBody(target, locals, instructions, declared, callbacks);
             }
             catch (Exception error)
@@ -1028,8 +1039,7 @@ internal static class PortHarmonyHooks
         private static Emit.ILGenerator CreateLabelGenerator()
         {
 #if UNITY_IOS && !UNITY_EDITOR
-            // Unity's Mono-profile ILGenerator initializes its label and local tables lazily.
-            // These two operations need neither a DynamicMethod nor a runtime token generator.
+            // The shim only uses the generator as the identity for local and label state.
             return (Emit.ILGenerator)FormatterServices.GetUninitializedObject(typeof(Emit.ILGenerator));
 #else
             return new Emit.DynamicMethod("PortTranspilerLabels", typeof(void), Type.EmptyTypes).GetILGenerator();
@@ -1043,8 +1053,6 @@ internal static class PortHarmonyHooks
             var labels = new Dictionary<Cil.Instruction, Emit.Label>();
             var branchIndices = source.Select((instruction, index) => (instruction, index))
                 .ToDictionary(pair => pair.instruction, pair => pair.index);
-            var labelField = generator == null ? typeof(Emit.Label).GetFields(BindingFlags.Instance |
-                BindingFlags.NonPublic | BindingFlags.Public).Single(field => field.FieldType == typeof(int)) : null;
             var output = source.Select(instruction => new CodeInstruction(EmitOpcodes[instruction.OpCode.Value],
                 ReadOperand(instruction.Operand))).ToList();
             foreach (var pair in labels) output[branchIndices[pair.Key]].labels.Add(pair.Value);
@@ -1071,13 +1079,8 @@ internal static class PortHarmonyHooks
             Emit.Label LabelFor(Cil.Instruction destination)
             {
                 if (labels.TryGetValue(destination, out var label)) return label;
-                if (generator != null) label = generator.DefineLabel();
-                else
-                {
-                    object boxed = default(Emit.Label);
-                    labelField.SetValue(boxed, labels.Count);
-                    label = (Emit.Label)boxed;
-                }
+                label = generator == null ? PortIlInspectionShim.CreateLabel(labels.Count) :
+                    PortIlInspectionShim.DefineLabel(generator);
                 labels.Add(destination, label);
                 return label;
             }

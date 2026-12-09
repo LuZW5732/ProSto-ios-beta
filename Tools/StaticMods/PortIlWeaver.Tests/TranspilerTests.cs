@@ -247,6 +247,9 @@ internal static class TranspilerTests
                 Check(branchCall(true) == 3, "Expanded short branch reaches its target label");
                 Check(branchCall(false) == 11, "Expanded short branch retains fallthrough");
             });
+            WithBody(branch, IlInspectionTests.LoadRewrittenGeneratorTranspiler(), () =>
+                Check(branchCall(true) == 12 && branchCall(false) == 20,
+                    "Rewritten external transpiler uses numeric added locals and a new branch without colliding with original allocations"));
 
             var handlers = fixture.GetMethod("TryCatch");
             var handlerCall = handlers.CreateDelegate<Func<bool, int>>();
@@ -369,10 +372,12 @@ internal static class TranspilerTests
         };
     }
 
-    private static void WithBody(MethodInfo target, string callback, Action verify)
+    private static void WithBody(MethodInfo target, string callback, Action verify) => WithBody(target, Callback(callback), verify);
+
+    private static void WithBody(MethodInfo target, MethodInfo callback, Action verify)
     {
         var slot = target.GetCustomAttribute<StaticHookTargetAttribute>().SlotId;
-        var body = PortHarmonyHooks.PortTranspilerEngine.Compile(target, new[] { Callback(callback) });
+        var body = PortHarmonyHooks.PortTranspilerEngine.Compile(target, new[] { callback });
         try
         {
             StaticModHooks.SetTranspiledBody(target, body);
@@ -418,7 +423,7 @@ internal static class TranspilerTests
         Check(operand.GetGenericArguments().SequenceEqual(new[] { typeof(string) }) &&
             operand.DeclaringType.GetGenericArguments().SequenceEqual(new[] { typeof(int) }) &&
             !operand.ContainsGenericParameters, "Transpiler sees the closed method on a closed generic declaring type");
-        var local = generator.DeclareLocal(typeof(string));
+        var local = PortIlInspectionShim.DeclareLocal(generator, typeof(string));
         var index = list.FindIndex(instruction => instruction.LoadsConstant(15L));
         Check(index >= 0, "Fixture pushes the original generic argument");
         list[index].opcode = OpCodes.Ldstr;
@@ -498,7 +503,7 @@ internal static class TranspilerTests
         if (branch.opcode == OpCodes.Brfalse) branch.opcode = OpCodes.Brfalse_S;
         Check(branch.opcode == OpCodes.Brtrue_S || branch.opcode == OpCodes.Brfalse_S,
             "Fixture uses a boolean branch");
-        var replacement = generator.DefineLabel();
+        var replacement = PortIlInspectionShim.DefineLabel(generator);
         destination.labels.Add(replacement);
         branch.operand = replacement;
         list.InsertRange(index, Enumerable.Range(0, 160).Select(_ => new CodeInstruction(OpCodes.Nop)));
