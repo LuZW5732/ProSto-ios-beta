@@ -1890,13 +1890,13 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     [self buildModals];
     [self reloadFromStore];
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     _storeObserver = [NSNotificationCenter.defaultCenter
         addObserverForName:PSKeymapStoreDidChangeNotification
                     object:nil
                      queue:NSOperationQueue.mainQueue
                 usingBlock:^(NSNotification * _Nonnull note) {
-                    __strong typeof(weakSelf) strongSelf = weakSelf;
+                    __strong __typeof__(weakSelf) strongSelf = weakSelf;
                     if (strongSelf) {
                         [strongSelf handleStoreDidChange];
                     }
@@ -2097,16 +2097,16 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
 
 - (void)buildModals
 {
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
 
     _pickerView = [[PSKeymapPickerView alloc] initWithFrame:CGRectZero];
     _pickerView.hidden = YES;
     _pickerView.onAddControl = ^(PSKeymapControl *ctrl) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf handlePickerControl:ctrl];
     };
     _pickerView.onClose = ^{
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf closePicker];
     };
     [self addSubview:_pickerView];
@@ -2114,7 +2114,7 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     _settingsDrawer = [[PSKeymapSettingsDrawerView alloc] initWithFrame:CGRectZero];
     _settingsDrawer.hidden = YES;
     _settingsDrawer.onPreviewSettings = ^(PSKeymapSettings *settings) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) {
             strongSelf->_settings = settings;
             [strongSelf applySettingsToControls];
@@ -2127,7 +2127,7 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
         [[PSKeymapStore sharedStore] setActivePresetId:presetId];
     };
     _settingsDrawer.onClose = ^{
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf closeSettingsDrawer];
     };
     [self addSubview:_settingsDrawer];
@@ -2173,7 +2173,7 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     [_controlViews removeAllObjects];
     _selectedControlView = nil;
 
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     for (PSKeymapControl *ctrl in preset.controls) {
         PSKeymapControlView *cv = [self makeControlViewForControl:ctrl weakSelf:weakSelf];
         [_controlsCanvas addSubview:cv];
@@ -2192,21 +2192,21 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     cv.editMode = _editMode;
 
     cv.onInputChange = ^(int kind, int code, BOOL down) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf handleControlInputKind:kind code:code down:down];
     };
     cv.onScrollDelta = ^(int hundredths) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf && !strongSelf->_editMode && !strongSelf->_pickerVisible && !strongSelf->_settingsVisible) {
             PSKeymapEnqueueEvent(2, 0, hundredths);
         }
     };
     cv.onEditSelect = ^(PSKeymapControlView *view) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf selectControlViewForEdit:view];
     };
     cv.onEditMove = ^(PSKeymapControlView *view, CGPoint center) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         CGFloat w = MAX(1.0, CGRectGetWidth(strongSelf->_controlsCanvas.bounds));
         CGFloat h = MAX(1.0, CGRectGetHeight(strongSelf->_controlsCanvas.bounds));
@@ -2397,13 +2397,13 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"修改按键"
                                                                    message:nil
                                                             preferredStyle:UIAlertControllerStyleActionSheet];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [sheet addAction:[UIAlertAction actionWithTitle:@"修改显示名称" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (strongSelf) [strongSelf promptRenameControl:cv];
     }]];
     [sheet addAction:[UIAlertAction actionWithTitle:@"重新绑定按键/类型" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         NSInteger tab = 0;
         if (cv.control.kind == PSKeymapControlKindJoystick ||
@@ -2434,10 +2434,10 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
         textField.text = cv.control.label;
         textField.placeholder = @"输入显示文字";
     }];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         NSString *text = [alert.textFields.firstObject.text
             stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (text.length && strongSelf) {
@@ -2461,10 +2461,10 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
         textField.text = currentName;
         textField.placeholder = @"方案名称";
     }];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         NSString *name = [alert.textFields.firstObject.text
             stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (name.length && strongSelf && strongSelf->_workingPreset) {
@@ -2484,10 +2484,10 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"清空所有按键"
                                                                    message:@"确定要移除当前编辑方案中的全部按键吗？（点击「保存」后才会生效）"
                                                             preferredStyle:UIAlertControllerStyleAlert];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:@"清空" style:UIAlertActionStyleDestructive handler:^(UIAlertAction * _Nonnull action) {
-        __strong typeof(weakSelf) strongSelf = weakSelf;
+        __strong __typeof__(weakSelf) strongSelf = weakSelf;
         if (!strongSelf || !strongSelf->_workingPreset) return;
         [strongSelf->_workingPreset.controls removeAllObjects];
         [strongSelf rebuildControlViewsForPreset:strongSelf->_workingPreset];
@@ -2556,7 +2556,7 @@ static UIButton *PSStyledPillButton(NSString *title, uint32_t bgHex, CGFloat bgA
     newCtrl.scale = 1.0;
 
     [_workingPreset.controls addObject:newCtrl];
-    __weak typeof(self) weakSelf = self;
+    __weak __typeof__(self) weakSelf = self;
     PSKeymapControlView *cv = [self makeControlViewForControl:newCtrl weakSelf:weakSelf];
     [_controlsCanvas addSubview:cv];
     [_controlViews addObject:cv];
