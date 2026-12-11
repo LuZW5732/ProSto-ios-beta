@@ -140,11 +140,13 @@ internal static class PortHarmonyHooks
         internal readonly HashSet<string> PatchedAssemblies = new HashSet<string>(StringComparer.Ordinal);
         internal readonly HashSet<string> Registering = new HashSet<string>(StringComparer.Ordinal);
         internal readonly Assembly Assembly;
+        internal readonly string ModId;
         private readonly string prefix;
 
         internal PatchScope(Assembly assembly, string modId)
         {
             Assembly = assembly;
+            ModId = modId;
             prefix = "external-harmony:" + modId.Length + ":" + modId + ":" + (++scopeSequence) + ":";
         }
 
@@ -427,6 +429,14 @@ internal static class PortHarmonyHooks
                 var assembly = frame.GetMethod()?.DeclaringType?.Assembly;
                 if (assembly != null && Scopes.ContainsKey(assembly)) return assembly;
             }
+        }
+
+        string stackModId = PortInterpretedMods.TryGetModIdFromStackTrace(UnityEngine.StackTraceUtility.ExtractStackTrace());
+        if (!string.IsNullOrEmpty(stackModId))
+        {
+            foreach (var entry in Scopes)
+                if (string.Equals(entry.Value.ModId, stackModId, StringComparison.Ordinal))
+                    return entry.Key;
         }
 
         if (hint != null && Scopes.ContainsKey(hint)) return hint;

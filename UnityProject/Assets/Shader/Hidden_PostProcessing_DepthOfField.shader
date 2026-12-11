@@ -1,43 +1,265 @@
-Shader "Hidden/PostProcessing/DepthOfField" {
-	Properties {
-	}
-	//DummyShaderTextExporter
-	SubShader{
-		Tags { "RenderType" = "Opaque" }
-		LOD 200
+Shader "Hidden/PostProcessing/DepthOfField"
+{
+    // SubShader with SM 5.0 support
+    // DX11+, OpenGL 4.3+, OpenGL ES 3.1+AEP, Vulkan, consoles
+    // Gather intrinsics are used to reduce texture sample count.
+    SubShader
+    {
+        Cull Off ZWrite Off ZTest Always
 
-		Pass
-		{
-			HLSLPROGRAM
-			#pragma vertex vert
-			#pragma fragment frag
+        Pass // 0
+        {
+            Name "CoC Calculation"
 
-			float4x4 unity_ObjectToWorld;
-			float4x4 unity_MatrixVP;
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragCoC
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
 
-			struct Vertex_Stage_Input
-			{
-				float4 pos : POSITION;
-			};
+        Pass // 1
+        {
+            Name "CoC Temporal Filter"
 
-			struct Vertex_Stage_Output
-			{
-				float4 pos : SV_POSITION;
-			};
+            HLSLPROGRAM
+                #pragma target 5.0
+                #pragma vertex VertDefault
+                #pragma fragment FragTempFilter
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
 
-			Vertex_Stage_Output vert(Vertex_Stage_Input input)
-			{
-				Vertex_Stage_Output output;
-				output.pos = mul(unity_MatrixVP, mul(unity_ObjectToWorld, input.pos));
-				return output;
-			}
+        Pass // 2
+        {
+            Name "Downsample and Prefilter"
 
-			float4 frag(Vertex_Stage_Output input) : SV_TARGET
-			{
-				return float4(1.0, 1.0, 1.0, 1.0); // RGBA
-			}
+            HLSLPROGRAM
+                #pragma target 5.0
+                #pragma vertex VertDefault
+                #pragma fragment FragPrefilter
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
 
-			ENDHLSL
-		}
-	}
+        Pass // 3
+        {
+            Name "Bokeh Filter (small)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_SMALL
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 4
+        {
+            Name "Bokeh Filter (medium)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_MEDIUM
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 5
+        {
+            Name "Bokeh Filter (large)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_LARGE
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 6
+        {
+            Name "Bokeh Filter (very large)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_VERYLARGE
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 7
+        {
+            Name "Postfilter"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragPostBlur
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 8
+        {
+            Name "Combine"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragCombine
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 9
+        {
+            Name "Debug Overlay"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragDebugOverlay
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+    }
+
+    // Fallback SubShader with SM 3.5
+    // DX11+, OpenGL 3.2+, OpenGL ES 3+, Metal, Vulkan, consoles
+    SubShader
+    {
+        Cull Off ZWrite Off ZTest Always
+
+        Pass // 0
+        {
+            Name "CoC Calculation"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragCoC
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 1
+        {
+            Name "CoC Temporal Filter"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragTempFilter
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 2
+        {
+            Name "Downsample and Prefilter"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragPrefilter
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 3
+        {
+            Name "Bokeh Filter (small)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_SMALL
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 4
+        {
+            Name "Bokeh Filter (medium)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_MEDIUM
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 5
+        {
+            Name "Bokeh Filter (large)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_LARGE
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 6
+        {
+            Name "Bokeh Filter (very large)"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragBlur
+                #define KERNEL_VERYLARGE
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 7
+        {
+            Name "Postfilter"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragPostBlur
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 8
+        {
+            Name "Combine"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragCombine
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+
+        Pass // 9
+        {
+            Name "Debug Overlay"
+
+            HLSLPROGRAM
+                #pragma target 3.5
+                #pragma vertex VertDefault
+                #pragma fragment FragDebugOverlay
+                #include "Assets/PortShaderSources/PostProcessing/Builtins/DepthOfField.hlsl"
+            ENDHLSL
+        }
+    }
 }
