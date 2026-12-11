@@ -96,15 +96,28 @@ public class DrJacksonLocation : AfterhourLocation
 		EmporiumEntry.Instance.backInvWindow.Show();
 		instance.TransferBackInvToCounter();
 		EmporiumEntry.Instance.ExpandFrontCounterGrid();
-		if (AfterhourEvents.IsActive("special_stock"))
+		EmporiumEntry.Instance.FitExpandedFrontCounterAboveBag();
+		StockPageHelper.BeginStockingAhead();
+		try
 		{
-			StoreClientList.PlaceInventorSpecialStock();
+			if (AfterhourEvents.IsActive("special_stock"))
+			{
+				StoreClientList.PlaceInventorSpecialStock();
+			}
+			else
+			{
+				StoreClientList.PlaceInventorInventory();
+			}
 		}
-		else
+		finally
 		{
-			StoreClientList.PlaceInventorInventory();
+			StockPageHelper.EndStockingAhead();
 		}
 		instance.ActivateClientOutsideStore();
+		if (PlayerStore.Instance.currentClientInstance != null)
+		{
+			StockPageHelper.AdoptPages(PlayerStore.Instance.currentClientInstance.GetClientBlueprint());
+		}
 		StoreUIManager.Instance.SetClientPositionToDrJackson();
 		StoreUIManager.Instance.storeCreditDisplay.creditDisplayText.gameObject.SetActive(value: true);
 		instance.SetCreditDisplayPositionToDrJackson();

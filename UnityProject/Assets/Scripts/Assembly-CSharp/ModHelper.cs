@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -169,6 +170,34 @@ public class ModHelper
 		return AudioManager.Instance.Play3(GetSoundIdentifier(modId, soundKey));
 	}
 
+	public static bool IsSoundCompressed(string modId, string soundKey)
+	{
+		LoadedMod loadedMod = ModLoader.Mods.Find((LoadedMod m) => m.Manifest != null && m.Manifest.ID == modId);
+		if (loadedMod != null && !string.IsNullOrEmpty(soundKey) && loadedMod.Sounds.TryGetValue(soundKey, out var value) && value != null)
+		{
+			return value.loadType == AudioClipLoadType.CompressedInMemory;
+		}
+		return false;
+	}
+
+	public static bool LoadSoundSamples(string modId, string soundKey, Action<ModSoundSamples> onLoaded)
+	{
+		RequireCaller(modId, "load sound samples for");
+		if (onLoaded == null)
+		{
+			throw new ArgumentNullException("onLoaded");
+		}
+		if (string.IsNullOrEmpty(soundKey) || !ModLoader.HasSoundFile(modId, soundKey))
+		{
+			if (warnedLocalizationKeys.Add(modId + ":" + soundKey + ":samples"))
+			{
+				Debug.LogWarning("[ModHelper] LoadSoundSamples: mod '" + modId + "' has no loaded sound '" + soundKey + "' (the key is the file name without extension; sounds finish loading at ModHook.OnModAssetsLoaded)");
+			}
+			return false;
+		}
+		return StartCoroutineInternal(modId, ModLoader.LoadSoundSamplesRoutine(modId, soundKey, onLoaded)) != null;
+	}
+
 	public static void SetSource(GameItem item, string modId, string modName)
 	{
 		item.ModifyTag("MOD_ID_TAG", (TagState state) =>
@@ -197,6 +226,21 @@ public class ModHelper
 	public static int RemoveDebugFunctions(string modId)
 	{
 		return CustomUIDebugPanel.Remove(modId);
+	}
+
+	public static bool AddDebugPanel(string modId, string id, string title, string[] categories, bool searchable = true)
+	{
+		return CustomUIDebugPanel.AddPanel(id, title, categories, modId, searchable);
+	}
+
+	public static bool RemoveDebugPanel(string modId, string id)
+	{
+		return CustomUIDebugPanel.RemovePanel(id, modId);
+	}
+
+	public static bool OpenDebugPanel(string modId, string id)
+	{
+		return CustomUIDebugPanel.OpenPanel(id, modId);
 	}
 
 	public static ModConfig GetConfig(string modId)
@@ -604,6 +648,65 @@ public class ModHelper
 		AfterhourLocation.Register(location);
 	}
 
+	public static void AddEnding(string modId, string id, Func<string> title, Func<string> description, bool victory = false, Action onTriggered = null)
+	{
+		if (string.IsNullOrEmpty(modId) || string.IsNullOrEmpty(id))
+		{
+			UnityEngine.Debug.LogError("[ModHelper] AddEnding needs a mod id and an ending id");
+			return;
+		}
+		GameEnding.Register(new GameEnding
+		{
+			id = id,
+			source = modId,
+			titleProvider = title,
+			descriptionProvider = description,
+			victory = victory,
+			onTriggered = onTriggered
+		});
+	}
+
+	public static int RemoveEndings(string modId)
+	{
+		return GameEnding.RemoveMod(modId);
+	}
+
+	public static bool TriggerEnding(string modId, string id)
+	{
+		RequireCaller(modId, "end the run for");
+		if (PlayerStore.Instance == null || StoreStation.Instance == null || GameOverUIManager.Instance == null)
+		{
+			UnityEngine.Debug.LogWarning("[" + modId + "] TriggerEnding('" + id + "'): no run is loaded");
+			return false;
+		}
+		if (GameEnding.Get(id) == null)
+		{
+			UnityEngine.Debug.LogError("[" + modId + "] TriggerEnding: no ending '" + id + "' is registered");
+			return false;
+		}
+		if (GameOverUIManager.Instance.IsShowing)
+		{
+			UnityEngine.Debug.LogWarning("[" + modId + "] TriggerEnding('" + id + "'): a game over is already on screen");
+			return false;
+		}
+		PlayerStore.Instance.ExecuteGameOver(id);
+		return true;
+	}
+
+	public static bool IsGameOver()
+	{
+		if (GameOverUIManager.Instance != null)
+		{
+			return GameOverUIManager.Instance.IsShowing;
+		}
+		return false;
+	}
+
+	public static List<string> GetEndingIds()
+	{
+		return GameEnding.GetAll().ConvertAll((GameEnding e) => e.id);
+	}
+
 	public static PaperUI OpenPaper(string modId, string bookId)
 	{
 		return PaperBookRegistry.Open(PaperBookRegistry.FullId(modId, bookId));
@@ -670,6 +773,53 @@ public class ModHelper
 	public static GameItem SpawnPaperItem(string modId, string bookId)
 	{
 		return PaperBookRegistry.SpawnItem(PaperBookRegistry.FullId(modId, bookId));
+	}
+
+	public static void AddGunModPlacement(string modId, string gunId, string gunModId, string spriteKey, int x, int y, int layer = 0, int orientation = 0, bool flip = false, int footprintWidth = 0, int footprintHeight = 0, int footprintX = 0, int footprintY = 0)
+	{
+		GunModPlacements.ParseSpriteKey(spriteKey, out var atlas, out var spriteMod, out var sprite);
+		GunModPlacements.Register(modId, new GunModPlacement
+		{
+			gun = gunId,
+			mod = gunModId,
+			sprite = sprite,
+			atlas = atlas,
+			spriteMod = spriteMod,
+			x = x,
+			y = y,
+			layer = layer,
+			orientation = orientation,
+			flip = flip,
+			cellsW = footprintWidth,
+			cellsH = footprintHeight,
+			cellsX = footprintX,
+			cellsY = footprintY
+		});
+	}
+
+	public static void SetGunModCompatibility(string modId, string gunId, string gunModId, bool fits)
+	{
+		GunModPlacements.RegisterFit(modId, gunId, gunModId, fits);
+	}
+
+	public static void SetGunListedModsOnly(string modId, string gunId, bool listedOnly = true)
+	{
+		GunModPlacements.RegisterListedOnly(modId, gunId, listedOnly);
+	}
+
+	public static int RemoveGunModPlacements(string modId)
+	{
+		return GunModPlacements.RemoveRegistered(modId);
+	}
+
+	public static void AddGunOrderGun(string modId, string gunId, int tier, int serviceWeight = 0)
+	{
+		GunOrderData.RegisterGun(modId, gunId, tier, serviceWeight);
+	}
+
+	public static int RemoveGunOrderGuns(string modId)
+	{
+		return GunOrderData.RemoveRegisteredGuns(modId);
 	}
 
 	public static int RemoveAfterhourLocations(string modId)
@@ -923,6 +1073,61 @@ public class ModHelper
 	public static GameItem SpawnFromLootGroup(string groupId)
 	{
 		return ItemSpawner.SpawnFromTableGroup(groupId);
+	}
+
+	public static string GetGameVersion()
+	{
+		return ModGameVersion.Current;
+	}
+
+	public static bool IsGameVersionAtLeast(string version)
+	{
+		return ModGameVersion.IsAtLeast(version);
+	}
+
+	public static bool GameVersionMatches(string entry)
+	{
+		return ModGameVersion.Check(entry) == ModGameVersion.Match.Yes;
+	}
+
+	public static bool IsWindowControlSupported()
+	{
+		return ModWindowControl.IsSupported;
+	}
+
+	public static List<ModMonitor> GetMonitors()
+	{
+		return ModWindowControl.GetMonitors();
+	}
+
+	public static ModWindowRect? GetWindowClientRect()
+	{
+		if (!ModWindowControl.TryGetClientRect(out var rect))
+		{
+			return null;
+		}
+		return rect;
+	}
+
+	public static bool SetWindowClientRect(int x, int y, int width, int height)
+	{
+		return ModWindowControl.SetClientRect(x, y, width, height, resize: true);
+	}
+
+	public static bool SetWindowClientPosition(int x, int y)
+	{
+		return ModWindowControl.SetClientRect(x, y, 0, 0, resize: false);
+	}
+
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	public static bool ReleaseWindow()
+	{
+		string text = ModLoader.CallingModId();
+		if (text != null)
+		{
+			return ModWindowControl.Release(text);
+		}
+		return false;
 	}
 
 	public static bool RequestSteamAuthTicket(string serverIdentity, Action<byte[]> onTicket)

@@ -491,6 +491,54 @@ MonoBehaviour:
     m_Key: network_POWER_HIJACK3_desc
     m_Metadata:
       m_Items: []
+  - m_Id: 108095057609670656
+    m_Key: network_AMMO_RELOADING_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Key: network_AMMO_RELOADING_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Key: network_RUINED_MACHINE1_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Key: network_RUINED_MACHINE1_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Key: network_RUINED_MACHINE2_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Key: network_RUINED_MACHINE2_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Key: network_RUINED_MACHINE3_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Key: network_RUINED_MACHINE3_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Key: network_COUNTERFEIT_SPOTTING_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Key: network_COUNTERFEIT_SPOTTING_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Key: network_UNDERGROUND_EXCHANGE_ACCESS_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Key: network_UNDERGROUND_EXCHANGE_ACCESS_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

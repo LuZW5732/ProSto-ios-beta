@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: TextAnimatorSettings
   m_EditorClassIdentifier:
   behaviors:
-    defaultDatabase: {fileID: 11400000, guid: 93adbe07d6677b64987beb0cc884e713, type: 2}
+    defaultDatabase: {fileID: 11400000, guid: 20465eaa4e89e0748ab1aa88c783e64d, type: 2}
     enabled: 1
     openingSymbol: 60
     closingSymbol: 62
   appearances:
-    defaultDatabase: {fileID: 11400000, guid: 342edb2058a77dd4b821501ad58f0d2f, type: 2}
+    defaultDatabase: {fileID: 11400000, guid: 3ae32c813f52c67468bdebe31a400681, type: 2}
     enabled: 1
     openingSymbol: 123
     closingSymbol: 125
   actions:
-    defaultDatabase: {fileID: 11400000, guid: 2588e8f3464057341a562285ca9cacc2, type: 2}
+    defaultDatabase: {fileID: 11400000, guid: 60e7d464260544345b48671de0cafebc, type: 2}
     enabled: 1
     openingSymbol: 60
     closingSymbol: 62
-  defaultStyleSheet: {fileID: 11400000, guid: 7a019a9520c4c7f4b9d4c233f0ff22e1, type: 2}
+  defaultStyleSheet: {fileID: 11400000, guid: 865a1f95dc49b4848a30f127c5bec52f, type: 2}

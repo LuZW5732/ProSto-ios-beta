@@ -1,55 +1,43 @@
-Shader "Hidden/PostProcessing/Copy"
-{
-    HLSLINCLUDE
+Shader "Hidden/PostProcessing/Copy" {
+	Properties {
+	}
+	//DummyShaderTextExporter
+	SubShader{
+		Tags { "RenderType" = "Opaque" }
+		LOD 200
 
-        #include "Assets/PortShaderSources/PostProcessing/StdLib.hlsl"
+		Pass
+		{
+			HLSLPROGRAM
+			#pragma vertex vert
+			#pragma fragment frag
 
-        TEXTURE2D_SAMPLER2D(_MainTex, sampler_MainTex);
+			float4x4 unity_ObjectToWorld;
+			float4x4 unity_MatrixVP;
 
-        float4 Frag(VaryingsDefault i) : SV_Target
-        {
-            float4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.texcoordStereo);
-            return color;
-        }
+			struct Vertex_Stage_Input
+			{
+				float4 pos : POSITION;
+			};
 
-        float4 FragKillNaN(VaryingsDefault i) : SV_Target
-        {
-            float4 color = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.texcoordStereo);
+			struct Vertex_Stage_Output
+			{
+				float4 pos : SV_POSITION;
+			};
 
-            if (AnyIsNan(color))
-            {
-                color = (0.0).xxxx;
-            }
+			Vertex_Stage_Output vert(Vertex_Stage_Input input)
+			{
+				Vertex_Stage_Output output;
+				output.pos = mul(unity_MatrixVP, mul(unity_ObjectToWorld, input.pos));
+				return output;
+			}
 
-            return color;
-        }
+			float4 frag(Vertex_Stage_Output input) : SV_TARGET
+			{
+				return float4(1.0, 1.0, 1.0, 1.0); // RGBA
+			}
 
-    ENDHLSL
-
-    SubShader
-    {
-        Cull Off ZWrite Off ZTest Always
-
-        // 0 - Fullscreen triangle copy
-        Pass
-        {
-            HLSLPROGRAM
-
-                #pragma vertex VertDefault
-                #pragma fragment Frag
-
-            ENDHLSL
-        }
-
-        // 1 - Fullscreen triangle copy + NaN killer
-        Pass
-        {
-            HLSLPROGRAM
-
-                #pragma vertex VertDefault
-                #pragma fragment FragKillNaN
-
-            ENDHLSL
-        }
-    }
+			ENDHLSL
+		}
+	}
 }

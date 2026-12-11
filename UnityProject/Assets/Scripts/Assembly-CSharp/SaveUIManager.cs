@@ -39,7 +39,6 @@ public class SaveUIManager : MonoBehaviour
 		EnsureCacheLoaded();
 		return (from id in s_cachedSlotIds
 			where s_cachedPreviews.ContainsKey(id)
-			where true
 			orderby s_cachedPreviews[id].lastSaveDateTime descending
 			select id).ToList();
 	}
@@ -101,7 +100,6 @@ public class SaveUIManager : MonoBehaviour
 	{
 		foreach (int item in from id in s_cachedSlotIds
 			where s_cachedPreviews.ContainsKey(id)
-			where true
 			orderby s_cachedPreviews[id].lastSaveDateTime descending
 			select id)
 		{

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: LiberationSans SDF - Fallback
   m_EditorClassIdentifier:
   hashCode: -1699145518
-  material: {fileID: 2100000, guid: d0c64dc7bccdf9a408c41be67412a1cd, type: 2}
+  material: {fileID: 2100000, guid: 7b65df6ff04e5b84dad230f47508423a, type: 2}
   materialHashCode: 462855346
   m_Version: 1.1.0
   m_SourceFontFileGUID: e3265ab4bf004d28a9537516768c1c75
-  m_SourceFontFile: {fileID: 12800000, guid: 05bc40cda122d424d969fff462c793e4, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: ece45b52b9114e245ada4fc29a928144, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   m_GlyphTable: []
   m_CharacterTable: []
   m_AtlasTextures:
-  - {fileID: 2800000, guid: e6e50f29838f42c429e0716a372e5932, type: 3}
+  - {fileID: 2800000, guid: 6cce9ec39cd9c3e49b6ce7332529884c, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 1

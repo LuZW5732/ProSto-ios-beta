@@ -33,6 +33,72 @@ public class DebugPanel : MonoBehaviour
 
 	public Transform marketingGroup;
 
+	private static readonly string[] GUN_KIT_DIRECTORIES = new string[3] { "GunsItemDirectory", "GunModDirectory", "ReloadDirectory" };
+
+	private static readonly string[] GUN_KIT_ID_MARKERS = new string[2] { "printer_chip", "printer_module" };
+
+	private const int GUN_KIT_AMMO_COUNT = 3;
+
+	private static readonly (string id, int count)[] GUN_KIT_EXTRAS = new (string, int)[13]
+	{
+		("gun_part", 4),
+		("printer_plastic", 6),
+		("metal_ingot", 4),
+		("scrap_metal", 4),
+		("energy_credit_ext", 2),
+		("screwdriver", 1),
+		("wire_cutter", 1),
+		("flashlight", 1),
+		("sign_firearm", 1),
+		("sign_firearm_heavy", 1),
+		("permit_gun_1", 1),
+		("permit_gun_2", 1),
+		("permit_gun_3", 1)
+	};
+
+	private static readonly (string id, int count)[] CHEM_KIT_ITEMS = new (string, int)[31]
+	{
+		("chem_module", 8),
+		("evaporator_module_solvent_recovery", 1),
+		("module_extractor", 1),
+		("1ml_dropper", 1),
+		("5ml_dropper", 1),
+		("pipette", 1),
+		("25ml_cylinder", 2),
+		("50ml_cylinder", 2),
+		("100ml_cylinder", 2),
+		("mini_bottle", 4),
+		("large_bottled_water", 2),
+		("water_jug", 1),
+		("water_pitcher", 1),
+		("water_filter", 2),
+		("water_filter_adv", 2),
+		("kotton_fabric", 2),
+		("uv_filter", 1),
+		("water_tablet", 4),
+		("nutrient_tablet", 4),
+		("chem_scanner", 1),
+		("aquascan", 1),
+		("chemistry_guide", 1),
+		("chemistry_guide_adv", 1),
+		("dream_cap", 4),
+		("meal_cap", 4),
+		("nightmare_cap", 2),
+		("coffee_bean", 2),
+		("nutrifruit", 3),
+		("feces_large", 4),
+		("common_chemical", 2),
+		("restricted_chemical", 2)
+	};
+
+	private static readonly int[] CHEM_KIT_BLACK_POWDER_PURITIES = new int[11]
+	{
+		100, 99, 95, 90, 85, 80, 70, 60, 50, 45,
+		40
+	};
+
+	private const int CHEM_KIT_BLACK_POWDER_ML = 500;
+
 	private const float SPRITE_SWAP_INTERVAL = 0.8f;
 
 	private static List<string> spriteList = new List<string>
@@ -400,63 +466,300 @@ public class DebugPanel : MonoBehaviour
 		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, PreBuiltItemHelper.EnergyCredit(100));
 	}
 
+	public static void SpawnJunkerKit()
+	{
+		GameInventory invElement = EmporiumEntry.Instance.invElement;
+		string[] tOOL_IDS = MaterialCompactorHelper.TOOL_IDS;
+		foreach (string identifier in tOOL_IDS)
+		{
+			GraphUtils.TryAcceptAllOrDestroy(invElement, DirectoryMaster.Item(identifier), "junker kit");
+		}
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("compacted_scrap_metal"), "junker kit");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("common_electronic_tray"), "junker kit");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("wire_spool"), "junker kit");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("compacted_junk"), "junker kit");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("screw_box"), "junker kit");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, MaterialCompactorHelper.CreateCompactedFull("filament_spool"), "junker kit");
+		GameItem gameItem = MachineDeconstructor.CreateWithNote();
+		GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem, 0), PreBuiltItemHelper.BatteryDisposable(), "junker kit battery");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, gameItem, "junker kit");
+		GameItem gameItem2 = PreBuiltItemHelper.CreateRecycler();
+		GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem2, 0), PreBuiltItemHelper.BatteryDisposable(), "junker kit recycler battery");
+		GraphUtils.TryAcceptAllOrDestroy(invElement, gameItem2, "junker kit");
+		tOOL_IDS = new string[3] { "ruined_machine_small", "ruined_machine_medium", "ruined_machine_large" };
+		foreach (string identifier2 in tOOL_IDS)
+		{
+			for (int j = 0; j < 2; j++)
+			{
+				GraphUtils.TryAcceptAllOrDestroy(invElement, DirectoryMaster.Item(identifier2), "junker kit");
+			}
+		}
+		GraphUtils.TryAcceptAllOrDestroy(invElement, DirectoryMaster.Item("toolbox"), "junker kit");
+	}
+
+	public static void SpawnReloadKit()
+	{
+		GameInventory inv = EmporiumEntry.Instance.invElement;
+		if (!DirectoryMaster.Has<GameItem>("ammo_press"))
+		{
+			UnityEngine.Debug.LogWarning("[Reload Kit] 'ammo_press' is not registered: add the ReloadDirectory component to DirectoriesInit in the InventoryScene.");
+			return;
+		}
+		GameItem gameItem = DirectoryMaster.Item("ammo_press");
+		GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem, 0), PreBuiltItemHelper.BatteryDisposable(), "reload kit battery");
+		GraphUtils.TryAcceptAllOrDestroy(inv, gameItem, "reload kit");
+		Give("projectile_22_nl", 1);
+		Give("projectile_22", 1);
+		Give("projectile_22_ap", 1);
+		Give("projectile_10_nl", 1);
+		Give("projectile_12_nl", 1);
+		Give("projectile_12", 1);
+		Give("projectile_12_ap", 1);
+		Give("projectile_10", 1);
+		Give("projectile_10_ap", 1);
+		Give("casing_box_22", 2);
+		Give("casing_box_10", 2);
+		Give("casing_box_12", 2);
+		Give("projectile_25_nl", 2);
+		Give("projectile_25", 2);
+		Give("projectile_25_ap", 2);
+		Give("projectile_25_ab", 2);
+		Give("casing_box_25", 8);
+		Give("gun_powder", 2);
+		Give("primer", 3);
+		Give("used_casing_22", 2);
+		Give("used_casing_10", 2);
+		GameItem gameItem2 = DirectoryMaster.Item("recycler");
+		if (gameItem2 != null)
+		{
+			GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem2, 0), PreBuiltItemHelper.BatteryDisposable(), "reload kit recycler battery");
+			GraphUtils.TryAcceptAllOrDestroy(inv, gameItem2, "reload kit");
+		}
+		GraphUtils.TryAcceptAllOrDestroy(inv, MaterialCompactorHelper.CreateCompactedFull("compacted_scrap_metal"), "reload kit");
+		GraphUtils.TryAcceptAllOrDestroy(inv, MaterialCompactorHelper.CreateCompactedFull("compacted_scrap_metal"), "reload kit");
+		GraphUtils.TryAcceptAllOrDestroy(inv, MaterialCompactorHelper.CreateCompactedFull("common_electronic_tray"), "reload kit");
+		string[] cHIP_IDS = ReloadDirectory.CHIP_IDS;
+		for (int i = 0; i < cHIP_IDS.Length; i++)
+		{
+			Give(cHIP_IDS[i], 1);
+		}
+		Give("printer_plastic", 7);
+		GraphUtils.TryAcceptAllOrDestroy(inv, PreBuiltItemHelper.RealIngotPurity("INGOT_PURITY_VERY_LOW"), "reload kit");
+		GraphUtils.TryAcceptAllOrDestroy(inv, PreBuiltItemHelper.RealIngotPurity("INGOT_PURITY_FAIR"), "reload kit");
+		GraphUtils.TryAcceptAllOrDestroy(inv, PreBuiltItemHelper.RealIngotPurity("INGOT_PURITY_PERFECT"), "reload kit");
+		GameItem gameItem3 = PreBuiltItemHelper.CreatePrinter();
+		GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem3, 0), PreBuiltItemHelper.BatteryDisposable(), "reload kit printer battery");
+		GraphUtils.TryAcceptAllOrDestroy(inv, gameItem3, "reload kit");
+		Give("printer_module_metal", 1);
+		Give("printer_module_cnc", 1);
+		void Give(string id, int count)
+		{
+			for (int j = 0; j < count; j++)
+			{
+				GraphUtils.TryAcceptAllOrDestroy(inv, DirectoryMaster.Item(id), "reload kit");
+			}
+		}
+	}
+
 	public static void SpawnGunKit()
 	{
+		GameGridInventory invElement = EmporiumEntry.Instance.invElement;
+		GameItem gunBay = SpawnExpandedBay("storage_bay_gun");
+		GameItem generalBay = SpawnExpandedBay("storage_bay_large");
 		GameItem gameItem = PreBuiltItemHelper.CreatePrinter();
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, gameItem);
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, PreBuiltItemHelper.CreatePrinter());
+		GraphUtils.EmporiumTryAdd(invElement, gameItem);
+		GraphUtils.EmporiumTryAdd(invElement, PreBuiltItemHelper.CreatePrinter());
 		GraphUtils.TryAcceptAll(gameItem, DirectoryMaster.Item("energy_credit_ext"));
 		GraphUtils.TryAcceptAll(gameItem, DirectoryMaster.Item("printer_chip_pistol"));
 		GraphUtils.TryAcceptAll(gameItem, DirectoryMaster.Item("printer_plastic"));
 		GraphUtils.TryAcceptAll(gameItem, DirectoryMaster.Item("printer_plastic"));
-		gameItem.onCycleEndSlotItemFunc?.Invoke(gameItem, gameItem.parentInventory, gameItem.GetIncompleteSlotInInventory());
-		string[] array = new string[28]
+		if (gameItem.parentInventory != null)
 		{
-			"printer_chip_pistol_double", "printer_chip_rds", "printer_chip_laser_sight", "printer_chip_silencer", "printer_chip_22_mag", "printer_chip_22_mag_high", "printer_chip_22_mag_ext", "printer_chip_10_mag", "printer_chip_10_mag_high", "printer_chip_10_mag_ext",
-			"printer_chip_box_cutter", "printer_chip_kitchen_knife", "printer_chip_hatchet", "printer_chip_kitchen_cleaver", "printer_chip_combat_knife", "printer_chip_combat_machete", "printer_chip_handmade_pistol_frame", "printer_chip_heavy_handmade_pistol_frame", "printer_chip_gun_part", "printer_module_metal",
-			"printer_module_melee_batch", "printer_module_cnc", "handmade_pistol_frame", "heavy_handmade_pistol_frame", "metal_ingot", "metal_ingot", "metal_ingot", "metal_ingot"
-		};
-		foreach (string identifier in array)
-		{
-			GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item(identifier));
+			gameItem.onCycleEndSlotItemFunc?.Invoke(gameItem, gameItem.parentInventory, gameItem.GetIncompleteSlotInInventory());
 		}
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("screwdriver"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("wire_cutter"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("gun_part"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("gun_part"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("smg"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("smg"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("laser"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("compensator"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("rds"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("bipod"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("silencer2"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("silencer2"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("gl"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("stock"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("short_stock"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("stock"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("short_stock"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("mag_10mm_smg_high"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("mag_10mm_smg"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("mag_10mm_smg"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("grip"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("printer_plastic"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("printer_plastic"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("printed_gun"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("printed_gun"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("mag_22_high"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("mag_22"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("match_barrel"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("trigger_group"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("ammo_display"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("flashlight"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo_p"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo_p"));
-		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("heavy_pistol_ammo_p"));
+		List<string> list = new List<string>();
+		string[] gUN_KIT_DIRECTORIES = GUN_KIT_DIRECTORIES;
+		foreach (string dictionaryClassName in gUN_KIT_DIRECTORIES)
+		{
+			list.AddRange(DirectoryMaster.GetIdentifierList<GameItem>(dictionaryClassName));
+		}
+		foreach (string identifier in DirectoryMaster.GetIdentifierList<GameItem>())
+		{
+			gUN_KIT_DIRECTORIES = GUN_KIT_ID_MARKERS;
+			foreach (string value in gUN_KIT_DIRECTORIES)
+			{
+				if (identifier.Contains(value))
+				{
+					list.Add(identifier);
+				}
+			}
+		}
+		HashSet<string> hashSet = new HashSet<string>();
+		foreach (string item in list)
+		{
+			if (string.IsNullOrEmpty(item) || !hashSet.Add(item) || item == "lou_etched_round")
+			{
+				continue;
+			}
+			GameItem gameItem2 = SpawnGunKitItem(item, gunBay, generalBay);
+			if (gameItem2 != null && gameItem2.IsGameItemType("AMMUNITION"))
+			{
+				for (int j = 1; j < 3; j++)
+				{
+					SpawnGunKitItem(item, gunBay, generalBay);
+				}
+			}
+		}
+		(string, int)[] gUN_KIT_EXTRAS = GUN_KIT_EXTRAS;
+		for (int i = 0; i < gUN_KIT_EXTRAS.Length; i++)
+		{
+			(string, int) tuple = gUN_KIT_EXTRAS[i];
+			for (int k = 0; k < tuple.Item2; k++)
+			{
+				SpawnGunKitItem(tuple.Item1, gunBay, generalBay);
+			}
+		}
+	}
+
+	private static GameItem SpawnExpandedBay(string bayId)
+	{
+		if (!DirectoryMaster.Has<GameItem>(bayId))
+		{
+			return null;
+		}
+		GameItem gameItem = DirectoryMaster.Item(bayId);
+		while (StorageExpansionHelper.CanExpand(gameItem))
+		{
+			StorageExpansionHelper.Expand(gameItem, StorageExpansionHelper.CreateKit());
+		}
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, gameItem);
+		if (gameItem.parentInventory == null)
+		{
+			return null;
+		}
+		return gameItem;
+	}
+
+	public static void SpawnChemistryKit()
+	{
+		GameGridInventory invElement = EmporiumEntry.Instance.invElement;
+		GameItem gameItem = SpawnExpandedBay("storage_bay_chem");
+		GameItem gameItem2 = SpawnExpandedBay("storage_bay_large");
+		FillBlackPowderTestTab(gameItem, gameItem2);
+		GraphUtils.EmporiumTryAdd(invElement, DirectoryMaster.Item("heating_plate"));
+		GraphUtils.EmporiumTryAdd(invElement, DirectoryMaster.Item("heating_plate"));
+		GraphUtils.EmporiumTryAdd(invElement, DirectoryMaster.Item("blender"));
+		GraphUtils.EmporiumTryAdd(invElement, PreBuiltItemHelper.CreateEvaporator(250));
+		GraphUtils.EmporiumTryAdd(invElement, DirectoryMaster.Item("chem_finisher"));
+		PlaceInKit(PreBuildChemHelper.CreateAcidBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateBaseBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateReducingAgentBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateLipobondAgentBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateFantaPrecusorBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateMiniAlcoholBottle(), gameItem, gameItem2);
+		PlaceInKit(PreBuildChemHelper.CreateMiniAlcoholBottle(), gameItem, gameItem2);
+		for (int i = 0; i < 2; i++)
+		{
+			PlaceInKit(PreBuildChemHelper.CreateSulfurBottle(), gameItem, gameItem2);
+			PlaceInKit(PreBuildChemHelper.CreateCatalyticCultureBottle(), gameItem, gameItem2);
+			PlaceInKit(PreBuildChemHelper.CreateSaltpeterBottle(), gameItem, gameItem2);
+		}
+		(string, int)[] cHEM_KIT_ITEMS = CHEM_KIT_ITEMS;
+		for (int j = 0; j < cHEM_KIT_ITEMS.Length; j++)
+		{
+			(string, int) tuple = cHEM_KIT_ITEMS[j];
+			if (!DirectoryMaster.Has<GameItem>(tuple.Item1))
+			{
+				continue;
+			}
+			for (int k = 0; k < tuple.Item2; k++)
+			{
+				GameItem item;
+				try
+				{
+					item = DirectoryMaster.Item(tuple.Item1);
+				}
+				catch (Exception ex)
+				{
+					Debug.LogWarning("[DebugPanel] Chemistry kit: could not create '" + tuple.Item1 + "': " + ex.Message);
+					break;
+				}
+				PlaceInKit(item, gameItem, gameItem2);
+			}
+		}
+		PlaceInKit(PreBuiltItemHelper.EnergyCredit(250), gameItem, gameItem2);
+	}
+
+	private static void FillBlackPowderTestTab(GameItem chemBay, GameItem generalBay)
+	{
+		if (chemBay == null)
+		{
+			return;
+		}
+		GraphNodeStorage bodyStorage = MachineHelper.GetBodyStorage(chemBay, 1);
+		if (bodyStorage == null)
+		{
+			return;
+		}
+		StorageExpansionHelper.SetTabName(chemBay, 1, "Gunpowder");
+		int[] cHEM_KIT_BLACK_POWDER_PURITIES = CHEM_KIT_BLACK_POWDER_PURITIES;
+		for (int i = 0; i < cHEM_KIT_BLACK_POWDER_PURITIES.Length; i++)
+		{
+			int num = cHEM_KIT_BLACK_POWDER_PURITIES[i];
+			GameItem gameItem = DirectoryMaster.Item("large_bottled_water");
+			int num2 = 500000;
+			int num3 = num2 / 100 * num;
+			WaterHelper.AddLiquid(gameItem, "black_powder", num3);
+			if (num2 > num3)
+			{
+				WaterHelper.AddLiquid(gameItem, "saltpeter", num2 - num3);
+			}
+			gameItem.name = "Gunpowder " + num + "%";
+			if (GraphUtils.TryAcceptAll(bodyStorage, gameItem) != 0)
+			{
+				PlaceInKit(gameItem, chemBay, generalBay);
+			}
+		}
+	}
+
+	private static void PlaceInKit(GameItem item, GameItem firstBay, GameItem secondBay)
+	{
+		if (item != null && (firstBay == null || GraphUtils.TryAcceptAll(firstBay, item) != 0) && (secondBay == null || GraphUtils.TryAcceptAll(secondBay, item) != 0))
+		{
+			GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+		}
+	}
+
+	private static GameItem SpawnGunKitItem(string id, GameItem gunBay, GameItem generalBay)
+	{
+		if (!DirectoryMaster.Has<GameItem>(id))
+		{
+			return null;
+		}
+		GameItem gameItem;
+		try
+		{
+			gameItem = DirectoryMaster.Item(id);
+		}
+		catch (Exception ex)
+		{
+			Debug.LogWarning("[DebugPanel] Gun kit: could not create '" + id + "': " + ex.Message);
+			return null;
+		}
+		if (gameItem == null)
+		{
+			return null;
+		}
+		if (gunBay != null && GraphUtils.TryAcceptAll(gunBay, gameItem) == 0)
+		{
+			return gameItem;
+		}
+		if (generalBay != null && GraphUtils.TryAcceptAll(generalBay, gameItem) == 0)
+		{
+			return gameItem;
+		}
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, gameItem);
+		return gameItem;
 	}
 
 	public static void SetRepToMax()
@@ -1003,6 +1306,9 @@ public class DebugPanel : MonoBehaviour
 		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateBaseBottle());
 		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateFantaPrecusorBottle());
 		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateReducingAgentBottle());
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateCatalyticCultureBottle());
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateSulfurBottle());
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, PreBuildChemHelper.CreateSaltpeterBottle());
 		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("chemistry_guide"));
 		GraphUtils.TryAcceptAll(EmporiumEntry.Instance.invElement, DirectoryMaster.Item("nuclear_waste"));
 	}

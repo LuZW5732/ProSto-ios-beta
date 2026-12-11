@@ -4,10 +4,29 @@ using UnityEngine;
 
 public class StoreClientListGun
 {
+	public class DeliveryFollowUp
+	{
+		public int tier;
+
+		public bool wantsAmmo;
+
+		public bool wantsMelee;
+
+		public bool wantsMunition;
+
+		public int caliber;
+
+		public List<int> modCalibers = new List<int>();
+
+		public int budget;
+	}
+
 	[ES3NonSerializable]
 	private static readonly LocalizedLines CustomGunOrderMessages = LocalizedLines.Dialogue("dialog_gun_order_1", "dialog_gun_order_2", "dialog_gun_order_3", "dialog_gun_order_4", "dialog_gun_order_5");
 
 	private static readonly LocalizedLines SellGunDialogMessages = LocalizedLines.Dialogue("dialog_gun_sell_1", "dialog_gun_sell_2", "dialog_gun_sell_3", "dialog_gun_sell_4", "dialog_gun_sell_5", "dialog_gun_sell_6");
+
+	private static readonly string[] ORDER_FACTIONS = new string[3] { "FACTION_BLACK_MARKET", "FACTION_REVOLUTION", "FACTION_SECURITY" };
 
 	public const int FOLLOW_UP_AMMO_BASE_CHANCE = 50;
 
@@ -23,6 +42,28 @@ public class StoreClientListGun
 
 	private static readonly int[] MELEE_BUDGET = new int[4] { 0, 60, 120, 250 };
 
+	public const int GUN_SELLER_SECOND_GUN_CHANCE = 50;
+
+	public const int GUN_SELLER_THIRD_GUN_CHANCE = 25;
+
+	public const int GUN_SELLER_PRIMER_CHANCE = 15;
+
+	public const int GUN_SELLER_GUN_POWDER_CHANCE = 15;
+
+	public const int GUN_SELLER_GUN_POWDER_ROLLS = 2;
+
+	public const int GUN_SELLER_USED_CASING_CHANCE = 20;
+
+	public const int MERC_SELLER_REVOLVER_CHANCE = 25;
+
+	public const int MERC_SELLER_STINGER_CHANCE = 25;
+
+	public const int UL_SELLER_DECKER_CHANCE = 35;
+
+	public const int DOUBLE_BARREL_MOD_CHANCE = 30;
+
+	public const int DOUBLE_BARREL_GUN_CHANCE = 25;
+
 	public static string GetRandomCustomGunOrderMessage()
 	{
 		int randomIntExculsive = RNG.GetRandomIntExculsive(0, CustomGunOrderMessages.Length);
@@ -37,7 +78,57 @@ public class StoreClientListGun
 
 	public static StoreClient CreateLLGunBuyer()
 	{
-		return CreateLLGunBuyer(GetRandomBasicOrder());
+		GunOrderData randomBasicOrder = GetRandomBasicOrder();
+		string text = RollOrderFaction();
+		if (text != null)
+		{
+			return CreateFactionGunBuyer("ll_gun_buyer", randomBasicOrder, text);
+		}
+		return CreateLLGunBuyer(RollItemReward(randomBasicOrder, 1));
+	}
+
+	private static void BuildOrderGreeting(StoreClient storeClient)
+	{
+		GunOrderData gunOrderData = storeClient.gunOrderData;
+		Dialogue dialogue = storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomCustomGunOrderMessage()).NextDialogue().SetText(storeClient.displayName, gunOrderData.dialogText);
+		if (gunOrderData.isItemReward)
+		{
+			dialogue = dialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_item_reward_offer", "How about I pay for the gun with goods?"));
+		}
+		dialogue.SetEndAction(() =>
+		{
+			OnOrderGreetingEnd(storeClient);
+		});
+	}
+
+	public static GunOrderData RollItemReward(GunOrderData order, int tier)
+	{
+		if (!RNG.Roll(15))
+		{
+			return order;
+		}
+		return GunOrderData.AsItemReward(order.isServiceOrder ? GetRandomOrderWithoutService(tier) : order);
+	}
+
+	public static GunOrderData GetRandomOrderWithoutService(int tier)
+	{
+		for (int i = 0; i < 30; i++)
+		{
+			GunOrderData gunOrderData = ((tier <= 1) ? GetRandomBasicOrder() : ((tier == 2) ? GetRandomMidOrder() : GetRandomHighOrder()));
+			if (!gunOrderData.isServiceOrder)
+			{
+				return gunOrderData;
+			}
+		}
+		if (tier > 1)
+		{
+			if (tier != 2)
+			{
+				return GunOrderData.CreateHighOrderGeneral();
+			}
+			return GunOrderData.CreateMidOrderGeneral();
+		}
+		return GunOrderData.CreateBasicOrderGeneral();
 	}
 
 	public static StoreClient CreateLLGunBuyer(GunOrderData order)
@@ -50,11 +141,7 @@ public class StoreClientListGun
 		storeClient.clientIntent = StoreClient.ClientIntent.GUNSMITH;
 		storeClient.gunOrderData = order;
 		storeClient.isBargainAvailable = false;
-		storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomCustomGunOrderMessage()).NextDialogue().SetText(storeClient.displayName, storeClient.gunOrderData.dialogText)
-			.SetEndAction(() =>
-			{
-				OnOrderGreetingEnd(storeClient);
-			});
+		BuildOrderGreeting(storeClient);
 		storeClient.tryInterceptDismiss = () => TryStayForMeleeWeapon(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -63,7 +150,13 @@ public class StoreClientListGun
 
 	public static StoreClient CreateMercGunBuyer()
 	{
-		return CreateMercGunBuyer(GetRandomMidOrder());
+		GunOrderData randomMidOrder = GetRandomMidOrder();
+		string text = RollOrderFaction();
+		if (text != null)
+		{
+			return CreateFactionGunBuyer("merc_gun_buyer", randomMidOrder, text);
+		}
+		return CreateMercGunBuyer(RollItemReward(randomMidOrder, 2));
 	}
 
 	public static StoreClient CreateMercGunBuyer(GunOrderData order)
@@ -76,11 +169,7 @@ public class StoreClientListGun
 		storeClient.clientIntent = StoreClient.ClientIntent.GUNSMITH;
 		storeClient.gunOrderData = order;
 		storeClient.isBargainAvailable = false;
-		storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomCustomGunOrderMessage()).NextDialogue().SetText(storeClient.displayName, storeClient.gunOrderData.dialogText)
-			.SetEndAction(() =>
-			{
-				OnOrderGreetingEnd(storeClient);
-			});
+		BuildOrderGreeting(storeClient);
 		storeClient.tryInterceptDismiss = () => TryStayForMeleeWeapon(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -89,7 +178,13 @@ public class StoreClientListGun
 
 	public static StoreClient CreateULBuyer()
 	{
-		return CreateULBuyer(GetRandomHighOrder());
+		GunOrderData randomHighOrder = GetRandomHighOrder();
+		string text = RollOrderFaction();
+		if (text != null)
+		{
+			return CreateFactionGunBuyer("ul_gun_buyer", randomHighOrder, text);
+		}
+		return CreateULBuyer(RollItemReward(randomHighOrder, 3));
 	}
 
 	public static StoreClient CreateULBuyer(GunOrderData order)
@@ -102,7 +197,65 @@ public class StoreClientListGun
 		storeClient.clientIntent = StoreClient.ClientIntent.GUNSMITH;
 		storeClient.gunOrderData = order;
 		storeClient.isBargainAvailable = false;
-		storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomCustomGunOrderMessage()).NextDialogue().SetText(storeClient.displayName, storeClient.gunOrderData.dialogText)
+		BuildOrderGreeting(storeClient);
+		storeClient.tryInterceptDismiss = () => TryStayForMeleeWeapon(storeClient);
+		storeClient.AddBasicDialog();
+		storeClient.CompleteClientCreation();
+		return storeClient;
+	}
+
+	public static StoreClient CreateStoryGunBuyer()
+	{
+		StoreClient storeClient = CreateULBuyer(GetRandomHighOrder());
+		storeClient.displayName = LocHelper.GetLocalizedClientName("name_revolutionary_fighter");
+		StoreClientFactionSetup.InitRev(storeClient);
+		storeClient.spriteName = "trailer_rev1";
+		return storeClient;
+	}
+
+	public static string RollOrderFaction()
+	{
+		if (!RNG.Roll(15))
+		{
+			return null;
+		}
+		List<string> list = new List<string>();
+		string[] oRDER_FACTIONS = ORDER_FACTIONS;
+		foreach (string text in oRDER_FACTIONS)
+		{
+			if (StoreReputation.IsFactionValid(text))
+			{
+				list.Add(text);
+			}
+		}
+		if (list.Count == 0)
+		{
+			return null;
+		}
+		return list[RNG.GetRandomIntExculsive(0, list.Count)];
+	}
+
+	public static StoreClient CreateFactionGunBuyer(string identifier, GunOrderData order, string factionId)
+	{
+		StoreClient storeClient = new StoreClient();
+		storeClient.identifier = identifier;
+		SetupOrderFaction(storeClient, factionId);
+		storeClient.clientIntent = StoreClient.ClientIntent.GUNSMITH;
+		if (order.isItemReward)
+		{
+			UnityEngine.Debug.LogWarning("[GunOrder] A faction order cannot be paid in goods: '" + identifier + "' pays credits.");
+			order.isItemReward = false;
+		}
+		order.factionId = factionId;
+		storeClient.gunOrderData = order;
+		storeClient.isBargainAvailable = false;
+		string displayName = storeClient.displayName;
+		string factionNameByID = StoreReputation.GetFactionNameByID(factionId);
+		storeClient.mainDialogue.SetText(displayName, GetRandomCustomGunOrderMessage()).NextDialogue().SetText(displayName, order.dialogText)
+			.NextDialogue()
+			.SetText(displayName, LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_faction_offer_1", "If you take {0}% off the price.", 25))
+			.NextDialogue()
+			.SetText(displayName, LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_faction_offer_2", "I will make sure {0} hears how well you treated one of theirs.", factionNameByID))
 			.SetEndAction(() =>
 			{
 				OnOrderGreetingEnd(storeClient);
@@ -113,13 +266,28 @@ public class StoreClientListGun
 		return storeClient;
 	}
 
-	public static StoreClient CreateStoryGunBuyer()
+	private static void SetupOrderFaction(StoreClient storeClient, string factionId)
 	{
-		StoreClient storeClient = CreateULBuyer();
-		storeClient.displayName = LocHelper.GetLocalizedClientName("name_revolutionary_fighter");
-		StoreClientFactionSetup.InitRev(storeClient);
-		storeClient.spriteName = "trailer_rev1";
-		return storeClient;
+		if (factionId == "FACTION_SECURITY")
+		{
+			storeClient.displayName = LocHelper.GetLocalizedClientName("name_security_officer");
+			storeClient.spriteName = SpriteDict.GetRandomSecSpriteName();
+			storeClient.clientFaction = "FACTION_SECURITY";
+			storeClient.AddTag("SECURITY");
+			storeClient.bubbleColor = "sec";
+		}
+		else if (factionId == "FACTION_REVOLUTION")
+		{
+			storeClient.displayName = LocHelper.GetLocalizedClientName("name_revolutionary_fighter");
+			storeClient.spriteName = SpriteDict.GetRandomRevSpriteName();
+			StoreClientFactionSetup.InitRev(storeClient);
+		}
+		else
+		{
+			storeClient.displayName = LocHelper.GetLocalizedClientName("name_black_market_thug");
+			storeClient.spriteName = SpriteDict.GetRandomShadySpriteName();
+			StoreClientFactionSetup.InitBlackMarket(storeClient);
+		}
 	}
 
 	private static void OnOrderGreetingEnd(StoreClient storeClient)
@@ -138,6 +306,7 @@ public class StoreClientListGun
 				PlayerStore.Instance.AddDirectToWeightedTable(gameItem);
 			}
 		}
+		GunOrderItemReward.LayOutStock(storeClient);
 		NegociationUIManager.Instance.OpenUI();
 	}
 
@@ -220,6 +389,16 @@ public class StoreClientListGun
 
 	public static Dialogue CreateDeliveryFollowUp(StoreClient storeClient, GameItem gun)
 	{
+		DeliveryFollowUp deliveryFollowUp = RollDeliveryFollowUp(storeClient, gun);
+		if (deliveryFollowUp == null)
+		{
+			return null;
+		}
+		return ApplyDeliveryFollowUp(storeClient, deliveryFollowUp);
+	}
+
+	public static DeliveryFollowUp RollDeliveryFollowUp(StoreClient storeClient, GameItem gun)
+	{
 		if (storeClient == null || gun == null)
 		{
 			return null;
@@ -234,23 +413,56 @@ public class StoreClientListGun
 		{
 			flag = false;
 		}
+		List<int> modCalibers = (flag ? GunHelper.GetModCalibers(gun) : new List<int>());
 		if (!flag && !flag2 && !flag3)
 		{
 			return null;
 		}
-		int budget = (flag ? GetAmmoBudget(gun) : 0) + (flag2 ? GetMeleeBudget(num) : 0) + (flag3 ? GetMunitionBudget(num) : 0);
-		ConvertToBuyer(storeClient, num, budget, flag ? num3 : 0, flag2, flag3);
+		return new DeliveryFollowUp
+		{
+			tier = num,
+			wantsAmmo = flag,
+			wantsMelee = flag2,
+			wantsMunition = flag3,
+			caliber = num3,
+			modCalibers = modCalibers,
+			budget = (flag ? GetAmmoBudget(gun) : 0) + (flag2 ? GetMeleeBudget(num) : 0) + (flag3 ? GetMunitionBudget(num) : 0)
+		};
+	}
+
+	public static Dialogue ApplyDeliveryFollowUp(StoreClient storeClient, DeliveryFollowUp followUp)
+	{
+		if (storeClient == null || followUp == null)
+		{
+			return null;
+		}
+		int tier = followUp.tier;
+		bool wantsAmmo = followUp.wantsAmmo;
+		bool wantsMelee = followUp.wantsMelee;
+		bool wantsMunition = followUp.wantsMunition;
+		int caliber = followUp.caliber;
+		List<int> modCalibers = followUp.modCalibers ?? new List<int>();
+		ConvertToBuyer(storeClient, tier, followUp.budget, wantsAmmo ? caliber : 0, wantsMelee, wantsMunition);
+		if (modCalibers.Count > 0)
+		{
+			storeClient.willAcceptItem = (GameItem item) => GunHelper.IsAmmunitionOfCaliber(item, caliber) || modCalibers.Exists((int modCaliber) => GunHelper.IsAmmunitionOfCaliber(item, modCaliber));
+			NegociationUIManager.Instance.RefreshUI();
+		}
 		List<string> list = new List<string>();
 		list.Add(LocHelper.GetLocalizedDialogue("dialog_water_scavenger_right_item"));
-		if (flag)
+		if (wantsAmmo)
 		{
-			list.Add(LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_followup_want_ammo", "Got {0} ammo for it?", GunHelper.GetCaliberName(num3)));
+			list.Add(LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_followup_want_ammo", "Got {0} ammo for it?", GunHelper.GetCaliberName(caliber)));
+			foreach (int item in modCalibers)
+			{
+				list.Add(LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_followup_want_launcher_ammo", "I need {0} ammo for the launcher too.", GunHelper.GetCaliberName(item)));
+			}
 		}
-		if (flag2)
+		if (wantsMelee)
 		{
 			list.Add(LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_followup_want_melee", "I also want a backup for close quarters."));
 		}
-		if (flag3)
+		if (wantsMunition)
 		{
 			list.Add(LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_followup_want_munition", "Got any {0} or explosive?", TypeHelper.GetTypeDisplayName("MUNITION")));
 		}
@@ -270,6 +482,10 @@ public class StoreClientListGun
 		}
 		int tier = ((storeClient.gunOrderData == null) ? 1 : storeClient.gunOrderData.tier);
 		storeClient.gunOrderData?.ReleaseServiceGun();
+		if (storeClient.gunOrderData != null && storeClient.gunOrderData.isItemReward)
+		{
+			GunOrderItemReward.RemoveStock();
+		}
 		ConvertToBuyer(storeClient, tier, GetMeleeBudget(tier), 0, wantsMelee: true, wantsMunition: false);
 		Dialogue dialogue = new Dialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_stay_melee", "Hold on. Got a melee weapon? I can spend {0}.", storeClient.GetBudget()));
 		dialogue.priority = 4;
@@ -281,6 +497,7 @@ public class StoreClientListGun
 	{
 		storeClient.tryInterceptDismiss = null;
 		storeClient.clientIntent = StoreClient.ClientIntent.BUY;
+		storeClient.isBargainAvailable = true;
 		storeClient.SetBudget(budget);
 		storeClient.noAcceptingContraband = false;
 		storeClient.clientBuyingTagList.Clear();
@@ -318,6 +535,92 @@ public class StoreClientListGun
 		NegociationUIManager.Instance.RefreshUI();
 	}
 
+	public static int GetExtraGunChance(int baseChance)
+	{
+		return Mathf.Clamp(baseChance + StoreReputation.GetLLReputation() / 2, (baseChance + 1) / 2, 100);
+	}
+
+	private static void AddSellerReloadingSupplies(string usedCasingId)
+	{
+		if (RNG.Roll(20))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(usedCasingId);
+		}
+		if (RNG.Roll(20))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(usedCasingId);
+		}
+		if (!NetworkUpgrade.IsAmmoReloadingUnlocked())
+		{
+			return;
+		}
+		if (RNG.Roll(15))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("primer");
+		}
+		for (int i = 0; i < 2; i++)
+		{
+			if (RNG.Roll(15))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("gun_powder");
+			}
+		}
+	}
+
+	private static void AddLLSellerGun()
+	{
+		if (RNG.Roll(50))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHandmadeGun(ItemFeatureList.EquipmentCondition.Poor));
+		}
+		else
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHandmadeGun(ItemFeatureList.EquipmentCondition.Fair));
+		}
+	}
+
+	private static void AddMercSellerGun()
+	{
+		ItemFeatureList.EquipmentCondition equipmentCondition = (RNG.Roll(50) ? ItemFeatureList.EquipmentCondition.Poor : ItemFeatureList.EquipmentCondition.Fair);
+		int randomIntExculsive = RNG.GetRandomIntExculsive(0, 100);
+		if (randomIntExculsive < 25)
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRevolver(equipmentCondition));
+		}
+		else if (randomIntExculsive < 50)
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateStingerSmg(equipmentCondition));
+		}
+		else
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHeavyHandmadeGun(equipmentCondition));
+		}
+	}
+
+	private static void AddDoubleBarrelGun()
+	{
+		if (PermitHelper.IsGunPermitII() && RNG.Roll(25))
+		{
+			ItemFeatureList.EquipmentCondition equipmentCondition = (RNG.Roll(50) ? ItemFeatureList.EquipmentCondition.Poor : ItemFeatureList.EquipmentCondition.Fair);
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateDoubleBarrelShotgun(equipmentCondition));
+		}
+	}
+
+	private static void AddDoubleBarrelMods()
+	{
+		if (PermitHelper.IsGunPermitII())
+		{
+			if (RNG.Roll(30))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("double_barrel_stock");
+			}
+			if (RNG.Roll(30))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("double_barrel_pistol_grip");
+			}
+		}
+	}
+
 	public static StoreClient CreateLLGunSeller()
 	{
 		StoreClient storeClient = new StoreClient();
@@ -330,14 +633,16 @@ public class StoreClientListGun
 		storeClient.clientItemFeatureBuying.Add("discountedBuy20");
 		storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomSellGunDialogMessage()).SetEndAction(() =>
 		{
-			if (RNG.Roll(50))
+			AddLLSellerGun();
+			if (RNG.Roll(GetExtraGunChance(50)))
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHandmadeGun(ItemFeatureList.EquipmentCondition.Poor));
+				AddLLSellerGun();
 			}
-			else
+			if (RNG.Roll(GetExtraGunChance(25)))
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHandmadeGun(ItemFeatureList.EquipmentCondition.Fair));
+				AddLLSellerGun();
 			}
+			AddDoubleBarrelGun();
 			if (RNG.Roll(40))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("mag_22");
@@ -370,6 +675,10 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("silencer");
 			}
+			if (RNG.Roll(20))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("barrel");
+			}
 			if (RNG.Roll(30))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("silencer_makeshift");
@@ -390,6 +699,7 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("trigger_group");
 			}
+			AddDoubleBarrelMods();
 			if (RNG.Roll(15))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("small_pistol_ammo_nl");
@@ -438,6 +748,7 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("small_pistol_ammo_p");
 			}
+			AddSellerReloadingSupplies("used_casing_22");
 		});
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -456,15 +767,16 @@ public class StoreClientListGun
 		storeClient.clientItemFeatureBuying.Add("discountedBuy20");
 		storeClient.mainDialogue.SetText(storeClient.displayName, GetRandomSellGunDialogMessage()).SetEndAction(() =>
 		{
-			ItemFeatureList.EquipmentCondition equipmentCondition = (RNG.Roll(50) ? ItemFeatureList.EquipmentCondition.Poor : ItemFeatureList.EquipmentCondition.Fair);
-			if (RNG.Roll(25))
+			AddMercSellerGun();
+			if (RNG.Roll(GetExtraGunChance(50)))
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRevolver(equipmentCondition));
+				AddMercSellerGun();
 			}
-			else
+			if (RNG.Roll(GetExtraGunChance(25)))
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateHeavyHandmadeGun(equipmentCondition));
+				AddMercSellerGun();
 			}
+			AddDoubleBarrelGun();
 			if (RNG.Roll(40))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("mag_10mm");
@@ -488,6 +800,10 @@ public class StoreClientListGun
 			if (RNG.Roll(30))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("silencer");
+			}
+			if (RNG.Roll(30))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("barrel");
 			}
 			if (RNG.Roll(15))
 			{
@@ -517,6 +833,11 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("grip_gel");
 			}
+			if (RNG.Roll(20))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("scope_compact");
+			}
+			AddDoubleBarrelMods();
 			if (RNG.Roll(15))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
@@ -565,6 +886,63 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_p");
 			}
+			if (RNG.Roll(12))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_nl");
+			}
+			if (RNG.Roll(12))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_nl");
+			}
+			if (RNG.Roll(10))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+			}
+			if (RNG.Roll(10))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_nl");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_nl");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+			}
+			if (RNG.Roll(5))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_p");
+			}
+			if (RNG.Roll(5))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_p");
+			}
+			if (RNG.Roll(5))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_s");
+			}
+			if (RNG.Roll(5))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_s");
+			}
+			AddSellerReloadingSupplies("used_casing_10");
 		});
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -596,7 +974,8 @@ public class StoreClientListGun
 			}
 			else
 			{
-				GameItem gameItem = PreBuiltItemHelper.CreatePoliceSMG(RNG.Roll(50) ? ItemFeatureList.EquipmentCondition.Poor : ItemFeatureList.EquipmentCondition.Fair);
+				ItemFeatureList.EquipmentCondition equipmentCondition = (RNG.Roll(50) ? ItemFeatureList.EquipmentCondition.Poor : ItemFeatureList.EquipmentCondition.Fair);
+				GameItem gameItem = (RNG.Roll(35) ? PreBuiltItemHelper.CreateDeckerSmg(equipmentCondition) : PreBuiltItemHelper.CreatePoliceSMG(equipmentCondition));
 				if (RNG.Roll(30))
 				{
 					PreBuiltItemHelper.FitGunMod(gameItem, "bipod");
@@ -643,6 +1022,10 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("silencer");
 			}
+			if (RNG.Roll(30))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("barrel");
+			}
 			if (RNG.Roll(15))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("silencer2");
@@ -679,6 +1062,18 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("grip_gel");
 			}
+			if (RNG.Roll(20))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("scope_compact");
+			}
+			if (RNG.Roll(12))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("scope_variable");
+			}
+			if (RNG.Roll(10))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("sight_ar_reflex");
+			}
 			if (RNG.Roll(15))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo");
@@ -711,6 +1106,47 @@ public class StoreClientListGun
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_p");
 			}
+			if (RNG.Roll(15))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+			}
+			if (RNG.Roll(15))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+			}
+			if (RNG.Roll(13))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+			}
+			if (RNG.Roll(13))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+			}
+			if (RNG.Roll(10))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+			}
+			if (RNG.Roll(10))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_p");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_p");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_s");
+			}
+			if (RNG.Roll(8))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_s");
+			}
+			AddSellerReloadingSupplies("used_casing_10");
 		});
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();

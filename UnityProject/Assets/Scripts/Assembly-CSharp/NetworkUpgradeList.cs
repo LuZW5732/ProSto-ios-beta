@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class NetworkUpgradeList
 {
@@ -69,6 +70,12 @@ public class NetworkUpgradeList
 
 	public const int RUINED_MACHINE_UNLOCK_COST = 300;
 
+	public const int RUINED_MACHINE1_COST = 350;
+
+	public const int RUINED_MACHINE2_COST = 400;
+
+	public const int RUINED_MACHINE3_COST = 600;
+
 	public const int RETIRED_FARMER_COST = 350;
 
 	public const int RETIRED_GUNSMITH_COST = 650;
@@ -78,6 +85,10 @@ public class NetworkUpgradeList
 	public const int GUN_PERMIT_II_COST = 600;
 
 	public const int GUN_PERMIT_III_COST = 900;
+
+	public const int AMMO_RELOADING_COST = 200;
+
+	public const int AMMO_RELOADING_BATTERY_CHARGE = 25;
 
 	public const int RETIRED_CHEMIST_COST = 1000;
 
@@ -89,9 +100,13 @@ public class NetworkUpgradeList
 
 	public const int AQUACULTURE_II_COST = 1200;
 
-	public const int WATER_TRADER_COST = 300;
+	public const int WATER_TRADER_COST = 350;
 
 	public const int MARKETPLACE_REQUESTS_COST = 250;
+
+	public const int UNDERGROUND_EXCHANGE_ACCESS_COST = 300;
+
+	public const int COUNTERFEIT_SPOTTING_COST = 350;
 
 	public const int JACKSON1_COST = 400;
 
@@ -278,8 +293,7 @@ public class NetworkUpgradeList
 			"GUTTERFLOW_TAP",
 			() =>
 			{
-				EmporiumEntry.Instance.faucet.shortDescription = LocHelper.GetLocalizedMechanic("mech_gutterflow_tap");
-				EmporiumEntry.Instance.faucet.DisableTag("IS_TOOLTIP_DISABLED_TAG");
+				WaterHelper.RefreshFaucetDescription();
 				EmporiumEntry.Instance.ApplyFaucetState(tapUnlocked: true);
 			}
 		},
@@ -287,9 +301,21 @@ public class NetworkUpgradeList
 			"RUSTWATER_TAP",
 			() =>
 			{
+				if (PlayerStore.Instance != null)
+				{
+					PlayerStore.Instance.faucetGivesGutterflow = false;
+				}
 				EmporiumEntry.Instance.faucet.shortDescription = LocHelper.GetLocalizedMechanic("mech_rustwater_tap");
 				EmporiumEntry.Instance.faucet.DisableTag("IS_TOOLTIP_DISABLED_TAG");
 				EmporiumEntry.Instance.ApplyFaucetState(tapUnlocked: true);
+			}
+		},
+		{
+			"RUINED_MACHINE1",
+			() =>
+			{
+				PlayerStore.Instance.QueueFuturClient("retired_junker", 1);
+				GiveRuinedMachineStarterKit(EmporiumEntry.Instance.backInvinvElement, withSign: true);
 			}
 		},
 		{
@@ -436,6 +462,20 @@ public class NetworkUpgradeList
 			}
 		},
 		{
+			"UNDERGROUND_EXCHANGE_ACCESS",
+			() =>
+			{
+				SpecialistHelper.UnlockExchange();
+			}
+		},
+		{
+			"COUNTERFEIT_SPOTTING",
+			() =>
+			{
+				SpecialistHelper.UnlockInspection();
+			}
+		},
+		{
 			"JACKSON1",
 			() =>
 			{
@@ -575,6 +615,31 @@ public class NetworkUpgradeList
 					GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.backInvinvElement, DirectoryMaster.Item("plant_dna_disk"));
 				}
 				GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.backInvinvElement, DirectoryMaster.Item("gene_scanner"));
+			}
+		},
+		{
+			"AMMO_RELOADING",
+			() =>
+			{
+				if (!DirectoryMaster.Has<GameItem>("ammo_press"))
+				{
+					UnityEngine.Debug.LogError("[NetworkUpgrade] Ammo Reloading: 'ammo_press' is not a registered item, nothing was given.");
+				}
+				else
+				{
+					GameItem gameItem = DirectoryMaster.Item("ammo_press");
+					ItemFeatureHelper.SetShabby(gameItem);
+					GraphUtils.TryAcceptAllOrDestroy(MachineHelper.GetBodyStorage(gameItem, 0), PreBuiltItemHelper.EnergyCredit(25), "ammo reloading battery");
+					GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.backInvinvElement, gameItem);
+					string[] array = new string[6] { "gun_powder", "casing_box_22", "projectile_22_nl", "primer", "printer_chip_projectile_22_nl", "printer_chip_casing_22" };
+					foreach (string identifier in array)
+					{
+						if (DirectoryMaster.Has<GameItem>(identifier))
+						{
+							GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.backInvinvElement, ItemFeatureHelper.SetShabby(DirectoryMaster.Item(identifier)));
+						}
+					}
+				}
 			}
 		},
 		{
@@ -893,6 +958,56 @@ public class NetworkUpgradeList
 		};
 	}
 
+	public static void GiveRuinedMachineStarterKit(GameInventory target, bool withSign)
+	{
+		if (withSign)
+		{
+			GraphUtils.EmporiumTryAdd(target, ItemFeatureHelper.SetShabby(DirectoryMaster.Item("sign_ruined_machine")));
+		}
+		GraphUtils.EmporiumTryAdd(target, ItemFeatureHelper.SetShabby(DirectoryMaster.Item("screwdriver")));
+		GraphUtils.EmporiumTryAdd(target, ItemFeatureHelper.SetShabby(DirectoryMaster.Item("welder")));
+		GraphUtils.EmporiumTryAdd(target, ItemFeatureHelper.SetShabby(DirectoryMaster.Item("wire_cutter")));
+	}
+
+	private static NetworkUpgrade CreateRuinedMachineTier(string id, int cost, string prerequisite)
+	{
+		NetworkUpgrade networkUpgrade = new NetworkUpgrade(id);
+		networkUpgrade.subtitle = "Junker";
+		networkUpgrade.cost = cost;
+		networkUpgrade.state = 1;
+		networkUpgrade.lockInDemo = true;
+		networkUpgrade.hidden = false;
+		if (prerequisite != null)
+		{
+			networkUpgrade.prerequisite.Add(prerequisite);
+		}
+		return networkUpgrade;
+	}
+
+	public static NetworkUpgrade CreateRuinedMachine1()
+	{
+		NetworkUpgrade networkUpgrade = CreateRuinedMachineTier("RUINED_MACHINE1", 350, null);
+		networkUpgrade.titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE1_title", "Ruined Machine Scrapping I");
+		networkUpgrade.descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE1_desc", "Immediately receive a Junker Neon Sign and a Junker Starter Kit. A retired junker will visit you the next day and, subsequently, once a week, selling salvage tools. When placed in the Display Case, the Junker Neon Sign can attract Scavengers who sell small Ruined Machines. (Unlocks Ruined Machine Content.)");
+		return networkUpgrade;
+	}
+
+	public static NetworkUpgrade CreateRuinedMachine2()
+	{
+		NetworkUpgrade networkUpgrade = CreateRuinedMachineTier("RUINED_MACHINE2", 400, "RUINED_MACHINE1");
+		networkUpgrade.titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE2_title", "Ruined Machine Scrapping II");
+		networkUpgrade.descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE2_desc", "The Scavengers your Junker Neon Sign attracts now also sell medium Ruined Machines.");
+		return networkUpgrade;
+	}
+
+	public static NetworkUpgrade CreateRuinedMachine3()
+	{
+		NetworkUpgrade networkUpgrade = CreateRuinedMachineTier("RUINED_MACHINE3", 600, "RUINED_MACHINE2");
+		networkUpgrade.titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE3_title", "Ruined Machine Scrapping III");
+		networkUpgrade.descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_RUINED_MACHINE3_desc", "The Scavengers your Junker Neon Sign attracts now also sell large Ruined Machines.");
+		return networkUpgrade;
+	}
+
 	public static NetworkUpgrade CreateRetiredFarmerUnlock()
 	{
 		return new NetworkUpgrade("RETIRED_FARMER")
@@ -950,6 +1065,19 @@ public class NetworkUpgradeList
 		};
 	}
 
+	public static NetworkUpgrade CreateAmmoReloadingUnlock()
+	{
+		return new NetworkUpgrade("AMMO_RELOADING")
+		{
+			subtitle = "Gunsmith",
+			cost = 200,
+			state = 1,
+			prerequisite = { "RETIRED_GUNSMITH" },
+			titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_AMMO_RELOADING_title", "Ammo Reloading"),
+			descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_AMMO_RELOADING_desc", "Immediately receive an Ammo Reloading Starter Kit. The retired gunsmith now stocks ammo reloading supplies. (Unlocks Ammo Reloading Content.)")
+		};
+	}
+
 	public static NetworkUpgrade CreateRetiredChemistUnlock()
 	{
 		return new NetworkUpgrade("RETIRED_CHEMIST")
@@ -977,7 +1105,7 @@ public class NetworkUpgradeList
 		return new NetworkUpgrade("WATER_TRADER")
 		{
 			subtitle = "Water",
-			cost = 300,
+			cost = 350,
 			state = 1,
 			lockInDemo = false,
 			recommended = true
@@ -1082,6 +1210,32 @@ public class NetworkUpgradeList
 			cost = 250,
 			state = 1,
 			lockInDemo = true
+		};
+	}
+
+	public static NetworkUpgrade CreateCounterfeitSpottingUnlock()
+	{
+		return new NetworkUpgrade("COUNTERFEIT_SPOTTING")
+		{
+			subtitle = "Service",
+			cost = 350,
+			state = 1,
+			iconKey = "INSPECTION_INFORMANT",
+			titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_COUNTERFEIT_SPOTTING_title", "Counterfeit Spotting"),
+			descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_COUNTERFEIT_SPOTTING_desc", "Immediately receive the tools and guides you need to tell genuine goods from counterfeits. Sellers will start bringing inspectable items to the Store. (Unlocks Visual Inspection Content.)")
+		};
+	}
+
+	public static NetworkUpgrade CreateUndergroundExchangeAccessUnlock()
+	{
+		return new NetworkUpgrade("UNDERGROUND_EXCHANGE_ACCESS")
+		{
+			subtitle = "Referral",
+			cost = 300,
+			state = 1,
+			iconKey = "CRIMINEL_NETWORK",
+			titleProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_UNDERGROUND_EXCHANGE_ACCESS_title", "Underground Exchange Access"),
+			descriptionProvider = () => LocHelper.GetLocalizedOrDefault("NetworkUpgrade", "network_UNDERGROUND_EXCHANGE_ACCESS_desc", "Wild will vouch for you with the Black Market. Immediately gain access to the Underground Exchange and receive an Underground Exchange Directive. Dr. Jackson will start stocking the Black Lamp.")
 		};
 	}
 

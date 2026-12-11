@@ -69,6 +69,7 @@ public class GunFrameHelper
 		{
 			GunHelper.SetEquipmentCondition(gameItem, GetCondition(frame));
 		}
+		MachinePrinter.CopyPrintMaterials(frame, gameItem);
 		part.Destroy();
 		frame.Destroy();
 		GraphUtils.EmporiumTryAdd(parentInventory, gameItem);

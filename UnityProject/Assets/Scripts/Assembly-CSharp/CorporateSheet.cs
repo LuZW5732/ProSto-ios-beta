@@ -38,6 +38,8 @@ public class CorporateSheet
 
 	public const string FRONTIER = "frontier";
 
+	public const string ARMADA = "armada";
+
 	public const string SOLANA = "solana";
 
 	public const string CARMICHEAL = "carmicheal";

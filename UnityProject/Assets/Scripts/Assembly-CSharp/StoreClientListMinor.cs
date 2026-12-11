@@ -196,7 +196,7 @@ public class StoreClientListMinor
 			.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_minor_scav_water_6"))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) => WaterHelper.WillAcceptWater(targetItem, new List<string> { WaterFeatureHelper.HIGH_QUALITY_WATER_DISPLAY });
 		storeClient.onItemAddedToWeighted = (GameItem targetItem) =>

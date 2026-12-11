@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tektur-Bold SDF
   m_EditorClassIdentifier:
   hashCode: -675465808
-  material: {fileID: 2100000, guid: ea8ffb05363d8fd4ea95cbb76545c603, type: 2}
+  material: {fileID: 2100000, guid: 04d27b5dbd9ea0b489bff628a40be061, type: 2}
   materialHashCode: -483283568
   m_Version: 1.1.0
   m_SourceFontFileGUID: 270701f8cbbd52d4db03cf2ab74734bc
@@ -16426,7 +16426,7 @@ MonoBehaviour:
     m_GlyphIndex: 746
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 64c961decf78bae4fad199a69d03bd2e, type: 3}
+  - {fileID: 2800000, guid: 80cfec9838adbbf42a0e588552b70757, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

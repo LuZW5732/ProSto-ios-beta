@@ -71,6 +71,7 @@ public class StartingScenario
 		return list;
 	}
 
+	[Obsolete("There is no limited build any more: every scenario is in the build.")]
 	public bool IsAvailableInBuild()
 	{
 		return true;
@@ -78,7 +79,7 @@ public class StartingScenario
 
 	public bool CanStart()
 	{
-		if (comingSoon || !IsAvailableInBuild())
+		if (comingSoon)
 		{
 			return false;
 		}
@@ -227,6 +228,11 @@ public class StartingScenario
 		list.Add(Create("apprentice", NewGameData.StartType.APPRENTICE, "generalist", "generalist_body", new string[3] { "generalist_gear", "generalist_gear2", "generalist_gear3" }, "new_player_hint", TagTone.Positive));
 		list.Add(Create("water_merchant", NewGameData.StartType.WATER_MERCHANT, "water_merchant", "water_merchant_body", new string[3] { "water_merchant_gear", "water_merchant_gear1", "water_merchant_gear2" }));
 		list.Add(Create("fence", NewGameData.StartType.FENCE, "fence", "fence_body", new string[6] { "fence_gear", "fence_gear2", "fence_gear3", "fence_gear4", "fence_gear5", "fence_gear6" }, null, TagTone.Warning, comingSoon: false, skipIntro: true));
+		list.Add(CreatePending("junker", NewGameData.StartType.SCAV, "junker", "Junker", "junker_body", "Before The Mentor found you, you were a scavenger, poor but with solid reputation. Despite your training, you never forgot your past, and have even repurposed your old equipment for your new occupation.", new (string, string)[2]
+		{
+			("junker_gear", "Scavenger's Gear and Tools"),
+			("junker_gear_sign", "Junker Neon Sign")
+		}));
 		list.Add(Create("rock_bottom", NewGameData.StartType.ROCK_BOTTOM, "rock_bottom", "rock_bottom_body", new string[1] { "rock_bottom_gear" }, "extreme_challenge_start_note", TagTone.Danger, comingSoon: false, skipIntro: true));
 		list.Add(Create("hydroponic_farmer", NewGameData.StartType.FARMER, "hydroponic_farmer", "hydroponic_farmer_body", new string[4] { "hydroponic_farmer_gear", "hydroponic_farmer_gear2", "hydroponic_farmer_gear3", "hydroponic_farmer_gear4" }, "advanced_start"));
 		list.Add(Create("gunsmith", NewGameData.StartType.GUNSMITH, "gunsmith", "gunsmith_body", new string[3] { "gunsmith_gear", "gunsmith_gear2", "gunsmith_gear3" }, "advanced_start", TagTone.Warning, comingSoon: false, skipIntro: true));
@@ -238,7 +244,6 @@ public class StartingScenario
 			("aquafarmer_gear2", "Start with a stock of Tilapia and Fish Food"),
 			("aquafarmer_gear3", "Increased starting rent")
 		}, "icons_aquaculture", "advanced_start"));
-		list.Add(Create("junker", NewGameData.StartType.SCAV, "junker", "junker_body", new string[3] { "junker_gear", "junker_gear2", "junker_gear3" }, "wip", TagTone.Warning, comingSoon: true));
 		list.Add(Create("organ_trader", NewGameData.StartType.ORGAN_TRADER, "organ_dealer", "organ_trader_body", new string[3] { "organ_trader_gear", "organ_trader_gear2", "organ_trader_gear3" }, "wip", TagTone.Warning, comingSoon: true));
 		list.Add(Create("street_food_vendor", NewGameData.StartType.STREET_FOOD_VENDOR, "street_food_vendor", "street_food_vendor_body", new string[3] { "street_food_vendor_gear", "street_food_vendor_gear2", "street_food_vendor_gear3" }, "wip", TagTone.Warning, comingSoon: true));
 		list.Add(Create("moonshiner", NewGameData.StartType.MOONSHINER, "moonshiner", "moonshiner_body", new string[2] { "moonshiner_gear", "moonshiner_gear2" }, "wip", TagTone.Warning, comingSoon: true, skipIntro: false, hidden: true));

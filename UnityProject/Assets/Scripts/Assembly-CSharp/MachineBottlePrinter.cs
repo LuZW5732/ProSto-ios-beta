@@ -14,9 +14,9 @@ public class MachineBottlePrinter
 
 	public const int SMALL_PRINT_COST = 4;
 
-	public const int NORMAL_PRINT_COST = 6;
+	public const int NORMAL_PRINT_COST = 5;
 
-	public const int LARGE_PRINT_COST = 11;
+	public const int LARGE_PRINT_COST = 9;
 
 	public static GameItem BottlePrinter()
 	{
@@ -37,14 +37,14 @@ public class MachineBottlePrinter
 		{
 			if (IsNormalUnlocked(machine))
 			{
-				TryPrint("bottled_water", 6);
+				TryPrint("bottled_water", 5);
 			}
 		});
 		buttonLarge.SetCallback(() =>
 		{
 			if (IsLargeUnlocked(machine))
 			{
-				TryPrint("large_bottled_water", 11);
+				TryPrint("large_bottled_water", 9);
 			}
 		});
 		GameItem gameItem = machine;
@@ -96,11 +96,15 @@ public class MachineBottlePrinter
 		{
 			if (itemInventory.childItems.Count != 0 && PowerHelper.CanDrawPowerSource(itemInventory.childItem, cost))
 			{
-				GameItem item = DirectoryMaster.Item(bottleId);
-				if (GraphUtils.CanAccept(outputGrid, item))
+				GameItem gameItem2 = ItemFeatureHelper.SetShabby(DirectoryMaster.Item(bottleId));
+				if (GraphUtils.CanAccept(outputGrid, gameItem2))
 				{
-					GraphUtils.TryAcceptAll(outputGrid, item);
+					GraphUtils.TryAcceptAll(outputGrid, gameItem2);
 					PowerHelper.DrawPowerSource(itemInventory.childItem, cost);
+				}
+				else
+				{
+					gameItem2.Destroy();
 				}
 			}
 		}
@@ -154,7 +158,7 @@ public class MachineBottlePrinter
 			builder.AddLine(LocHelper.GetLocalizedMechanic("mech_bottle_printer_tooltip_print_small", 4), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
 			if (IsNormalUnlocked(item))
 			{
-				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_bottle_printer_tooltip_print_normal", 6), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_bottle_printer_tooltip_print_normal", 5), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
 			}
 			else
 			{
@@ -162,7 +166,7 @@ public class MachineBottlePrinter
 			}
 			if (IsLargeUnlocked(item))
 			{
-				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_bottle_printer_tooltip_print_large", 11), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_bottle_printer_tooltip_print_large", 9), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
 			}
 			else if (IsNormalUnlocked(item))
 			{

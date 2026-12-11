@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 181560014275395592
-    m_Localized: Move hovered item to trashcan
+    m_Localized: Move hovered item to Trash Can
     m_Metadata:
       m_Items: []
   - m_Id: 181560014275395593
@@ -363,7 +363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 181560014275395595
-    m_Localized: Quick move to showcase (hold + click)
+    m_Localized: Quick move to Display Case (hold + click)
     m_Metadata:
       m_Items: []
   - m_Id: 181560014275395596
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: Flip item (alternate key)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: Beta Branch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: You are playing a beta branch version of the game. The translation of some text may not be available yet, or may not be final.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: House Rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: Custom Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: Set your own difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 'Plays as: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 'Settings changed: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: Achievements are disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: Custom Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 'Start from:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: Import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: Export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: Settings copied to the clipboard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: Settings imported from the clipboard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: Trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: Rent and Services
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: Property
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: Reputation and Favor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: Security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: Assistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: Retail markup (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: Supplier markup (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: Retired merchants' markup (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: Clearance discount (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: Contraband markups (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: Dr. Jackson's markup (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: Wild's Network prices (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: Starting rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: The weekly rent at the start of the run. Some specializations add their own modifier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: Rent increase (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: Start with Rent Grace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: Allows you to miss one rent payment and pay it together with the next.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: Nightly service fees (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: Vendor permit price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: Permit official's bribe (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: Property price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: Day the property price starts rising
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: Property price rise per day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: Maximum property price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: Mortgage interest (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: The annual interest rate on the loan shark's mortgage for the store.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: Mortgage length (weeks)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: Mortgage down payment (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: The share of the property price paid up front. The mortgage is offered once you hold twice that amount.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: Reputation gains (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: Reputation losses (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: Appraiser Board progress gains (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: Appraiser Board progress losses (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: Wild's favor gains (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: Scales the favor earned from trades and from the fees of Wild's services.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: Earn Wild's favor from trading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: Suspected crime gained (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: Investigation speed (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: Inspector's bribe cost (multiplier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: Aug population removed per Aug shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: Aug population added per Aug that gets away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: Warning the night before an Aug visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: Game over when the Aug population reaches 100
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: Wild's bailout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: Wild sends help, one time only, if your wealth keeps falling.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: Joe Wild's reminder visits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: Display case timing tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: Show when news events end
     m_Metadata:
       m_Items: []
   references:

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 93fe472e9fd181141974a1f58c3bef9e, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1bb2d4094dd10154b865b6dc08052399, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582824230934
-    m_Localized: 一种能提高你在拾荒时发现贵重物品几率的设备。（你同时只能获得一台拾荒扫描仪的增益效果。）
+    m_Localized: 一种能让你在拾荒时更容易发现贵重物品的设备。（多台拾荒扫描仪的效果无法叠加。）
     m_Metadata:
       m_Items: []
   - m_Id: 140582824230935
@@ -211,11 +211,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425234
-    m_Localized: 高频点火等离子切割机。经过精密制造以保证稳定性，切割速度快、威力大且切口平整。
+    m_Localized: 高频引弧等离子切割机。经过精密制造以保证稳定性，切割速度快、威力大且切口平整。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425235
-    m_Localized: 能够用来拆解损坏的机器以回收废金属。携带此物品时，在垃圾场拾荒将获得10%的额外废金属产量。
+    m_Localized: 可通过拆解损坏的机器回收废金属。携带此物品时，在垃圾场拾荒可多获得10%的废金属。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425236
@@ -223,11 +223,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425237
-    m_Localized: 弹簧装置确保了良好的杠杆作用，减轻使用者的手部负担，而柔软的橡胶手柄则提供了出色的抓握力与舒适度。
+    m_Localized: 弹簧装置让剪切更省力，减轻使用者的手部负担，柔软的橡胶手柄则便于握持，手感舒适。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425238
-    m_Localized: 能够用来拆解损坏的机器以回收线缆。携带此物品时，在垃圾场拾荒将获得10%的额外线缆产量。
+    m_Localized: 可通过拆解损坏的机器回收线缆。携带此物品时，在垃圾场拾荒可多获得10%的线缆。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425241
@@ -323,7 +323,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425268
-    m_Localized: 一个上锁的板条箱，标签上写着归空间站治安部军械库所有。里面装满了物资。需要识别卡才能打开。
+    m_Localized: 一个上锁的板条箱，标签上写着归空间站治安部军械库所有。里面装满了物资。需要钥匙卡才能打开。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425269
@@ -343,7 +343,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425273
-    m_Localized: 一个上锁的板条箱，标签上写着归空间站医疗舱所有。里面装满了物资。需要识别卡才能打开。
+    m_Localized: 一个上锁的板条箱，标签上写着归空间站医疗舱所有。里面装满了物资。需要钥匙卡才能打开。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425274
@@ -427,7 +427,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425355
-    m_Localized: 损坏的废料和毫无用处的垃圾。几乎无法回收，完全一文不值。
+    m_Localized: 破损的废料和没用的垃圾。回收价值有限，几乎一文不值。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425356
@@ -463,7 +463,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425365
-    m_Localized: '用于3D打印机的优质耗材，尽可能地利用回收废旧塑料加工而成。 '
+    m_Localized: 一卷用于3D打印机的优质线材，尽可能采用回收塑料制成。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425369
@@ -519,7 +519,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425423
-    m_Localized: 会被一些下层区居民用来少吃几顿正餐，好省下信用点。而在上层区，这东西则被包装成“纤体-X”减肥药进行营销。
+    m_Localized: 会被一些下层区居民用来少吃几顿饭，好省下信用点。而在上层区，这东西则被包装成“纤体-X”减肥药进行营销。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425424
@@ -639,7 +639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425453
-    m_Localized: 奥克西莫是一种合法但危险的药物，用于缓解剧痛并产生快感。由于过度开具处方，奥克西莫成瘾和过量使用的情况极为普遍。
+    m_Localized: 奥克西莫是一种合法但危险的药物，用于缓解剧痛并产生快感。由于滥开处方，奥克西莫成瘾和过量使用的情况极为普遍。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425454
@@ -731,7 +731,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619530
-    m_Localized: 配有晕眩和致命两种模式的标准制式电击棍。负责维持空间站秩序的治安部警官的日常防身武器。
+    m_Localized: 配有STUN（击晕）和HARM（伤害）两种模式的标准制式电击警棍。负责维持空间站秩序的治安部警官的日常随身装备。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619531
@@ -739,7 +739,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619532
-    m_Localized: 为了减少浪费，一次性电池已被共和国认定为非法。
+    m_Localized: 为了减少浪费，共和国已将一次性电池列为违禁品。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619533
@@ -791,7 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619548
-    m_Localized: 专门收集整理导师给你的所有笔记的册子。非常方便！
+    m_Localized: 这本手册可以收集整理导师给你的所有笔记。非常方便！
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619549
@@ -799,7 +799,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619550
-    m_Localized: 帮助识别假冒海明威香烟的指南。
+    m_Localized: 一本帮助你辨别海明威香烟真伪的指南。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619551
@@ -823,7 +823,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619559
-    m_Localized: 实用的指南，用于从赝品中辨别出真正的食品券。
+    m_Localized: 一本教你辨别食品券真伪的实用指南。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619560
@@ -895,7 +895,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619585
-    m_Localized: 里面的物品将在夜间被永久移除——只要你支付了清洁服务费。
+    m_Localized: 如果你支付了清洁服务费，里面的物品将在夜间被永久移除。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619586
@@ -947,7 +947,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619598
-    m_Localized: 供研发部使用的一次性钥匙卡。可开启需要科研部权限的锁。
+    m_Localized: 供研发部使用的一次性钥匙卡。可开启需要研发部权限的锁。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619599
@@ -1019,7 +1019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619616
-    m_Localized: 名片（药商）
+    m_Localized: 名片（药剂师）
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619617
@@ -1363,7 +1363,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619760
-    m_Localized: 允许你将卡住的模组从机器中取出而避免造成损坏。可使用{0}次。可以使用电子元件进行部分翻修。
+    m_Localized: 可将卡住的模组从机器中完好取出。可使用{0}次。可以使用电子元件进行部分翻修。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619761
@@ -1371,7 +1371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619762
-    m_Localized: 允许你将卡住的模组从机器中取出而避免造成损坏。这款高级型号在使用时不会产生损耗。
+    m_Localized: 可将卡住的模组从机器中完好取出。这款高级型号在使用时不会产生损耗。
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619763
@@ -1415,7 +1415,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813843
-    m_Localized: 一盒加工果汁。所有的天然糖分都已被提取出来，换成了精制糖。含有0.1%的真果汁！
+    m_Localized: 一盒加工果汁。所有的天然糖分都已被提取出来，换成了精制糖。真果汁含量高达0.1%！
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813844
@@ -1459,23 +1459,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813854
-    m_Localized: 瓶装水（标准）
+    m_Localized: 水瓶（标准）
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813855
-    m_Localized: 瓶装水（小）
+    m_Localized: 水瓶（小号）
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813856
-    m_Localized: 瓶装水（微型）
+    m_Localized: 水瓶（微型）
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813876
-    m_Localized: 瓶装水（大）
+    m_Localized: 水瓶（大号）
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813877
-    m_Localized: 桶装水
+    m_Localized: 水桶
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813878
@@ -1511,7 +1511,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813886
-    m_Localized: 裹着巧克力的威化棒。虽然设计初衷是为了分享，但大多都是被一个人孤独地吃掉。
+    m_Localized: 裹着巧克力的威化棒。设计初衷是为了分享，但大多时候都被一个人吃光了。
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813887
@@ -1567,7 +1567,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813900
-    m_Localized: 内含一次性无明火加热器。只需加水即可加热烹饪。
+    m_Localized: 内置一次性无明火加热装置。只需加水即可烹煮。
     m_Metadata:
       m_Items: []
   - m_Id: 140582836813901
@@ -1607,7 +1607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510275
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响防盗率加成\n质量无影响"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：防盗率加成\n  质量：无影响"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510280
@@ -1619,11 +1619,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510282
-    m_Localized: 需要一块解序器芯片和一张识别卡。需要能量。彻夜工作。
+    m_Localized: 需要一块解序器芯片和一张钥匙卡。需要能量。夜间运行。
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510283
-    m_Localized: 篡改识别卡
+    m_Localized: 改写中的钥匙卡
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510284
@@ -1631,7 +1631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510285
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响速度\n质量无影响\n插入解序器和识别卡。需要能量。耗时一夜。"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：速度\n  质量：无影响\n插入解序器和钥匙卡。需要能量。夜间运行。"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510290
@@ -1647,7 +1647,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510293
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能无影响\n质量影响纯度上限"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：无影响\n  质量：纯度上限"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510294
@@ -1659,7 +1659,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510298
-    m_Localized: 预设了程序的3D打印机，能够制造小型水瓶。
+    m_Localized: 预设了程序的3D打印机，能够制造小号水瓶。
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510299
@@ -1671,7 +1671,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510301
-    m_Localized: 能量电池的充电设备。只要支付了电力服务费，就会缓慢地为能量电池充电。夜间运行。
+    m_Localized: 用于为能量电池充电的设备。只要支付了电力服务费，就会缓慢地为能量电池充电。夜间运行。
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510302
@@ -1691,7 +1691,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510306
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响吸引力（系数：0.25）\n质量影响吸引力（系数：0.5）"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能（系数：0.25）：吸引力\n  质量（系数：0.5）：吸引力"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510317
@@ -1711,11 +1711,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510321
-    m_Localized: 此机器通过从大气中收集水分来生产水，并将其储存在所提供的容器中。需要能量充足的电源。此过程耗时一整夜。此机器可通过模组进行升级。
+    m_Localized: 此机器通过从大气中收集水分来生产水，并将其储存在所提供的容器中。需要能量充足的电源。制水过程在夜间进行。此机器可通过模组进行升级。
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510322
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响产量\n质量影响纯度"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：产量\n  质量：纯度"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510323
@@ -1727,7 +1727,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510325
-    m_Localized: 净化置入储水容器中的内容物。需要能量。用于为能量电池充电的设备。夜间运行。
+    m_Localized: 净化置入储水容器中的内容物。需要能量。夜间运行。
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510326
@@ -1735,11 +1735,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510327
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响每晚去除量\n质量影响纯度上限（系数：0.5）"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：每晚去除量\n  质量（系数：0.5）：纯度上限"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510328
-    m_Localized: 这台机器可以净化放入容器中的水，对污染严重的水尤其有效。运行时需要有充足的电源，净化过程在夜间进行。安装模组可以提升机器性能。
+    m_Localized: 此机器可净化所提供容器内的水。对受到严重污染的水效果尤为显著。需要能量充足的电源。净化过程在夜间进行。此机器可通过模组进行升级。
     m_Metadata:
       m_Items: []
   - m_Id: 1241747959889920
@@ -1911,7 +1911,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 16446070939500545
-    m_Localized: 用于以100%的准确率确认疑似改造体的身份。
+    m_Localized: 用于确认疑似改造体的身份，准确率100%。
     m_Metadata:
       m_Items: []
   - m_Id: 16446070939500546
@@ -2051,7 +2051,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36961915897692163
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响功耗\n质量：每125质量额外陈化1天\n在提供电力和一瓶已发酵完成的葡萄酒时会彻夜工作。"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：功耗\n  质量：每125质量额外陈化1天\n提供电力并放入一瓶已发酵完成的葡萄酒后，机器会在夜间运行。"
     m_Metadata:
       m_Items: []
   - m_Id: 36961915897692164
@@ -2143,7 +2143,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 159205794037760
-    m_Localized: '   我已经深入废弃区。空间站的其他地方早被搜刮得一干二净，可这里……不一样。那些传闻我都听过，不过到目前为止，找到的东西确实不错。只是空气中始终笼罩着一种诡异的压迫感，仿佛有什么看不见的东西正潜伏在视线之外。'
+    m_Localized: 我已经深入废弃区。空间站的其他地方早被搜刮得一干二净，可这里……不一样。那些传闻我都听过，不过到目前为止，找到的东西确实不错。只是空气中始终弥漫着一股诡异的压迫感，仿佛有什么看不见的东西正潜伏在视线之外。
     m_Metadata:
       m_Items: []
   - m_Id: 5225789046784
@@ -2191,7 +2191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425220
-    m_Localized: 如果中了头奖，足以让你在安全舒适的上层区度过余生。
+    m_Localized: 只要中了头奖，就能在安全舒适的上层区度过余生。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425221
@@ -2203,7 +2203,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425223
-    m_Localized: 一张中了头奖的彩票，足以让你在安全舒适的上层区度过余生。
+    m_Localized: 只要中了头奖，就能在安全舒适的上层区度过余生。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425239
@@ -2607,7 +2607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425415
-    m_Localized: 一种强效抗生素。这批药由地下实验室非法生产，未经卡迈克尔专利许可。
+    m_Localized: 一种强效抗生素。这批药由地下实验室非法生产，未经卡迈克尔制药的专利许可。
     m_Metadata:
       m_Items: []
   - m_Id: 140582828425416
@@ -2775,7 +2775,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619725
-    m_Localized: 3D打印机芯片（x{0} 小塑料瓶）
+    m_Localized: 3D打印机芯片（x{0} 小号塑料瓶）
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619726
@@ -3071,7 +3071,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510289
-    m_Localized: "[模组影响]：\n效率影响功耗\n性能影响每晚蒸发量\n质量影响蒸气捕获量\n提供电力和水容器后，机器会在夜间运作。"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：每晚蒸发量\n  质量：蒸气捕获量\n提供电力和水容器后，机器会在夜间运作。"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510295
@@ -3095,7 +3095,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510310
-    m_Localized: "[模组影响]：\n 效率影响功耗\n性能影响打印速度\n 质量影响适用物品的打印质量（系数：0.5）"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：打印速度\n  质量（系数：0.25）：适用物品的打印质量"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510311
@@ -3115,7 +3115,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510315
-    m_Localized: "[模组影响]：\n 效率影响功耗\n性能影响生长速度（系数：0.5）\n质量影响产量上限（系数：0.5）"
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能（系数：0.5）：生长速度\n  质量（系数：0.5）：产量上限"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510316
@@ -3259,7 +3259,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69880199416430592
-    m_Localized: 可在夜间冰镇饮品。冰镇后的商品可以卖出更高的价格。葡萄酒和未密封的水不受影响。
+    m_Localized: 可冰镇存放其中的饮品，夜间运行。冰镇后的商品售价更高。葡萄酒和未密封的水不受影响。
     m_Metadata:
       m_Items: []
   - m_Id: 69880199416430593
@@ -3271,7 +3271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69880199416430595
-    m_Localized: 放入冰箱冷冻后，可以更高的价格出售。冷冻过程耗时一夜。
+    m_Localized: 在夜间用冰箱冷冻后，可以卖出更高的价格。
     m_Metadata:
       m_Items: []
   - m_Id: 73574298531184640
@@ -3483,7 +3483,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81590676647362565
-    m_Localized: "应用：将已写入特性的DNA数据盘放入输入槽，将目标放入目标槽。目标会获得盘中的特性。若目标已具有该特性，则使其提升1级。每次成功应用后，数据盘的可用次数都会减少1次。\n提取：将空白DNA数据盘放入输出槽，将目标放入目标槽。系统会随机将目标的一项特性复制到数据盘上，并销毁目标，除非机器装有基因稳定模组。也可使用已写有目标所具备特性的数据盘代替空白盘，这次提取会增加该盘的使用次数。\n每次编辑都会增加目标的基因热度。热度和复杂度越高，下一次编辑就越慢，风险也越高，这种影响会持续到目标成熟。开启基因扫描仪可查看目标的基因信息。\n模组：基因稳定模组可让目标在提取后保留下来。特性筛选模组可将随机提取范围限定为正面或负面特性。精准提取模组在已写入特性的数据盘上使用后，可定向提取该特性。\n输出：每次操作后，数据盘都会弹出至输出托盘。切换机器开关可改为让数据盘留在原槽位。\n[模组影响]：\n效率影响功耗\n性能影响操作速度（系数0.5）\n质量影响成功率（系数0.5）"
+    m_Localized: "应用：将已写入特性的DNA数据盘放入输入槽，将目标放入目标槽。目标会获得盘中的特性。若目标已具有该特性，则使其提升1级。每次成功应用后，数据盘的可用次数都会减少1次。\n提取：将空白DNA数据盘放入输出槽，将目标放入目标槽。系统会随机将目标的一项特性复制到数据盘上，并销毁目标，除非机器装有基因稳定模组。也可使用已写有目标所具备特性的数据盘代替空白盘，这次提取会增加该盘的使用次数。\n每次编辑都会增加目标的基因热度。热度和复杂度越高，下一次编辑就越慢，风险也越高，这种影响会持续到目标成熟。开启基因扫描仪可查看目标的基因信息。\n模组：基因稳定模组可让目标在提取后保留下来。特性筛选模组可将随机提取范围限定为正面或负面特性。精准提取模组在已写入特性的数据盘上使用后，可定向提取该特性。\n输出：每次操作后，数据盘都会弹出至输出托盘。切换机器开关可改为让数据盘留在原槽位。\n[模组影响]：\n  效率：功耗\n  性能（系数0.5）：操作速度\n  质量（系数0.5）：成功率"
     m_Metadata:
       m_Items: []
   - m_Id: 81590676647362566
@@ -3583,7 +3583,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 84579801512067072
-    m_Localized: 只要你留在店内睡觉、不外出，就会花些时间清理杂物。
+    m_Localized: 只要你留在店内睡觉、不外出，就会花些时间清理这堆杂物。
     m_Metadata:
       m_Items: []
   - m_Id: 84579801512067073
@@ -3647,7 +3647,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700112
-    m_Localized: 与金属打印模组配合使用后，可让打印机使用枪械框架和枪械零件芯片。
+    m_Localized: 与金属打印模组配合使用时，可让打印机使用枪械框架芯片和枪械零件芯片。
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700113
@@ -3695,7 +3695,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: 直接从下层区的电网取电，代替电池给任意机器供电。要通电，得支付每晚的“电流转换器”服务费。
+    m_Localized: 代替电池装入机器后，可直接从下层区电网取电，为任何机器供电。须支付“电流转换器”夜间服务费才会供电。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
@@ -3703,31 +3703,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411456
-    m_Localized: 已激活的塑性炸药
+    m_Localized: 塑性炸药（已激活）
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: 这是卢藏起来的东西。计时器显示，它会在午夜爆炸。你最好赶紧把它拆了。
+    m_Localized: 这就是卢放的炸弹。照计时器上的时间，午夜就会爆炸。你最好赶紧把它拆了。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
-    m_Localized: 假塑性炸药
+    m_Localized: 塑性炸药（假）
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: 这是卢藏起来的炸弹，不过里面好像根本没装炸药。
+    m_Localized: 这就是卢放的炸弹，不过里面好像根本没装炸药。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: 共和国旧军令
+    m_Localized: 共和国的旧军令
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: 一张发黄发脆的纸，看起来被反复折起又展开过很多次。这是一份多年前写给卢的书面命令，顶部仍能看出一枚褪色的共和国印章。
+    m_Localized: 一张泛黄发脆的纸，像是折起来又展开过许多回。这是多年前下给卢的一道军令，纸张顶端依稀可见褪色的共和国印章。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "共和国联合特种作战司令部，优先命令\n致：应急响应小队队长 卢\n\n别再拖延时间，立即执行此命令。带领你的小队启动研究船伊卡洛斯号的自毁程序。破坏所有逃生舱，不准任何伊卡洛斯号的幸存者随你的小队一同逃离。照做，否则我就送你上军事法庭。\n\n（签名已褪色，无法辨认。）"
+    m_Localized: "共和国联合特种作战司令部　优先命令\n致：应急反应小队队长 卢\n\n不要再拖延时间，立即执行本命令。带队启动科研船“伊卡洛斯”号的自毁程序。破坏所有逃生舱，不准“伊卡洛斯”号上的任何幸存者随队撤离。立即照办，否则就等着被我送上军事法庭吧。\n\n（签名已褪色，无法辨认。）"
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
@@ -3735,15 +3735,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: 看起来是用治安部的物证柜改装的。里面的东西最好一样都别碰。
+    m_Localized: 看着像是拿治安部物证柜改的。里面的东西最好别碰。
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
-    m_Localized: 液体好运
+    m_Localized: 好运水
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: 三天内运气百分百暴涨！乔治奥亲口担保！喝起来一股铁锈水味。
+    m_Localized: 喝了它，保你连走三天好运，百分之百管用！乔治奥说到做到！喝起来一股铁锈水味。
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
@@ -3783,15 +3783,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: “同步”自动补充神经活性香水
+    m_Localized: “同步”神经活性香水（自动补充型）
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: 使用后，与当前顾客的交易收益将提升15%。你同时只能获得一种香水效果的增益。会自动补充。
+    m_Localized: 使用后，与当前顾客的交易收益将提升15%。你同时只能获得一种香水效果的增益。会自动补充用量。
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: “同步”香水的高端版本。瓶盖里的密封储液仓会慢慢合成新的一剂，所以瓶子永远不会真正见底。
+    m_Localized: “同步”香水尊享版。瓶盖内置密封储液仓，能缓慢合成新的香水，令瓶中余香永不枯竭。
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
@@ -3799,15 +3799,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: 对储藏区使用可增加两个储物标签页，对储藏区（扩建）使用则增加一个。
+    m_Localized: 对储藏区使用可增加两页储藏空间，对储藏区（扩建）使用则增加一页。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: 储物协调器
+    m_Localized: 仓储管理器
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: 把容器和机器分配到预设里，再给每个预设设一个快捷键，就能一键打开。
+    m_Localized: 把容器和机器编成组，再给每组设个快捷键，就能一键打开整组窗口。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
@@ -3815,19 +3815,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: 电子技术的最前沿。整个空间站没人造得出来。
+    m_Localized: 最尖端的电子元件。整个空间站都没人造得出来。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: 用于升级某些超科技物品或为其充能。
+    m_Localized: 可用来给部分超科技物品升级或充能。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: 超科技能源单元
+    m_Localized: 超科技能量电池
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: 一种实验性的能源单元，本身不储存电量。只要机器的耗电不超过它的额定输出，就能无限期为其供电。耗电超过额定值的机器则完全得不到电力。
+    m_Localized: 这种实验型电池本身不储电。只要机器每周期的耗能不超过电池的额定输出，就能一直获得供电。一旦超出上限，电池就完全不供电。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
@@ -3835,7 +3835,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: 一种由能量电池供能的涡轮增压器。它每个周期都会充能，并储存多余的电量。充满后，可立即完成机器当前的周期。
+    m_Localized: 这种涡轮增压器由能量电池供电，每个工作周期都会充能，并将充能完毕的加速次数储存起来。充能完成后，可让一台机器立即完成当前工作周期。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
@@ -3843,11 +3843,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
-    m_Localized: 心智重编程器
+    m_Localized: 心智重编仪
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: 可以移除或添加某些特性。消耗电子元件（超科技）为它充能。每次使用后都需要一段时间来重置。
+    m_Localized: 可移除或添加部分初始特性。消耗电子元件（超科技）可为装置充能。每次使用后都要等一段时间才能再次使用。
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: 空的，没上锁，等着你。装满它，关店时把它留在前柜台上。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: 缺货霓虹灯牌
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: 可设置哪些顾客不再上门。要让灯牌生效，须在打开卷帘门之前将其放入展示柜。部分特殊顾客不受影响。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 完好度高于{0}时，可为店铺供电。每晚都会损失完好度，降至0时会爆炸。废金属可恢复{1}点完好度。垃圾可恢复{2}点完好度，但会使完好度上限降低{3}点。每使用一个普通电子元件，升级点数就会增加1点。激活反应堆即可分配点数。反应堆每晚都会蓄电。电流转换器会优先使用反应堆储存的电能。对反应堆使用能量电池可提高储电量上限。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: 回收机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: 每晚将输入区的物品分解成基础材料。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: 回收机说明
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：每晚回收的物品数量\n  质量：材料产量"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: 碎玻璃料
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: 粉碎、分拣好的玻璃，可以回炉重熔了。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: 供3D打印机打印玻璃瓶的材料。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: 3D打印机芯片（x{0} 空啤酒瓶）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: 3D打印机芯片（x{0} 果酿瓶）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: 模组编程器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: 用于改写模组特性的工具。每次改写都会将选中的一项特性随机替换为另一项。可随时间自动充能。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: 超科技模组编程器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: 这款模组编程器的可用次数可以无限累积。只要有能量电池供电，可用次数每晚就会增加1次。每次改写都会将模组的一项特性随机替换为另一项。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: 再包装机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: 每晚降低相邻赃物的热度。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: 一种工业包装设备，常被用来给赃物更换标签与包装。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: 污泥压粒机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: 对净水器使用即可安装。装好后，净水器会将从水中过滤出的有机废物压成污泥饲料粒。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: 废料压块机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: 对{0}或{1}使用，可将材料压成块，每个压块最多容纳{2}份。对压块使用，可将其并入机内的同类压块。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: 零件整理器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: 对{0}或{1}使用，可分别装入托盘或盒子，每盘或每盒最多装{2}份。对托盘或盒子使用，可将其中的材料并入整理器内的同类容器。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: 绕线器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: 对{0}或{1}使用，可将材料绕上卷轴，每个卷轴最多容纳{2}份。对卷轴使用，可将上面的材料转移到绕线器内的同类卷轴上。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: 废金属压块
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: 压成块的废金属。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: 电子元件托盘（普通）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: 整理好并装入托盘的普通电子元件。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: 线缆卷轴
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: 缠在卷轴上的线缆。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: 弹药复装机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: 夜间自动将弹头、弹壳、火药和底火组装成弹药。还能清洗旧弹壳。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: 火药
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: 弹药复装机用的发射药，适用于所有口径。每制作一份弹药都会扣除火药的可用次数，口径越大，扣得越多。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: 底火
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: 弹药复装机用的通用底火。适用于所有口径。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: .22SR黄铜弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: 弹药复装机用的.22SR空弹壳。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: 10毫米黄铜弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: 弹药复装机用的10毫米空弹壳。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: .22SR弹头
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: 弹药复装机用的弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: .22SR弹头（穿甲）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: 弹药复装机用的穿甲弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: .22SR弹头（非致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: 弹药复装机用的非致命弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: 10毫米弹头
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: 弹药复装机用的弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: 10毫米弹头（穿甲）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: 弹药复装机用的穿甲弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: 10毫米弹头（非致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: 弹药复装机用的非致命弹头。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: 3D打印机芯片（x{0} .22SR非致命弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: 3D打印机芯片（x{0} 10毫米非致命弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: 3D打印机芯片（x{0} .22SR弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: 3D打印机芯片（x{0} 10毫米弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: 3D打印机芯片（.22SR穿甲弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: 3D打印机芯片（10毫米穿甲弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: 3D打印机芯片（x{0} .22SR黄铜弹壳）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: 3D打印机芯片（x{0} 10毫米黄铜弹壳）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: 12号霰弹
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: 少量12号霰弹。装的是鹿弹，近距离威力惊人。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: 12号霰弹（穿甲）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: 少量12号穿甲霰弹。每发都能射出一簇钢制箭形弹丸，足以击穿防弹衣。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: 12号霰弹（非致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: 少量12号非致命霰弹。内装橡胶弹丸，旨在使目标失去行动能力。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: 25毫米榴弹
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: 一枚供榴弹发射器使用的25毫米高爆榴弹。清场相当彻底，连屋里的东西也能清掉大半。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: 25毫米榴弹（穿甲）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: 一枚供榴弹发射器使用的25毫米穿甲榴弹。聚能装药足以击穿重型装甲。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: 25毫米榴弹（低致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: 这东西原本归在“非致命”一类，直到詹金斯警官用它打中了一名抗议者的脑袋。詹金斯，你搞什么鬼！
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: 12号霰弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: 弹药复装机用的12号空霰弹壳。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: 12号弹丸
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: 弹药复装机用的鹿弹。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: 12号弹丸（箭形）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: 弹药复装机用的穿甲箭形弹丸。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: 12号弹丸（非致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: 弹药复装机用的橡胶弹丸。每制作一份弹药，可用次数减1。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: 3D打印机芯片（x{0} 12号非致命弹丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: 3D打印机芯片（x{0} 12号弹丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: 3D打印机芯片（12号箭形弹丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: 3D打印机芯片（x{0} 12号霰弹壳）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: 精密工具
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: 放在物品栏中时，使用枪械零件翻新枪械的成功率提高{0}%。也可用它拆解枪械，回收全部材料。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: 高级精密工具
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: 放在物品栏中时，使用枪械零件翻新枪械的成功率提高{0}%。也可用它拆解枪械，回收全部材料。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: .22SR旧弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: 用过的.22SR弹壳。须经弹药复装机清洗后才能使用。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: 10毫米旧弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: 用过的10毫米弹壳。须经弹药复装机清洗后才能使用。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: 垃圾压块
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: 压成块的垃圾。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: 螺丝盒
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: 整理好并装入盒中的金属螺丝。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: 打印耗材卷轴
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: 缠在卷轴上的3D打印耗材。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: 报废机器（{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: 一台小型报废机器。打开后，请小心拆出零件。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: 一台中型报废机器。能拆的零件更多，防护装置也更多。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: 一台大型报废机器。里面有两条带电回路，拆的时候慢点。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: 刷卡锁
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: 废料客霓虹灯牌
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: 一块霓虹灯牌。将其放置在展示柜中，可吸引有意出售报废机器的拾荒客。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: 拆解机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: 每晚拆解报废机器。可安全解除防拆装置、打开刷卡锁，还能取出卡住的模组。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: 拆解机说明
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[模组影响]：\n  效率：功耗\n  性能：每晚拆下的零件数量\n  质量：基础材料产量"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: 进阶化学手册
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: 一本实用手册，收录了进阶化学配方。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: 可编程3D打印机芯片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: 一枚能存储配方的空白3D打印机芯片。用它扫描其他3D打印机芯片的配方，再激活这枚可编程芯片，选用已存的配方。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: 隐蔽储物格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: 很久以前，有人把这个储物格埋在垃圾倾倒场的废品堆下。如今已没人记得它，你可以放心把东西存在里面。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: 3D打印机芯片（x{0} 底火）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: 移液器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: 高精度移液器。管内没有液体时，可用“切换”选择每次吸取0.1毫升或0.05毫升。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Express前握把
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: 1-8x变倍瞄准镜
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: 紧凑型瞄准镜
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: HIVEMIND牌AR反射式瞄准镜
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: 带加密上行链路的增强现实反射式瞄准镜。它能与通信范围内所有HIVEMIND设备共享目标位置，并将这些信息实时叠加在瞄准画面上。只要有其他设备能直接看到目标，镜中就能标出掩体后的目标。战术反应部队会把它与支持HIVEMIND的突击机器人和无人机配合使用。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: 一款倍率可在1-8x之间调节的低倍瞄准镜。空间站内的视距很少超过几百米，因此部队没有配发倍率更高的瞄准镜。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: 双管霰弹枪
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: 这把老式双管霰弹枪值得信赖。构造简单，多少年也不过时。下层区的店主个个都爱它。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: 双管霰弹枪枪托
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: 双管霰弹枪手枪式握把
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Decker重型冲锋枪
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: 空白钥匙卡（已破解）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: 一张不起眼的改装钥匙卡，能扫描其他一次性钥匙卡，存下每张卡独有的一次性认证码。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: 25毫米榴弹（高爆空炸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: 一枚用于杀伤人员的25毫米可编程空炸榴弹。弹载传感器组会跟踪目标，控制榴弹在弹道上的最佳位置引爆，即便有人躲在坚固的掩体后，榴弹也能在其上方爆炸。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: Stinger冲锋枪
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: 3D打印机芯片（x{0} 双管霰弹枪枪托）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: 3D打印机芯片（x{0} 双管霰弹枪手枪式握把）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: 3D打印机芯片（x{0}个Express前握把）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: 3D打印机芯片（x{0} 紧凑型瞄准镜）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: 3D打印机芯片（x{0} 外接式加长枪管）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: 3D打印机芯片（x{0} 1-8x变倍瞄准镜）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: 3D打印机芯片（x{0}个HIVEMIND牌AR反射式瞄准镜）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: 双管霰弹枪3D打印机芯片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: Stinger冲锋枪框架
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: Decker重型冲锋枪框架
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: Stinger冲锋枪框架3D打印机芯片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: Decker重型冲锋枪框架3D打印机芯片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: 25毫米弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: 弹药复装机用的25毫米空弹壳。一枚弹壳可制成一发榴弹。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: 25毫米弹头（低致命）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: 弹药复装机用的低致命榴弹弹头。每制成一发榴弹，火药的剩余使用次数减少{0}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: 25毫米弹头（高爆）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: 弹药复装机用的高爆榴弹弹头。每制成一发榴弹，火药的剩余使用次数减少{0}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: 25毫米弹头（穿甲）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: 弹药复装机用的穿甲榴弹弹头。每制成一发榴弹，火药的剩余使用次数减少{0}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: 25毫米弹头（高爆空炸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: 弹药复装机用的可编程空炸榴弹弹头。每制成一发榴弹，火药的剩余使用次数减少{0}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: 3D打印机芯片（25毫米弹壳）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: 3D打印机芯片（25毫米低致命弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: 3D打印机芯片（25毫米高爆弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: 3D打印机芯片（25毫米穿甲弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: 3D打印机芯片（25毫米高爆空炸弹头）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: 硫磺瓶
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: 纯净的黄色硫磺粉末，燃烧时火焰呈蓝色。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: 催化菌种瓶
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: 有些反应需要用到这种菌种。菌种不会在反应中消耗，但高温、氯和紫外线都能使它失活。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: 硝石瓶
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: 硝石是制造火药的关键原料之一，因此被列为管制化学品。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: 螺丝组
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: 检修盖板
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: 线缆组
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: 金属板
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: 加固金属板
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: 防拆装置
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: 回收机可将物品分解成基础材料，回收其中一部分原料。可放入垃圾、碎玻璃、空瓶、弹药或3D打印物品。有些小件要攒好几件才能回收出一份材料。需要能量充足的电源。此过程耗时一整夜。此机器可通过模组进行升级。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: 接通电源并放入报废机器后，拆解机将在夜间运行。每次从输入区内的报废机器上拆下一个零件，不会触发任何防拆装置。它还会自动打开刷卡锁，取出卡住的模组。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: 一把价格便宜、射速极高的.22 SR口径冲锋枪。适合一通扫射，打中了算走运，但对护甲的穿透力有限。它的可靠性也不怎么样，买家下手前难免要掂量一下。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: 一把挺像样的10毫米冲锋枪。它和“和平使者”重型冲锋枪很像，性能稍逊，但价格更低，分量更轻，也更小巧。
     m_Metadata:
       m_Items: []
   references:

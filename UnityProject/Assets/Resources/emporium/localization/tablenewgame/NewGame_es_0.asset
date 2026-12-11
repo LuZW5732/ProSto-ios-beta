@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 64b2e850801a6fb4ebd9579f7e7462a4, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 95920b8b4e4b3764580606173bfa7f2a, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -324,6 +324,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 112700634117750784
     m_Localized: "Regentas una tienda en los niveles inferiores de una estación espacial en continua expansión. Empezaste rebuscando por ahí y vendiendo lo que encontrabas de valor hasta que un hombre enigmático, tu mentor, te acogió para enseñarte lo básico de regentar un comercio y te hizo un préstamo de lo más generoso. La razón por la que lo hizo sigue siendo un misterio para ti.\nAhora, tienes que enfrentarte a las demandas constantes de tu casero o enfrentarte a un desahucio. Sácale rentabilidad a la tienda, consigue un préstamo y compra el local de la tienda para hacerte un hueco en la estación.\nSobrevive cueste lo que cueste. Lábrate un futuro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202015302279282688
+    m_Localized: Neón de chatarreo
     m_Metadata:
       m_Items: []
   references:

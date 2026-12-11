@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 59af263a7f048994e8e04d7360d88855, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 19b96f629a44f974bae5b52127bd2082, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -111,11 +111,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96081139009896457
-    m_Localized: 告诉我你需要什么，我会立马为你赶制出来。
+    m_Localized: 想要什么尽管说，我马上给你弄出来。
     m_Metadata:
       m_Items: []
   - m_Id: 96081139009896458
-    m_Localized: 少打听多余的，明白吗？
+    m_Localized: 别问东问西的，好吧？
     m_Metadata:
       m_Items: []
   - m_Id: 96081139009896459
@@ -203,7 +203,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96081139009896504
-    m_Localized: 永远别再拨这个号码了。
+    m_Localized: 别再打这个号码了。
     m_Metadata:
       m_Items: []
   - m_Id: 96081139009896505

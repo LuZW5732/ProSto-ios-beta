@@ -123,7 +123,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e53ab32a552067a4f94cc2e9f9fd03d7, type: 2}
+  m_Sprite: {fileID: 21300000, guid: ba8db0927bc57e34ab0be354b5cfac14, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -248,7 +248,7 @@ MonoBehaviour:
   m_CaretWidth: 1
   m_ReadOnly: 0
   m_RichText: 1
-  m_GlobalFontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
+  m_GlobalFontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
   m_RestoreOriginalTextOnEscape: 0
@@ -361,8 +361,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Enter text...
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -498,8 +498,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ​
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -114,9 +113,11 @@ public static class ModTrustList
 
 	private static bool fetching;
 
+	[Obsolete("The verified-only requirement for Workshop mods was withdrawn on 2026-11-09; this is always false.")]
 	public static readonly bool WORKSHOP_VERIFIED_ONLY_CAPABILITIES = false;
 
-	public static readonly string[] VerifiedOnlyCapabilities = new string[2] { "files", "network" };
+	[Obsolete("The verified-only requirement for Workshop mods was withdrawn on 2026-11-09; this is always empty.")]
+	public static readonly string[] VerifiedOnlyCapabilities = new string[0];
 
 	public static bool IsConfigured => !string.IsNullOrEmpty("td0YND9zDm46UuHrDQWwWahdYhsHkMOEXSxZXxPUtF1j/eQO77GMWE0Lp3FTKd1IbW6CPq1lsKJtSRs8I9Hbl4IUWg24c5jyVDM0wpymOCzajaKeKSPeh5ChVP9y1+KPgovKghWdHHyzeWBhGsNC//Y24HA2Sjkt8wezZTaNh8UeRS2oVwUGyH64YFUO8XYSnQIVXkEtP2tdpxTwPLwQHyp9dBEoY+Bs06WqKouqWpmAlABpsVl/fU9rPSaOLmJChCouh4ZKWNDRrmkgPAKN1oNAY9JfkCdK+O9zl6c1UjFujJvTa5ix3zf+Z7ymYuNlC6D9Jk5tK7GjbDrTo660Ew==");
 
@@ -399,18 +400,6 @@ public static class ModTrustList
 		return ModListVerdict.None;
 	}
 
-	public static List<string> NeedsVerificationFor(ModSource source, IEnumerable<string> declared, ModListVerdict verdict)
-	{
-		List<string> result = new List<string>();
-		if (source != ModSource.Workshop || verdict == ModListVerdict.Verified || declared == null)
-		{
-			return result;
-		}
-		return (from c in ModCapability.Order(declared)
-			where Array.IndexOf(VerifiedOnlyCapabilities, c) >= 0
-			select c).ToList();
-	}
-
 	[ModRestricted("loader-target", "stalls the game on the network")]
 	public static bool TryFetchBlocking(int timeoutMilliseconds)
 	{
@@ -483,6 +472,12 @@ public static class ModTrustList
 			return verdict != ModListVerdict.Verified;
 		}
 		return true;
+	}
+
+	[Obsolete("The verified-only requirement for Workshop mods was withdrawn on 2026-11-09; this always returns an empty list.")]
+	public static List<string> NeedsVerificationFor(ModSource source, IEnumerable<string> declared, ModListVerdict verdict)
+	{
+		return new List<string>();
 	}
 
 	private static bool TryParse(string json, bool requireSignature, out Payload payload, out string error)

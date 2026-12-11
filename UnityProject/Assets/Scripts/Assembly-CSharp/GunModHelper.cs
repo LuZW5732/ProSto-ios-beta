@@ -163,10 +163,39 @@ public class GunModHelper
 		}
 	}
 
+	private static bool TableAllows(GameItem gun, GameItem mod)
+	{
+		return GunModPlacements.GetFit(gun, mod) != GunModFit.No;
+	}
+
+	public static GameItem UsePlacementTable(GameItem mod, string identifier = null)
+	{
+		return GunModPlacements.Bind(mod, identifier);
+	}
+
+	public static GameItem SetupModSlots(GameItem gun, string magazineSound = null)
+	{
+		if (gun == null)
+		{
+			return null;
+		}
+		var (contentWindow, slot, slot2, slot3, slot4, slot5, slot6, slot7, slot8) = CreateGunModWindow();
+		gun.SetContentWindow(contentWindow);
+		EnableStockSlot(slot);
+		EnableRailSlot(slot2);
+		EnableBarrelSlot(slot5);
+		EnableMagazineSlot(slot3, magazineSound);
+		EnableUnderbarrelSlot(slot4);
+		EnableSpecialSlot(slot6);
+		EnableSpecialSlot(slot7);
+		EnableSpecialSlot(slot8);
+		return gun;
+	}
+
 	public static void EnableStockSlot(GameSlotInventory slot)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_STOCK_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_STOCK_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_STOCK_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{
@@ -191,7 +220,7 @@ public class GunModHelper
 	public static void EnableRailSlot(GameSlotInventory slot)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_RAIL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_RAIL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_RAIL_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{
@@ -208,7 +237,7 @@ public class GunModHelper
 	public static void EnableBarrelSlot(GameSlotInventory slot)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_BARREL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_BARREL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_BARREL_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{
@@ -225,7 +254,7 @@ public class GunModHelper
 	public static void EnableMagazineSlot(GameSlotInventory slot, string effectID = null)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_MAGAZINE_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_MAGAZINE_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_MAGAZINE_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{
@@ -242,7 +271,7 @@ public class GunModHelper
 	public static void EnableUnderbarrelSlot(GameSlotInventory slot)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_UNDER_RAIL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_UNDER_RAIL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: false) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_UNDER_RAIL_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{
@@ -259,7 +288,7 @@ public class GunModHelper
 	public static void EnableSpecialSlot(GameSlotInventory slot)
 	{
 		GameItem parentItem = slot.GetParentItem();
-		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_SPECIAL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: true);
+		slot.mayInventoryAddItemFunc = (GameItem mod, GameInventory inv) => mod.IsTag("MOD_SPECIAL_TAG") && GeneralHelper.IsItemOwned(mod) && MayModGun(parentItem) && !HasConflictingMod(inv.GetParentItem(), mod, inv, sameModConflicts: true) && TableAllows(parentItem, mod);
 		slot.maxSlotAddItemFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) => mod.IsTag("MOD_SPECIAL_TAG") ? 1 : 0;
 		slot.onSlotAddItemEndFunc = (GameItem mod, GameInventory inv, SlotMarker slotMarker) =>
 		{

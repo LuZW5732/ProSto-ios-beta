@@ -17,6 +17,7 @@ public class ConstructionItemDirectory : ItemDirectory
 		gameItem.SetType("MATERIAL_TAG");
 		gameItem.EnableTag("MATERIAL");
 		AudioHelper.InitTinyMetal(gameItem);
+		MaterialCompactorHelper.SetupAddByHand(gameItem);
 		return gameItem;
 	}
 }

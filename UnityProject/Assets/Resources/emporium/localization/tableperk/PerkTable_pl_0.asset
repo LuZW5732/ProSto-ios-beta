@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: 121ca1bc99fe66246ac98a4fd477ca17, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8970b163a34c4724783b4075349aba70, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: Na stałe nie masz dostępu do sieci energetycznej stacji, a awarie prądu cię nie dotyczą. Zacznij z dającym się ulepszyć prowizorycznym mikroreaktorem jądrowym od Dr. Jacksona. Zasila sklep, ale trzeba go regularnie naprawiać.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: 'Atrakcyjność sklepu: o {0} niższa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: Sekretny schowek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: Zaczynasz grę z miniaturowa skrytką na kontrabandę.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: Koneksje z dostawcami
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: Zaczynasz z odblokowanym każdym dostawcą Joego Wilda, ale nie otrzymujesz darmowych próbek. Każde zamówienie pojawia się o jeden dzień wcześniej. Zamówienie na następny dzień pojawia się tego samego dnia, jeśli złożono je przed podniesieniem rolety.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: Zaburzenie niekontrolowanego nocnego jedzenia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: Od czasu do czasu nocą zjadasz losowy przedmiot o wartości kalorycznej. Tabletki ZeroChew pomagają zaspokajać apetyt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: Specjalista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: Zapewnia {0:plural:{} dodatkowe miejsce|{} dodatkowe miejsca|{} dodatkowych miejsc} na atut. Zaczynasz z neonem – brak towaru. Pierwsze ulepszenie odblokowane z innej profesji w ramach sieci Wilda kosztuje {1}% ceny standardowej, następne ulepszenia tej profesji posiadają standardową cenę. Pierwsze ulepszenie z kolejnej profesji kosztuje {2}%, następne {3}% i tak dalej. Dołączenie do Rady Rzeczoznawców kosztuje {4}% standardowej opłaty, z wyłączeniem poziomów trudności Praktyki i Dno dna.
     m_Metadata:
       m_Items: []
   references:

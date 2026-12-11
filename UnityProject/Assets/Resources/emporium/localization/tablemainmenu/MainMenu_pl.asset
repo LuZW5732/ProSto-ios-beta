@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: Odwróć przedmiot (klawisz alternatywny)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: Gałąź beta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: Grasz w wersję gry z gałęzi beta. Tłumaczenia niektórych tekstów mogą być jeszcze niedostępne lub nie sfinalizowane.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: Zasady własne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: Tryb własny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: Wybierz własny poziom trudności
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 'Rozgrywka jako: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 'Ustawienia zmienione: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: Wyłączono osiągnięcia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: Własny poziom trudności
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 'Zacznij od:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: Importuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: Eksportuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: Ustawienia skopiowane do schowka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: Ustawienia zaimportowane ze schowka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: Wymiana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: Czynsz i usługi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: Nieruchomość
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: Reputacja i przysługi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: Ochrona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: Pomoc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: Marża (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: Marża dostawców (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: Marża emerytowanych handlarzy (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: Zniżka wyprzedażowa (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: Marża kontrabandy (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: Marża dr. Jacksona (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: Ceny w sieci Wilda (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: Czynsz początkowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: Czynsz początkowy na rozpoczęcie rozgrywki. Niektóre specjalizacje mają swoje własne modyfikatory.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: Wzrost czynszu (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: Zacznij z okresem karencji czynszu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: Umożliwia niezapłacenie jednej opłaty za czynsz i uregulowanie jej z następną.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: Opłaty za nocne usługi (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: Cena pozwolenia na handel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: Łapówka urzędnika od pozwoleń (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: Cena nieruchomości
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: Dzień, w którym cena nieruchomości zaczyna rosnąć
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: Wzrost ceny nieruchomości każdego dnia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: Maksymalna cena nieruchomości
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: Odsetki od kredytu (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: Roczna stopa oprocentowania kredytu hipotecznego od lichwiarza za sklep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: Okres kredytowania (w tygodniach)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: Zadatek za kredyt (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: Udział w cenie nieruchomości zapłacony od razu. Kredyt zostanie zaoferowany, gdy posiadasz dwukrotność tej kwoty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: Wzrost reputacji (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: Utrata reputacji (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: Wzrost postępów w Radzie Rzeczoznawców (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: Utrata postępów w Radzie Rzeczoznawców (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: Wzrost przysług Wilda (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: Zmienia wartość przysług zyskiwanych z handlu i opłat za usługi Wilda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: Zyskuj przysługi Wilda za handel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: Wzrost poziomu podejrzenia przestępstwa (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: Prędkość śledztw (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: Koszt łapówki inspektora (mnożnik)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: Spadek populacji Ulgów na postrzelonego Ulga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: Wzrost populacji Ulgów na Ulga, który ucieka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: Ostrzeżenie w noc przed wizytą Ulga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: Koniec gry, gdy populacja Ulgów osiągnie 100
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: Pomoc Wilda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: Wild pomoże ci raz, jeśli twój majątek ciągle spada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: Wizyty Joego Wilda z przypomnieniami
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: Wskazówka o terminach wystawy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: Pokaż, kiedy kończą się wydarzenia z wiadomości
     m_Metadata:
       m_Items: []
   references:

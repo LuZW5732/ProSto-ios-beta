@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Mx437_Tandy2K_2 SDF
   m_EditorClassIdentifier:
   hashCode: 541792569
-  material: {fileID: 2100000, guid: 2a259352e1fd8514db9b6876d8fd6571, type: 2}
+  material: {fileID: 2100000, guid: 82983ca0406738e49b30acbf0fb8d866, type: 2}
   materialHashCode: 1905125753
   m_Version: 1.1.0
   m_SourceFontFileGUID: 11c7fc4c68e5ec64683076f2fa8e0401
@@ -4053,7 +4053,7 @@ MonoBehaviour:
     m_GlyphIndex: 280
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 9bbe93f68dbe72c489d34d7fbf6e9d36, type: 3}
+  - {fileID: 2800000, guid: f9274bdf3f6f0fc44844ad21736025d9, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

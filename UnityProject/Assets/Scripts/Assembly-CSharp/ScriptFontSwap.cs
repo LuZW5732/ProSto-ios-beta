@@ -86,6 +86,11 @@ public class ScriptFontSwap : MonoBehaviour
 		}
 	}
 
+	internal void Reapply()
+	{
+		ApplyFont();
+	}
+
 	private void OnLocaleChanged(Locale locale)
 	{
 		ApplyFont();

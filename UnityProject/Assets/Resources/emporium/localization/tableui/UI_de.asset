@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: d2871279070a02c4cad0d83341acf88b, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 0d1866db44390d84c84c102c44dbd61b, type: 2}
   m_Metadata:
     m_Items:
     - rid: 5621084498384125955
@@ -797,7 +797,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97581052319285248
-    m_Localized: "ZHS-Plasmakartuschen sind angemessener bepreist, ohne dabei Abstriche bei der Qualität zu machen.\n\nMöglicher Kartuschenzustand: Keiner oder verstärkt\nMögliche Farbe: Standard\nVersiegelt: Immer"
+    m_Localized: "ZHS-Plasmakartuschen sind angemessener bepreist, ohne dabei Abstriche bei der Qualität zu machen.\n\nMöglicher Kartuschenzustand: Unverändert oder verstärkt\nMögliche Farbe: Standard\nVersiegelt: Immer"
     m_Metadata:
       m_Items: []
   - m_Id: 97581069801144320
@@ -905,7 +905,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: Wasserreinigungstabletten reduzieren zuerst chemische Verunreinigungen und entfernen mit dem Rest mikrobielle Kontaminanten. Eine Tablette reicht für eine große Flasche Dreckwasser, schmutzigeres Wasser kann mehrere erfordern.
+    m_Localized: Wasserreinigungstabletten reduzieren zuerst chemische Verunreinigungen und entfernen mit dem Rest mikrobielle Kontaminanten. Eine Tablette reicht für eine große Flasche Dreckwasser, für schmutzigeres Wasser sind eventuell mehrere Tabletten nötig.
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -913,7 +913,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587234954067968
-    m_Localized: Mit einer Kombination aus Reinigungstabletten und Wasserfiltern solltest du die meisten Wassersorten auf Basiswasser oder (abhängig von der anfänglichen Reinheit) sogar auf Qualitätswasser bringen. Stark verunreinigtes Wasser kann mehrere Tabletten erfordern.
+    m_Localized: Mit einer Kombination aus Reinigungstabletten und Wasserfiltern solltest du die meisten Wassersorten zu Basiswasser oder (abhängig von der anfänglichen Reinheit) sogar zu Qualitätswasser verbessern können. Stark verunreinigtes Wasser kann mehrere Tabletten erfordern.
     m_Metadata:
       m_Items: []
   - m_Id: 97587251731283968
@@ -2945,43 +2945,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185637425564663808
-    m_Localized: Deine Teile an der Waffe
+    m_Localized: Eingebaute Waffenkomponenten
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: 'Serpicos Dankeschön: Such dir eins aus.'
+    m_Localized: 'Serpicos Dankeschön: Such dir was aus.'
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: 'Eleanors Dankeschön: Such dir eins aus.'
+    m_Localized: 'Eleanors Dankeschön: Such dir was aus.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
-    m_Localized: Fortgeschritten
+    m_Localized: Fortschrittlich
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: Lagerkoordinator
+    m_Localized: Lager-Koordinator
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: Neues Preset erstellen
+    m_Localized: Neue Voreinstellung einrichten
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: Fügt ein leeres Preset hinzu.
+    m_Localized: Fügt eine neue Voreinstellung hinzu.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
-    m_Localized: Preset {0}
+    m_Localized: Voreinstellung {0}
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: Noch keine Presets. Klicke auf „Neues Preset erstellen“, um loszulegen.
+    m_Localized: Noch keine Voreinstellungen. Zum Einrichten auf „Neue Voreinstellung einrichten“ klicken.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
-    m_Localized: Name des Presets
+    m_Localized: Name der Voreinstellung
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401350
@@ -2989,51 +2989,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401351
-    m_Localized: Stopp
+    m_Localized: Stoppen
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: Klicke im Laden auf einen Behälter, um ihn diesem Preset hinzuzufügen. Escape oder Rechtsklick beendet das Hinzufügen.
+    m_Localized: Klicke auf einen Behälter im Laden, um ihn zu dieser Voreinstellung hinzuzufügen. Drücke Escape oder rechtsklicke, um Hinzufügen zu beenden.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
-    m_Localized: Taste drücken …
+    m_Localized: Taste drücken …
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: Klicke und drücke dann eine Taste, um sie als Tastenkürzel dieses Presets festzulegen. Manche Tasten sind nicht erlaubt.
+    m_Localized: Klicken, dann gewünschte Taste drücken, um sie als Schnelltaste für diese Voreinstellung festzulegen. Manche Tasten können nicht verwendet werden.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: Löscht dieses Preset.
+    m_Localized: Entfernt diese Voreinstellung.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0}: Klicken, um es aus diesem Preset zu entfernen.'
+    m_Localized: '{0}: Klicken, um dies von dieser Voreinstellung zu entfernen.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
-    m_Localized: (fehlt)
+    m_Localized: (entfernt)
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
-    m_Localized: Dieser Gegenstand ist nicht mehr im Laden.
+    m_Localized: Dieser Gegenstand befindet sich nicht mehr im Laden.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: 'Hinzufügen zu {0}: Klicke im Laden auf einen Behälter. Escape oder Rechtsklick zum Beenden.'
+    m_Localized: 'Zu {0} hinzufügen: Klicke auf einen Behälter im Laden. Drücke Escape oder rechtsklicke, um Hinzufügen zu beenden.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: Drücke die Taste für {0}. Escape oder Rechtsklick bricht ab.
+    m_Localized: Drücke die zugewiesene Taste für {0}. Mit Escape oder Rechtsklick abbrechen.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: '{0} wird schon vom Spiel verwendet. Drücke eine andere Taste. Escape oder Rechtsklick bricht ab.'
+    m_Localized: '{0} wird bereits vom Spiel verwendet. Wähle eine andere Taste. Mit Escape oder Rechtsklick abbrechen.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: 'Hinzufügen zu {0}: Klicke auf einen Behälter. Escape oder Rechtsklick zum Beenden.'
+    m_Localized: 'Zu {0} hinzufügen: Klicke auf einen Behälter. Drücke Escape oder rechtsklicke, um Hinzufügen zu beenden.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
@@ -3041,7 +3041,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401364
-    m_Localized: '{0} ist bereits in {1}.'
+    m_Localized: '{0} ist {1} bereits zugewiesen.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401365
@@ -3061,7 +3061,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401369
-    m_Localized: Nicht mit {0} kombinierbar.
+    m_Localized: Inkompatibel mit {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 187856895863472128
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: Kann dem Online-Dienst dieses Mods nachweisen, dass du das Spiel besitzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0} listet Funktionen, die Mods nicht mehr verwenden können:\n{1}\n\nErsteller*in muss Mod aktualisieren. Weitere Details siehe Konsole (Mod-Scan).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: Verwendet Funktionen, die das nächste Spielupdate verweigert ({0}). Ersteller*in muss Mod aktualisieren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: Lässt Code im Hintergrund laufen, selbst nachdem das Spiel die Mod deaktiviert hat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: Ändert die Position und Größe des Spielfensters auf deinen Monitoren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: Es wurde versucht, Befehle der Entwicklerkonsole aus ihrem Mod-eigenem Code zu aktivieren, was Mods grundsätzlich nicht gestattet ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: Angepinnt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: Angepinnte Gegenstände werden nicht verkauft. Du musst den Pin entfernen, um sie zum Verkauf anzubieten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: Bisher besucht noch kein Händler im Ruhestand deinen Laden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 'Besuche: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: Allgemeiner Recycler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: Kunden für Tauschhandel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: Verkäufer für inspizierbare Ware
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 'Besuche: zufällig'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: Essenskäufer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: Waffenkäufer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: Käufer für Haushaltswaren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 'Händler im Ruhestand:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 'Käufer:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 'Verkäufer:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 'Spezial:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: Recycler für große Nahrungsmengen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: Wasserverkäufer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: Materialverkäufer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: Medizinprodukteverkäufer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: Prüfe Steam-Konto des*der Mod-Ersteller*in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: Das Steam-Profil des*der Mod-Ersteller*in ist privat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: 'Steam-Konto des*der Mod-Ersteller*in erstellt am: {0} ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: Steam-Konto des*der Mod-Ersteller*in konnte nicht geprüft werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: heute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: Inspizierbare Ware
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: Unerlaubte Ware wird nicht mehr von zufälligen Verkäufern vorbeigebracht. Verkäufer, die ausschließlich mit dieser Ware handeln, stellen ihre Besuche ganz ein.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 'Bestandsseite: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: 'Angebot von {0}: {1} % Rabatt für Ansehen'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: Angebotener Rabatt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: Ansehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0} Ans.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: '{0} % Rabatt anbieten'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: Vollen Preis verl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 'Mit Waren bezahlt: {0} % der Belohnung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: Warenbelohnung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: Belohnung auswählen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: Schicke den Kunden weg, wenn du fertig bist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: Noch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: Ausgew.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: Gegenst. nehmen ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: Extern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: Intern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: Versteck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: Chemie-Anleitung für Fortgeschrittene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: Rezept für Holzkohle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "– Einen Flüssigkeitsbehälter am Mixer anbringen\n– Ein paar Mahlkappen, Traumkappen oder Nutrifrüchte hinzufügen\n– Die Zutaten mixen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: '2. Schritt: Verdampfung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "– (Optional) Nur für Nutrifrüchte: Säurelösung hinzugeben, die der Menge an Protein entspricht. Das Extrakt dann mit einem Wasserfilter filtern, um gröbere Verunreinigungen zu entfernen\n– Den Behälter in den Verdampfer einsetzen\n– Darauf achten, dass der Verdampfer eine Energiezelle besitzt\n– Einen Tag warten, während der Verdampfer sein Werk verrichtet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: '3. Schritt: Verkohlung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "– (BENÖTIGT) Der Behälter muss völlig trocken sein\n– Ihn an eine verbesserte Heizplatte anschließen\n– Den Container auf 130–150 Grad Celsius erhitzen, um Pflanzenmaterial und Stärke in Holzkohle zu verwandeln"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 'ACHTUNG: BEI MEHR ALS 150 GRAD CELSIUS VERBRENNT HOLZKOHLE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: Rezept für Salpeter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: Fertiger Salpeter mit Unreinheiten kann in reglementiertem Chemiezubehör gefunden werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "– Einen Flüssigkeitsbehälter am Mixer anbringen\n– Etwas Tierkot hinzufügen\n– Die Zutaten mischen, um organischen Abfall zu erhalten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: '2. Schritt: Kultivierung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "– Eine Menge Katalysatorkultur hinzufügen (zu finden bei gewöhnlichem Chemiezubehör), die 1/20 der Menge des organischen Abfalls entspricht\n– Mineralienmenge hinzufügen, die 1/40 der Menge des organischen Abfall entspricht (Hydroponik-Nährstofftablette)\n– Temperatur für den Behälter bei 20–40 Grad Celsius halten"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 'ACHTUNG: BEI MEHR ALS 70 GRAD CELSIUS ZERSTÖREN CHLOR UND UV DIE KATALYSATORKULTUR'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "– Wasser hinzugeben und die Lösung dann mit einem Wasserfilter filtern, um gröbere Verunreinigungen zu entfernen\n– Die Lösung auf 100 Grad Celsius erhitzen, um die Katalysatorkultur zu zerstören\n– Den Behälter in den Verdampfer einsetzen und einen Tag warten, während der Verdampfer sein Werk verrichtet"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: Rezept für Schießpulver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "– Salpeter und Holzkohle (siehe vorherige Seiten) vorbereiten\n– Schwefel findet man bei gewöhnlichem Chemiezubehör"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: '2. Schritt: Mixen'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "– Salpeter, Holzkohle und Schwefel mit einem Verhältnis von 75/15/10 in einen Behälter geben\n– Für eine Charge: 37,5 ml Salpeter, 7,5 ml Holzkohle und 5 ml Schwefel\n– Die Zutaten werden zu Schießpulver kombiniert"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 'Hinweis: Die Mischung nicht filtern, da Holzkohle und Schwefel entfernt werden würde'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: '3. Schritt: Verpackung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "– (BENÖTIGT) Die Mischung muss trocken sein, dann kann der Behälter in das Konfektionsmodul eingesetzt werden\n– Schießpulver als Rezept auswählen\n– Auf „Ausgabe“ drücken\n– Mit jeder Verdichtung werden 50 ml der Mischung verbraucht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: '4. Schritt: Gewinn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "– Höhere Reinheit gewährt zusätzlich nutzbares Schießpulver\n– Das Konfektionsmodul akzeptiert kein Schießpulver dessen Reinheit bei unter 45 % liegt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 'Rezepte im Speicher: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: Alle Chips im Besitz scannen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: Aktiv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: Löschen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: Unbekanntes Rezept ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}: deine erste Verbesserung eines anderen Berufs kostet {1} % des normalen Preises.'
     m_Metadata:
       m_Items: []
   references:

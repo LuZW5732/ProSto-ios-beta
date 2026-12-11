@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 public class GunHelper
 {
@@ -54,11 +55,77 @@ public class GunHelper
 
 	public const int CALIBER_12GAUGE = 12;
 
+	public const int CALIBER_25MM = 25;
+
 	public const string ADV_GUN_TAG = "ADV_GUN_TAG";
+
+	public static readonly Dictionary<string, int> ModCalibers = new Dictionary<string, int> { { "gl", 25 } };
 
 	public const string GUN_REPAIRBILITY_TAG = "GUN_REPAIRBILITY_TAG";
 
 	public const string GUN_CURRENT_REPAIRBILITY_TAG = "GUN_CURRENT_REPAIRBILITY_TAG";
+
+	public static readonly Dictionary<string, (string itemId, int count)[]> DisassemblyYields = new Dictionary<string, (string, int)[]>
+	{
+		{
+			"double_barrel_shotgun",
+			new (string, int)[2]
+			{
+				("gun_part", 1),
+				("scrap_metal", 2)
+			}
+		},
+		{
+			"decker_smg",
+			new (string, int)[2]
+			{
+				("gun_part", 1),
+				("scrap_metal", 4)
+			}
+		},
+		{
+			"stinger_smg",
+			new (string, int)[2]
+			{
+				("gun_part", 1),
+				("scrap_metal", 3)
+			}
+		}
+	};
+
+	public static readonly Dictionary<string, (string materialId, int count, int recipeCount)> LosslessDisassemblyExtra = new Dictionary<string, (string, int, int)>
+	{
+		{
+			"printed_gun",
+			("printer_plastic", 1, 2)
+		},
+		{
+			"handmade_pistol",
+			("scrap_metal", 1, 2)
+		},
+		{
+			"heavy_handmade_pistol",
+			("scrap_metal", 1, 3)
+		},
+		{
+			"heavy_handmade_pistol_s",
+			("scrap_metal", 1, 3)
+		},
+		{
+			"double_barrel_shotgun",
+			("scrap_metal", 1, 3)
+		},
+		{
+			"stinger_smg",
+			("scrap_metal", 1, 4)
+		},
+		{
+			"decker_smg",
+			("scrap_metal", 1, 5)
+		}
+	};
+
+	public const int LOSSLESS_SCRAP_PER_INGOT = 2;
 
 	public static bool HasGunInside(GameItem container)
 	{
@@ -165,8 +232,27 @@ public class GunHelper
 			10 => LocHelper.GetLocalizedMechanicOrDefault("mech_caliber_10mm", "10mm"), 
 			45 => LocHelper.GetLocalizedMechanicOrDefault("mech_caliber_45afp", ".45 AFP"), 
 			12 => LocHelper.GetLocalizedMechanicOrDefault("mech_caliber_12gauge", "12 gauge"), 
+			25 => LocHelper.GetLocalizedMechanicOrDefault("mech_caliber_25mm", "25mm"), 
 			_ => caliber.ToString(), 
 		};
+	}
+
+	public static List<int> GetModCalibers(GameItem gun)
+	{
+		List<int> list = new List<int>();
+		if (gun == null)
+		{
+			return list;
+		}
+		int num = (gun.IsTag("GUN_CALIBER_TAG") ? gun.GetTagReadonly("GUN_CALIBER_TAG").GetInt() : 0);
+		foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(gun))
+		{
+			if (item.identifier != null && ModCalibers.TryGetValue(item.identifier, out var value) && value != 0 && value != num && !list.Contains(value))
+			{
+				list.Add(value);
+			}
+		}
+		return list;
 	}
 
 	public static bool IsAmmunitionOfCaliber(GameItem item, int caliber)
@@ -522,26 +608,19 @@ public class GunHelper
 		}
 		targetItem.TryUnloadAll();
 		targetItem.Destroy();
+		(string, int)[] value;
 		if (targetItem.IsID("printed_gun"))
 		{
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
 		}
 		else if (targetItem.IsID("handmade_pistol"))
 		{
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
 		}
 		else if (targetItem.IsID("heavy_handmade_pistol") || targetItem.IsID("heavy_handmade_pistol_s"))
 		{
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
-			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("scrap_metal"));
 			if (targetItem.IsID("heavy_handmade_pistol_s"))
@@ -587,13 +666,73 @@ public class GunHelper
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
 			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("gun_part"));
 		}
+		else if (targetItem.identifier != null && DisassemblyYields.TryGetValue(targetItem.identifier, out value) && value != null)
+		{
+			(string, int)[] array = value;
+			for (int i = 0; i < array.Length; i++)
+			{
+				(string, int) tuple = array[i];
+				if (DirectoryMaster.Has<GameItem>(tuple.Item1))
+				{
+					for (int j = 0; j < tuple.Item2; j++)
+					{
+						GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item(tuple.Item1));
+					}
+				}
+			}
+		}
 		EmporiumAudioPlayer.Instance.ratchet.Play();
+	}
+
+	public static int GetLosslessExtraCount(GameItem gun)
+	{
+		if (gun == null || gun.identifier == null)
+		{
+			return 0;
+		}
+		if (!LosslessDisassemblyExtra.TryGetValue(gun.identifier, out (string, int, int) value))
+		{
+			return 0;
+		}
+		if (!MachinePrinter.TryGetPrintMaterials(gun, out var materials))
+		{
+			return Mathf.Max(0, value.Item2);
+		}
+		materials.TryGetValue(value.Item1, out var value2);
+		if (value.Item1 == "scrap_metal" && materials.TryGetValue("metal_ingot", out var value3))
+		{
+			value2 += value3 * 2;
+		}
+		return Mathf.Max(0, value.Item2 + value2 - value.Item3);
+	}
+
+	public static void DisassembleWeaponLossless(GameItem targetItem)
+	{
+		if (targetItem == null || !targetItem.IsTag("ADV_GUN_TAG"))
+		{
+			return;
+		}
+		GameInventory parentInventory = targetItem.parentInventory;
+		if (parentInventory == null)
+		{
+			return;
+		}
+		string identifier = targetItem.identifier;
+		int losslessExtraCount = GetLosslessExtraCount(targetItem);
+		DisassembleWeapon(targetItem);
+		if ((!(targetItem is GameItemElement gameItemElement) || gameItemElement.IsDestroyed()) && identifier != null && losslessExtraCount > 0 && LosslessDisassemblyExtra.TryGetValue(identifier, out (string, int, int) value) && DirectoryMaster.Has<GameItem>(value.Item1))
+		{
+			for (int i = 0; i < losslessExtraCount; i++)
+			{
+				GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item(value.Item1));
+			}
+		}
 	}
 
 	public static void TryRepairGun(GameItem targetItem, GameItem sourceItem)
 	{
 		int newRepairbility = GetRefurbishChance(targetItem);
-		if (RNG.Roll(newRepairbility))
+		if (RNG.Roll(GetRepairChance(targetItem)))
 		{
 			newRepairbility = 0;
 			AudioManager.Instance.Play2("modding1");
@@ -639,5 +778,14 @@ public class GunHelper
 		int num = item.GetTagReadonly("GUN_CURRENT_REPAIRBILITY_TAG").GetInt();
 		int num2 = item.GetTagReadonly("GUN_REPAIRBILITY_TAG").GetInt();
 		return num + num2;
+	}
+
+	public static int GetRepairChance(GameItem item)
+	{
+		if (item == null || !item.IsTag("ADV_GUN_TAG"))
+		{
+			return 0;
+		}
+		return Mathf.Min(100, GetRefurbishChance(item) + PrecisionToolHelper.GetRepairBonus());
 	}
 }

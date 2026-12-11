@@ -48,8 +48,7 @@ public class StartOfDayUIManager : MonoBehaviour
 	{
 		ModHook.FireOnWakingUpEarly();
 		ShowMorningReport();
-		AchievementTracker.Instance.CheckSettled();
-		AchievementTracker.Instance.CheckRich();
+		AchievementTracker.Instance.CheckMorningWealth();
 		AchievementTracker.Instance.CheckIndustrious();
 		AchievementTracker.Instance.CheckShiny();
 		ModHook.FireOnWakingUpLate();

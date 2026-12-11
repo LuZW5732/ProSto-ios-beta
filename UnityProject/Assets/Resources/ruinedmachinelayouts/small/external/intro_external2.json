@@ -1,0 +1,56 @@
+{
+    "id": "intro_external2",
+    "size": 0,
+    "section": "external",
+    "weight": 1,
+    "enabled": true,
+    "intro": 2,
+    "note": "",
+    "items": [
+        {
+            "id": "rm_structural_panel",
+            "x": 0,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x2:111111"
+        },
+        {
+            "id": "rm_structural_panel",
+            "x": 6,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x2:111111"
+        },
+        {
+            "id": "rm_access_panel",
+            "x": 3,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x3:111111111"
+        },
+        {
+            "id": "rm_structural_panel",
+            "x": 0,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x2:111111"
+        },
+        {
+            "id": "rm_structural_panel",
+            "x": 6,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x2:111111"
+        }
+    ]
+}

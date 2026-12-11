@@ -123,7 +123,7 @@ static BOOL PSHasZipExtension(NSURL *url) {
     return [url.pathExtension.lowercaseString isEqualToString:@"zip"];
 }
 
-static NSString *const PSVersion = @"VERSION 100-REV13.3";
+static NSString *const PSVersion = @"VERSION 101-REV5";
 static NSString *const PSPortRevision = @"13.3";
 static NSString *const PSAppUpdateAutoCheckKey = @"port.appUpdate.autoCheck";
 static NSString *const PSAppUpdateIgnoredTagKey = @"port.appUpdate.ignoredTag";

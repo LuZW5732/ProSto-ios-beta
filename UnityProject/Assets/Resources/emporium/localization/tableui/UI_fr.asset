@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: d2871279070a02c4cad0d83341acf88b, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 0d1866db44390d84c84c102c44dbd61b, type: 2}
   m_Metadata:
     m_Items:
     - rid: 6171895735871340621
@@ -1241,7 +1241,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: Les tablettes assainissantes réduisent d'abord la contamination chimique, puis neutralisent les polluants microbiens avec ce qu'il reste. Une tablette suffit pour une grande bouteille d'eau-de-rouille ; une eau plus sale peut en nécessiter plusieurs.
+    m_Localized: Les tablettes assainissantes réduisent la contamination chimique puis neutralisent les polluants microbiens. Une tablette suffit pour une grande bouteille d'eau-de-rouille. Les eaux plus sales en requièrent plusieurs.
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -1249,11 +1249,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587234954067968
-    m_Localized: En combinant tablettes et filtre, vous devriez obtenir de l'eau basique, voire raffinée, selon la pureté initiale du liquide. Une eau très polluée peut nécessiter plusieurs tablettes.
+    m_Localized: En combinant tablettes et filtre, vous devriez obtenir de l'eau basique, voire raffinée, selon la pureté initiale du liquide. Les eaux fortement polluées requièrent plusieurs tablettes.
     m_Metadata:
       m_Items: []
   - m_Id: 97587251731283968
-    m_Localized: Pour atteindre un taux de pureté supérieur, un purificateur d'eau et des modules sont nécessaires.
+    m_Localized: Pour obtenir de l'eau pure, un purificateur d'eau et des modules sont nécessaires.
     m_Metadata:
       m_Items: []
   - m_Id: 97587259113259008
@@ -1313,7 +1313,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97590039429300224
-    m_Localized: "Les fureteurs sont souvent trop pauvres pour posséder leur propre kit de test. Certains d'entre eux, tout comme certains clients issus des strates inférieures, n'achètent pas d'eau pure.\nLes touristes et les stationautes des strates supérieures ne pensent que rarement à vérifier la pureté du liquide.\nLes clients prêts à acheter une grande quantité d'eau disposent généralement d'un kit de test."
+    m_Localized: "Les fureteurs sont souvent trop pauvres pour posséder leur propre kit de test.\nTout comme certains clients issus des strates inférieures, ils n'achètent jamais d'eau pure.\nLes touristes et les stationautes des strates supérieures ne pensent que rarement à vérifier la pureté du liquide.\nLes clients prêts à acheter une grande quantité d'eau disposent généralement d'un kit de test."
     m_Metadata:
       m_Items: []
   - m_Id: 97593349360107520
@@ -1361,7 +1361,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97594128330440704
-    m_Localized: Scanner botanique
+    m_Localized: 'Scanner botanique :'
     m_Metadata:
       m_Items: []
   - m_Id: 97594182365659136
@@ -1485,7 +1485,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602053216190464
-    m_Localized: "- Récupérez le récipient de l'étape précédente\n- Posez-le sur la plaque chauffante\n- (Recommandé) Ajoutez une quantité de solvant (alcool) équivalente à 3 à 6 fois le volume de bouillie\n- Faites chauffer à une température minimum de 80 °C"
+    m_Localized: "- Récupérez le récipient de l'étape précédente\n- Posez-le sur la plaque chauffante\n- (Recommandé) Ajoutez une quantité de solvant (alcool) équivalente à 3 à 6 fois le volume de la bouillie\n- Faites chauffer à une température minimum de 80 °C"
     m_Metadata:
       m_Items: []
   - m_Id: 97602068449902592
@@ -2945,43 +2945,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185637425564663808
-    m_Localized: Vos pièces sur l'arme
+    m_Localized: Pièces ajoutées
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: 'Cadeau de remerciement de Serpico : choisissez-en un.'
+    m_Localized: Serpico tient à vous remercier. Choisissez un cadeau.
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: 'Cadeau de remerciement d''Eleanor : choisissez-en un.'
+    m_Localized: Eleanor tient à vous remercier. Choisissez un cadeau.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
-    m_Localized: Avancé
+    m_Localized: Grand luxe
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: Coordinateur de rangement
+    m_Localized: Optimisateur de rangement
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: Créer un préréglage
+    m_Localized: Créer un groupe
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: Ajoute un préréglage vide.
+    m_Localized: Ajoutez un groupe vide.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
-    m_Localized: Préréglage {0}
+    m_Localized: Groupe {0}
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: Aucun préréglage pour l'instant. Cliquez sur « Créer un préréglage » pour commencer.
+    m_Localized: Aucun groupe. Cliquez sur Créer un groupe pour commencer.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
-    m_Localized: Nom du préréglage
+    m_Localized: Nom du groupe
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401350
@@ -2993,7 +2993,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: Cliquez sur un conteneur dans la boutique pour l'ajouter à ce préréglage. Échap ou un clic droit arrête l'ajout.
+    m_Localized: Cliquez sur un contenant de la boutique pour l'ajouter au groupe. Arrêtez avec Échap ou le clic droit.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
@@ -3001,19 +3001,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: Cliquez, puis appuyez sur une touche pour en faire le raccourci de ce préréglage. Certaines touches ne peuvent pas être utilisées.
+    m_Localized: Cliquez, puis appuyez sur une touche qui deviendra le raccourci du groupe. Certaines touches sont indisponibles.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: Supprime ce préréglage.
+    m_Localized: Supprimez le groupe.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0} : cliquez pour le retirer de ce préréglage.'
+    m_Localized: '{0} : cliquez pour retirer l''objet du groupe.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
-    m_Localized: (manquant)
+    m_Localized: (indisponible)
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
@@ -3021,31 +3021,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: 'Ajout à {0} : cliquez sur un conteneur dans la boutique. Échap ou clic droit pour arrêter.'
+    m_Localized: 'Ajout au groupe {0} : cliquez sur un contenant de la boutique. Arrêtez avec Échap ou le clic droit.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: Appuyez sur la touche pour {0}. Échap ou clic droit pour annuler.
+    m_Localized: Choisissez une touche pour {0}. Annulez avec Échap ou un clic droit.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: La touche {0} est déjà utilisée par le jeu. Appuyez sur une autre touche. Échap ou clic droit pour annuler.
+    m_Localized: La touche {0} est déjà utilisée. Choisissez-en une autre, ou annulez avec Échap ou le clic droit.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: 'Ajout à {0} : cliquez sur un conteneur. Échap ou clic droit pour arrêter.'
+    m_Localized: 'Ajout au groupe {0} : cliquez sur un contenant. Arrêtez avec Échap ou le clic droit.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
-    m_Localized: Impossible d'ajouter {0} à {1}.
+    m_Localized: Ajout impossible au groupe {1} ({0}).
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401364
-    m_Localized: '{0} est déjà dans {1}.'
+    m_Localized: L'objet ({0}) appartient déjà au groupe {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401365
-    m_Localized: Cliquez pour ajouter {0} à {1}.
+    m_Localized: Cliquez pour ajouter l'objet ({0}) au groupe {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401366
@@ -3061,7 +3061,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401369
-    m_Localized: Incompatible avec {0}.
+    m_Localized: Incompatible avec le trait {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 187856895863472128
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: Prouver au service en ligne de ce mod que vous possédez le jeu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0} déclare que les mods ne peuvent plus utiliser ces fonctionnalités : \n{1}\n\nLe créateur du mod doit procéder à une mise à jour. Consulter la console pour plus de détails (mod-scan).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: Utilise des fonctionnalités qui seront interdites à partir de la prochaine mise à jour ({0}). Le créateur du mod doit le modifier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: Continuer à exécuter des lignes de code en arrière-plan, même quand le jeu désactive le mod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: Déplacer et redimensionner la fenêtre du jeu sur votre ou vos moniteurs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: il a tenté d'utiliser des commandes issues de sa propre console de développement, ce qui est strictement interdit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: Article épinglé
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: Les articles épinglés ne sont pas proposés à la vente. Désépinglez-les pour les vendre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: Aucun vendeur retraité ne visite actuellement votre boutique.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 'Visites : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: Fureteurs généralistes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: Adeptes du troc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: Vendeurs d'objets analysables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 'Visites : aléatoires'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: Acheteurs de nourriture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: Acheteurs d'armes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: Acheteurs d'articles de la vie quotidienne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 'Vendeurs retraités :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 'Acheteurs :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 'Vendeurs :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 'Autres :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: Fureteurs (nourriture en vrac)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: Vendeurs d'eau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: Vendeurs de matériaux
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: Vendeurs d'équipement médical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: Vérification du compte Steam du créateur du mod...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: Le profil Steam du créateur est privé.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: Le profil Steam du créateur a été créé le {0} ({1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: Le profil Steam du créateur n'a pas pu être vérifié.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: aujourd'hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 'Objets analysables :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: Les articles interdits ne sont plus proposés par les vendeurs aléatoires. Si un vendeur est spécialisé exclusivement dans ces articles, il ne vous rend plus visite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 'Pages d''inventaire : {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: '{1} % de réduction en échange de réputation auprès de la faction {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: Rabais accordé
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: Réputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0} de rép.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: Accorder un rabais de {0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: Faire payer plein pot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 'Paiement matériel : {0} %'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: Valeur actuelle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: Choisissez votre récompense
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: Faites votre choix puis congédiez la personne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: Valeur restante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: Sélection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: Valider ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: Externe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: Interne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: Cache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: Notions avancées de chimie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: Charbon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "- Déposez un récipient dans le mixeur\n- Ajoutez quelques amanites comestibles ou oniriques, ou quelques nutrifruits\n- Mixez le tout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: 2. Évaporation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "- (Facultatif) Pour les nutrifruits : ajoutez une quantité de solution acide équivalente au volume de protéines, puis filtrez la solution avec une carafe pour retirer les plus gros polluants\n- Insérez le récipient dans l'évaporateur\n- Alimentez l'évaporateur grâce à une batterie\n- Attendez le lendemain pour obtenir un résultat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: 3. Carbonisation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "- (Obligatoire) Assurez-vous que le récipient soit parfaitement sec\n- Posez-le sur une plaque chauffante améliorée\n- Faites chauffer à une température comprise entre 130 et 150 °C pour produire du charbon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 'ATTENTION : AU-DELÀ DE 150 °C, LE CHARBON EST RÉDUIT EN CENDRES'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: Salpêtre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: Du salpêtre impur prêt à l'emploi. On en trouve dans les lots de matériel chimique interdit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "- Déposez un récipient dans le mixeur\n- Ajoutez quelques crottes d'animal\n- Mixez le tout pour obtenir des déchets organiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: 2. Culture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "- Ajoutez une quantité de ferment (article de chimie courant) équivalente à un vingtième du volume de déchets organiques\n- Ajoutez une quantité de minéraux (tube de compléments en minéraux) équivalente à un quarantième du volume de déchets organiques\n- Faites chauffer à une température comprise entre 20 et 40 °C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 'ATTENTION : AU-DELÀ DE 70 °C, LE CHLORE ET LES UV NEUTRALISENT LE FERMENT'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "- Ajoutez de l'eau, puis filtrez la solution avec une carafe pour retirer les plus gros polluants\n- Faites chauffer à une température minimum de 100 °C pour détruire le ferment\n- Insérez le récipient dans l'évaporateur et attendez le lendemain pour obtenir un résultat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: Poudre à canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "- Préparez du salpêtre et du charbon (voir les pages précédentes)\n- Préparez du soufre (article de chimie courant)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: 2. Mélange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "- Ajoutez du salpêtre, du charbon et du soufre selon un ratio de 75/15/10 dans un récipient\n- Pour 50 ml de poudre, ajoutez 37,5 ml de salpêtre, 7,5 ml de charbon et 5 ml de soufre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 'Note : ne filtrez pas le mélange, vous enlèveriez le charbon et le soufre'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: 3. Emballage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "- (Obligatoire) Assurez-vous que la préparation soit sèche, puis insérez le récipient dans le poste de finition\n- Sélectionnez la poudre à canon\n- Appuyez sur le bouton de résultat\n- Retirez 50 ml au mélange à chaque utilisation du poste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: 4. Rendement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "- Si la pureté est élevée, vous obtenez une quantité supplémentaire de poudre\n- Si la pureté est inférieure à 45 %, le poste de finition ne s'activera pas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 'Recettes enregistrées : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: Scanner toutes les puces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: Active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: Supprimer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: Recette inconnue ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0} : la première amélioration d''une autre spécialité que la vôtre coûte {1} % plus cher.'
     m_Metadata:
       m_Items: []
   references:

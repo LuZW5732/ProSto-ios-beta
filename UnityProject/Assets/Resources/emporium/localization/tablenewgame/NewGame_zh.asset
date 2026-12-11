@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 04b1c9f333b54694fb416b49dfb741fd, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 241fae2bf59694e4ebef1d10f434c615, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1713894113280
-    m_Localized: 药商
+    m_Localized: 药剂师
     m_Metadata:
       m_Items: []
   - m_Id: 1736983756800
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36113511923712
-    m_Localized: 在跟随导师训练期间，你并未对某项特定专精产生浓厚兴趣。相对地，你把心思都用在了精打细算上，从而在盘下店铺时节省了一笔启动资金。
+    m_Localized: 在跟随导师训练期间，你并未对某项特定专精产生浓厚兴趣。相对地，你把心思都用在了精打细算上，从而在开设店铺时省下了一笔启动资金。
     m_Metadata:
       m_Items: []
   - m_Id: 36412188311552
@@ -163,7 +163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 74542706638848
-    m_Localized: 在跟随导师训练期间，你培养出了对麻醉品的敏锐嗅觉。你是不法药物交易的专家，深知这类成瘾性管制品有多暴利。货源吃紧的话，你在实验室里亲自调配的手艺也相当不赖。
+    m_Localized: 在跟随导师训练期间，你培养出了对麻醉品的敏锐嗅觉。你是不法药物交易的专家，深知这类成瘾性管制品有多暴利。货源吃紧的话，你在实验室里亲自调配的手艺也相当不错。
     m_Metadata:
       m_Items: []
   - m_Id: 74698969628672
@@ -175,7 +175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 75185236262912
-    m_Localized: 在跟随导师训练期间，你不知不觉迷上了人体器官交易这门阴森的生意。虽然交易那些来源合规、具备证明的器官并不犯法……但从活体病人身上摘取的黑市脏器，利润要丰厚得多。
+    m_Localized: 在跟随导师训练期间，你不知不觉迷上了人体器官交易这门阴森的生意。虽然交易那些来源合规、具备证明的器官并不犯法……但从活人身上摘取的黑市脏器，利润要丰厚得多。
     m_Metadata:
       m_Items: []
   - m_Id: 75262713446400
@@ -223,7 +223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 76194914287616
-    m_Localized: 在跟随导师训练期间，你钻研了水培农作的知识。对于寸土寸金的空间站而言，这是高效种植作物的实用方法。凭借你的专业技能，你不仅能为下层区提供口粮，还能顺手大赚一笔。
+    m_Localized: 在跟随导师训练期间，你钻研了水培农作的知识。对于寸土寸金的空间站而言，这是高效种植作物的实用方法。凭借你的专业技能，你不仅能为下层区提供口粮，还能从中赚上一笔。
     m_Metadata:
       m_Items: []
   - m_Id: 76197867077632
@@ -324,6 +324,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 180521517629915140
     m_Localized: 初始房租更高
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202015302279282688
+    m_Localized: 废料客霓虹灯牌
     m_Metadata:
       m_Items: []
   references:

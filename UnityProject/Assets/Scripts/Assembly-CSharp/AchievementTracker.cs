@@ -75,6 +75,8 @@ public class AchievementTracker : MonoBehaviour
 
 	private Callback<UserStatsReceived_t> userStatsReceived;
 
+	private int? wealthSnapshot;
+
 	public static AchievementTracker Instance { get; private set; }
 
 	private void Awake()
@@ -112,7 +114,7 @@ public class AchievementTracker : MonoBehaviour
 
 	private void Unlock(string apiName)
 	{
-		if (SteamManager.Initialized && statsReady && !(SteamUserStats.GetAchievement(apiName, out var pbAchieved) & pbAchieved))
+		if (!Difficulty.AchievementsDisabledForRun() && SteamManager.Initialized && statsReady && !(SteamUserStats.GetAchievement(apiName, out var pbAchieved) & pbAchieved))
 		{
 			SteamUserStats.SetAchievement(apiName);
 			SteamUserStats.StoreStats();
@@ -121,7 +123,7 @@ public class AchievementTracker : MonoBehaviour
 
 	private void IncrementCountAndUnlock(string statName, int threshold, string achApiName)
 	{
-		if (SteamManager.Initialized && statsReady && !(SteamUserStats.GetAchievement(achApiName, out var pbAchieved) & pbAchieved))
+		if (!Difficulty.AchievementsDisabledForRun() && SteamManager.Initialized && statsReady && !(SteamUserStats.GetAchievement(achApiName, out var pbAchieved) & pbAchieved))
 		{
 			SteamUserStats.GetStat(statName, out int pData);
 			pData++;
@@ -204,15 +206,37 @@ public class AchievementTracker : MonoBehaviour
 
 	public void CheckSettled()
 	{
-		if (PlayerStore.Instance != null && PlayerStore.Instance.GetTotalEstimatedValue() > 10000)
+		if (PlayerStore.Instance != null && CurrentWealth() > 10000)
 		{
 			Unlock("ACH_SETTLED");
 		}
 	}
 
+	private int CurrentWealth()
+	{
+		return wealthSnapshot ?? PlayerStore.Instance.GetTotalEstimatedValue();
+	}
+
+	internal void CheckMorningWealth()
+	{
+		if (PlayerStore.Instance != null)
+		{
+			wealthSnapshot = PlayerStore.Instance.GetTotalEstimatedValue();
+		}
+		try
+		{
+			CheckSettled();
+			CheckRich();
+		}
+		finally
+		{
+			wealthSnapshot = null;
+		}
+	}
+
 	public void CheckRich()
 	{
-		if (PlayerStore.Instance != null && PlayerStore.Instance.GetTotalEstimatedValue() > 100000)
+		if (PlayerStore.Instance != null && CurrentWealth() > 100000)
 		{
 			Unlock("ACH_RICH");
 		}
@@ -291,7 +315,7 @@ public class AchievementTracker : MonoBehaviour
 		int num = 0;
 		foreach (GameItem allOwnedItem in EmporiumEntry.Instance.GetAllOwnedItems())
 		{
-			if (allOwnedItem.IsGameItemType("MACHINE"))
+			if (allOwnedItem.IsGameItemType("MACHINE") && !allOwnedItem.IsTag("RUINED_MACHINE_V2_TAG"))
 			{
 				num++;
 			}

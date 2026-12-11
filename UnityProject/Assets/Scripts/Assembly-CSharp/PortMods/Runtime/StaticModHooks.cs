@@ -64,7 +64,7 @@ namespace ProbablyStolen.Port.Mods
 
     public static class StaticModHooks
     {
-        internal enum Stage { Prefix, Postfix, Finalizer, All, Transpiler }
+        internal enum Stage { Prefix, Postfix, Finalizer, All, Transpiler, ReversePatch }
 
         internal sealed class PatchSnapshot
         {
@@ -111,14 +111,25 @@ namespace ProbablyStolen.Port.Mods
         private static MethodBase[] slotTargets = Array.Empty<MethodBase>();
         private static int nextDynamicSlot = 50000;
         private static long sequence;
+        [ThreadStatic] private static int _bypassSlot;
 
         public delegate object WovenOriginalInvoker(object instance, object[] args);
 
         public static int AllocateDynamicSlot() => Interlocked.Increment(ref nextDynamicSlot);
 
+        public static int BeginBypassSlot(int slot)
+        {
+            int previous = _bypassSlot;
+            _bypassSlot = slot >= 0 ? slot + 1 : 0;
+            return previous;
+        }
+
+        public static void EndBypassSlot(int previous) => _bypassSlot = previous;
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsSlotActive(int slotId)
         {
+            if (_bypassSlot != 0 && _bypassSlot - 1 == slotId) return false;
             var slots = Volatile.Read(ref slotHasHooks);
             return (uint)slotId < (uint)slots.Length && Volatile.Read(ref slots[slotId]);
         }
@@ -151,7 +162,7 @@ namespace ProbablyStolen.Port.Mods
             hooks.Entries.RemoveAll(entry =>
             {
                 if (!matches(entry)) return false;
-                if (entry.Stage == Stage.Transpiler) hooks.Body = null;
+                if (entry.Stage == Stage.Transpiler || entry.Stage == Stage.ReversePatch) hooks.Body = null;
                 return true;
             });
             UpdateAfterRemoval(target, hooks);
@@ -196,6 +207,7 @@ namespace ProbablyStolen.Port.Mods
         public static object InvokeWoven(int slotId, RuntimeMethodHandle methodHandle,
             RuntimeTypeHandle declaringTypeHandle, object instance, object[] args, WovenOriginalInvoker original)
         {
+            if (_bypassSlot != 0 && _bypassSlot - 1 == slotId) return original(instance, args);
             MethodBase target;
             lock (Gate)
             {
@@ -210,6 +222,7 @@ namespace ProbablyStolen.Port.Mods
 
         public static object Invoke(int slotId, object instance, object[] args, WovenOriginalInvoker original)
         {
+            if (_bypassSlot != 0 && _bypassSlot - 1 == slotId) return original(instance, args);
             MethodBase target;
             lock (Gate)
                 target = (uint)slotId < (uint)slotTargets.Length ? slotTargets[slotId] : null;
@@ -304,7 +317,7 @@ namespace ProbablyStolen.Port.Mods
             => Register(owner, target, prefix, postfix, finalizer, null);
 
         internal static IDisposable Register(string owner, MethodBase target, HookCallback prefix,
-            HookCallback postfix, HookCallback finalizer, HookCallback transpiler)
+            HookCallback postfix, HookCallback finalizer, HookCallback transpiler, HookCallback reversePatch = null)
         {
             if (string.IsNullOrWhiteSpace(owner)) throw new ArgumentException("A mod ID is required.", nameof(owner));
             if (target == null) throw new ArgumentNullException(nameof(target));
@@ -314,7 +327,7 @@ namespace ProbablyStolen.Port.Mods
                 throw new NotSupportedException("No build-time callback entry: " + target.DeclaringType + "." + target.Name);
             var pending = new List<Entry>();
             Add(Stage.Prefix, prefix); Add(Stage.Postfix, postfix); Add(Stage.Finalizer, finalizer);
-            Add(Stage.Transpiler, transpiler);
+            Add(Stage.Transpiler, transpiler); Add(Stage.ReversePatch, reversePatch);
             if (pending.Count == 0) throw new ArgumentException("At least one callback is required.");
             lock (Gate)
             {
@@ -327,7 +340,7 @@ namespace ProbablyStolen.Port.Mods
             void Add(Stage stage, HookCallback callback)
             {
                 if (callback == null) return;
-                var fields = stage == Stage.Transpiler ? null : Validate(target, callback, stage);
+                var fields = stage == Stage.Transpiler || stage == Stage.ReversePatch ? null : Validate(target, callback, stage);
                 pending.Add(new Entry { Owner = owner, Stage = stage, Callback = callback, Fields = fields });
             }
         }
@@ -491,7 +504,7 @@ namespace ProbablyStolen.Port.Mods
         }
 
         private static Entry[] SnapshotCallbacks(TargetHooks hooks)
-            => hooks == null ? Array.Empty<Entry>() : hooks.Entries.Where(e => e.Stage != Stage.Transpiler)
+            => hooks == null ? Array.Empty<Entry>() : hooks.Entries.Where(e => e.Stage != Stage.Transpiler && e.Stage != Stage.ReversePatch)
                 .OrderByDescending(e => e.Callback.Priority).ThenBy(e => e.Sequence).ToArray();
 
         private static T InvokeCore<T>(MethodBase target, object instance, object[] arguments,

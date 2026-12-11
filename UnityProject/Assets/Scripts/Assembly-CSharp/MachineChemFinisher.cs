@@ -39,27 +39,34 @@ public class MachineChemFinisher
 		});
 		machine.onOneSecondItemFunc = (GameItem gameItem, GameInventory inventory, SlotMarker slot) =>
 		{
-			if (!machine.IsTag("SELECTED_CHEM_ID_TAG"))
+			if (!ChemicalHelper.IsNightSimulationRunning)
 			{
-				targetLabel.SetText(LocHelper.GetLocalizedMechanic("mech_chem_finisher_no_target"));
-				statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_no_target")));
-			}
-			else
-			{
-				ChemFinisherRecipe recipeById = ChemFinisherRecipe.GetRecipeById(machine.GetTagReadonly("SELECTED_CHEM_ID_TAG").GetString());
-				targetLabel.SetText(recipeById.displayName);
-				controlGrid.Validate();
-				if (CanOutput(machine, containerSlot))
+				if (!machine.IsTag("SELECTED_CHEM_ID_TAG"))
 				{
-					statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_turbo_booster_status_ready")));
-				}
-				else if (containerSlot.childItem != null && recipeById.isRequireDry && WaterHelper.IsWet(containerSlot.childItem))
-				{
-					statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_wet_ingredient")));
+					targetLabel.SetText(LocHelper.GetLocalizedMechanic("mech_chem_finisher_no_target"));
+					statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_no_target")));
 				}
 				else
 				{
-					statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_not_enough_reagent")));
+					ChemFinisherRecipe recipeById = ChemFinisherRecipe.GetRecipeById(machine.GetTagReadonly("SELECTED_CHEM_ID_TAG").GetString());
+					targetLabel.SetText(recipeById.displayName);
+					controlGrid.Validate();
+					if (CanOutput(machine, containerSlot))
+					{
+						statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_turbo_booster_status_ready")));
+					}
+					else if (containerSlot.childItem != null && recipeById.isRequireDry && WaterHelper.IsWet(containerSlot.childItem))
+					{
+						statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_wet_ingredient")));
+					}
+					else if (IsTooImpureToPress(machine, containerSlot, recipeById))
+					{
+						statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanicOrDefault("mech_chem_finisher_status_too_impure", "Too impure (under {0}%)", (recipeById.minimumPurity > 0) ? recipeById.minimumPurity : 45)));
+					}
+					else
+					{
+						statusLabel.SetText(LocHelper.GetLocalizedMechanic("mech_turbo_booster_status", LocHelper.GetLocalizedMechanic("mech_chem_finisher_status_not_enough_reagent")));
+					}
 				}
 			}
 		};
@@ -69,13 +76,20 @@ public class MachineChemFinisher
 			{
 				string text = machine.GetTagReadonly("SELECTED_CHEM_ID_TAG").GetString();
 				ChemFinisherRecipe recipeById = ChemFinisherRecipe.GetRecipeById(text);
-				GameItem gameItem = DirectoryMaster.Item(text);
-				ChemicalHelper.RemoveAllLiquid(gameItem);
-				ChemicalHelper.TransferLiquidToChem(containerSlot.childItem, gameItem, recipeById.requiredVolume);
-				IntroduceImpurity(gameItem, GetLoss(machine));
-				GraphUtils.TryAcceptAll(outputGrid, gameItem);
-				ChemicalProductHelper.GradeProduct(gameItem);
-				AchievementTracker.Instance.CheckLabPure(gameItem);
+				if (recipeById.usesFromPurity != null)
+				{
+					PressUses(machine, containerSlot.childItem, outputGrid, recipeById);
+				}
+				else
+				{
+					GameItem gameItem = DirectoryMaster.Item(text);
+					ChemicalHelper.RemoveAllLiquid(gameItem);
+					ChemicalHelper.TransferLiquidToChem(containerSlot.childItem, gameItem, recipeById.requiredVolume);
+					IntroduceImpurity(gameItem, GetLoss(machine));
+					GraphUtils.TryAcceptAll(outputGrid, gameItem);
+					ChemicalProductHelper.GradeProduct(gameItem);
+					AchievementTracker.Instance.CheckLabPure(gameItem);
+				}
 			}
 		});
 		outputGrid.mayInventoryAddItemFunc = (GameItem addedItem, GameInventory inv) => ContainerHelper.CanContainerStoredItem(addedItem, inv) ? true : false;
@@ -137,10 +151,53 @@ public class MachineChemFinisher
 		{
 			if (text == chemFinisherRecipe.identifier && chemFinisherRecipe.CanOutput(containerSlot.childItem))
 			{
+				if (chemFinisherRecipe.usesFromPurity != null && (!chemFinisherRecipe.IsMixPureEnough(containerSlot.childItem) || chemFinisherRecipe.usesFromPurity(chemFinisherRecipe.GetPressPurity(containerSlot.childItem, GetLoss(machine))) <= 0))
+				{
+					return false;
+				}
 				return true;
 			}
 		}
 		return false;
+	}
+
+	private static bool IsTooImpureToPress(GameItem machine, GameSlotInventory containerSlot, ChemFinisherRecipe recipe)
+	{
+		if (recipe == null || recipe.usesFromPurity == null)
+		{
+			return false;
+		}
+		GameItem childItem = containerSlot.childItem;
+		if (childItem == null || WaterHelper.IsEmpty(childItem))
+		{
+			return false;
+		}
+		if (!recipe.CanOutput(childItem))
+		{
+			return false;
+		}
+		if (!recipe.IsMixPureEnough(childItem))
+		{
+			return true;
+		}
+		return recipe.usesFromPurity(recipe.GetPressPurity(childItem, GetLoss(machine))) <= 0;
+	}
+
+	public static void PressUses(GameItem machine, GameItem container, GameInventory outputGrid, ChemFinisherRecipe recipe)
+	{
+		if (recipe.IsMixPureEnough(container))
+		{
+			int loss = GetLoss(machine);
+			double pressPurity = recipe.GetPressPurity(container, loss);
+			int num = recipe.usesFromPurity(pressPurity);
+			if (num > 0)
+			{
+				WaterHelper.RemoveAndReturn(container, recipe.requiredVolume);
+				WaterFeatureHelper.OnLiquidContainerPourOutOf(container);
+				SpriteHelper.UpdateWaterContainerSprite(container);
+				AmmoPressHelper.AddUsesToGrid(outputGrid, recipe.identifier, num, "chem finisher output");
+			}
+		}
 	}
 
 	private static void SetupWaterSlot(GameSlotInventory waterSlot)

@@ -27,17 +27,24 @@ public class ToolDirectory : ItemDirectory
 		Add("turbo_booster_adv", () => CreateTurboBoosterAdv());
 		Add("turbo_booster_hypertech", () => CreateTurboBoosterHypertech());
 		Add("mind_reprogrammer", () => CreateMindReprogrammer());
+		Add("module_programmer", () => ModuleProgrammerHelper.Create());
+		Add("module_programmer_hypertech", () => ModuleProgrammerHelper.CreateHypertech());
+		Add("repackager", () => RepackagerHelper.Create());
+		Add("scrap_compactor", () => MaterialCompactorHelper.CreateTool("scrap_compactor"));
+		Add("parts_organizer", () => MaterialCompactorHelper.CreateTool("parts_organizer"));
+		Add("wire_spooler", () => MaterialCompactorHelper.CreateTool("wire_spooler"));
+		Add("gutterflow_press", () => GutterflowPressHelper.Create());
 		Add("sign_water", () => CreateWaterSign());
 		Add("sign_food", () => CreateFoodSign());
 		Add("sign_medical", () => CreateMedicalSign());
 		Add("sign_household", () => CreateHouseholdSign());
 		Add("sign_material", () => CreateMaterialSign());
 		Add("sign_ruined_machine", () => CreateRuinedMachineSign());
+		Add("sign_out_of_stock", () => CreateOutOfStockSign());
 		Add("sign_firearm", () => CreateFirearmSign());
 		Add("sign_firearm_heavy", () => CreateHeavyFirearmSign());
 		Add("sign_berry", () => CreateBerrySign());
 		Add("xray_scanner", () => CreateXRayScanner());
-		Add("sign_expedition", () => CreateExpeditionSign());
 	}
 
 	private GameItem CreateScrewdriver()
@@ -50,28 +57,52 @@ public class ToolDirectory : ItemDirectory
 		gameItem.unitValue = 25L;
 		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
 		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-		gameItem.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => (t.IsTag("BROKEN_MACHINE_TAG") || t.IsID("system_module_ruined") || t.IsTag("ADV_GUN_TAG")) && GeneralHelper.IsItemOwned(t)));
-		gameItem.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => (t.IsTag("BROKEN_MACHINE_TAG") || t.IsID("system_module_ruined") || t.IsTag("ADV_GUN_TAG")) && GeneralHelper.IsItemOwned(t)));
+		gameItem.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => IsScrewdriverJob(t) && GeneralHelper.IsItemOwned(t)));
+		gameItem.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => IsScrewdriverJob(t) && GeneralHelper.IsItemOwned(t)));
 		gameItem.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(gameItem.onThisTargetItemFunc, (Action<GameItem, GameItem>)((GameItem s, GameItem t) =>
 		{
-			if (t.IsTag("ADV_GUN_TAG"))
-			{
-				GunHelper.DisassembleWeapon(t);
-			}
-			else if (t.IsID("system_module_ruined"))
-			{
-				GameInventory parentInventory = s.parentInventory;
-				t.Destroy();
-				GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("common_electronic"));
-				GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
-				GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("junk"));
-			}
-			else if (t.IsTag("BROKEN_MACHINE_TAG"))
-			{
-				MachineBrokenHelper.OnScrewdriverUsed(t, s);
-			}
+			DoScrewdriverJob(s, t);
+		}));
+		gameItem.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => RuinedMachineHelper.IsScrewdriverTarget(t) && GeneralHelper.IsItemOwned(t)));
+		gameItem.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => RuinedMachineHelper.IsScrewdriverTarget(t) && GeneralHelper.IsItemOwned(t)));
+		gameItem.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(gameItem.onThisTargetItemFunc, (Action<GameItem, GameItem>)((GameItem s, GameItem t) =>
+		{
+			RuinedMachineHelper.OnScrewdriverUsed(t, s);
 		}));
 		return gameItem;
+	}
+
+	public static bool IsScrewdriverJob(GameItem target)
+	{
+		if (target != null)
+		{
+			if (!target.IsTag("BROKEN_MACHINE_TAG") && !target.IsID("system_module_ruined"))
+			{
+				return target.IsTag("ADV_GUN_TAG");
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public static void DoScrewdriverJob(GameItem tool, GameItem target)
+	{
+		if (target.IsTag("ADV_GUN_TAG"))
+		{
+			GunHelper.DisassembleWeapon(target);
+		}
+		else if (target.IsID("system_module_ruined"))
+		{
+			GameInventory parentInventory = tool.parentInventory;
+			target.Destroy();
+			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("common_electronic"));
+			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("printer_plastic"));
+			GraphUtils.EmporiumTryAdd(parentInventory, DirectoryMaster.Item("junk"));
+		}
+		else if (target.IsTag("BROKEN_MACHINE_TAG"))
+		{
+			MachineBrokenHelper.OnScrewdriverUsed(target, tool);
+		}
 	}
 
 	private GameItem CreateToolbox()
@@ -108,6 +139,18 @@ public class ToolDirectory : ItemDirectory
 		{
 			MachineBrokenHelper.OnWelderUsed(t, s);
 		}));
+		gameItem.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => t.IsTag("RUINED_STRUCTURAL_PANEL_TAG") && GeneralHelper.IsItemOwned(t)));
+		gameItem.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => t.IsTag("RUINED_STRUCTURAL_PANEL_TAG") && GeneralHelper.IsItemOwned(t)));
+		gameItem.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(gameItem.onThisTargetItemFunc, (Action<GameItem, GameItem>)((GameItem s, GameItem t) =>
+		{
+			RuinedMachineHelper.OnWelderUsed(t, s);
+		}));
+		gameItem.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => RuinedMachineHelper.CanDismantleWith(s, t)));
+		gameItem.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(gameItem.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => RuinedMachineHelper.CanDismantleWith(s, t)));
+		gameItem.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(gameItem.onThisTargetItemFunc, (Action<GameItem, GameItem>)((GameItem s, GameItem t) =>
+		{
+			RuinedMachineHelper.RequestDismantle(t, s);
+		}));
 		DebrisHelper.InitClearingTool(gameItem);
 		return gameItem;
 	}
@@ -138,6 +181,10 @@ public class ToolDirectory : ItemDirectory
 		{
 			return true;
 		}
+		if (target.IsTag("RUINED_WIRE_TAG") && GeneralHelper.IsItemOwned(target))
+		{
+			return true;
+		}
 		if (target.IsTag("ANIMAL_ITEM_TAG") && GeneralHelper.IsItemOwned(target) && !target.IsTag("ANIMAL_IS_DEAD_TAG") && !target.IsTag("ANIMAL_NEUTERED_TAG"))
 		{
 			return true;
@@ -150,6 +197,10 @@ public class ToolDirectory : ItemDirectory
 		if (target.IsTag("BROKEN_MACHINE_TAG"))
 		{
 			MachineBrokenHelper.OnWireCutterUsed(target, source);
+		}
+		else if (target.IsTag("RUINED_WIRE_TAG"))
+		{
+			RuinedMachineHelper.OnWireCutterUsed(target, source);
 		}
 		else if (target.IsTag("ANIMAL_ITEM_TAG") && !target.IsTag("ANIMAL_IS_DEAD_TAG") && !target.IsTag("ANIMAL_NEUTERED_TAG"))
 		{
@@ -246,22 +297,19 @@ public class ToolDirectory : ItemDirectory
 
 	private GameItem CreateRuinedMachineSign()
 	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_sign", "material_sign");
-		gameItem.name = "Scrap Machine Sign";
-		gameItem.shortDescription = "Put it in the display case to attract scrappers that sell Ruined Machines.";
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_sign", "junker_sign");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_sign_ruined_machine_name", "Junker Neon Sign");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_sign_ruined_machine_desc", "A neon sign that, when placed in the Display Case, will attract Scavengers willing to sell Ruined Machines.");
 		gameItem.unitValue = 100L;
 		gameItem.EnableTag("IMPORTANT_TAG");
 		ShowcaseHelper.InitShowcaseSpecialItem(gameItem, "MACHINE");
 		return gameItem;
 	}
 
-	private GameItem CreateExpeditionSign()
+	private GameItem CreateOutOfStockSign()
 	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_sign", "hiring_sign");
-		gameItem.name = LocHelper.GetLocalizedItem("item_sign_expedition_name");
-		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_sign_expedition_desc");
-		gameItem.unitValue = 50L;
-		gameItem.EnableTag("IMPORTANT_TAG");
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_sign", "out_of_stock_sign");
+		OutOfStockSignHelper.InitSign(gameItem);
 		return gameItem;
 	}
 

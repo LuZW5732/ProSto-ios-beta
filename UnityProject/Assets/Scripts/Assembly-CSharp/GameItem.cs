@@ -13,6 +13,8 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 
 	private static readonly HashSet<string> warnedMisalignedSprites = new HashSet<string>();
 
+	private static double inheritedDealFactor = 1.0;
+
 	public const string CONTENT_TABS_STRING = "CONTENT_TABS_STRING";
 
 	public List<GraphNodeStorage> parents
@@ -192,33 +194,58 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		itemTypes = new List<string>();
 		base.onSlotAddItemFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(base.onSlotAddItemFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem _, GameInventory _, SlotMarker _) =>
 		{
-			if (IsRootedInBackInv())
+			if (!IsRootedInBackInv())
 			{
-				if (PlayerStore.Instance.currentClientInstance != null && parentInventory?.GetParentItem() == null)
+				RemoveTemporaryClientFeature();
+				RemoveContrabandFeature();
+				RemoveRestrictedFeature();
+				bool flag = parentInventory?.GetParentItem() != null;
+				if (flag)
 				{
-					StoreClient clientBlueprint = PlayerStore.Instance.currentClientInstance.GetClientBlueprint();
-					foreach (string item in clientBlueprint.clientItemFeatureBuying)
-					{
-						AddItemFeature(ItemFeatureList.SpecialFeature[item]());
-					}
-					if (clientBlueprint.chargesContrabandMarkup)
-					{
-						ContrabandHelper.ApplyContrabandFeature(this);
-					}
+					RemoveFeatureTemporaryBuying();
 				}
-				else if (IsInsideContainerPlacedForSelling())
+				{
+					foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(this))
+					{
+						item.RemoveTemporaryClientFeature();
+						item.RemoveContrabandFeature();
+						item.RemoveRestrictedFeature();
+						if (flag)
+						{
+							item.RemoveFeatureTemporaryBuying();
+						}
+					}
+					return;
+				}
+			}
+			if (PlayerStore.Instance.currentClientInstance != null && parentInventory?.GetParentItem() == null)
+			{
+				StoreClient clientBlueprint = PlayerStore.Instance.currentClientInstance.GetClientBlueprint();
+				foreach (string item2 in clientBlueprint.clientItemFeatureBuying)
+				{
+					AddItemFeature(ItemFeatureList.SpecialFeature[item2]());
+				}
+				if (clientBlueprint.chargesContrabandMarkup)
 				{
 					ContrabandHelper.ApplyContrabandFeature(this);
-					ApplyContrabandFeatureToChildren();
 				}
-				return;
 			}
-			RemoveTemporaryClientFeature();
-			RemoveContrabandFeature();
-			foreach (GameItem item2 in GraphUtils.FindAllChildrenType<GameItem>(this))
+			else if (IsInsideContainerPlacedForSelling())
 			{
-				item2.RemoveTemporaryClientFeature();
-				item2.RemoveContrabandFeature();
+				ContrabandHelper.ApplyContrabandFeature(this);
+				ApplyContrabandFeatureToChildren();
+				PermitHelper.ApplyRestrictedFeature(this);
+				ApplyRestrictedFeatureToChildren();
+			}
+			if (parentInventory?.GetParentItem() != null)
+			{
+				RemoveTemporaryClientFeature();
+				RemoveFeatureTemporaryBuying();
+				foreach (GameItem item3 in GraphUtils.FindAllChildrenType<GameItem>(this))
+				{
+					item3.RemoveTemporaryClientFeature();
+					item3.RemoveFeatureTemporaryBuying();
+				}
 			}
 		}));
 	}
@@ -692,6 +719,60 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		return modifiedState.GetTag(tagName).Clone();
 	}
 
+	public int ReadTagInt(string tagName)
+	{
+		if (!modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return 0;
+		}
+		return tagState.valueInt;
+	}
+
+	public long ReadTagLong(string tagName)
+	{
+		if (!modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return 0L;
+		}
+		return tagState.valueLong;
+	}
+
+	public float ReadTagFloat(string tagName)
+	{
+		if (!modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return 0f;
+		}
+		return tagState.valueFloat;
+	}
+
+	public double ReadTagDouble(string tagName)
+	{
+		if (!modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return 0.0;
+		}
+		return tagState.valueDouble;
+	}
+
+	public bool ReadTagBool(string tagName)
+	{
+		if (modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return tagState.valueBool;
+		}
+		return false;
+	}
+
+	public string ReadTagString(string tagName)
+	{
+		if (!modifiedState.TryGetTag(tagName, out var tagState))
+		{
+			return "";
+		}
+		return tagState.valueString ?? "";
+	}
+
 	public GameItem ModifyTag(string tagName, Action<TagState> action, bool skipValidate = false)
 	{
 		if (action != null)
@@ -1017,7 +1098,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		flag3 = targetItem?.mayItemTargetThisFunc?.InvokeAllReduce(this, targetItem, InvokeFuncExtensions.BoolReduceOR);
 		flag = flag & obj2 & flag3;
 		flag2 = flag2 | obj2 | flag3;
-		if (this?.parentInventory != null)
+		if (this?.parentInventory != null && (maySlotItemTargetItemFunc != null || parentInventory.maySlotItemTargetItemFunc != null))
 		{
 			SlotMarker incompleteItemInventorySlot = parentInventory.GetIncompleteItemInventorySlot(this);
 			bool? obj3 = maySlotItemTargetItemFunc?.InvokeAllReduce(this, parentInventory, incompleteItemInventorySlot, targetItem, InvokeFuncExtensions.BoolReduceOR);
@@ -1025,7 +1106,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 			flag = flag & obj3 & flag3;
 			flag2 = flag2 | obj3 | flag3;
 		}
-		if (targetItem?.parentInventory != null)
+		if (targetItem?.parentInventory != null && (targetItem.mayItemTargetSlotItemFunc != null || targetItem.parentInventory.mayItemTargetSlotItemFunc != null))
 		{
 			SlotMarker incompleteItemInventorySlot2 = targetItem.parentInventory.GetIncompleteItemInventorySlot(targetItem);
 			bool? obj4 = targetItem.mayItemTargetSlotItemFunc?.InvokeAllReduce(this, targetItem, targetItem.parentInventory, incompleteItemInventorySlot2, InvokeFuncExtensions.BoolReduceOR);
@@ -1060,7 +1141,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		flag3 = targetItem?.canItemTargetThisFunc?.InvokeAllReduce(this, targetItem, InvokeFuncExtensions.BoolReduceOR);
 		flag = flag & obj2 & flag3;
 		flag2 = flag2 | obj2 | flag3;
-		if (this?.parentInventory != null)
+		if (this?.parentInventory != null && (canSlotItemTargetItemFunc != null || parentInventory.canSlotItemTargetItemFunc != null))
 		{
 			SlotMarker incompleteItemInventorySlot = parentInventory.GetIncompleteItemInventorySlot(this);
 			bool? obj3 = canSlotItemTargetItemFunc?.InvokeAllReduce(this, parentInventory, incompleteItemInventorySlot, targetItem, InvokeFuncExtensions.BoolReduceOR);
@@ -1068,7 +1149,7 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 			flag = flag & obj3 & flag3;
 			flag2 = flag2 | obj3 | flag3;
 		}
-		if (targetItem?.parentInventory != null)
+		if (targetItem?.parentInventory != null && (targetItem.canItemTargetSlotItemFunc != null || targetItem.parentInventory.canItemTargetSlotItemFunc != null))
 		{
 			SlotMarker incompleteItemInventorySlot2 = targetItem.parentInventory.GetIncompleteItemInventorySlot(targetItem);
 			bool? obj4 = targetItem.canItemTargetSlotItemFunc?.InvokeAllReduce(this, targetItem, targetItem.parentInventory, incompleteItemInventorySlot2, InvokeFuncExtensions.BoolReduceOR);
@@ -1597,124 +1678,110 @@ public abstract class GameItem : GameItemFunc, GraphNodeStorage, DirectoryEntry,
 		});
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItem), "DisplayManufacturer", new System.Type[] { typeof(RichTextBuilder), typeof(string) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void DisplayManufacturer(RichTextBuilder builder, string manufacturer)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, this, new object[] { builder, manufacturer }, __portArguments =>
-    {
-        builder = (RichTextBuilder)__portArguments[0];
-        manufacturer = (string)__portArguments[1];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        builder.Add(" ");
-        if (manufacturer.Equals("pastel"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_pastel"), ignoreEmpty: true, RenderHandler.ColorPalette.VeryLightGreen, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("carmicheal"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_carmicheal"), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("davre"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_davre"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("mnsl"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_mnsl"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("eminence"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_eminence"), ignoreEmpty: true, RenderHandler.ColorPalette.LightYellow, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("eninence"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_eninence"), ignoreEmpty: true, RenderHandler.ColorPalette.LightYellow, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("republic"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_republic"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("republic_navy"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_republic_navy"), ignoreEmpty: true, RenderHandler.ColorPalette.Blue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("neural"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_neural"), ignoreEmpty: true, RenderHandler.ColorPalette.VeryLightGray, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("watch"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_watch"), ignoreEmpty: true, RenderHandler.ColorPalette.Black, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("front"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_front"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("sokolov"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_sokolov"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("vision"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_vision"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("zhonghua"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_zhonghua"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("spacer"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_spacer"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGray, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("meridian"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_meridian"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("echelon"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_echelon"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("blueshield"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_blueshield"), ignoreEmpty: true, RenderHandler.ColorPalette.Blue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("frontier"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_frontier"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("ashvins"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_ashvins"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("solana"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_solana"), ignoreEmpty: true, RenderHandler.ColorPalette.Turquoise, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("alison"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_alison"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("harvey_bee"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedOrDefault("ClientName", "corpo_name_harvey_bee", "M. Harvey Bee"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
-        }
-        else if (manufacturer.Equals("georgio"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedClientName("name_georgio"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
-        }
-    }
-}
+	public void DisplayManufacturer(RichTextBuilder builder, string manufacturer)
+	{
+		builder.Add(" ");
+		if (manufacturer.Equals("pastel"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_pastel"), ignoreEmpty: true, RenderHandler.ColorPalette.VeryLightGreen, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("carmicheal"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_carmicheal"), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("davre"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_davre"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("mnsl"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_mnsl"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("eminence"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_eminence"), ignoreEmpty: true, RenderHandler.ColorPalette.LightYellow, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("eninence"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_eninence"), ignoreEmpty: true, RenderHandler.ColorPalette.LightYellow, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("republic"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_republic"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("republic_navy"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_republic_navy"), ignoreEmpty: true, RenderHandler.ColorPalette.Blue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("neural"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_neural"), ignoreEmpty: true, RenderHandler.ColorPalette.VeryLightGray, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("watch"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_watch"), ignoreEmpty: true, RenderHandler.ColorPalette.Black, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("front"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_front"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("sokolov"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_sokolov"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("vision"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_vision"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("zhonghua"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_zhonghua"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("spacer"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_spacer"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGray, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("meridian"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_meridian"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("echelon"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_echelon"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("blueshield"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_blueshield"), ignoreEmpty: true, RenderHandler.ColorPalette.Blue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("frontier"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_frontier"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("ashvins"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_ashvins"), ignoreEmpty: true, RenderHandler.ColorPalette.Green, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("solana"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_solana"), ignoreEmpty: true, RenderHandler.ColorPalette.Turquoise, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("alison"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("corpo_name_alison"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("harvey_bee"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedOrDefault("ClientName", "corpo_name_harvey_bee", "M. Harvey Bee"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("armada"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedOrDefault("ClientName", "corpo_name_armada", "Armada"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
+		}
+		else if (manufacturer.Equals("georgio"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedClientName("name_georgio"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: false, italic: false, underline: true);
+		}
+	}
 
 	public void SetType(string type)
 	{
@@ -1730,7 +1797,7 @@ public void DisplayManufacturer(RichTextBuilder builder, string manufacturer)
 	{
 		foreach (ItemFeature itemFeature in itemFeatures)
 		{
-			if (!itemFeature.isDisabled && (!skipEventFeatures || itemFeature.featureType != ItemFeature.FeatureType.Event))
+			if (!itemFeature.isDisabled && (!skipEventFeatures || itemFeature.featureType != ItemFeature.FeatureType.Event) && (!WaterHelper.IsShellWearFeature(itemFeature) || WaterHelper.GetContainerPrice(this) <= 0))
 			{
 				switch (itemFeature.GetValueStage())
 				{
@@ -1755,37 +1822,61 @@ public void DisplayManufacturer(RichTextBuilder builder, string manufacturer)
 		return (long)Math.Round(((num + (double)marketScaledValue) * num2 + (double)miscValue) * finalFactor);
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItem), "GetNegociatedValue", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public long GetNegociatedValue()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        return __PortOriginal();
-    }
+	private long ComposeItemValue(long totalBaseValue, long innateMult, long marketMult, long eventMult, double finalFactor, int miscValue)
+	{
+		int containerSalePrice = WaterHelper.GetContainerSalePrice(this);
+		if (eventMult == 0L || containerSalePrice <= 0 || WaterHelper.IsEmpty(this))
+		{
+			return ComposeStagedValue(totalBaseValue, innateMult, marketMult, finalFactor, miscValue, containerSalePrice);
+		}
+		return (long)Math.Round((Math.Max(0.0, (double)totalBaseValue * (1.0 + (double)innateMult / 100.0)) * Math.Max(0.0, 1.0 + (double)marketMult / 100.0) + (double)containerSalePrice * Math.Max(0.0, 1.0 + (double)(marketMult - eventMult) / 100.0) + (double)miscValue) * finalFactor);
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<long>(__portHook1, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    long __PortOriginal()
-    {
-        long complexeItemValue = GetComplexeItemValue();
-        long totalBaseValue = unitValue + complexeItemValue;
-        long innateMult = 0L;
-        long marketMult = 0L;
-        double finalFactor = 1.0;
-        AccumulateFeatureStages(ref innateMult, ref marketMult, ref finalFactor);
-        int itemMiscValue = GetItemMiscValue(useMarkup: true);
-        long finalValue = ComposeStagedValue(totalBaseValue, innateMult, marketMult, finalFactor, itemMiscValue, WaterHelper.GetContainerPrice(this));
-        if (DebugPanel.Instance != null && DebugPanel.Instance.debugPricePanel.activeSelf)
-        {
-            DebugPanel.Instance.priceDebugTMP2.text = "NegociatedValue\nbase " + totalBaseValue + ", innate " + innateMult + "%, market " + marketMult + "%, misc " + itemMiscValue + ", deal x" + finalFactor.ToString("0.00") + " = " + finalValue;
-        }
+	private long GetStampedEventMarketMod()
+	{
+		long num = 0L;
+		for (int i = 0; i < itemFeatures.Count; i++)
+		{
+			ItemFeature itemFeature = itemFeatures[i];
+			if (!itemFeature.isDisabled && itemFeature.featureType == ItemFeature.FeatureType.Event && itemFeature.GetValueStage() == ItemFeature.ValueStage.Market)
+			{
+				num += itemFeature.GetCurrentValueMod();
+			}
+		}
+		return num;
+	}
 
-        return CheckValueSafe(finalValue);
-    }
-}
+	private double GetOwnDealFactor()
+	{
+		double num = 1.0;
+		for (int i = 0; i < itemFeatures.Count; i++)
+		{
+			ItemFeature itemFeature = itemFeatures[i];
+			if (!itemFeature.isDisabled && itemFeature.GetValueStage() == ItemFeature.ValueStage.Final)
+			{
+				num *= Math.Max(0.0, 1.0 + (double)itemFeature.GetCurrentValueMod() / 100.0);
+			}
+		}
+		return num;
+	}
+
+	public long GetNegociatedValue()
+	{
+		long complexeItemValue = GetComplexeItemValue();
+		long totalBaseValue = unitValue + complexeItemValue;
+		long innateMult = 0L;
+		long marketMult = 0L;
+		double finalFactor = 1.0;
+		AccumulateFeatureStages(ref innateMult, ref marketMult, ref finalFactor);
+		int itemMiscValue = GetItemMiscValue(useMarkup: true);
+		int num = (int)lateUnitValue;
+		long finalValue = ComposeItemValue(totalBaseValue, innateMult, marketMult, GetStampedEventMarketMod(), finalFactor, num) + (itemMiscValue - num);
+		if (DebugPanel.Instance != null && DebugPanel.Instance.debugPricePanel.activeSelf)
+		{
+			DebugPanel.Instance.priceDebugTMP2.text = "NegociatedValue\nbase " + totalBaseValue + ", innate " + innateMult + "%, market " + marketMult + "%, misc " + itemMiscValue + ", deal x" + finalFactor.ToString("0.00") + " = " + finalValue;
+		}
+		return CheckValueSafe(finalValue);
+	}
 
 	public long GetDonationCreditValue()
 	{
@@ -1801,73 +1892,56 @@ public long GetNegociatedValue()
 		return negociatedValue;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook2 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItem), "GetCurrentValue", new System.Type[] { typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(long) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true, bool includeEvents = true, bool forceMarkup = false, long extraMarketMod = 0L)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook2))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<long>(__portHook2, this, new object[] { useRetailMarkup, withChild, includeEvents, forceMarkup, extraMarketMod }, __portArguments =>
-    {
-        useRetailMarkup = (bool)__portArguments[0];
-        withChild = (bool)__portArguments[1];
-        includeEvents = (bool)__portArguments[2];
-        forceMarkup = (bool)__portArguments[3];
-        extraMarketMod = (long)__portArguments[4];
-        return __PortOriginal();
-    });
-    long __PortOriginal()
-    {
-        List<StoreEvent> activeEvents = StoreStation.Instance.storeEventManager.GetActiveEvents();
-        long complexeItemValue = GetComplexeItemValue();
-        long totalBaseValue = unitValue + complexeItemValue;
-        long innateMult = 0L;
-        long marketMult = 0L;
-        double finalFactor = 1.0;
-        if (includeEvents)
-        {
-            foreach (StoreEvent item in activeEvents)
-            {
-                for (int i = 0; i < item.negociationDatas.Count; i++)
-                {
-                    if (IsTag(item.negociationDatas[i].itemType))
-                    {
-                        marketMult += item.negociationDatas[i].value;
-                    }
-                }
-            }
-        }
-
-        AccumulateFeatureStages(ref innateMult, ref marketMult, ref finalFactor, skipEventFeatures: true);
-        if (((IsApplyMarkUp() & useRetailMarkup) | forceMarkup) && FindItemFeatureByID("retailMarkUp") == null)
-        {
-            marketMult += PlayerStore.Instance.retailMarkup;
-        }
-
-        marketMult += extraMarketMod;
-        int itemMiscValue = GetItemMiscValue(useRetailMarkup, withChild, includeEvents, forceMarkup);
-        long finalValue = ComposeStagedValue(totalBaseValue, innateMult, marketMult, finalFactor, itemMiscValue, WaterHelper.GetContainerPrice(this));
-        if (DebugPanel.Instance != null && DebugPanel.Instance.debugPricePanel.activeSelf)
-        {
-            DebugPanel.Instance.priceDebugTMP.text = "CurrentValue\nbase " + totalBaseValue + ", innate " + innateMult + "%, market " + marketMult + "%, misc " + itemMiscValue + ", deal x" + finalFactor.ToString("0.00") + " = " + finalValue;
-            if (IsRootedInBackInv())
-            {
-                DebugPanel.Instance.priceDebugTMP.text += "\nIn back inv";
-            }
-            else
-            {
-                DebugPanel.Instance.priceDebugTMP.text += "\nNOT In back inv";
-            }
-
-            DebugPanel.Instance.priceDebugTMP3.text = "RefreshedValue\n" + GetRefreshedValue();
-        }
-
-        return CheckValueSafe(finalValue);
-    }
-}
+	public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true, bool includeEvents = true, bool forceMarkup = false, long extraMarketMod = 0L)
+	{
+		double num = inheritedDealFactor;
+		inheritedDealFactor = 1.0;
+		long complexeItemValue = GetComplexeItemValue();
+		long totalBaseValue = unitValue + complexeItemValue;
+		long innateMult = 0L;
+		long marketMult = 0L;
+		double finalFactor = 1.0;
+		if (includeEvents)
+		{
+			IReadOnlyList<StoreEvent> activeEventsForPricing = StoreStation.Instance.storeEventManager.GetActiveEventsForPricing();
+			for (int i = 0; i < activeEventsForPricing.Count; i++)
+			{
+				StoreEvent storeEvent = activeEventsForPricing[i];
+				for (int j = 0; j < storeEvent.negociationDatas.Count; j++)
+				{
+					if (IsTag(storeEvent.negociationDatas[j].itemType))
+					{
+						marketMult += storeEvent.negociationDatas[j].value;
+					}
+				}
+			}
+		}
+		long eventMult = marketMult;
+		AccumulateFeatureStages(ref innateMult, ref marketMult, ref finalFactor, skipEventFeatures: true);
+		finalFactor *= num;
+		if (((useRetailMarkup && IsApplyMarkUp()) | forceMarkup) && FindItemFeatureByID("retailMarkUp") == null)
+		{
+			marketMult += PlayerStore.Instance.retailMarkup;
+		}
+		marketMult += extraMarketMod;
+		int itemMiscValue = GetItemMiscValue(useRetailMarkup, withChild, includeEvents, forceMarkup);
+		int num2 = (int)lateUnitValue;
+		long finalValue = ComposeItemValue(totalBaseValue, innateMult, marketMult, eventMult, finalFactor, num2) + (itemMiscValue - num2);
+		if (DebugPanel.Instance != null && DebugPanel.Instance.debugPricePanel.activeSelf)
+		{
+			DebugPanel.Instance.priceDebugTMP.text = "CurrentValue\nbase " + totalBaseValue + ", innate " + innateMult + "%, market " + marketMult + "%, misc " + itemMiscValue + ", deal x" + finalFactor.ToString("0.00") + " = " + finalValue;
+			if (IsRootedInBackInv())
+			{
+				DebugPanel.Instance.priceDebugTMP.text += "\nIn back inv";
+			}
+			else
+			{
+				DebugPanel.Instance.priceDebugTMP.text += "\nNOT In back inv";
+			}
+			DebugPanel.Instance.priceDebugTMP3.text = "RefreshedValue\n" + GetRefreshedValue();
+		}
+		return CheckValueSafe(finalValue);
+	}
 
 	public static long CheckValueSafe(long finalValue)
 	{
@@ -1906,9 +1980,10 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 					}
 				}
 			}
+			long eventMult = marketMult;
 			item.AccumulateFeatureStages(ref innateMult, ref marketMult, ref finalFactor, skipEventFeatures: true);
 			int miscValue = (int)item.lateUnitValue;
-			num += CheckValueSafe(ComposeStagedValue(totalBaseValue, innateMult, marketMult, finalFactor, miscValue, WaterHelper.GetContainerPrice(item)));
+			num += CheckValueSafe(item.ComposeItemValue(totalBaseValue, innateMult, marketMult, eventMult, finalFactor, miscValue));
 		}
 		return num;
 	}
@@ -1947,12 +2022,21 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 	{
 		long num = 0L;
 		long extraMarketMod = (inheritClientMods ? GetInheritableClientMarketMod() : 0);
-		foreach (GameItem item in FindAllChildItems())
+		double num2 = (inheritClientMods ? GetOwnDealFactor() : 1.0);
+		try
 		{
-			if (!item.IsTag("ITEM_BEHIND_LOCK_TAG"))
+			foreach (GameItem item in FindAllChildItems())
 			{
-				num += item.GetCurrentValue(useMarkup, withChild: false, includeEvents, forceMarkup, extraMarketMod);
+				if (!item.IsTag("ITEM_BEHIND_LOCK_TAG"))
+				{
+					inheritedDealFactor = num2;
+					num += item.GetCurrentValue(useMarkup, withChild: false, includeEvents, forceMarkup, extraMarketMod);
+				}
 			}
+		}
+		finally
+		{
+			inheritedDealFactor = 1.0;
 		}
 		return (int)num;
 	}
@@ -1988,6 +2072,27 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 		foreach (GameItem item in FindAllChildItems())
 		{
 			item.RemoveContrabandFeature();
+		}
+	}
+
+	public void ApplyRestrictedFeatureToChildren()
+	{
+		foreach (GameItem item in FindAllChildItems())
+		{
+			PermitHelper.ApplyRestrictedFeature(item);
+		}
+	}
+
+	public void RemoveRestrictedFeature()
+	{
+		itemFeatures.RemoveAll((ItemFeature feature) => feature.category == "restritedMarkUp");
+	}
+
+	public void RemoveRestrictedFeatureFromChildren()
+	{
+		foreach (GameItem item in FindAllChildItems())
+		{
+			item.RemoveRestrictedFeature();
 		}
 	}
 
@@ -2181,6 +2286,7 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 				ContrabandHelper.ApplyContrabandFeature(this);
 				ApplyContrabandFeatureToChildren();
 				PermitHelper.ApplyRestrictedFeature(this);
+				ApplyRestrictedFeatureToChildren();
 			}
 			if (!GeneralHelper.IsItemOwned(this) && (clientIntent == StoreClient.ClientIntent.SELL || clientIntent == StoreClient.ClientIntent.SELLNBUY))
 			{
@@ -2245,8 +2351,13 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 				{
 					itemFeatures.RemoveAt(num);
 				}
+				else if (itemFeatures[num].category == "restritedMarkUp")
+				{
+					itemFeatures.RemoveAt(num);
+				}
 			}
 			RemoveContrabandFeatureFromChildren();
+			RemoveRestrictedFeatureFromChildren();
 		}
 		if (PlayerStore.Instance.currentClientInstance != null)
 		{
@@ -2457,14 +2568,7 @@ public long GetCurrentValue(bool useRetailMarkup = false, bool withChild = true,
 		{
 			return list;
 		}
-		TreeNodeRender[] componentsInChildren = contentWindow.handler.GetComponentsInChildren<TreeNodeRender>(includeInactive: true);
-		for (int i = 0; i < componentsInChildren.Length; i++)
-		{
-			if (componentsInChildren[i].element is MachineryTabs item && !list.Contains(item))
-			{
-				list.Add(item);
-			}
-		}
+		MachineryTabs.CollectUnder(contentWindow.handler.transform, list);
 		return list;
 	}
 

@@ -44,24 +44,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 319eeb00d8dac15fa289e0a150cdb596, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  westernFont: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  japaneseFont: {fileID: 11400000, guid: 15c201da6c0060a4f8b33efb35f20c40, type: 2}
-  koreanFont: {fileID: 11400000, guid: 1953402277dc94e4da03f52e3dfdd811, type: 2}
-  simplifiedChineseFont: {fileID: 11400000, guid: d738c011aae3ae54cb9e0df42fa82d0a, type: 2}
-  simplifiedChineseHandwrittenFont: {fileID: 11400000, guid: 9e20d17ebe848bb4b9587a2f580ffc0c, type: 2}
-  koreanHandwrittenFont: {fileID: 11400000, guid: 463577c5b6a91c64588e6a912c51bf6e, type: 2}
-  koreanScifiFont: {fileID: 11400000, guid: 32ee5face72d83a468a1c5ebdb225545, type: 2}
-  japaneseHandwrittenFont: {fileID: 11400000, guid: efda9645630692c44a865a2b3ca5008e, type: 2}
-  japaneseScifiFont: {fileID: 11400000, guid: 48eb29198269be0439b520291afeb8bf, type: 2}
-  notoSans: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  notoSans_Normal: {fileID: 11400000, guid: aea1ea52ab09d84479fb8dd5cf14efd5, type: 2}
-  notoSerif: {fileID: 11400000, guid: ed408994f22c1eb49bb35758beca95e4, type: 2}
-  notoSerif_Medium: {fileID: 11400000, guid: 5d9f6802ac9197b4cb06a6a203ee983e, type: 2}
-  rubik: {fileID: 11400000, guid: f54482907459e7d40b8784d5de7e9841, type: 2}
-  caveat: {fileID: 11400000, guid: 30d860e1133871f4c8fdabc63bb835e3, type: 2}
-  lubrifont: {fileID: 11400000, guid: 4dec85497a91e8c40b8313d871c9a7c0, type: 2}
-  tektur: {fileID: 11400000, guid: 907f5590a84fa3d4fa717cb75aebc26f, type: 2}
-  tektur_Bold: {fileID: 11400000, guid: 7e83fc9f2818fbd46aee7fa2ab7badbc, type: 2}
-  notoSans_Bold: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-  notoSerif_Bold: {fileID: 11400000, guid: 7e83fc9f2818fbd46aee7fa2ab7badbc, type: 2}
-  polishDisplayFont: {fileID: 11400000, guid: f9da0ef993d8d6f4fb7c523c46ca5b19, type: 2}
+  westernFont: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  japaneseFont: {fileID: 11400000, guid: d27f4594dfa94b549bd32d2a35f20d1b, type: 2}
+  koreanFont: {fileID: 11400000, guid: 366697593e0169d40a8274c9e6913c52, type: 2}
+  simplifiedChineseFont: {fileID: 11400000, guid: 5c6263e0061b50b4fa0f491d72e83825, type: 2}
+  simplifiedChineseHandwrittenFont: {fileID: 11400000, guid: 5d71656b0d5029842abf62e30af02d2c, type: 2}
+  koreanHandwrittenFont: {fileID: 11400000, guid: 2ccfc523d2751ea429580904e69dc3d8, type: 2}
+  koreanScifiFont: {fileID: 11400000, guid: 96f7f53c76c7fc8478ad96c534c891e6, type: 2}
+  japaneseHandwrittenFont: {fileID: 11400000, guid: cf39a3d0d5c210a4d8198c7a18fd916d, type: 2}
+  japaneseScifiFont: {fileID: 11400000, guid: 3d39138d5dfce3941bc0428eaedfc6e1, type: 2}
+  notoSans: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  notoSans_Normal: {fileID: 11400000, guid: 1dc679ba1d106814ca74a791dbe9932e, type: 2}
+  notoSerif: {fileID: 11400000, guid: 090d5cc681bdee045a5aabbd0eeeeaf1, type: 2}
+  notoSerif_Medium: {fileID: 11400000, guid: c947952fbffdd2b4f99af085a3256504, type: 2}
+  rubik: {fileID: 11400000, guid: 5cd87de865168b347a28c4896b1b5b77, type: 2}
+  caveat: {fileID: 11400000, guid: 958af5d1656bace4b966516bdfef9d98, type: 2}
+  lubrifont: {fileID: 11400000, guid: 35d9afeca73db754cb32e8982f3aca19, type: 2}
+  tektur: {fileID: 11400000, guid: bcd7db0ad41e6fe41a728a5131627972, type: 2}
+  tektur_Bold: {fileID: 11400000, guid: 3e2c0691915373b4fa18949325b4182b, type: 2}
+  notoSans_Bold: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+  notoSerif_Bold: {fileID: 11400000, guid: 3e2c0691915373b4fa18949325b4182b, type: 2}
+  polishDisplayFont: {fileID: 11400000, guid: bf1c7e7ca59e90448b1f7694bc5c879e, type: 2}

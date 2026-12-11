@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: 6088cd9926fb9d448897fd8a10a930e8, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 4eced5f1a77987c49ae3d51ddf381cb6, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736849
-    m_Localized: Synaprest? Glauben Sie etwa, ich hätte ein Problem?
+    m_Localized: Synaprest? Glauben Sie, ich habe ein Problem?
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736850
@@ -255,7 +255,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736866
-    m_Localized: Ich habe Drogen gefunden – die werden beschlagnahmt.
+    m_Localized: Ich habe Drogen gefunden. Die werden beschlagnahmt.
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736867
@@ -3031,7 +3031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291279
-    m_Localized: Guten Tag, ich bin an wertvolle Informationen gelangt,
+    m_Localized: Hi. Ich bin über wertvolle Informationen gestolpert,
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291280
@@ -4731,7 +4731,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736949
-    m_Localized: Wir bieten eine Belohnung von 300 Credits.
+    m_Localized: Wir bieten eine Belohnung von 300 Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736950
@@ -7431,7 +7431,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291354
-    m_Localized: In {0} Tagen fängt eine bedeutende Nutrifrucht-Farm mit der Ernte an.
+    m_Localized: In {0} Tagen fängt eine große Nutrifrucht-Farm mit der Ernte an.
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291355
@@ -8715,23 +8715,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88850639862153216
-    m_Localized: 'Hier, meine Waffe: {0}. Können Sie daran arbeiten? Sie soll besser werden. Die Teile, die Sie einbauen, bezahle ich.'
+    m_Localized: Können Sie meine Waffe ({0}) überarbeiten? Ich will sie verbessern. Ich komme für alle Teile auf, die Sie einbauen.
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513344
-    m_Localized: Das Etikett lügt. Ich rechne es so, wie es wirklich ist.
+    m_Localized: Das Etikett ist doch Schwindel. Ich bezahle nur den tatsächlichen Wert.
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513345
-    m_Localized: Hey, ich brauche Nachschub.
+    m_Localized: Hey, ich brauche ein paar Vorräte.
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513346
-    m_Localized: Wir schlagen bald zu.
+    m_Localized: Wir legen bald los.
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513347
-    m_Localized: Hast du Waffen und Medikamente?
+    m_Localized: Haben Sie Waffen und Medikamente?
     m_Metadata:
       m_Items: []
   - m_Id: 89343935436865536
@@ -8739,15 +8739,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254144
-    m_Localized: Die Security hat mich zwei Tage festgehalten, bis sie gemerkt hat, dass sie den Falschen hat.
+    m_Localized: Die Security hat mich zwei Tage lang weggesperrt, bis ihnen aufgefallen ist, dass sie den Falschen haben.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254145
-    m_Localized: Ich habe Ihnen doch gesagt, dass ich der Falsche bin, und Sie haben mich trotzdem gemeldet!
+    m_Localized: Ich hab Ihnen gesagt, dass ich der Falsche bin, und Sie haben mich trotzdem gemeldet!
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254146
-    m_Localized: Ich will doch nur ein paar Lebensmittel kaufen.
+    m_Localized: Ich will doch nur Lebensmittel kaufen.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254147
@@ -8759,15 +8759,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254149
-    m_Localized: Morgen! Wie gefällt Ihnen der neue Anstrich?
+    m_Localized: Morgen! Gefällt Ihnen der neue Anstrich?
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254150
-    m_Localized: Das haben Sie davon, mich grundlos zu melden.
+    m_Localized: Das haben Sie davon, dass Sie mich grundlos verpfiffen haben.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254151
-    m_Localized: Viel Spaß beim Saubermachen!
+    m_Localized: Viel Spaß beim Wegputzen!
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254152
@@ -8775,19 +8775,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254153
-    m_Localized: Sie sind wegen Vandalismus verhaftet.
+    m_Localized: Sie sind verhaftet wegen Vandalismus.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254154
-    m_Localized: Moment, Moment! Bitte melden Sie mich nicht!
+    m_Localized: Halt, stopp! Bitte melden Sie mich nicht!
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254155
-    m_Localized: Ich kann Ihnen weiter billiges Essen bringen, versprochen.
+    m_Localized: Ich kann Ihnen weiter billiges Essen besorgen, versprochen.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254156
-    m_Localized: Sie werden es nicht bereuen.
+    m_Localized: Werden Sie nicht bereuen.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254157
@@ -8799,55 +8799,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254159
-    m_Localized: Lassen Sie mich gehen, dann bekommen Sie meine Formel, sobald sie fertig ist!
+    m_Localized: Wenn Sie mich gehen lassen, kriegen Sie meine Formel, sobald ich fertig bin.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254160
-    m_Localized: Danke. Vielleicht haben Sie gerade viele Menschen vor einer OxyMore-Überdosis bewahrt.
+    m_Localized: Danke. Sie haben gerade viele Menschen vor einer OxyMore-Überdosis bewahrt.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254161
-    m_Localized: Hallo, ich bin's wieder.
+    m_Localized: Hallo, ich bins mal wieder.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254162
-    m_Localized: Meine Forschung ist fast fertig, aber ich brauche noch etwas Chemiezubehör.
+    m_Localized: Meine Forschung ist so gut wie abgeschlossen, aber ich brauche noch mehr Chemiezubehör.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254163
-    m_Localized: Die Security sucht immer noch überall nach mir.
+    m_Localized: Die Security sucht überall nach mir.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254164
-    m_Localized: Helfen Sie mir, dann teile ich die Formel mit Ihnen.
+    m_Localized: Wenn Sie mir helfen, gebe ich Ihnen meine Formel.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254165
-    m_Localized: Haben Sie gerade welches da? Wenn nicht, komme ich in einer Woche wieder.
+    m_Localized: Haben Sie was da? Sonst kann ich in einer Woche wiederkommen.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254166
-    m_Localized: Je mehr Sie mir geben, desto schneller bin ich fertig.
+    m_Localized: Je mehr Sie mir geben, desto schneller werde ich fertig.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254167
-    m_Localized: Das reicht völlig, danke!
+    m_Localized: Das ist ja viel, danke!
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254168
-    m_Localized: Sobald ich fertig bin, komme ich wieder.
+    m_Localized: Ich komme wieder, wenn ich fertig bin.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254169
-    m_Localized: Hallo, ich habe es geschafft!
+    m_Localized: Hallo, ich bin fertig!
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254170
-    m_Localized: Danke, dass Sie mir geholfen und mich nicht verraten haben.
+    m_Localized: Danke für Ihre Hilfe – und dass Sie mich nicht gemeldet haben.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254171
-    m_Localized: Ich versuche jetzt, von der Station runterzukommen und meine Forschung zu veröffentlichen.
+    m_Localized: Ich versuche jetzt, von der Station runterzukommen und meine Forschung publik zu machen.
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254172
@@ -8855,55 +8855,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047478210560
-    m_Localized: Wollen Sie das wirklich tun, mein Freund?
+    m_Localized: Sicher, dass Sie das tun wollen?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736512
-    m_Localized: So frisches Fleisch findet man nicht oft. Irgendwer zahlt immer dafür.
+    m_Localized: So frisches Fleisch ist schwer zu kriegen. Irgendwer muss immer dafür zahlen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736513
-    m_Localized: Ich bringe das Fleisch, Sie verkaufen es. Niemand muss fragen, woher es kommt.
+    m_Localized: Ich liefere das Fleisch, Sie verkaufen es. Und niemand muss sich fragen, wo es herkommt.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736514
-    m_Localized: Mich hält niemand lange fest. Wenn ich rauskomme, hole ich mir Ihr Fleisch.
+    m_Localized: Mich kann niemand lang halten. Wenn ich rauskomm, hol ich mir Ihr Fleisch.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736515
-    m_Localized: Scheiße! Der Typ ist riesig! Holt mehr Leute her!
+    m_Localized: Scheiße! Der Typ ist ja riesig! Wir brauchen hier mehr Leute!
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736516
-    m_Localized: Hallo, da bin ich wieder. Mit frischem Fleisch.
+    m_Localized: Hallo mal wieder. Frischfleisch.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736517
-    m_Localized: Hey, ich hab gehört, {0} macht Ihnen Ärger.
+    m_Localized: Hey, ich habe gehört, dass Sie ein Problem mit {0} haben.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736518
-    m_Localized: Der Kerl macht meiner Crew auch schon länger Probleme.
+    m_Localized: Der Typ hat meiner Crew auch Ärger gemacht.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736519
-    m_Localized: 'Wie wär''s: Sie legen {0} Credits dazu, und wir kümmern uns um das Problem.'
+    m_Localized: Wie wärs, wenn Sie sich mit {0} Credits beteiligen, dann erledigen wir das Problem für Sie?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736520
-    m_Localized: Bezahlen können Sie jederzeit am Terminal für <b>nächtliche Dienste</b>.
+    m_Localized: Sie können uns über das <b>Nachtservice</b>-Terminal bezahlen, wenn Sie bereit sind.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736521
-    m_Localized: Warten Sie, melden Sie mich nicht!
+    m_Localized: Halt, melden Sie mich nicht!
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736522
-    m_Localized: Mit der Revolution habe ich kaum noch etwas zu tun.
+    m_Localized: Ich habe nicht mehr viel mit der Revolution zu tun.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736523
-    m_Localized: Wenn Sie mich gehen lassen, lege ich bei den jungen Leuten der Revolution ein gutes Wort für Sie ein.
+    m_Localized: Wenn Sie mich gehen lassen, lege ich bei den jungen Leuten von der Revolution ein gutes Wort für Sie ein.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736524
@@ -8911,35 +8911,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736525
-    m_Localized: Moment, tun Sie das nicht.
+    m_Localized: Halt, machen Sie das nicht.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736526
-    m_Localized: Wenn Sie mich nicht melden, kann ich Ihnen weiter Security-Ausrüstung bringen.
+    m_Localized: Wenn Sie mich nicht melden, kann ich Ihnen weiter Sicherheitsausrüstung besorgen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736527
-    m_Localized: Sie finden bestimmt Käufer, die gutes Geld dafür zahlen.
+    m_Localized: Sie finden bestimmt Leute, die gutes Geld dafür zahlen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736528
-    m_Localized: Hallo, da bin ich wieder.
+    m_Localized: Hallo, ich bin wieder da.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736529
-    m_Localized: Ich habe ein bisschen „überschüssige“ Security-Ausrüstung.
+    m_Localized: Ich habe „überschüssige“ Sicherheitsausrüstung dabei.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736530
-    m_Localized: Interesse?
+    m_Localized: Interessiert?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736531
-    m_Localized: Werkzeug würde es wohl auch tun.
+    m_Localized: Werkzeuge würden vielleicht auch funktionieren.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736532
-    m_Localized: Vielleicht einen Plasmaschneider oder einen Schraubenzieher?
+    m_Localized: Vielleicht ein Plasmaschneider oder ein Schraubenzieher?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736533
@@ -8947,15 +8947,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736534
-    m_Localized: Während Sie geschlafen haben, habe ich irgendwo zwischen Ihren Sachen ein kleines Geschenk versteckt.
+    m_Localized: Ich habe ein kleines Geschenk für Sie versteckt, als Sie noch süß geschlummert haben.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736535
-    m_Localized: Um Mitternacht macht es bumm. Tick, tack!
+    m_Localized: Um Mitternacht macht es BUMM. Die Uhr tickt!
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736536
-    m_Localized: Finden Sie es lieber, bevor Sie ins Bett gehen, Nutrifrüchtchen. <i>*zwinker*</i>
+    m_Localized: Sollten Sie lieber finden, bevor Sie ins Bett gehen, Nutrifrüchtchen. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736537
@@ -8963,11 +8963,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736538
-    m_Localized: Sie hätten Ihr Gesicht sehen sollen! <i>*kicher*</i>
+    m_Localized: Sie hätten mal Ihr Gesicht sehen sollen! <i>*lacht leise*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736539
-    m_Localized: Wie auch immer, ich muss noch ein paar Dinge erledigen.
+    m_Localized: Aber egal, ich muss jetzt was erledigen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736540
@@ -8975,7 +8975,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736541
-    m_Localized: Fassen Sie bloß nichts darin an, sonst ... <i>*zwinker*</i>
+    m_Localized: Aber Finger weg, ja? Sonst werde ich böse. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736542
@@ -8983,35 +8983,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736543
-    m_Localized: Hey, ich bin zurück! Haben Sie mich vermisst?
+    m_Localized: Hallo, ich bin wieder da! Haben Sie mich vermisst?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736544
-    m_Localized: Ich hole jetzt meine Sachen ab.
+    m_Localized: Ich hole mein Zeug ab.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736545
-    m_Localized: Da hat wohl jemand einen kleinen Blick in meine Kiste geworfen, hm?
+    m_Localized: Da hat doch jemand in meine Kiste gelinst, oder nicht?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736546
-    m_Localized: Ach, schauen Sie nicht so schuldbewusst, Sie freches Nutrifrüchtchen.
+    m_Localized: Oh, schauen Sie nicht so ertappt. Böses Nutrifrüchtchen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736547
-    m_Localized: Ein Mädchen darf doch seine kleinen Hobbys haben.
+    m_Localized: Man wird ja wohl noch Hobbys haben dürfen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736548
-    m_Localized: Vielleicht zeige ich Ihnen nächstes Mal, wie sie funktionieren. Bis bald! <i>*zwinker*</i>
+    m_Localized: Nächstes Mal zeige ich Ihnen vielleicht, wie alles funktioniert. Bis bald! <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736549
-    m_Localized: Sie haben nicht mal einen Blick hineingeworfen?
+    m_Localized: Sie haben nicht mal kurz reingeschaut?
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736550
-    m_Localized: So ein braves kleines Nutrifrüchtchen. Ich könnte Sie glatt vernaschen.
+    m_Localized: Braves kleines Nutrifrüchtchen. Ich könnte Sie fressen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736551
@@ -9019,35 +9019,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736552
-    m_Localized: Hm? Da fehlt etwas.
+    m_Localized: Hmm? Da fehlt doch was.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736553
-    m_Localized: Ich habe Ihnen doch gesagt, Sie sollen meine Spielsachen nicht anfassen, Nutrifrüchtchen.
+    m_Localized: Ich habe Ihnen doch gesagt, Finger weg von meinen Spielsachen, Nutrifrüchtchen.
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736554
-    m_Localized: Freche Nutrifrüchtchen werden bestraft. <i>*zwinker*</i>
+    m_Localized: Böse Nutrifrüchtchen werden betraft. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736555
-    m_Localized: Hier ist noch ein kleines Geschenk. Diesmal ist es echt. Tschüssi!
+    m_Localized: Hier ist noch ein kleines Geschenk. Aber diesmal ist es echt! Tschüssi!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422362210304
-    m_Localized: Hallo, mein Freund! Heute ist Ihr Glückstag!
+    m_Localized: Hallo, hallo! Heute ist Ihr Glückstag!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404608
-    m_Localized: Georgio hat sich einen nagelneuen Rucksack gegönnt, also muss der alte weg.
+    m_Localized: Georgio hat einen brandneuen Rucksack, deswegen muss er den alten jetzt loswerden.
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404609
-    m_Localized: Großer Rabatt, nur für Sie!
+    m_Localized: Dickes Sonderangebot, nur für Sie!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404610
-    m_Localized: Hallo, mein Freund.
+    m_Localized: Hallo, hallo.
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404611
@@ -9055,75 +9055,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404612
-    m_Localized: Warum also nicht anderen Recyclern unter die Arme greifen?
+    m_Localized: 'Und da fragt er sich: Warum nicht anderen Recyclern helfen?'
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404613
-    m_Localized: Ab sofort bietet Georgio seine Hilfe auf der Müllhalde an.
+    m_Localized: Georgio bietet jetzt Hilfe auf der Müllhalde an.
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404614
-    m_Localized: Wollen Sie es mal probieren? {0} Credits für {1:plural:{} Nacht|{} Nächte} Hilfe!
+    m_Localized: Wollen Sies mal ausprobieren? {0} Credits für {1} Nächte!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404615
-    m_Localized: '[Annehmen ({0} Credits)]'
+    m_Localized: '[Annehmen ({0} Credits)]'
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404616
-    m_Localized: Ausgezeichnet! Georgio erwartet Sie heute Nacht auf der Müllhalde.
+    m_Localized: Ausgezeichnet! Georgio wartet dann heute Nacht auf der Müllhalde auf Sie.
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404617
-    m_Localized: Wenn Georgio dabei ist, kommt keiner zu Schaden!
+    m_Localized: Wenn Georgio aufpasst, wird niemand verletzt!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404618
-    m_Localized: Kein Problem, mein Freund. Vielleicht nächstes Mal!
+    m_Localized: Kein Problem, kein Problem. Vielleicht nächstes Mal!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404619
-    m_Localized: Mein Freund! Georgio gründet ein neues Geschäft!
+    m_Localized: Hallo! Georgio hat ein neues Business!
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404620
-    m_Localized: Georgio hat immer Glück, warum also nicht ein bisschen davon verkaufen?
+    m_Localized: Georgio hat immer so viel Glück, also will er was davon verkaufen.
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404621
-    m_Localized: 'Sehen Sie her: Flüssiges Glück! Die erste Flasche gibt''s gratis!'
+    m_Localized: 'Bitte sehr: Flüssigglück! Erste Portion kostenlos!'
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404622
-    m_Localized: Hallo, mein Freund! Na, wie hat Ihnen das Flüssige Glück gefallen?
+    m_Localized: Hallihallo! Und, wie hat Ihnen das Flüssigglück gefallen?
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404623
-    m_Localized: Georgio hat noch eine letzte Ladung. Nur solange der Vorrat reicht!
+    m_Localized: Georgio hat noch eine letzte Charge auf Lager. Greifen Sie zu, solange noch was da ist!
     m_Metadata:
       m_Items: []
   - m_Id: 90055627569414144
-    m_Localized: Alter, hast du was zum Aufmachen?
+    m_Localized: Keule, sach ma, haste ma wat zum Aufmachen?
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774272
-    m_Localized: So Kiste oder Keycard?
+    m_Localized: '''ne Kiste oder so ''n schniekes Keycard-Dingens?'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774273
-    m_Localized: Besorg so viele wie geht, in einer Woche komm ich und kauf sie.
+    m_Localized: Besorg ma ordentlich wat! Ick kiek nächste Woche ma janz jemütlich vorbei und hol den Kram ab.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774274
-    m_Localized: Hallo, hast du die Kisten oder Keycards?
+    m_Localized: Und, Keule, haste nu ’n paar Kisten oder Keycards rangeschafft?
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774275
-    m_Localized: Alter, lass uns direkt eine aufmachen!
+    m_Localized: Denn lass ma direkt eene aufmachen, wa?
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774276
-    m_Localized: GOLD GOLD GOLD
+    m_Localized: 'Ick sach ma: Mit’n bissken Glück find ick hier noch Gold, Mensch!'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774277
@@ -9131,31 +9131,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774278
-    m_Localized: Scheiße!
+    m_Localized: Wat für’n Scheiß!
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774279
-    m_Localized: Mein Freund! Georgio hat etwas für Sie.
+    m_Localized: Hallo! Georgio hat was für Sie.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774280
-    m_Localized: Georgio hat auf der Müllhalde einen jungen Mann gefunden.
+    m_Localized: Georgio hat einen jungen Mann auf der Müllhalde gefunden.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774281
-    m_Localized: Er hat Georgio gebeten, Ihnen diesen Brief zu bringen. Georgio hat ihn nicht gelesen. Jedenfalls nicht viel.
+    m_Localized: Er hat Georgio gebeten, Ihnen diesen Brief zu bringen. Georgio hat ihn nicht gelesen. Also nicht viel davon.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774282
-    m_Localized: Hallo nochmal, Bürger.
+    m_Localized: Hallo, Bürger.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774283
-    m_Localized: Kadett Serpico wurde wieder auf den Unterdecks gesichtet.
+    m_Localized: Kadett Serpico wurde wieder auf den Unterdecks gesehen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774284
-    m_Localized: Die Belohnung für ihn wurde auf {0} Credits erhöht.
+    m_Localized: Die Belohnung für ihn wurde auf {0} Credits erhöht.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774285
@@ -9167,15 +9167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774287
-    m_Localized: Die Beweise sind raus. Die ganze Station hat sie gelesen.
+    m_Localized: Die Beweise sind öffentlich. Die ganze Station hat sie gelesen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774288
-    m_Localized: Ein paar kleine Beamte werden angeklagt. Die da oben sind ungeschoren davongekommen.
+    m_Localized: Ein paar niedere Offiziere stehen unter Anklage. Die obere Riege ist ungeschoren davongekommen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774289
-    m_Localized: Also habe ich mich der Revolution angeschlossen. Wenn das System nicht selbst aufräumt, tun wir es.
+    m_Localized: Daher habe ich mich der Revolution angeschlossen. Wenn sich das System nicht von innen säubert, erledigen wir das.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774290
@@ -9187,19 +9187,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774292
-    m_Localized: Der Offizier, den Sie mir empfohlen haben, hat die Beweise bis ganz nach oben gebracht.
+    m_Localized: Der Officer, den Sie empfohlen haben, hat die Beweismittel bis in die Chefetage gebracht.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774293
-    m_Localized: Beamte aller Ränge werden angeklagt, auch die hohen Tiere.
+    m_Localized: Es stehen alle möglichen Officers unter Anklage, auch die hochrangigen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774294
-    m_Localized: Und ich wurde zur neuen Antikorruptions-Einheit versetzt.
+    m_Localized: Und ich wurde zur neuen Antikorruptions-Taskforce versetzt.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774295
-    m_Localized: Danke. Die Security steht in Ihrer Schuld.
+    m_Localized: Danke. Die Security schuldet Ihnen was.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774296
@@ -9207,19 +9207,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774297
-    m_Localized: Der Schwarzmarkt hat gut für die Beweise bezahlt.
+    m_Localized: Der Schwarzmarkt hat gut für die Beweismittel gezahlt.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774298
-    m_Localized: Genug, um meine Familie von den Unterdecks wegzubringen.
+    m_Localized: Genug, um meine Familie von den Unterdecks zu holen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774299
-    m_Localized: Wir verlassen die Station für immer.
+    m_Localized: Wir verlassen die Station. Für immer.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774300
-    m_Localized: Bevor ich gehe, möchte ich Ihnen etwas geben. Nehmen Sie, was Sie brauchen.
+    m_Localized: Bevor ich gehe, möchte ich Ihnen was geben. Suchen Sie sich aus, was Sie wollen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774301
@@ -9227,131 +9227,131 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774302
-    m_Localized: Leben Sie wohl, und danke.
+    m_Localized: Machen Sies gut, und danke.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774303
-    m_Localized: '[Revolution]: An die Revolution übergeben'
+    m_Localized: '[Revolution]: Der Revolution übergeben'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774304
-    m_Localized: Die Revolution … Mit dem Feind zusammenarbeiten?
+    m_Localized: Die Revolution … Ich soll mit dem Feind zusammenarbeiten?
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774305
-    m_Localized: Aber vielleicht braucht es genau das, damit diese Station endlich zuhört.
+    m_Localized: Aber vielleicht kann man ja nur so zur Station durchdringen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774306
-    m_Localized: Na gut. Ich finde einen Weg, es ihnen zukommen zu lassen. Danke, dass Sie mir zugehört haben.
+    m_Localized: Alles klar. Ich finde schon einen Weg, der Revolution die Beweise zu übergeben.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774307
-    m_Localized: '[Schwarzmarkt]: Verkaufen und abhauen'
+    m_Localized: '[Schwarzmarkt]: Verkaufen und fliehen'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774308
-    m_Localized: Der Schwarzmarkt würde viel dafür zahlen.
+    m_Localized: Auf dem Schwarzmarkt könnte ich damit viel Geld machen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774309
-    m_Localized: Genug, um meine Familie von den Unterdecks wegzubringen.
+    m_Localized: Genug, um meine Familie von den Unterdecks zu holen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774310
-    m_Localized: Gerecht ist das nicht, aber wenigstens ist meine Familie dann in Sicherheit.
+    m_Localized: Es ist zwar keine Gerechtigkeit, aber immerhin kann ich so meine Familie beschützen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774311
-    m_Localized: '[Security ({0} Ansehen nötig)]: Einem vertrauenswürdigen ranghohen Offizier übergeben'
+    m_Localized: '[Security ({0} Ansehen nötig)]: An vertrauenswürdigen hochrangigen Officer aushändigen'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774312
-    m_Localized: Sie vertrauen dieser Person? Mit ihrem Namen dahinter könnte die Sache tatsächlich halten.
+    m_Localized: Ist diese Person wirklich vertrauenswürdig? Das nehmen die Leute vielleicht wirklich ernst. Mit so einem Namen dahinter.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774313
-    m_Localized: So ist es richtig. Ich gebe es morgen früh ab. Danke, wirklich.
+    m_Localized: Das ist der richtige Weg. Ich händige die Beweise morgen Früh aus. Danke, wirklich.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774314
-    m_Localized: Hallo, ich bins, Serpico. Danke für das Essen, das Sie dagelassen haben.
+    m_Localized: Hallo, ich bins, Serpico. Danke für das Essen, das Sie mir gebracht haben.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774315
-    m_Localized: Seit unserem letzten Gespräch war ich fleißig. Ich habe alle Beweise durchgesehen, die ich vor meiner Flucht eingesteckt habe.
+    m_Localized: Ich war gut beschäftigt, seit wir uns das letzte Mal gesehen haben. Ich bin die Beweismittel durchgegangen, die ich mitgenommen habe.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774316
-    m_Localized: Jetzt ist alles zusammengestellt.
+    m_Localized: Es ist jetzt alles geordnet.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774317
-    m_Localized: Aber ich kann damit nicht einfach in ein Security-Büro spazieren, und ich weiß nicht, wem ich auf dieser Station sonst trauen kann.
+    m_Localized: Aber ich kann nicht einfach damit zur Security spazieren. Ich weiß nicht, wem ich hier noch vertrauen kann.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774318
-    m_Localized: Hinter Ihrem Tresen bekommen Sie doch alles mit.
+    m_Localized: Sie kriegen hinter Ihrem Tresen doch alles mit.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774319
-    m_Localized: 'Darum frage ich Sie: Wem soll ich dieses Dokument geben?'
+    m_Localized: 'Also frage ich Sie: Wem soll ich das Dokument hier geben?'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774320
-    m_Localized: Sie dummes Nutrifrüchtchen, ich bin's, Lou!
+    m_Localized: Ach, dusseliges Nutrifrüchtchen! Ich bins, Lou!
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774321
-    m_Localized: Hahaha, ich fasse nicht, dass Sie darauf reingefallen sind.
+    m_Localized: Hahaha, unglaublich, dass Sie darauf reingefallen sind.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774322
-    m_Localized: Haha, nicht schlecht. Sie haben mich sofort durchschaut.
+    m_Localized: Haha, nicht schlecht. Sie haben meine Verkleidung durchschaut.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774323
-    m_Localized: Scharfe Augen, Nutrifrüchtchen. Klug und süß? Vorsicht, sonst mag ich Sie am Ende noch. <i>*zwinker*</i>
+    m_Localized: Gutes Auge, Nutrifrüchtchen. Schlau und süß? Vorsicht, am Ende mag ich Sie noch. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968576
-    m_Localized: Und, was sagen Sie? <i>*dreht sich*</i>
+    m_Localized: Also, wie seh ich aus? <i>*wirbelt herum*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968577
-    m_Localized: Die Uniform steht mir doch, oder?
+    m_Localized: Die Uniform steht mir, stimmts?
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968578
-    m_Localized: Der Vorbesitzer braucht sie nicht mehr. <i>*kicher*</i>
+    m_Localized: Ihre letzte Besitzerin braucht sie jetzt nicht mehr. <i>*lacht leise*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968579
-    m_Localized: Erinnern Sie sich an meinen „Gast“? Er hat endlich geredet.
+    m_Localized: Erinnern Sie sich noch an meinen „Gast“? Er hat endlich den Mund aufgemacht.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968580
-    m_Localized: Er hat mir verraten, wo jemand steckt, mit dem ich noch eine Rechnung offen habe.
+    m_Localized: Er hat mir verraten, wo eine gewisse Person steckt, mit der ich noch eine Rechnung offen habe.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968581
-    m_Localized: Tja, und Sie haben ja meine Belohnung eingesteckt, als Sie mir die Security auf den Hals gehetzt haben,
+    m_Localized: Aber Sie haben die Belohnung für mich eingesackt, als Sie mir die Security auf den Hals gehetzt haben.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968582
-    m_Localized: also schulden Sie mir wohl den einen oder anderen Gefallen.
+    m_Localized: 'Also würde ich sagen: Sie schulden mir ein, zwei Gefallen.'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968583
-    m_Localized: Für diese Abrechnung brauche ich ein paar neue Spielsachen, und die besorgen Sie mir.
+    m_Localized: Um die Sache zu klären, brauche ich ein paar neue Spielsachen – und die werden Sie für mich besorgen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968584
-    m_Localized: Waffen, Munition und Medikamente im Wert von {0} Credits, und wir sind quitt.
+    m_Localized: Waffen, Munition und Medikamente im Wert von {0} Credits, und dann sind wir quitt.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968585
-    m_Localized: Ich komme in einer Woche wieder. Lassen Sie ein Mädchen nicht warten, Nutrifrüchtchen. <i>*zwinker*</i>
+    m_Localized: In einer Woche komme ich wieder. Lassen Sie mich bloß nicht warten, Nutrifrüchtchen. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968586
@@ -9359,99 +9359,99 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968587
-    m_Localized: Ich hole meine neuen Spielsachen ab. Waffen, Munition und Medikamente im Wert von {0} Credits.
+    m_Localized: Ich will meine neuen Spielsachen abholen. Waffen, Munition und Medikamente, schön im Wert von {0} Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968588
-    m_Localized: Und versuchen Sie bloß nicht, mir irgendwas unterzujubeln. Ich habe mir jeden Scanner der Security ausgeliehen. <i>*zwinker*</i>
+    m_Localized: Und versuchen Sie nicht, mir irgendwas unterzujubeln. Ich habe mir alle Scanner ausgeliehen, die die Security auf Lager hat. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968589
-    m_Localized: Legen Sie sie auf den Tresen, wenn Sie so weit sind.
+    m_Localized: Legen Sie alles auf den Tresen, wenn Sie so weit sind.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968590
-    m_Localized: '[Mehr habe ich nicht]'
+    m_Localized: '[Das ist alles, was ich habe]'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968591
-    m_Localized: Ooh, das gefällt mir.
+    m_Localized: Oooh, das gefällt mir.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968592
-    m_Localized: Das ist alles, worum ich gebeten habe. Braves Nutrifrüchtchen!
+    m_Localized: Alles, was ich haben wollte. Braves Nutrifrüchtchen!
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968593
-    m_Localized: Das ist alles? Es fehlen immer noch {0} Credits.
+    m_Localized: Das ist alles? Da fehlt noch Ware im Wert von {0} Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968594
-    m_Localized: Dann nehme ich den Rest eben in bar. <i>*zwinker*</i>
+    m_Localized: Ich nehme den Rest einfach bar auf die Kralle. <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968595
-    m_Localized: So viel haben Sie nicht mal? Dann nehme ich eben alles aus Ihrer Kasse.
+    m_Localized: So viel haben Sie nicht? Dann nehme ich alles, was Sie in der Kasse haben.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968596
-    m_Localized: Tja, es hat Spaß gemacht, mit Ihnen zu spielen. Vielleicht sehen wir uns ja irgendwann wieder.
+    m_Localized: Tja, war nett, mit Ihnen zu spielen. Vielleicht sehen wir uns ja irgendwann wieder.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968597
-    m_Localized: Das ist nicht mal die Hälfte von dem, was Sie mir schulden, Nutrifrüchtchen.
+    m_Localized: Das deckt nicht mal die Hälfte Ihrer Schulden ab, Nutrifrüchtchen.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968598
-    m_Localized: Und ich dachte, wir hätten so viel Spaß zusammen.
+    m_Localized: Und ich dachte, wir hätten so viel Spaß miteinander.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968599
-    m_Localized: Dann regle ich das eben auf die altmodische Art.
+    m_Localized: Tja, dann regle ich das halt auf die altmodische Art.
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968600
-    m_Localized: Hier ist ein letztes Geschenk. Diesmal ist es echt. Tschüssi! <i>*zwinker*</i>
+    m_Localized: Hier ist ein allerletztes Geschenk. Diesmal ist es echt. Tschüssi! <i>*zwinker*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90295236836507648
-    m_Localized: Hallo. Sie kennen doch Eleanor, oder? Ich bin ihr… Onkel.
+    m_Localized: Hallo! Sie kennen doch Eleanor, oder? Ich bin ihr … Onkel.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256384
-    m_Localized: Wir haben ein kleines Care-Paket für sie zusammengestellt. Nur die feinsten Waren von den Oberdecks.
+    m_Localized: Wir haben ein kleines Carepaket für sie zusammengestellt. Beste Ware von den Oberdecks.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256385
-    m_Localized: Ich kann sie nur einfach nicht finden.
+    m_Localized: Ich finde sie einfach nicht.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256386
-    m_Localized: Könnten Sie ihr das geben, wenn sie das nächste Mal vorbeikommt?
+    m_Localized: Könnten Sie ihr das Paket geben, wenn sie das nächste Mal vorbeikommt?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256387
-    m_Localized: Sorgen Sie dafür, dass es in ihre Hände kommt. Nicht in Ihre. In ihre.
+    m_Localized: Das Paket muss unbedingt bei ihr landen. Nicht bei Ihnen. Bei ihr.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256388
-    m_Localized: 'Und falls jemand fragt: Sie haben mich nie gesehen.'
+    m_Localized: 'Und wenn irgendwer fragt: Sie haben mich nie gesehen.'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256389
-    m_Localized: Ach, und lassen Sie die Security da raus. Familienangelegenheit.
+    m_Localized: Oh und halten Sie die Security aus der Sache raus. Ist eine reine Familienangelegenheit.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256390
-    m_Localized: Hallo. Sie haben einen gestohlenen Gegenstand gemeldet?
+    m_Localized: Hallo, Ladenbesitzer. Sie haben gestohlene Ware gemeldet?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256391
-    m_Localized: Ich hab das nicht gestohlen! Hier ist die Quittung.
+    m_Localized: Ich habe nichts gestohlen! Hier ist die Quittung.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256392
-    m_Localized: Warum haben Sie das Ding dann als gestohlen gemeldet?
+    m_Localized: Warum haben Sie den Gegenstand dann als gestohlen gemeldet?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256393
@@ -9459,15 +9459,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256394
-    m_Localized: Eine falsche Diebstahlsanzeige ist eine Straftat. Sie kommen mit!
+    m_Localized: Eine falsche Diebstahlmeldung ist eine Straftat. Sie kommen mit!
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256395
-    m_Localized: Keine Bewegung! Diese Kiste wurde als gestohlen gemeldet.
+    m_Localized: Keine Bewegung! Die Kiste wurde als gestohlen gemeldet.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256396
-    m_Localized: Was? Die gehört mir nicht! Die habe ich noch nie gesehen!
+    m_Localized: Was? Die gehört mir nicht! Hab ich noch nie gesehen!
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256397
@@ -9475,59 +9475,59 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256398
-    m_Localized: Bitte, jemand hat mich reingelegt! Sagen Sie es ihnen doch!
+    m_Localized: Bitte nicht! Jemand hat mir eine Falle gestellt! Ladenbesitzer, sagen Sie doch was!
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256399
-    m_Localized: Hey, ich habe darüber nachgedacht, wie es weitergeht.
+    m_Localized: Hallo. Ich habe überlegt, was als Nächstes zu tun ist.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256400
-    m_Localized: Ich bin sicher, dass jemand von den Oberdecks meiner Mutter das angehängt hat.
+    m_Localized: Ich bin ziemlich sicher, dass jemand von den Oberdecks meiner Mutter was angehängt hat.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256401
-    m_Localized: Ich kann nicht hochgehen und Fragen stellen, aber ein Privatdetektiv könnte das.
+    m_Localized: Ich kann nicht einfach hochgehen und mich umhören, ein privater Ermittler aber schon.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256402
-    m_Localized: Ein guter kostet {0} Credits.
+    m_Localized: Ein guter Ermittler kostet {0} Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256403
-    m_Localized: Also gehe ich weiter auf der Müllhalde recyceln und verkaufe Ihnen, was ich finde.
+    m_Localized: Ich mache daher weiter meine Recyclingtouren auf der Müllhalde und verkaufe Ihnen, was ich so finde.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256404
-    m_Localized: Machen Sie mir einen fairen Preis, ja? Jeder Credit bringt mich näher ran.
+    m_Localized: Geben Sie mir einen fairen Preis, okay? Jeder Credit bringt mich einen Schritt weiter.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256405
-    m_Localized: Danke! Nur noch {0} Credits.
+    m_Localized: Danke! Mir fehlen nur noch {0} Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256406
-    m_Localized: Hey, ich bin's wieder.
+    m_Localized: Hallo, ich bins mal wieder.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256407
-    m_Localized: Noch {0:plural:{} Credit|{} Credits}, dann kann ich den Detektiv engagieren.
+    m_Localized: Noch {0} Credits und ich kann einen Ermittler anheuern.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256408
-    m_Localized: Das habe ich diesmal auf der Müllhalde gefunden.
+    m_Localized: Das hier habe ich dieses Mal auf der Müllhalde gefunden.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256409
-    m_Localized: Okay, ich glaube, jetzt habe ich genug Credits.
+    m_Localized: Okay, ich glaube, ich habe jetzt genug Credits.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256410
-    m_Localized: Danke. Ich werde herausfinden, wer meiner Mutter das angetan hat.
+    m_Localized: Vielen Dank. Jetzt finde ich raus, wer das meiner Mutter angetan hat.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256411
-    m_Localized: '<i>*Ihr von dem Mann erzählen, der sich als ihr Onkel ausgab*</i>'
+    m_Localized: '<i>*Ihr von dem Mann erzählen, der sich als ihr Onkel ausgegeben hat*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256412
@@ -9535,119 +9535,119 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256413
-    m_Localized: Er hat eine Kiste für mich dagelassen? Eine, die als gestohlen gemeldet war?
+    m_Localized: Er hat mir eine Kiste dagelassen? Eine, die als gestohlen gemeldet wurde?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256414
-    m_Localized: Die wollten, dass ich verhaftet werde. Genau wie meine Mutter.
+    m_Localized: Ich sollte verhaftet werden. Genau wie meine Mutter.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256415
-    m_Localized: Ich… ich brauche etwas Zeit, um darüber nachzudenken.
+    m_Localized: Ich … muss darüber erst mal nachdenken.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256416
-    m_Localized: Aber Sie haben mich gewarnt. Bitte nehmen Sie etwas. Mehr ist mir von zu Hause nicht geblieben.
+    m_Localized: Aber Sie haben mich gewarnt. Bitte, nehmen Sie sich was. Das ist alles, was ich noch von zu Hause habe.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256417
-    m_Localized: Ich komme wieder, wenn ich einen klaren Kopf habe.
+    m_Localized: Ich komme wieder, wenn ich den Kopf ein bisschen freier bekommen habe.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256418
-    m_Localized: Hey. Der Detektiv hat etwas gefunden.
+    m_Localized: Hallo. Der Ermittler hat etwas gefunden.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256419
-    m_Localized: Einen Datenträger, versteckt im alten Labor meiner Mutter auf der Hydrokulturfarm.
+    m_Localized: Einen Datenträger, der im alten Labor meiner Mutter versteckt war, auf der Hydro-Farm.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256420
-    m_Localized: Er ist gesperrt, aber ich kenne das Passwort. Mama hat immer meinen Geburtstag genommen.
+    m_Localized: Er ist gesperrt, aber ich kenne das Passwort. Mom hat immer meinen Geburtstag verwendet.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256421
-    m_Localized: Ich kann nicht länger warten. Ich öffne ihn gleich hier.
+    m_Localized: Ich kann nicht mehr länger warten. Ich schaue es jetzt gleich hier an.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256422
-    m_Localized: '<i>*liest vom Bildschirm*</i>'
+    m_Localized: '<i>*liest den Bildschirm*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256423
-    m_Localized: Das ist… Genforschung. Zu Nutrifrüchten.
+    m_Localized: Das ist … Genforschung. An Nutrifrüchten.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256424
-    m_Localized: Sie hat einen Weg gefunden, wie gewöhnliche Nutrifrüchte wieder Samen tragen.
+    m_Localized: Sie hat herausgefunden, wie eine Standardfrucht wieder Samen produzieren kann.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256425
-    m_Localized: Mit diesen Daten könnte jeder halbwegs fähige Biohacker sie verändern.
+    m_Localized: Jeder halbwegs versierte Biohacker könnte anhand dieser Daten Nutrifrüchte modifizieren.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256426
-    m_Localized: Nie wieder Saatgut von pastel kaufen. Das könnte pastel ernsthaft schaden.
+    m_Localized: Niemand müsste mehr Saatgut von pastel kaufen. Das könnte pastel gravierenden Schaden zufügen.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256427
-    m_Localized: Deshalb haben sie es auf sie abgesehen.
+    m_Localized: Deswegen haben sie meine Mutter attackiert.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256428
-    m_Localized: Die Vorwürfe der Veruntreuung waren erfunden. Alle.
+    m_Localized: Die Veruntreuungsvorwürfe waren alle erfunden. Alle.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256429
-    m_Localized: Der Konzernvertreter von pastel auf der Station hat das alles eingefädelt.
+    m_Localized: pastels Firmenvertreter auf der Station hat die ganze Sache nur konstruiert.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256430
-    m_Localized: Ich… ich brauche etwas Zeit, um zu überlegen, was ich tun soll.
+    m_Localized: Ich … Ich muss erst mal nachdenken, was ich jetzt machen soll.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256431
-    m_Localized: Erinnerst du dich an mich?
+    m_Localized: Erinnern Sie sich noch an mich?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256432
-    m_Localized: Wir wissen, dass du mit Eleanor in Kontakt bist. Und wir wissen von dem Datenträger.
+    m_Localized: Wir wissen, dass Sie Kontakt zu Eleanor hatten. Und wir wissen von dem Datenträger.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256433
-    m_Localized: Sag ihr, sie soll ihn uns zurückgeben, oder ihre Mutter stirbt.
+    m_Localized: Sie soll ihn uns zurückgeben oder ihre Mutter stirbt. Richten Sie ihr das aus.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256434
-    m_Localized: Wenn sie ihn rausrückt, lassen wir ihre Mutter frei. Sie wird auf die Unterdecks verbannt, aber sie lebt.
+    m_Localized: Wenn sie ihn aushändigt, lassen wir ihre Mutter frei. Sie wird auf die Unterdecks verbannt, aber darf weiterleben.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256435
-    m_Localized: Und wenn du sie dazu bringst, ihn zurückzugeben, springen für dich {0} Credits raus.
+    m_Localized: Und wenn Sie Eleanor dazu bringen können, das Laufwerk zurückzugeben, springen {0} Credits für Sie raus.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256436
-    m_Localized: Lass dir nicht zu viel Zeit.
+    m_Localized: Lassen Sie sich nicht zu lange Zeit.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256437
-    m_Localized: '<i>*Ihr vom Angebot erzählen, ihre Mutter freizulassen*</i>'
+    m_Localized: '<i>*Ihr vom Angebot erzählen, ihre Mutter zu befreien*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256438
-    m_Localized: Sie würden sie freilassen, wenn ich den Datenträger zurückgebe?
+    m_Localized: Sie lassen sie frei, wenn ich das Laufwerk zurückgebe?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256439
-    m_Localized: Verbannt hier unten… aber am Leben.
+    m_Localized: Im Exil, aber ... am Leben.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256440
-    m_Localized: Und wenn ich es veröffentliche, töten sie sie. Aber dann bräuchte nie wieder jemand das Saatgut von pastel.
+    m_Localized: Und wenn ich die Daten veröffentliche, bringen sie sie um. Aber niemand müsste je wieder Saatgut von pastel kaufen.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256441
-    m_Localized: Ich weiß nicht, was ich tun soll. Was würden Sie tun?
+    m_Localized: Ich weiß nicht, was ich machen soll. Was würden Sie tun?
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256442
@@ -9655,39 +9655,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256443
-    m_Localized: '[Es an die Zeitung der Unterdecks weitergeben]'
+    m_Localized: '[Die Daten der Unterdecks-Zeitung zustecken]'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256444
-    m_Localized: Sie haben recht. Sie ist alles, was mir geblieben ist.
+    m_Localized: Sie haben recht. Sie ist alles, was ich noch habe.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256445
-    m_Localized: Ich gebe ihnen den Datenträger. Danke.
+    m_Localized: Ich gebe ihnen das Laufwerk. Danke.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256446
-    m_Localized: Sie haben recht. Das ist größer als wir.
+    m_Localized: Sie haben recht. Das ist wichtiger als wir alle.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256447
-    m_Localized: Mama hätte gewollt, dass alle es bekommen.
+    m_Localized: Mom hätte gewollt, dass die Forschung allen zugänglich wird.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256448
-    m_Localized: Ich bringe es heute noch zur Zeitung der Unterdecks.
+    m_Localized: Ich bringe sie heute noch zur Unterdecks-Zeitung.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256449
-    m_Localized: Hey! Meine Mutter ist frei.
+    m_Localized: Hey! Mom ist wieder frei.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256450
-    m_Localized: Sie wurde auf die Unterdecks verbannt, aber wir sind wieder zusammen.
+    m_Localized: Sie wurde auf die Unterdecks verbannt, aber wir sind wieder vereint.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256451
-    m_Localized: Jetzt recyceln wir zusammen auf der Müllhalde. Es ist nicht das Leben, das wir hatten, aber es ist unseres.
+    m_Localized: Wir recyceln jetzt beide auf der Müllhalde. Ein anderes Leben als früher, aber immerhin gehört es uns.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256452
@@ -9695,19 +9695,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256453
-    m_Localized: Das habe ich zum Geburtstag meiner Mutter gekauft, kurz bevor das alles passiert ist.
+    m_Localized: Ich habe Mom das vor der ganzen Sache hier zum Geburtstag gekauft.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256454
-    m_Localized: So etwas braucht sie jetzt nicht mehr.
+    m_Localized: Aber so etwas braucht sie jetzt nicht mehr.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256455
-    m_Localized: Ich möchte, dass Sie es bekommen.
+    m_Localized: Ich möchte es Ihnen schenken.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256456
-    m_Localized: Ohne Sie hätte ich es wohl nie so weit geschafft.
+    m_Localized: Wir hätten das garantiert nie ohne Sie geschafft.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256457
@@ -9719,39 +9719,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256459
-    m_Localized: Noch mal danke. Für alles.
+    m_Localized: Danke noch mal. Für alles.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256460
-    m_Localized: Hey. Ich bin's.
+    m_Localized: Hallo. Ich bins.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256461
-    m_Localized: Sie haben meine Mutter an dem Morgen getötet, als die Zeitung rauskam.
+    m_Localized: Sie haben meine Mom ermordet. Am Morgen, als die Zeitung erschienen ist.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256462
-    m_Localized: Ich habe mich der Revolution angeschlossen. Sie helfen mir, pastel bezahlen zu lassen, und halten mich vom Konzern fern.
+    m_Localized: Ich bin jetzt bei der Revolution. Die Leute dort beschützen mich vor pastel und helfen mir, mich an der Firma zu rächen.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256463
-    m_Localized: Das habe ich zum Geburtstag meiner Mutter gekauft. Jetzt spielt es wohl keine Rolle mehr. Ich möchte, dass Sie es bekommen.
+    m_Localized: Das hier habe ich Mom zum Geburtstag gekauft. Es ist jetzt wohl hinfällig. Ich möchte es Ihnen schenken.
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256464
-    m_Localized: Und jetzt brauche ich eine Waffe. Was haben Sie da?
+    m_Localized: Und jetzt brauche ich eine Waffe. Was haben Sie auf Lager?
     m_Metadata:
       m_Items: []
   - m_Id: 90598789824167936
-    m_Localized: Hallo! Ich habe die gute Nachricht schon gehört.
+    m_Localized: Hallo, Nachbar! Ich habe die Neuigkeiten schon gehört.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333760
-    m_Localized: Der Laden gehört jetzt Ihnen. Glückwunsch, das ist hier unten keine Kleinigkeit!
+    m_Localized: Der Laden gehört jetzt Ihnen. Glückwunsch, das ist hier unten keine kleine Leistung!
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333761
-    m_Localized: Jetzt, wo Sie bewiesen haben, dass Sie Ihr Geschäft verstehen, habe ich etwas Neues für Sie.
+    m_Localized: Sie haben sich als ausreichend kompetent erwiesen, daher habe ich was Neues für Sie.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333762
@@ -9759,31 +9759,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333763
-    m_Localized: Unglaublich nützliches Zeug, weit jenseits von allem, was die Industrie auf dieser Station herstellen kann.
+    m_Localized: Unglaublich praktisches Zeug, allem überlegen, was die Industrie auf der Station produzieren kann.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333764
-    m_Localized: Selbst auf den Oberdecks kommt man da nicht so leicht ran.
+    m_Localized: Selbst die Oberdecks kommen da nicht so leicht ran.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333765
-    m_Localized: Ich kenne einen Schmuggler, der damit handelt. Ich kann Sie vermitteln, gegen eine beträchtliche Gebühr, versteht sich.
+    m_Localized: Ich kenne einen Schmuggler, der damit handelt. Ich kann Sie weiterempfehlen, für eine stattliche Gebühr natürlich.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333766
-    m_Localized: 'Aber ich warne Sie: Jeder Schritt auf dem Weg zu diesen Sachen wird sehr teuer.'
+    m_Localized: 'Aber ich warne Sie: Jeder einzelne Schritt bei der Beschaffung dieser Gegenstände wird sehr teuer.'
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333767
-    m_Localized: Rufen Sie mich an, wenn Sie so weit sind.
+    m_Localized: Rufen Sie mich an, wenn Sie bereit sind.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333768
-    m_Localized: Joe Wild schickt mich. Machen wir's kurz.
+    m_Localized: Joe Wild schickt mich. Machen wirs kurz.
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333769
-    m_Localized: Das hier konnte ich diesmal auftreiben. Der Preis ist der Preis.
+    m_Localized: Das ist alles, was ich fürs Erste kriegen konnte. Der Preis ist fix.
     m_Metadata:
       m_Items: []
   - m_Id: 91072420257775616
@@ -10192,6 +10192,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94001378997616640
     m_Localized: '[Ihr {0} Credits geben]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98640014674280448
+    m_Localized: '[Ganzes Darlehen abbezahlen ({0} Credits)]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256230121472
+    m_Localized: '[Endgültig ablehnen]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481600
+    m_Localized: Ihr Pech. Ich werde es nicht noch mal ansprechen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481601
+    m_Localized: Für den Werfer brauche ich auch {0} Munition.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481602
+    m_Localized: Wenn Sie mir einen Rabatt von {0} % geben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481603
+    m_Localized: Ich werde dafür sorgen, dass {0} erfährt, wie gut Sie mit einem der ihren umgegangen sind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481604
+    m_Localized: Geben Sie mir das Beste, {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481605
+    m_Localized: Kann ich für die Waffe mit Waren bezahlen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481606
+    m_Localized: Die ist es. Nehmen Sie sich was Sie wollen von meinen Waren, bis zu einem Wert von {0} Credits.
     m_Metadata:
       m_Items: []
   references:

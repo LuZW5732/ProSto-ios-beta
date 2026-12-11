@@ -6,6 +6,12 @@ public class FoodItemDirectory : ItemDirectory
 
 	public const string RED_IMP_BEER_TAG = "RED_IMP_BEER_TAG";
 
+	public const string MED_BOTTLE_SULFUR_ID = "med_bottle_sulfur";
+
+	public const string MED_BOTTLE_CATALYTIC_CULTURE_ID = "med_bottle_catalytic_culture";
+
+	public const string MED_BOTTLE_SALTPETER_ID = "med_bottle_saltpeter";
+
 	protected override void InitDirectory()
 	{
 		Add("processed_milk", () => ProcessedMilk());
@@ -24,8 +30,12 @@ public class FoodItemDirectory : ItemDirectory
 		Add("med_bottle_violet", () => MedBottleViolet());
 		Add("med_bottle_orange", () => MedBottleOrange());
 		Add("med_bottle_small_pink", () => MedBottleSmallPink());
+		Add("med_bottle_sulfur", () => MedBottleSulfur());
+		Add("med_bottle_catalytic_culture", () => MedBottleCatalyticCulture());
+		Add("med_bottle_saltpeter", () => MedBottleSaltpeter());
 		Add("1ml_dropper", () => Dropper1ml());
 		Add("5ml_dropper", () => Dropper5ml());
+		Add("pipette", () => Pipette());
 		Add("25ml_cylinder", () => Cylinder25ml());
 		Add("50ml_cylinder", () => Cylinder50ml());
 		Add("100ml_cylinder", () => Cylinder100ml());
@@ -249,6 +259,39 @@ public class FoodItemDirectory : ItemDirectory
 		return gameItem;
 	}
 
+	private GameItem MedBottleSulfur()
+	{
+		GameItem gameItem = Empty().SetName(LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_sulfur_name", "Bottle of Sulfur")).SetSpriteAndShape("Items/items_medical", "sulfur");
+		gameItem.unitValue = 3L;
+		gameItem.identifier = "med_bottle_sulfur";
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_sulfur_desc", "Pure yellow sulfur powder. Burns with a blue flame.");
+		WaterHelper.InitLiquidContainerItem(gameItem, 250, 3);
+		AudioHelper.InitPlasticBottle(gameItem);
+		return gameItem;
+	}
+
+	private GameItem MedBottleCatalyticCulture()
+	{
+		GameItem gameItem = Empty().SetName(LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_catalytic_culture_name", "Bottle of Catalytic Culture")).SetSpriteAndShape("Items/items_medical", "catalytic_culture");
+		gameItem.unitValue = 3L;
+		gameItem.identifier = "med_bottle_catalytic_culture";
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_catalytic_culture_desc", "Some reactions require it. It is not consumed in the reaction. Heat, chlorine and UV can neutralize it.");
+		WaterHelper.InitLiquidContainerItem(gameItem, 250, 3);
+		AudioHelper.InitPlasticBottle(gameItem);
+		return gameItem;
+	}
+
+	private GameItem MedBottleSaltpeter()
+	{
+		GameItem gameItem = Empty().SetName(LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_saltpeter_name", "Bottle of Saltpeter")).SetSpriteAndShape("Items/items_medical", "saltpeter");
+		gameItem.unitValue = 1L;
+		gameItem.identifier = "med_bottle_saltpeter";
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_med_bottle_saltpeter_desc", "Classified as a restricted chemical because it is a key ingredient of gunpowder.");
+		WaterHelper.InitLiquidContainerItem(gameItem, 150, 3);
+		AudioHelper.InitPlasticBottle(gameItem);
+		return gameItem;
+	}
+
 	private GameItem Dropper1ml()
 	{
 		GameItem gameItem = Empty().SetName(LocHelper.GetLocalizedItem("item_1ml_dropper_name")).SetSpriteAndShape("Items/water_container3", "1ml");
@@ -266,6 +309,17 @@ public class FoodItemDirectory : ItemDirectory
 		gameItem.unitValue = 10L;
 		gameItem.identifier = "5ml_dropper";
 		WaterHelper.InitLiquidContainerItem(gameItem, 5, 10, isFilterContainer: false, isGraduated: true, isDropper: true);
+		AudioHelper.InitPlasticBottle(gameItem);
+		return gameItem;
+	}
+
+	private GameItem Pipette()
+	{
+		GameItem gameItem = Empty().SetName(LocHelper.GetLocalizedOrDefault("Item", "item_pipette_name", "Pipette")).SetSpriteAndShape("Items/water_container3", "pipette");
+		gameItem.unitValue = 150L;
+		gameItem.identifier = "pipette";
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_pipette_desc", "A high-precision pipette. Toggle it while empty to switch between 0.1 ml and 0.05 ml.");
+		PipetteHelper.InitPipette(gameItem);
 		AudioHelper.InitPlasticBottle(gameItem);
 		return gameItem;
 	}

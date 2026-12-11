@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Actions Database
   m_EditorClassIdentifier:
   data:
-  - {fileID: 11400000, guid: 6cf44a39d1291234c81d64c0e3e4212d, type: 2}
-  - {fileID: 11400000, guid: cf3aa5e1eb16ad4438bb944b94773807, type: 2}
-  - {fileID: 11400000, guid: 2095e2daf1ec16340914e011ff00b707, type: 2}
+  - {fileID: 11400000, guid: c3912418c0910974f84afc68b4dd0d59, type: 2}
+  - {fileID: 11400000, guid: 83348c6c63a6a0c47ae4ecbbd836c5bd, type: 2}
+  - {fileID: 11400000, guid: bf10d937d103a6749bbfdf7e33156269, type: 2}
   - {fileID: 0}

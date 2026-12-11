@@ -35,6 +35,7 @@ public class FurnitureItemDirectory : ItemDirectory
 		Add("vending_fountain_core", () => VendingFountainHelper.VendingFountainCore());
 		Add("test_gizmo", () => CreateTestGizmo());
 		Add("wine_rack", () => MachineWineRack.AgeWell());
+		Add("recycler", () => MachineRecycler.Recycler());
 		Add("fridge", () => MachineFridge.Fridge());
 	}
 
@@ -103,14 +104,14 @@ public class FurnitureItemDirectory : ItemDirectory
 		item.SetGameItemType("MACHINE");
 		item.onCycleEndEarlySlotItemFunc = (GameItem gameItem, GameInventory _, SlotMarker _) =>
 		{
-			if (!PlayerStore.Instance.isPowerOn)
+			if (!PlayerStore.Instance.isPowerOn || HiddenStashHelper.IsInStash(gameItem))
 			{
 				item.SetSprite("Items/items_tool", "powerblock");
 				return;
 			}
 			item.SetSprite("Items/items_tool", "powerblock_on");
 			int amount = 2;
-			if (NetworkUpgrade.IsCommercialPowerUnlocked())
+			if (NetworkUpgrade.IsCommercialPowerUnlocked() || ReactorHelper.IsPowerOutputDoubled())
 			{
 				amount = 4;
 			}

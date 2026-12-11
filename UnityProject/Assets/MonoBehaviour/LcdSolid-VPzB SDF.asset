@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LcdSolid-VPzB SDF
   m_EditorClassIdentifier:
   hashCode: 645110580
-  material: {fileID: 2100000, guid: 778abebededb5a940b008676f2ee687b, type: 2}
+  material: {fileID: 2100000, guid: 514af290cd6fb264296153507d3ecde4, type: 2}
   materialHashCode: 1596814228
   m_Version: 1.1.0
   m_SourceFontFileGUID: 0c8c17f7d978995499f3342e95eeeb12
@@ -1849,7 +1849,7 @@ MonoBehaviour:
     m_GlyphIndex: 97
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: ae8bea0e9fb1f6549b9e7cd3123f9545, type: 3}
+  - {fileID: 2800000, guid: 60c4aeb8942bf1542b6b9aad020e387d, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

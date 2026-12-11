@@ -61,6 +61,9 @@ public class StoreClientManager
 	public int appraisalDaysMissed;
 
 	[ES3Serializable]
+	public int junkerSignDaysMissed;
+
+	[ES3Serializable]
 	public int secretAdmirerDaysWithoutGift;
 
 	[ES3Serializable]
@@ -286,6 +289,11 @@ public class StoreClientManager
 		return StoreClientList.sellClientList[odd]();
 	}
 
+	public static bool IsClientBlockedBySpecialist(StoreClient storeClient)
+	{
+		return SpecialistHelper.IsClientBlocked(storeClient.identifier);
+	}
+
 	public static bool IsClientBlockedByBannedCommissary(StoreClient storeClient)
 	{
 		if (StartingPerk.IsBannedCommissary())
@@ -336,7 +344,11 @@ public class StoreClientManager
 
 	public static bool IsClientValid(StoreClient storeClient)
 	{
-		if (IsClientBlockedByBannedCommissary(storeClient) || IsClientBlockedByPopCulture(storeClient))
+		if (IsClientBlockedByBannedCommissary(storeClient) || IsClientBlockedByPopCulture(storeClient) || IsClientBlockedBySpecialist(storeClient))
+		{
+			return false;
+		}
+		if (OutOfStockSignHelper.IsRandomClientTurnedAway(storeClient.identifier))
 		{
 			return false;
 		}
@@ -446,7 +458,7 @@ public class StoreClientManager
 		{
 			Debug.Log("ERROR Adding a null Client");
 		}
-		else if (!IsClientBlockedByKnownSnitch(storeClient) && !IsClientBlockedByBannedCommissary(storeClient))
+		else if (!IsClientBlockedByKnownSnitch(storeClient) && !IsClientBlockedByBannedCommissary(storeClient) && !IsClientBlockedBySpecialist(storeClient))
 		{
 			if (IsClientBlockedByPopCulture(storeClient))
 			{
@@ -493,7 +505,7 @@ public class StoreClientManager
 		{
 			Debug.Log("ERROR Adding a null Client");
 		}
-		else if (!IsClientBlockedByKnownSnitch(storeClient) && !IsClientBlockedByBannedCommissary(storeClient))
+		else if (!IsClientBlockedByKnownSnitch(storeClient) && !IsClientBlockedByBannedCommissary(storeClient) && !IsClientBlockedBySpecialist(storeClient))
 		{
 			if (IsClientBlockedByPopCulture(storeClient))
 			{
@@ -578,7 +590,7 @@ public class StoreClientManager
 			}
 			if (PlayerStore.Instance.IsGunsmithStart())
 			{
-				AddClient(StoreClientListGun.CreateLLGunBuyer());
+				AddClient(StoreClientListGun.CreateLLGunBuyer(StoreClientListGun.GetRandomBasicOrder()));
 			}
 			AddClient(StoreClientList.CreateScavGeneral());
 			AddClient(PickSupplierClient());
@@ -595,7 +607,7 @@ public class StoreClientManager
 		_ = 3;
 		if (StoreStation.Instance.dayCounter == 4 && PlayerStore.Instance.IsGunsmithStart())
 		{
-			AddClient(StoreClientListGun.CreateLLGunBuyer());
+			AddClient(StoreClientListGun.CreateLLGunBuyer(StoreClientListGun.GetRandomBasicOrder()));
 		}
 		if (StoreStation.Instance.dayCounter == 5)
 		{
@@ -1145,7 +1157,7 @@ public class StoreClientManager
 		if (StoreStation.Instance.dayCounter == 14)
 		{
 			AddClient(StoreClientListStory.CreateMentorClientOutro());
-			if (StoreClientListInformation.HasAvailableInformation())
+			if (StoreClientListInformation.HasAvailableInformation() && !OutOfStockSignHelper.IsTurnedAway("shadyCustomerInformation"))
 			{
 				AddClient(StoreClientListInformation.CreateShadyCustomer());
 			}
@@ -1368,6 +1380,7 @@ public class StoreClientManager
 		}
 		ShowcaseHelper.OnGunBuyersRolled(displayCasePrediction, hashSet);
 		AppraisalRankHelper.OnCustomerRolled(displayCasePrediction, hashSet);
+		ShowcaseHelper.OnRuinedMachineSignRolled(displayCasePrediction, hashSet);
 		if ((!PlayerStore.Instance.skipIntro && StoreStation.Instance.dayCounter <= 13) || (PlayerStore.Instance.skipIntro && StoreStation.Instance.dayCounter == 1))
 		{
 			return;
@@ -1411,10 +1424,6 @@ public class StoreClientManager
 		{
 			num++;
 		}
-		if (StartingPerk.IsSideStreet())
-		{
-			num--;
-		}
 		if (StartingPerk.IsPrimeRealEstate())
 		{
 			num++;
@@ -1429,7 +1438,7 @@ public class StoreClientManager
 	public void HandleInformationClient()
 	{
 		daySinceInformationClient++;
-		if ((PlayerStore.Instance.skipIntro || StoreStation.Instance.dayCounter > 13) && StoreClientListInformation.HasAvailableInformation())
+		if ((PlayerStore.Instance.skipIntro || StoreStation.Instance.dayCounter > 13) && StoreClientListInformation.HasAvailableInformation() && !OutOfStockSignHelper.IsTurnedAway("shadyCustomerInformation"))
 		{
 			if (daySinceInformationClient >= 7)
 			{
@@ -1727,37 +1736,31 @@ public class StoreClientManager
 		{
 			AddClient(StoreClientList.CreateFlexiBuyer());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 3)
+		if (StoreStation.Instance.dayCounter > 1 && StoreStation.Instance.dayCounter % 7 == 1 && (PlayerStore.Instance.IsJunkerStart() || NetworkUpgrade.IsRuinedMachineUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_junker"))
 		{
-			if (PlayerStore.Instance.IsJunkerStart() || NetworkUpgrade.IsRuinedMachineUnlocked())
-			{
-				AddClient(StoreClientListSpec.CreateRetiredJunker());
-			}
-			if (PlayerStore.Instance.IsWaterMerchantStart() || NetworkUpgrade.IsWaterTraderUnlocked())
-			{
-				AddClient(StoreClientListSpec.CreateRetiredWaterMerchant());
-			}
+			AddClient(StoreClientListSpec.CreateRetiredJunker());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 4 && (PlayerStore.Instance.IsGunsmithStart() || NetworkUpgrade.IsRetiredGunsmithUnlocked()))
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 3 && (PlayerStore.Instance.IsWaterMerchantStart() || NetworkUpgrade.IsWaterTraderUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_water_merchant"))
+		{
+			AddClient(StoreClientListSpec.CreateRetiredWaterMerchant());
+		}
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 4 && (PlayerStore.Instance.IsGunsmithStart() || NetworkUpgrade.IsRetiredGunsmithUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_gunsmith"))
 		{
 			AddClient(StoreClientListSpec.CreateRetiredGunsmith());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 5)
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 5 && (PlayerStore.Instance.IsFarmerStart() || NetworkUpgrade.IsRetiredFarmerUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_farmer"))
 		{
-			if (PlayerStore.Instance.IsFarmerStart() || NetworkUpgrade.IsRetiredFarmerUnlocked())
-			{
-				AddClient(StoreClientListSpec.CreateRetiredFarmer());
-			}
-			if (NetworkUpgrade.IsWinemakerUnlocked())
-			{
-				AddClient(StoreClientListSpec.CreateRetiredWinemaker());
-			}
+			AddClient(StoreClientListSpec.CreateRetiredFarmer());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 5 && (PlayerStore.Instance.IsRancherStart() || NetworkUpgrade.IsRetiredRancherUnlocked()))
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 5 && NetworkUpgrade.IsWinemakerUnlocked() && !OutOfStockSignHelper.IsTurnedAway("retired_winemaker"))
+		{
+			AddClient(StoreClientListSpec.CreateRetiredWinemaker());
+		}
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 5 && (PlayerStore.Instance.IsRancherStart() || NetworkUpgrade.IsRetiredRancherUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_rancher"))
 		{
 			AddClient(StoreClientListSpec.CreateRetiredRancher());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 2 && NetworkUpgrade.IsAquacultureUnlocked())
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 2 && NetworkUpgrade.IsAquacultureUnlocked() && !OutOfStockSignHelper.IsTurnedAway("retired_aquafarmer"))
 		{
 			AddClient(StoreClientListSpec.CreateRetiredAquafarmer());
 		}
@@ -1769,14 +1772,14 @@ public class StoreClientManager
 		{
 			AddClient(StoreClientListCartel.CreateDealer());
 		}
-		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 2 && (PlayerStore.Instance.IsChemistStart() || NetworkUpgrade.IsRetiredChemistUnlocked()))
+		if (StoreStation.Instance.dayCounter != 0 && StoreStation.Instance.dayCounter % 7 == 2 && (PlayerStore.Instance.IsChemistStart() || NetworkUpgrade.IsRetiredChemistUnlocked()) && !OutOfStockSignHelper.IsTurnedAway("retired_chemist"))
 		{
 			AddClient(StoreClientListSpec.CreateRetiredChemist());
 		}
 		int num2 = StoreStation.Instance.dayCounter - 43;
 		bool num3 = num2 >= 0 && num2 <= 42 && num2 % 14 == 0;
 		bool flag = !PlayerStore.Instance.isVendingMachineUnlocked || !PlayerStore.Instance.isVendingFountainUnlocked;
-		if ((num3 & flag) && !PlayerStore.Instance.IsPropertyPaid)
+		if ((num3 & flag) && !PlayerStore.Instance.IsPropertyPaid && !PlayerStore.Instance.storeClientData.isLandlordVendingDeclinedForGood)
 		{
 			AddClient(StoreClientList.CreateLandlordVendingMachineClient());
 		}
@@ -2142,27 +2145,6 @@ public class StoreClientManager
 
 	public void HandleExpeditionClient()
 	{
-		if (!PlayerStore.Instance.expeditionData.isExpeditionUnlocked || !ShowcaseHelper.IsShowcaseContainItemById("sign_expedition"))
-		{
-			return;
-		}
-		foreach (Hireling hireling in PlayerStore.Instance.expeditionData.hirelings)
-		{
-			if (hireling.status == Hireling.HirelingStatus.Complete)
-			{
-				AddClient(StoreClientListSpec.CreateHirelingClientReturn(hireling));
-			}
-			else if (hireling.status == Hireling.HirelingStatus.Available)
-			{
-				hireling.Rest();
-				AddClient(StoreClientListSpec.CreateHirelingClient(hireling));
-			}
-			else if (hireling.status == Hireling.HirelingStatus.Injured)
-			{
-				hireling.Rest();
-				hireling.UpdateInjuredStatus();
-			}
-		}
 	}
 
 	public void HandleAugClient(bool isEarlyCall = false)

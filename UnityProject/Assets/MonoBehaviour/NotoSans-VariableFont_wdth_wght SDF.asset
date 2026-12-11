@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NotoSans-VariableFont_wdth,wght SDF
   m_EditorClassIdentifier:
   hashCode: -1276730996
-  material: {fileID: 2100000, guid: c50cd64ca2c6cac4aa3fa6e92bde2917, type: 2}
+  material: {fileID: 2100000, guid: 1f80d8b663ed5584193aa29e506c12ec, type: 2}
   materialHashCode: 1862725804
   m_Version: 1.1.0
   m_SourceFontFileGUID: f19745d28ca14304485fe63f95d53876
@@ -20697,7 +20697,7 @@ MonoBehaviour:
     m_GlyphIndex: 1849
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 8102305946d134a4ca31bbf21546dee6, type: 3}
+  - {fileID: 2800000, guid: 0f0694c75c0397f44b9de32c4aef4cc5, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0
@@ -27525,12 +27525,12 @@ MonoBehaviour:
     italicTypeface: {fileID: 0}
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}
-  - regularTypeface: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-    italicTypeface: {fileID: 11400000, guid: 55168b6a2f5a2a04eae5fd960f162352, type: 2}
+  - regularTypeface: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+    italicTypeface: {fileID: 11400000, guid: f615f2dcb184bbe469a1310bd5b94712, type: 2}
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}
-  - regularTypeface: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-    italicTypeface: {fileID: 11400000, guid: ed93388c8e945e0439bea20b3b9bf9e9, type: 2}
+  - regularTypeface: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+    italicTypeface: {fileID: 11400000, guid: da2030ec679765a4bbf885f393162059, type: 2}
   - regularTypeface: {fileID: 0}
     italicTypeface: {fileID: 0}
   - regularTypeface: {fileID: 0}

@@ -26,9 +26,13 @@ public static class ModEnablePromptUI
 
 	private static ModWorkshop.ItemStats? previewStats;
 
+	private static bool previewingUploader;
+
+	private static ModWorkshop.UploaderProfile? previewUploader;
+
 	private static Action onActivate;
 
-	private static bool waitingForDetails;
+	private static bool waitingForWorkshop;
 
 	public static bool IsOpen => backdrop != null;
 
@@ -40,11 +44,20 @@ public static class ModEnablePromptUI
 		capabilities = (declared ?? Enumerable.Empty<string>()).ToList();
 		workshopId = publishedFileId;
 		previewStats = preview;
+		previewingUploader = false;
+		previewUploader = null;
 		onActivate = activate;
-		if (workshopId != 0L && !previewStats.HasValue && !ModWorkshop.TryGetStats(workshopId, out var _))
+		if (workshopId != 0L && !previewStats.HasValue)
 		{
-			ModWorkshop.RequestDetails(new ulong[1] { workshopId });
-			WaitForDetails(wait: true);
+			if (!ModWorkshop.TryGetStats(workshopId, out var _))
+			{
+				ModWorkshop.RequestDetails(new ulong[1] { workshopId });
+			}
+			RequestUploaderProfile();
+			if (IsWaitingForWorkshop())
+			{
+				WaitForDetails(wait: true);
+			}
 		}
 		if (Build())
 		{
@@ -52,6 +65,38 @@ public static class ModEnablePromptUI
 		}
 		Close();
 		return false;
+	}
+
+	internal static bool ShowUploaderPreview(Transform canvasRoot, string modLabel, IEnumerable<string> declared, ModWorkshop.ItemStats stats, ModWorkshop.UploaderProfile? uploader)
+	{
+		if (!Show(canvasRoot, modLabel, declared, 0uL, null, stats))
+		{
+			return false;
+		}
+		previewingUploader = true;
+		previewUploader = uploader;
+		return Build();
+	}
+
+	private static void RequestUploaderProfile()
+	{
+		if (workshopId != 0L && ModWorkshop.TryGetOwner(workshopId, out var ownerSteamId))
+		{
+			ModWorkshop.RequestUploaderProfile(ownerSteamId);
+		}
+	}
+
+	private static bool IsWaitingForWorkshop()
+	{
+		if (!ModWorkshop.IsDetailsPending(workshopId))
+		{
+			if (ModWorkshop.TryGetOwner(workshopId, out var ownerSteamId))
+			{
+				return ModWorkshop.IsUploaderProfilePending(ownerSteamId);
+			}
+			return false;
+		}
+		return true;
 	}
 
 	private static bool Build()
@@ -68,6 +113,7 @@ public static class ModEnablePromptUI
 		builder.BeginPanel(950f, -1f, TextAnchor.UpperLeft, 30f, 15f, "frame");
 		builder.AddHeader(label, "title");
 		AddWorkshopLines(builder);
+		AddUploaderLine(builder);
 		builder.AddLabel(LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_header", "{0} asks for these capabilities:", label), "body");
 		builder.AddLabel(FormatCapabilities(capabilities), "capabilities");
 		bool flag = capabilities.Any((string capability) => ModCapability.RiskOf(capability) == ModCapability.Risk.Severe);
@@ -116,6 +162,61 @@ public static class ModEnablePromptUI
 		b.Last.SetTextColor(ColorOf(risk2));
 	}
 
+	private static void AddUploaderLine(CustomUIBuilder b)
+	{
+		ModWorkshop.UploaderProfile profile;
+		if (previewingUploader)
+		{
+			if (!previewUploader.HasValue)
+			{
+				AddUploaderUnknown(b);
+				return;
+			}
+			profile = previewUploader.Value;
+		}
+		else
+		{
+			if (workshopId == 0L || !ModWorkshop.TryGetOwner(workshopId, out var ownerSteamId))
+			{
+				return;
+			}
+			if (!ModWorkshop.TryGetUploaderProfile(ownerSteamId, out profile))
+			{
+				if (ModWorkshop.IsUploaderProfilePending(ownerSteamId))
+				{
+					b.AddLabel(LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_uploader_checking", "Checking the mod uploader's Steam account..."), "uploader");
+				}
+				else
+				{
+					AddUploaderUnknown(b);
+				}
+				return;
+			}
+		}
+		if (profile.isPrivate)
+		{
+			b.AddLabel(LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_uploader_private", "The mod uploader's Steam profile is private."), "uploader");
+			b.Last.SetTextColor(ColorOf(ModCapability.Risk.High));
+			return;
+		}
+		if (!profile.createdUtc.HasValue)
+		{
+			AddUploaderUnknown(b);
+			return;
+		}
+		ModCapability.Risk risk = AccountAge(profile.createdUtc.Value, out var ago);
+		b.AddLabel(Emphasis(risk, LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_uploader_created", "Mod uploader's Steam account created on {0} ({1})", LocHelper.FormatShortDate(profile.createdUtc.Value), ago)), "uploader");
+		if (risk != ModCapability.Risk.Low)
+		{
+			b.Last.SetTextColor(ColorOf(risk));
+		}
+	}
+
+	private static void AddUploaderUnknown(CustomUIBuilder b)
+	{
+		b.AddLabel(LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_uploader_unknown", "The mod uploader's Steam account could not be checked."), "uploader");
+	}
+
 	private static string Emphasis(ModCapability.Risk risk, string text)
 	{
 		if (risk != ModCapability.Risk.Severe)
@@ -127,13 +228,8 @@ public static class ModEnablePromptUI
 
 	private static ModCapability.Risk Age(DateTime createdUtc, out string ago)
 	{
-		DateTime utcNow = DateTime.UtcNow;
-		TimeSpan elapsed = ((utcNow > createdUtc) ? (utcNow - createdUtc) : TimeSpan.Zero);
-		int i;
-		for (i = 0; createdUtc.AddMonths(i + 1) <= utcNow; i++)
-		{
-		}
-		ago = AgoText(elapsed, i);
+		Elapsed(createdUtc, out var elapsed, out var months);
+		ago = AgoText(elapsed, months);
 		if (elapsed.TotalDays < 3.0)
 		{
 			return ModCapability.Risk.Severe;
@@ -142,11 +238,41 @@ public static class ModEnablePromptUI
 		{
 			return ModCapability.Risk.High;
 		}
-		if (i < 3)
+		if (months < 3)
 		{
 			return ModCapability.Risk.Medium;
 		}
 		return ModCapability.Risk.Low;
+	}
+
+	private static ModCapability.Risk AccountAge(DateTime createdUtc, out string ago)
+	{
+		Elapsed(createdUtc, out var elapsed, out var months);
+		ago = ((elapsed.TotalDays < 1.0) ? LocHelper.GetLocalizedUIOrDefault("ui_mods_prompt_ago_today", "today") : AgoText(elapsed, months));
+		if (elapsed.TotalDays < 30.0)
+		{
+			return ModCapability.Risk.Severe;
+		}
+		if (months < 6)
+		{
+			return ModCapability.Risk.High;
+		}
+		if (months < 12)
+		{
+			return ModCapability.Risk.Medium;
+		}
+		return ModCapability.Risk.Low;
+	}
+
+	private static void Elapsed(DateTime createdUtc, out TimeSpan elapsed, out int months)
+	{
+		DateTime utcNow = DateTime.UtcNow;
+		elapsed = ((utcNow > createdUtc) ? (utcNow - createdUtc) : TimeSpan.Zero);
+		months = 0;
+		while (createdUtc.AddMonths(months + 1) <= utcNow)
+		{
+			months++;
+		}
 	}
 
 	private static string AgoText(TimeSpan elapsed, int months)
@@ -336,25 +462,31 @@ public static class ModEnablePromptUI
 
 	private static void WaitForDetails(bool wait)
 	{
-		if (wait != waitingForDetails)
+		if (wait != waitingForWorkshop)
 		{
-			waitingForDetails = wait;
+			waitingForWorkshop = wait;
 			if (wait)
 			{
 				ModWorkshop.OnDetailsUpdated += OnDetailsUpdated;
+				ModWorkshop.OnUploaderProfileUpdated += OnDetailsUpdated;
 			}
 			else
 			{
 				ModWorkshop.OnDetailsUpdated -= OnDetailsUpdated;
+				ModWorkshop.OnUploaderProfileUpdated -= OnDetailsUpdated;
 			}
 		}
 	}
 
 	private static void OnDetailsUpdated()
 	{
-		if (IsOpen && !ModWorkshop.IsDetailsPending(workshopId))
+		if (IsOpen)
 		{
-			WaitForDetails(wait: false);
+			RequestUploaderProfile();
+			if (!IsWaitingForWorkshop())
+			{
+				WaitForDetails(wait: false);
+			}
 			Build();
 		}
 	}

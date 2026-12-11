@@ -112,13 +112,7 @@ public class MachineStorageCoordinator
 		KeyCode.KeypadEnter,
 		KeyCode.Tab,
 		KeyCode.Delete,
-		KeyCode.O,
-		KeyCode.Alpha0,
-		KeyCode.Keypad0,
-		KeyCode.D,
-		KeyCode.G,
-		KeyCode.H,
-		KeyCode.F9
+		KeyCode.O
 	};
 
 	private static KeyCode[] keyboardKeys;
@@ -146,6 +140,29 @@ public class MachineStorageCoordinator
 				return capturingPreset != null;
 			}
 			return true;
+		}
+	}
+
+	private static bool IsRefusedKey(KeyCode key)
+	{
+		if (refusedKeys.Contains(key))
+		{
+			return true;
+		}
+		switch (key)
+		{
+		case KeyCode.F9:
+			return DevTools.IsEnabled;
+		case KeyCode.D:
+		case KeyCode.G:
+		case KeyCode.H:
+			if (PlayerStore.Instance != null)
+			{
+				return !PlayerStore.Instance.isProduction;
+			}
+			return false;
+		default:
+			return false;
 		}
 	}
 
@@ -230,25 +247,11 @@ public class MachineStorageCoordinator
 
 	private static string KeyName(int keyCode)
 	{
-		KeyCode keyCode2 = (KeyCode)keyCode;
-		switch (keyCode2)
+		if (keyCode == 0)
 		{
-		case KeyCode.None:
 			return LocHelper.GetLocalizedMechanic("mech_storage_coordinator_no_key");
-		case KeyCode.Alpha0:
-		case KeyCode.Alpha1:
-		case KeyCode.Alpha2:
-		case KeyCode.Alpha3:
-		case KeyCode.Alpha4:
-		case KeyCode.Alpha5:
-		case KeyCode.Alpha6:
-		case KeyCode.Alpha7:
-		case KeyCode.Alpha8:
-		case KeyCode.Alpha9:
-			return ((int)(keyCode2 - 48)).ToString();
-		default:
-			return keyCode2.ToString();
 		}
+		return KeyBindHelper.KeyName((KeyCode)keyCode);
 	}
 
 	public static GameItem FindCoordinatorInReach()
@@ -368,7 +371,7 @@ public class MachineStorageCoordinator
 
 	private static void HandleHotkeys()
 	{
-		if (!Input.anyKeyDown || (DialogUIManager.Instance != null && DialogUIManager.Instance.IsChoice()))
+		if (!Input.anyKeyDown || KeyBindHelper.SuppressHotkeys || (DialogUIManager.Instance != null && DialogUIManager.Instance.IsChoice()))
 		{
 			return;
 		}
@@ -487,7 +490,7 @@ public class MachineStorageCoordinator
 		{
 			if (Input.GetKeyDown(keyCode))
 			{
-				if (refusedKeys.Contains(keyCode))
+				if (IsRefusedKey(keyCode))
 				{
 					SetStatus(LocHelper.GetLocalizedUI("ui_storage_coordinator_key_refused", KeyName((int)keyCode)), StatusKind.Failure);
 					PlayRefused();
@@ -511,7 +514,7 @@ public class MachineStorageCoordinator
 			return keyboardKeys;
 		}
 		keyboardKeys = (from KeyCode k in Enum.GetValues(typeof(KeyCode))
-			where k != KeyCode.None && k < KeyCode.Mouse0
+			where k != KeyCode.None && (k < KeyCode.Mouse0 || (k >= KeyCode.Mouse3 && k <= KeyCode.Mouse6))
 			select k).Distinct().ToArray();
 		return keyboardKeys;
 	}

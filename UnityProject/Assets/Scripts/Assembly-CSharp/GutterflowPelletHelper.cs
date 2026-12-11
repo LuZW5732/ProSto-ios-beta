@@ -23,6 +23,11 @@ public class GutterflowPelletHelper
 
 	public const int TRASH_GRADE_VALUE_MOD = -75;
 
+	public static int GetOrganicWasteUL(int kcal)
+	{
+		return Mathf.Max(0, kcal) * 1000 / 20;
+	}
+
 	public static bool IsPellet(GameItem item)
 	{
 		return item?.IsTag("GUTTERFLOW_PELLET_TAG") ?? false;
@@ -40,6 +45,10 @@ public class GutterflowPelletHelper
 		gameItem.EnableTag("GUTTERFLOW_PELLET_TAG");
 		FoodItemHelper.InitFoodItem(gameItem, kcal, isCanned: false);
 		SetKcal(gameItem, kcal);
+		gameItem.onLoaded = (Action<GameItem>)Delegate.Combine(gameItem.onLoaded, (Action<GameItem>)((GameItem loaded) =>
+		{
+			SyncOrganicWaste(loaded);
+		}));
 		gameItem.mayActivateSlotItemFunc = (GameItem s, GameInventory _, SlotMarker _) => GeneralHelper.IsItemOwned(s) && CanSplit(s);
 		gameItem.canActivateSlotItemFunc = (GameItem s, GameInventory _, SlotMarker _) => GeneralHelper.IsItemOwned(s) && CanSplit(s);
 		gameItem.onActivateSlotItemFunc = (GameItem s, GameInventory inv, SlotMarker _) =>
@@ -70,6 +79,16 @@ public class GutterflowPelletHelper
 			state.Enable().SetInt(kcal);
 		});
 		pellet.unitValue = kcal / 100;
+		SyncOrganicWaste(pellet);
+	}
+
+	private static void SyncOrganicWaste(GameItem pellet)
+	{
+		if (!pellet.IsTag("CHEM_ITEM_TAG") || !pellet.IsTag("BLENDABLE_TAG"))
+		{
+			ChemicalHelper.InitChemItem(pellet, isBlendable: true);
+		}
+		ChemicalHelper.SetChemContentUL(pellet, "organic_waste", GetOrganicWasteUL(GetKcal(pellet)));
 	}
 
 	public static bool CanSplit(GameItem pellet)
@@ -164,6 +183,7 @@ public class GutterflowPelletHelper
 		{
 			builder.AddLine(LocHelper.GetLocalizedMechanic("mech_gutterflow_pellet_trash_rule", Mathf.RoundToInt(25f)), ignoreEmpty: true, RenderHandler.ColorPalette.Yellow);
 			builder.AddLine(LocHelper.GetLocalizedMechanic("mech_gutterflow_pellet_controls"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue);
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_gutterflow_pellet_blend", "Blend to turn it back into Organic Waste, 1 mL per {0} kcal", 20), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue);
 		}
 		else if (IsTainted(item))
 		{

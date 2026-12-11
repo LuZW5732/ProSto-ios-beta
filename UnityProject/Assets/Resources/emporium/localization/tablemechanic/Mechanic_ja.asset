@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: 75fe73244cb2cec429f1af586063db8d, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 97b99d7b62877af4fa74679586d042b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -5635,11 +5635,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86869480580104192
-    m_Localized: マーケット依頼で納品した品のうち{0}点に、客が嘘のラベルを見つけた。
+    m_Localized: 客が、マーケット依頼で納品した{0}個の商品のラベルが間違っていることを発見した。
     m_Metadata:
       m_Items: []
   - m_Id: 86973051770290176
-    m_Localized: 電流コンバーター
+    m_Localized: パワーコンバーター
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650304
@@ -5651,7 +5651,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650306
-    m_Localized: 効率：1kJあたり{0}クレジット
+    m_Localized: 効率：1kJに{0}クレジット
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650307
@@ -5659,7 +5659,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650308
-    m_Localized: 1晩の料金：{0}クレジット
+    m_Localized: 夜ごとの費用：{0}クレジット
     m_Metadata:
       m_Items: []
   - m_Id: 87694833481465856
@@ -5667,15 +5667,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825984
-    m_Localized: ・ドリームキノコを数個ブレンダーにかけ、つぶしたドリームキノコを作る
+    m_Localized: ・ブレンダーを使い、ドリームキノコをつぶす
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825985
-    m_Localized: "・つぶしたドリームキノコの体積の5倍のアルコールを加える\n・混合物を40～50°Cに加熱し、ドリームキノコのエキスを作る"
+    m_Localized: "・つぶしたドリームキノコの体積の5倍まで、アルコールを加える\n・混合物を40～50°Cまで加熱し、エキスに変える"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825986
-    m_Localized: "・コットン生地でろ過し、エバポレーターにかける\n・（必須）水とアルコールが完全に蒸発していること"
+    m_Localized: "・コットン生地でろ過してから、エバポレーターを使う\n・（必須）水とアルコールが完全に蒸発していること"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825987
@@ -5683,11 +5683,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825988
-    m_Localized: "・ドリームキノコのエキスと同量の還元剤を加える\n・その4分の1の量のリポボンド剤を加える\n・混合物を45～55°Cに加熱し、Nomoreを作る"
+    m_Localized: "・ドリームキノコのエキスと同量の還元剤を加える\n・その4分の1の量のリポボンド剤を加える\n・混合物を45～55°Cまで加熱し、Nomoreに変える"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825989
-    m_Localized: 注：ドリームキノコのエキスは60°Cを超えると劣化する
+    m_Localized: 注：ドリームキノコのエキスは60°Cを超えると分解します
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825990
@@ -5695,99 +5695,99 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825991
-    m_Localized: "・もう一度ろ過し、リポボンド剤を蒸発させる\n・化学フィニッシャーで「Nomoreの注射器」を選ぶ"
+    m_Localized: "・再度ろ過し、リポボンド剤を蒸発させる\n・化学フィニッシャーでNomoreの注射器を選択する"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825992
-    m_Localized: 店が荒らされた。誰かが店先に「肉」と書いている……血で！？
+    m_Localized: 店が荒らされた。正面には、何者かが書いた「MEAT」の文字がある……これは血文字！？
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825993
-    m_Localized: 銃を用意しておいたほうがいいですよ。
+    m_Localized: 銃を用意しておくことですね。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825994
-    m_Localized: 私は気が長いんです。あなたが店の外に一歩でも出たら、そこで待っていますから。
+    m_Localized: 私は我慢強いので。あなたが店から出てくるまで、待ってあげます。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825995
-    m_Localized: 遅かれ早かれ、出てこなきゃならないでしょう？
+    m_Localized: いつまでも閉じこもっているのは無理ですよ。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825996
-    m_Localized: 銃を持っていかないと、{0}に殺される。
+    m_Localized: 銃を持っていかなければ、{0}に殺されてしまう。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825997
-    m_Localized: 誰かに見られているような、嫌な気配がする。銃を持ってきてよかった。
+    m_Localized: 誰かに見られているような気配がする。銃を持ってきて正解だった。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825998
-    m_Localized: 肉屋狩りサービス
+    m_Localized: 肉屋始末サービス
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825999
-    m_Localized: 昨夜、ソイヤーの仲間が{0}のところへ「挨拶」に行った。もう二度と、誰かの新鮮な肉を売りに来ることはない。
+    m_Localized: 昨晩ソイヤーの仲間が、{0}のところに向かった。もう誰かの新鮮な肉を売りにくる人はいない。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510826000
-    m_Localized: ルーは、おもちゃには触るなと言っていた。彼女はカウンターにもうひとつ「プレゼント」を置いていった。今度のは本物だった。爆発で店は吹き飛び、あなたも命を落とした。
+    m_Localized: ルーからおもちゃを触らないよう言われていたのに、触ってしまった。ルーはまたカウンターにプレゼントを置いたが、今度は本物だった。店は爆発に巻き込まれ、店主も助からなかった。
     m_Metadata:
       m_Items: []
   - m_Id: 87729210584252416
-    m_Localized: リキッド・ラックの効き目が切れた。
+    m_Localized: 幸運の液体の効果が切れた。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413656555520
-    m_Localized: セルピコの食べ物は、これで足りそうだ。
+    m_Localized: これだけ食料があれば、セルピコは大丈夫だろう。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498560
-    m_Localized: ゴミ捨て場にセルピコのための食べ物を{0}kcal置いてきた（{1}/{2}kcal）。
+    m_Localized: ゴミ捨て場に、セルピコのための食料{0}kcal分を残した（{1}/{2}kcal）。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498561
-    m_Localized: セルピコです。逃げる途中で撃たれてしまって、今はゴミ捨て場にいます。親切な漁り屋さんが手当てしてくれて、この手紙を届けてくれることになりました。
+    m_Localized: セルピコです。逃げてるときに撃たれましたが、今はゴミ捨て場にいます。親切な漁り屋の方が手当てしてくださって、手紙も届けてもらえることになりました。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498562
-    m_Localized: 逃げる前に、不正の証拠をいくつか持ち出しました。全部まとめるには時間が必要です。でも、食べ物がないともちそうにありません。
+    m_Localized: 逃げる前に、決定的な証拠を見つけたんです。整理するのに時間がかかりそうですが、食べ物がないと体が持ちませんよね。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498563
-    m_Localized: 大きなお願いがあります。ゴミ捨て場に{0}kcal分の食べ物を置いてもらえませんか？ 地面に置いておくだけで大丈夫です。誰もいないときに取りに行きます。
+    m_Localized: そこでお願いです。{0}kcal分の食べ物を、ゴミ捨て場に置いてくれませんか？ 地面に置いてもらえれば、誰もいないときに回収します。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498564
-    m_Localized: あと{0}日も持ちそうにありません。
+    m_Localized: おそらく{0}日より長くは持たないかと。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498565
-    m_Localized: ゴミ捨て場で警官の遺体発見
+    m_Localized: ゴミ捨て場にて警察の遺体が発見
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498566
-    m_Localized: 汚職容疑で捜査を受けていた警備見習いのセルピコが、ゴミ捨て場で遺体となって発見された。警察は現時点で詳細を明らかにしていない。
+    m_Localized: 汚職容疑で捜査中だった警備見習いのセルピコが、ゴミ捨て場にて遺体で発見された。現時点では、保安部はこれ以上の詳細を明かしていない。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498567
-    m_Localized: 警察の汚職が明るみに
+    m_Localized: 警察の汚職が暴露
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498568
-    m_Localized: ステーションの警察内部の汚職を暴く文書が、ステーション全域で公開された。下級警官数名が刑事告発されたが、上層部で責任を問われた者は一人もいない。
+    m_Localized: ステーションの警察内部の汚職を暴く文書が、ステーション全域に公開された。下級警部の数名が刑事告発されたが、上級警部に処分は下されていない。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498569
-    m_Localized: 汚職の告発、警察上層部にも
+    m_Localized: 汚職容疑、警察の幹部まで及ぶ
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498570
-    m_Localized: ある上級将校に渡された証拠により、あらゆる階級の警官が刑事告発された。新たに汚職対策チームも発足している。
+    m_Localized: 汚職に関する証拠がとあるベテラン警部に提出され、あらゆる階級の警察に対して刑事告発が行われた。警察では、汚職対策特別班が新たに設立された。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498571
-    m_Localized: ルーへの借りを返せなかった。だから彼女は、自分のやり方でケリをつけた。カウンターに置かれた「プレゼント」は、今度は本物だった。爆発で店は吹き飛び、あなたも命を落とした。
+    m_Localized: ルーへの借りを返すことができず、彼女なりの方法で清算されることになった。ルーはまたカウンターにプレゼントを置いたが、今度は本物だった。店は爆発に巻き込まれ、店主も助からなかった。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498572
@@ -5795,7 +5795,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498573
-    m_Localized: 昨夜、来訪中の共和国の提督とその護衛が、ドッキングベイ付近で銃撃され死亡した。目撃者によると、犯人は盗まれた警察の制服を着た金髪の女で、提督一行の目の前まで歩み寄ってから発砲したという。現場の警官が数発命中させたものの、女は逃走し、行方はいまだつかめていない。
+    m_Localized: 昨夜ドッキングベイ付近で、来訪中の共和国提督とその護衛が銃撃に遭い、死亡した。目撃者によると、犯人は盗んだ警察の制服を着た金髪の女性で、提督一行のすぐそばまで近付いてから発砲したそうだ。現場に駆けつけた警部が数回発砲したが、女性は逃走し、現在も行方の手がかりは見つかっていない。
     m_Metadata:
       m_Items: []
   - m_Id: 88101797344624640
@@ -5827,15 +5827,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88314022676185088
-    m_Localized: '{0}日ごとに1回分補充される'
+    m_Localized: '{0}日ごとに1回補充'
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350912
-    m_Localized: 次の補充まであと{0}日
+    m_Localized: '{0}日後に次の補充'
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350913
-    m_Localized: 次の補充は明日
+    m_Localized: 明日、次の補充
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350914
@@ -5843,15 +5843,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350915
-    m_Localized: エレノアのドライブの件で、闇市場から{0}クレジットを受け取った。
+    m_Localized: エレノアがドライブを渡したことで、闇市場から{0}クレジット受け取った。
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350916
-    m_Localized: pastel社のニュートリフルーツの秘密が流出！
+    m_Localized: ニュートリフルーツに関する秘密が公開！
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350917
-    m_Localized: 標準的なニュートリフルーツに再び種をつけさせる方法を示した研究論文が発表された。ステーション中のバイオハッカーがすでに新品種の栽培を始めており、種の価格は暴落している。同じ日の朝、横領罪で収監されていたステーション最大の水耕農場の元責任者が、独房で死亡しているのが見つかった。pastel社はコメントを控えている。
+    m_Localized: 通常のニュートリフルーツから再び種を生産する方法を解説した研究論文が発表された。すでにステーションの各地でバイオハッカーが栽培を始めており、種の価格が急激に下落している。同日の朝方、ステーション最大の水耕栽培施設を運営し、横領罪で収監されていた女性が遺体で発見された。この件に関して、pastel社はコメントを差し控えている。
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350918
@@ -5863,19 +5863,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575454130176
-    m_Localized: ハイパーテックの密輸屋
+    m_Localized: ハイパーテック密輸業者
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490304
-    m_Localized: プリセットはまだない。起動して設定しよう。
+    m_Localized: まだプリセットはない。有効化すると設定できる。
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490305
-    m_Localized: '{0}：{1}（{2}個）'
+    m_Localized: '{0}：{1}（アイテム{2}個）'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490306
-    m_Localized: '{0}：{1}（1個）'
+    m_Localized: '{0}：{1}（アイテム1個）'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490307
@@ -5883,11 +5883,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490308
-    m_Localized: 出力：1サイクルあたり{0} kJ、無制限
+    m_Localized: 出力：1サイクルごとに{0}kJ、無制限
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490309
-    m_Localized: 強化：電子部品（ハイパーテック）1つにつき出力+{0} kJ（{1}個使用済み）
+    m_Localized: 改良：電子部品（ハイパーテック）1つごとに出力+{0}kJ（{1}個使用済み）
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490310
@@ -5895,11 +5895,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490311
-    m_Localized: 機械の消費電力は出力内
+    m_Localized: 消費電力は出力範囲内
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490312
-    m_Localized: 機械の消費電力が出力を超えている：給電なし
+    m_Localized: 消費電力は出力範囲を超過：効果なし
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490313
@@ -5907,15 +5907,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490314
-    m_Localized: ストック中のブースト：{0}
+    m_Localized: 蓄積ブースト：{0}
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490315
-    m_Localized: チャージ速度：1サイクルあたり{0}（レベル{1}）、バッテリーから{0} kJを消費
+    m_Localized: チャージ速度：1サイクルごとに{0}（レベル{1}）、バッテリーの消費電力{0}kJ
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490316
-    m_Localized: 高度なターボブースターを使うと、チャージ速度と消費電力が永続的に上がる。
+    m_Localized: 高度なターボブースターを使用すると、永続的にチャージ速度が上昇し、バッテリーの消費電力が増加する。
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684608
@@ -5935,7 +5935,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684612
-    m_Localized: 電子部品（ハイパーテック）を使うとチャージが1増える。
+    m_Localized: 電子部品（ハイパーテック）を使用すると、チャージが1つ追加される。
     m_Metadata:
       m_Items: []
   - m_Id: 88695150750777344
@@ -6328,6 +6328,510 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 93331566923399168
     m_Localized: ニュートリフルーツさん。もうロッカーをなくしたの？だらしないなあ。もう一つあげる、条件は同じ。{0}クレジット分の品物を、閉店時に店頭のカウンターへ。猶予は{1}晩。三つ目はないからね。チュッ。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96623541547274240
+    m_Localized: 老朽化した水耕システム
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800383934464
+    m_Localized: 中止
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849024
+    m_Localized: 本当に中止しますか？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849025
+    m_Localized: 今回のプリントに使用した素材は失われます。本当に中止しますか？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849026
+    m_Localized: 改良ポイント：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849027
+    m_Localized: ノードは、そこにつながっているノードが完全に改良されるとアンロックされる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849028
+    m_Localized: 完全性 {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849029
+    m_Localized: レベルが上がるごとに、1晩あたりの完全性低下量が{0}減少する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849030
+    m_Localized: 充電 {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849031
+    m_Localized: 毎晩、隣接するバッテリーと機械をさらに{0}充電する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849032
+    m_Localized: ガラクタの修理
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849033
+    m_Localized: レベルが上がるごとに、ガラクタの修理1回あたりの最大完全性低下量が{0}減少する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849034
+    m_Localized: ガラクタの修理1回あたりの最大完全性低下量：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849035
+    m_Localized: 産業用電力
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849036
+    m_Localized: リチャージャーとパワーブロックの充電速度が{0}%速くなる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849037
+    m_Localized: 発電 {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849038
+    m_Localized: レベルが上がるごとに、1晩あたりのチャージ蓄積量が{0}kJ増加する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849039
+    m_Localized: 蓄積チャージ：{0}/{1}kJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849040
+    m_Localized: 1晩あたりのチャージ蓄積量：{0}kJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849041
+    m_Localized: 原子炉の効果で、パワーコンバーターに{0}kJのチャージが蓄積された。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800451043328
+    m_Localized: 泥棒が店を見逃してくれた。猶予期間が終了したため、今回が最後。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043189678080
+    m_Localized: 使い捨て：充電不可
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038208
+    m_Localized: リサイクル処理能力：1晩あたり{0}個
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038209
+    m_Localized: 素材獲得ボーナス：{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038210
+    m_Localized: リサイクルされたアイテム（昨晩）：{0}個
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038211
+    m_Localized: モジュール
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038212
+    m_Localized: 特性1を書き換える
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038213
+    m_Localized: 特性2を書き換える
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038214
+    m_Localized: 特性1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038215
+    m_Localized: 特性2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038216
+    m_Localized: なし
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038217
+    m_Localized: チャージ：{0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038218
+    m_Localized: チャージ：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038219
+    m_Localized: 1晩あたりのチャージ量：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038220
+    m_Localized: モジュールプログラマーを使用すると、消費電力が大きくなり、永続的に1晩あたりのチャージ量が1増加する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038221
+    m_Localized: ヒート値の減少量：接触面1つにつき{0}%。毎晩、アイテム1個あたり{1}%まで
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038222
+    m_Localized: ヒート値の減少量（{0}）：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038223
+    m_Localized: ガターフロー用プレス機：除去された有機廃棄物1mlにつき、{0}kcal分のペレット
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038224
+    m_Localized: 完成したペレット（昨晩）：{0}kcal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038225
+    m_Localized: '{0}：{1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038226
+    m_Localized: 起動すると、1つ取り出せる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038227
+    m_Localized: 所持している場合、ゴミ捨て場で廃品漁りをしたときに得られる{1}の量が{0}%増える。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038228
+    m_Localized: 弾丸
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038229
+    m_Localized: 火薬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038230
+    m_Localized: 薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038231
+    m_Localized: 雷管
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038232
+    m_Localized: プレス中：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038233
+    m_Localized: 進行速度（{0}）：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038234
+    m_Localized: 作成：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038235
+    m_Localized: インゴットの純度に応じて、{0}個から{1}個がプリントされる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038236
+    m_Localized: 護身用品
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038237
+    m_Localized: '{0}の代わりとなる。機械に入れる場合やアイテムに使用する場合は、1つずつ消費される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038238
+    m_Localized: 25mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038239
+    m_Localized: 洗浄の入力
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038240
+    m_Localized: 洗浄の出力
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038241
+    m_Localized: 洗浄中：{0}（{1}%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038242
+    m_Localized: 洗浄後：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038243
+    m_Localized: 洗浄量：使用済み薬莢{1}個につき{0}個
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038244
+    m_Localized: '{0}を使用すると、1つ足せる。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038245
+    m_Localized: '{0}の代わりとなる。機械に入れる場合は1つずつ消費される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038246
+    m_Localized: 小型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038247
+    m_Localized: 中型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038248
+    m_Localized: 大型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038249
+    m_Localized: ネジ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038250
+    m_Localized: ロックされたカードリーダー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232512
+    m_Localized: ネジとロックされたカードリーダー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232513
+    m_Localized: カードキー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232514
+    m_Localized: 内側はアクセスパネルで塞がれている。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232515
+    m_Localized: 戦利品の隠し場所を塞いでいる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232516
+    m_Localized: 内側を塞いでいる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232517
+    m_Localized: ダブルクリックでこじ開ける。枠はそのまま残る。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232518
+    m_Localized: '{0}が原因で開かない。先にそれに対処しよう。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232519
+    m_Localized: 接触しているアイテムをすべて固定する。隣接するものは動かすことも起動することもできない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232520
+    m_Localized: '{0}で取り外せる。低確率でネジを入手できる。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232521
+    m_Localized: 流れに沿って、接触しているすべてのアイテムに電力を送る。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232522
+    m_Localized: '{0}で切れる。確率でワイヤーを入手できる。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232523
+    m_Localized: 稼働中の回路を切断すると、それによって電力が遮断されない限り、改ざん防止装置が作動する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232524
+    m_Localized: 溶接された金属板。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232525
+    m_Localized: '{0}で取り外せる。金属くずを入手できる。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232526
+    m_Localized: 補強材。取り外せない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232527
+    m_Localized: ロック中。接触しているアイテムは動かすことも起動することもできない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232528
+    m_Localized: '{0}をかざすと開く。カードは使用される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232529
+    m_Localized: 開放中。接触しているアイテムは自由に動かせる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232530
+    m_Localized: 固定中。接触しているアイテムは動かせない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232531
+    m_Localized: 解放中。接触しているアイテムは自由に動かせる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232532
+    m_Localized: 電磁：電力を受け取っている間は固定する。供給を停止すると解放する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232533
+    m_Localized: バネ：電気の力で開くまで固定する。電力を供給すると解放する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232534
+    m_Localized: 解除済み。完全に安全。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232535
+    m_Localized: 作動中。回路上のものに触れると、回路全体が破壊される。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232536
+    m_Localized: オフライン。電源が入っていないが、電力が戻るとまた作動する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232537
+    m_Localized: 外部電源式：接続されたバッテリーで作動する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232538
+    m_Localized: '{0}で取り出せる。解除するか電源を切らない限り、罠が作動する。無効化したものからは、電子部品を獲得できる。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232539
+    m_Localized: バッテリー{0}個で駆動：1つ抜いても停止しない。完全に切り離して初めて安全になる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232540
+    m_Localized: プラズマカッターのように破損機械の構造用パネルを切断し、アクセスパネルをこじ開けることもできる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232541
+    m_Localized: 破損機械のワイヤーを切断することもできる。対象のワイヤーだけでなく、そことつながっているワイヤー全体を一度に切断する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232542
+    m_Localized: 切り替えると、1本ずつ切断するようになる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232543
+    m_Localized: ワイヤーカッターのように、破損機械のワイヤーを1本ずつ切断することもできる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232544
+    m_Localized: 切り替えると、つながっているワイヤー全体を一度に切断するようになる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232545
+    m_Localized: 分解処理能力：1晩あたり部品{0}個
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232546
+    m_Localized: 素材の獲得量：{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413667246080
+    m_Localized: アクティブなレシピ：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411904
+    m_Localized: アクティブなレシピなし
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411905
+    m_Localized: メモリ内のレシピ：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411906
+    m_Localized: 固まって開かない。{0}で修理可能：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411907
+    m_Localized: 隠し場所を見つけた！
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411908
+    m_Localized: ・{0}：使用回数{1}回
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411909
+    m_Localized: 夜間に{0}を食べてしまった。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411910
+    m_Localized: 保存されたアクセス権なし
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411911
+    m_Localized: 保存されたアクセス権：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411912
+    m_Localized: '{0}：{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411913
+    m_Localized: デシーケンサーの出力スロットに移動する
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411914
+    m_Localized: デシーケンサーの入力スロットに残る
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411915
+    m_Localized: 切り替えから変更可能。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411916
+    m_Localized: 木炭
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411917
+    m_Localized: 硝石
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411918
+    m_Localized: 触媒培養菌
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411919
+    m_Localized: 硫黄
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411920
+    m_Localized: 火薬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411921
+    m_Localized: 不純物過多（{0}%未満）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441984
+    m_Localized: '{0}を<b>分解</b>'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441985
+    m_Localized: 中に残っているものは破棄されます。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441986
+    m_Localized: この破損機械には、まだ開けられていない部分があります。分解すると中に残っているものはすべて破棄されますが、よろしいですか？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441987
+    m_Localized: この破損機械には、まだ約{0}クレジット相当のアイテムが残っています。分解すると破棄されますが、よろしいですか？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441988
+    m_Localized: '{0}で分解すると、スクラップを獲得できる。中に残っているものは破棄される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441989
+    m_Localized: ドライバーと同様、破損機械のネジを外し、改ざん防止装置を取り出すこともできる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441990
+    m_Localized: 必要な火薬：{0}回分
     m_Metadata:
       m_Items: []
   references:

@@ -6327,6 +6327,510 @@ MonoBehaviour:
     m_Key: note_lou_locker_again_body
     m_Metadata:
       m_Items: []
+  - m_Id: 96623541547274240
+    m_Key: mech_item_decrepit_hydroponic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800383934464
+    m_Key: handler_btn_cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849024
+    m_Key: mech_machine_cancel_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849025
+    m_Key: mech_printer_cancel_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849026
+    m_Key: mech_reactor_points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849027
+    m_Key: mech_reactor_unlock_rule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849028
+    m_Key: mech_reactor_node_integrity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849029
+    m_Key: mech_reactor_node_integrity_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849030
+    m_Key: mech_reactor_node_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849031
+    m_Key: mech_reactor_node_charge_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849032
+    m_Key: mech_reactor_node_junk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849033
+    m_Key: mech_reactor_node_junk_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849034
+    m_Key: mech_reactor_tooltip_junk_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849035
+    m_Key: mech_reactor_node_power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849036
+    m_Key: mech_reactor_node_power_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849037
+    m_Key: mech_reactor_node_generation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849038
+    m_Key: mech_reactor_node_generation_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849039
+    m_Key: mech_reactor_tooltip_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849040
+    m_Key: mech_reactor_tooltip_generation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849041
+    m_Key: mech_nightlog_reactor_converter_supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800451043328
+    m_Key: mech_nightlog_burglary_grace_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043189678080
+    m_Key: mech_power_disposable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038208
+    m_Key: mech_recycler_tooltip_capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038209
+    m_Key: mech_recycler_tooltip_yield_bonus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038210
+    m_Key: mech_recycler_tooltip_last_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038211
+    m_Key: mech_module_programmer_label_module
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038212
+    m_Key: mech_module_programmer_btn_rewrite_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038213
+    m_Key: mech_module_programmer_btn_rewrite_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038214
+    m_Key: mech_module_programmer_trait_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038215
+    m_Key: mech_module_programmer_trait_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038216
+    m_Key: mech_module_programmer_trait_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038217
+    m_Key: mech_module_programmer_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038218
+    m_Key: mech_module_programmer_charges_stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038219
+    m_Key: mech_module_programmer_charges_per_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038220
+    m_Key: mech_module_programmer_hypertech_upgrade_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038221
+    m_Key: mech_repackager_tooltip_rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038222
+    m_Key: mech_repackager_tooltip_upgrade_heat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038223
+    m_Key: mech_gutterflow_press_tooltip_rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038224
+    m_Key: mech_gutterflow_press_tooltip_last_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038225
+    m_Key: mech_compacted_tooltip_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038226
+    m_Key: mech_compacted_tooltip_take_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038227
+    m_Key: mech_packing_tool_tooltip_scavenge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038228
+    m_Key: mech_ammo_press_label_projectile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038229
+    m_Key: mech_ammo_press_label_powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038230
+    m_Key: mech_ammo_press_label_casing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038231
+    m_Key: mech_ammo_press_label_primer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038232
+    m_Key: mech_ammo_press_tooltip_pressing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038233
+    m_Key: mech_ammo_press_tooltip_upgrade_speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038234
+    m_Key: mech_reload_projectile_tooltip_makes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038235
+    m_Key: mech_reload_chip_tooltip_ingot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038236
+    m_Key: type_security_supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038237
+    m_Key: mech_compacted_tooltip_use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038238
+    m_Key: mech_caliber_25mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038239
+    m_Key: mech_ammo_press_label_clean_input
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038240
+    m_Key: mech_ammo_press_label_clean_output
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038241
+    m_Key: mech_ammo_press_tooltip_cleaning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038242
+    m_Key: mech_reload_used_casing_tooltip_cleans
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038243
+    m_Key: mech_ammo_press_tooltip_clean_yield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038244
+    m_Key: mech_compacted_tooltip_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038245
+    m_Key: mech_compacted_tooltip_machines
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038246
+    m_Key: mech_rm_size_small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038247
+    m_Key: mech_rm_size_medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038248
+    m_Key: mech_rm_size_large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038249
+    m_Key: mech_rm_freeze_screw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038250
+    m_Key: mech_rm_freeze_swiper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232512
+    m_Key: mech_rm_freeze_both
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232513
+    m_Key: mech_rm_keycard_generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232514
+    m_Key: mech_rm_internal_sealed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232515
+    m_Key: mech_rm_panel_cache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232516
+    m_Key: mech_rm_panel_internal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232517
+    m_Key: mech_rm_panel_pry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232518
+    m_Key: mech_rm_panel_held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232519
+    m_Key: mech_rm_screw_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232520
+    m_Key: mech_rm_screw_remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232521
+    m_Key: mech_rm_wire_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232522
+    m_Key: mech_rm_wire_cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232523
+    m_Key: mech_rm_wire_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232524
+    m_Key: mech_rm_plating_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232525
+    m_Key: mech_rm_plating_remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232526
+    m_Key: mech_rm_filler_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232527
+    m_Key: mech_rm_swiper_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232528
+    m_Key: mech_rm_swiper_open_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232529
+    m_Key: mech_rm_swiper_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232530
+    m_Key: mech_rm_clamp_engaged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232531
+    m_Key: mech_rm_clamp_released
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232532
+    m_Key: mech_rm_clamp_electromagnetic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232533
+    m_Key: mech_rm_clamp_spring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232534
+    m_Key: mech_rm_anti_tamper_disarmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232535
+    m_Key: mech_rm_anti_tamper_armed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232536
+    m_Key: mech_rm_anti_tamper_offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232537
+    m_Key: mech_rm_anti_tamper_external
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232538
+    m_Key: mech_rm_anti_tamper_extract
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232539
+    m_Key: mech_rm_anti_tamper_double_feed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232540
+    m_Key: mech_rm_scrap_compactor_tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232541
+    m_Key: mech_rm_wire_spooler_tooltip_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232542
+    m_Key: mech_rm_wire_spooler_tooltip_all_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232543
+    m_Key: mech_rm_wire_spooler_tooltip_single
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232544
+    m_Key: mech_rm_wire_spooler_tooltip_single_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232545
+    m_Key: mech_deconstructor_tooltip_capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232546
+    m_Key: mech_deconstructor_tooltip_yield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413667246080
+    m_Key: mech_programmable_chip_tooltip_active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411904
+    m_Key: mech_programmable_chip_tooltip_blank
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411905
+    m_Key: mech_programmable_chip_tooltip_memory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411906
+    m_Key: mech_hidden_stash_tooltip_repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411907
+    m_Key: mech_notify_hidden_stash_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411908
+    m_Key: mech_required_item_uses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411909
+    m_Key: mech_nightlog_night_eating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411910
+    m_Key: mech_hacked_keycard_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411911
+    m_Key: mech_hacked_keycard_header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411912
+    m_Key: mech_hacked_keycard_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411913
+    m_Key: mech_hacked_keycard_stay_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411914
+    m_Key: mech_hacked_keycard_stay_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411915
+    m_Key: mech_hacked_keycard_stay_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411916
+    m_Key: liquid_char
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411917
+    m_Key: liquid_saltpeter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411918
+    m_Key: liquid_catalytic_culture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411919
+    m_Key: liquid_sulfur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411920
+    m_Key: liquid_gunpowder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411921
+    m_Key: mech_chem_finisher_status_too_impure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441984
+    m_Key: mech_drag_dismantle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441985
+    m_Key: mech_drag_dismantle_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441986
+    m_Key: mech_rm_dismantle_confirm_sealed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441987
+    m_Key: mech_rm_dismantle_confirm_value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441988
+    m_Key: mech_rm_dismantle_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441989
+    m_Key: mech_rm_parts_organizer_tooltip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441990
+    m_Key: mech_reload_projectile_tooltip_powder
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Oxanium-Regular SDF
   m_EditorClassIdentifier:
   hashCode: 1524414639
-  material: {fileID: 2100000, guid: 43663ed47c43ac44cb7e00c50cc68c8a, type: 2}
+  material: {fileID: 2100000, guid: 7ed53fc2135e06447a084bccbe62317b, type: 2}
   materialHashCode: -1134364625
   m_Version: 1.1.0
   m_SourceFontFileGUID: cfa6d79e9836d5643ade49e94740e09e
@@ -6352,7 +6352,7 @@ MonoBehaviour:
     m_GlyphIndex: 211
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: b44bd2cb797fe26458726910d8023d95, type: 3}
+  - {fileID: 2800000, guid: 734db35fa1e6fa94ca5e0e1b9a1cb85d, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

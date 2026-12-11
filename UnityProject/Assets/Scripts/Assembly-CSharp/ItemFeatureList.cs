@@ -534,7 +534,7 @@ public class ItemFeatureList
 		itemFeature.SetPublicDisplay(localizedMechanic);
 		itemFeature.SetActualDisplay(localizedMechanic);
 		itemFeature.isFeatureMatch = true;
-		itemFeature.SetPreExposedValueMod(-15);
+		itemFeature.SetPreExposedValueMod(-Difficulty.Rules.streetDealerDiscount);
 		return itemFeature;
 	}
 

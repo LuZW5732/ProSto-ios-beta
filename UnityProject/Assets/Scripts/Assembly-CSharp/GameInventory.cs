@@ -4,11 +4,24 @@ using UnityEngine;
 
 public abstract class GameInventory : GameInventoryFunc, GraphNodeStorage
 {
+	public class RefusedGrowth
+	{
+		public GameItem parentItem;
+
+		public GridShape neededShape;
+
+		public GameItem newItem;
+	}
+
 	public string identifier;
 
 	public bool overrideLockInsert;
 
 	public bool overrideLockRemove;
+
+	private static GameItem leavingItem;
+
+	private static RefusedGrowth growthProbe;
 
 	public virtual bool SupportsGroupPlacement => false;
 
@@ -64,17 +77,60 @@ public abstract class GameInventory : GameInventoryFunc, GraphNodeStorage
 			{
 				continue;
 			}
-			var (tempShape, _, _, itemState) = gameItem.ComputeModifiedShapeState(gridShape, gridShape2, addStateItem, addStateInv, newItem);
-			if (gameItem?.parentInventory != null)
+			var (gridShape3, _, _, itemState) = gameItem.ComputeModifiedShapeState(gridShape, gridShape2, addStateItem, addStateInv, newItem);
+			if (gameItem?.parentInventory == null)
 			{
-				SlotMarker slotMarker = gameItem.parentInventory.TryInventorySlot(gameItem, tempShape, itemState);
-				if (slotMarker == null || slotMarker.numTransfer <= 0)
+				continue;
+			}
+			GameItem gameItem2 = leavingItem;
+			leavingItem = ((newItem != null && newItem.unitCount <= 1) ? newItem : null);
+			bool flag;
+			try
+			{
+				SlotMarker slotMarker = gameItem.parentInventory.TryInventorySlot(gameItem, gridShape3, itemState);
+				flag = slotMarker != null && slotMarker.numTransfer > 0;
+			}
+			finally
+			{
+				leavingItem = gameItem2;
+			}
+			if (!flag)
+			{
+				if (growthProbe != null && growthProbe.parentItem == null)
 				{
-					return false;
+					growthProbe.parentItem = gameItem;
+					growthProbe.neededShape = gridShape3;
+					growthProbe.newItem = newItem;
 				}
+				return false;
 			}
 		}
 		return true;
+	}
+
+	protected static bool IsLeaving(GameItem item)
+	{
+		if (leavingItem != null)
+		{
+			return leavingItem == item;
+		}
+		return false;
+	}
+
+	public static void BeginGrowthProbe()
+	{
+		growthProbe = new RefusedGrowth();
+	}
+
+	public static RefusedGrowth EndGrowthProbe()
+	{
+		RefusedGrowth refusedGrowth = growthProbe;
+		growthProbe = null;
+		if (refusedGrowth == null || refusedGrowth.parentItem == null)
+		{
+			return null;
+		}
+		return refusedGrowth;
 	}
 
 	public bool CheckChangeParentShapeStateModifier(GameItem newItem, SlotMarker newSlot, GridShape newGridShape, TagSystem newState)

@@ -82,6 +82,26 @@ public class DifficultyRules
 
 	public bool impostorTell;
 
+	public float contrabandMarkupMultiplier = 1f;
+
+	public int startingRent = 200;
+
+	public int propertyPriceIncreaseStartDay = 50;
+
+	public float crimeGainMultiplier = 1f;
+
+	public float evidenceGainMultiplier = 1f;
+
+	public float permitBribeMultiplier = 1f;
+
+	public float inspectorBribeMultiplier = 1f;
+
+	public int streetDealerDiscount = 15;
+
+	public float wildFavorGainMultiplier = 1f;
+
+	public float serviceCostMultiplier = 1f;
+
 	public DifficultyRules Clone()
 	{
 		return (DifficultyRules)MemberwiseClone();

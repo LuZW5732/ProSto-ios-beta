@@ -83,6 +83,8 @@ public class ModHook : MonoBehaviour
 
 	public static event Action<string> OnDifficultyApplied;
 
+	public static event Action<string> OnGameOver;
+
 	public static event Action<string> OnAfterhourArriveEarly;
 
 	public static event Action<string> OnAfterhourArriveLate;
@@ -428,6 +430,11 @@ public class ModHook : MonoBehaviour
 	internal static void FireOnDifficultyApplied(string difficultyId)
 	{
 		SafeInvoke("OnDifficultyApplied", OnDifficultyApplied, difficultyId);
+	}
+
+	internal static void FireOnGameOver(string endingId)
+	{
+		SafeInvoke("OnGameOver", OnGameOver, endingId);
 	}
 
 	internal static void FireOnAfterhourArriveEarly(string locationId)

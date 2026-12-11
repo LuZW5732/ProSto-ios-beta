@@ -50,6 +50,8 @@ public class StoreClientList
 
 	public const int STORAGE_KIT_CHANCE_JACKSON2 = 75;
 
+	private static readonly string[] GLASS_CHIP_IDS = new string[2] { "printer_chip_empty_beer_bottle", "printer_chip_wine_bottle" };
+
 	public const int STORAGE_COORDINATOR_AFTER_DAY = 14;
 
 	public const int HOPPER_AFTER_DAY = 21;
@@ -75,6 +77,21 @@ public class StoreClientList
 		{ "LOCK_ID_SUP", "sup_keycard" },
 		{ "LOCK_ID_SER", "ser_keycard" }
 	};
+
+	private const int RESTOCK_CHANCE_WHEN_OWNED = 25;
+
+	public const string RM_SCAV_ID = "rm_scav";
+
+	public const int RM_SCAV_COOLDOWN = 3;
+
+	public static readonly int[][] RM_SCAV_MACHINES = new int[3][]
+	{
+		new int[3] { 2, 0, 0 },
+		new int[3] { 1, 1, 0 },
+		new int[3] { 1, 1, 1 }
+	};
+
+	private static readonly string[] RM_SCAV_MACHINE_IDS = new string[3] { "ruined_machine_small", "ruined_machine_medium", "ruined_machine_large" };
 
 	public static RandomClientPool GetRandomClientPool(string factionId)
 	{
@@ -521,6 +538,16 @@ public class StoreClientList
 		PlayerStore.Instance.AddDirectSellingItemToTable("advanced_flux_agent");
 		PlayerStore.Instance.AddDirectSellingItemToTable("turbo_booster_adv");
 		PlayerStore.Instance.AddDirectSellingItemToTable("turbo_booster_adv");
+		PlayerStore.Instance.AddDirectSellingItemToTable("module_programmer");
+		PlayerStore.Instance.AddDirectSellingItemToTable("hacked_blank_keycard");
+		foreach (GameItem item in allOwnedItems)
+		{
+			if (!(item.identifier != "printer"))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("programmable_printer_chip");
+				break;
+			}
+		}
 		int num = 5;
 		for (int k = 0; k < num; k++)
 		{
@@ -670,6 +697,80 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateFurnace());
 		}
+		if (hashSet.Contains("recycler"))
+		{
+			if (RNG.Roll(25))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRecycler());
+			}
+		}
+		else
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRecycler());
+		}
+		if ((NetworkUpgrade.IsJackson1Unlocked() || NetworkUpgrade.IsJackson2Unlocked() || PlayerStore.Instance.IsFenceStart()) && StocksWhileNotOwned("repackager", hashSet))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("repackager");
+		}
+		if ((NetworkUpgrade.IsJackson1Unlocked() || NetworkUpgrade.IsJackson2Unlocked() || PlayerStore.Instance.IsFenceStart()) && RNG.Roll(hashSet.Contains("hacked_blank_keycard") ? 8 : 33))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("hacked_blank_keycard");
+		}
+		if (PlayerStore.Instance.IsChemistStart() || NetworkUpgrade.IsRetiredChemistUnlocked())
+		{
+			string advancedManualId = "chemistry_guide_adv";
+			if (!hashSet.Contains(advancedManualId) && !HiddenStashHelper.GetParkedItems().Exists((GameItem parked) => parked != null && parked.identifier == advancedManualId))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(advancedManualId);
+			}
+		}
+		if (NetworkUpgrade.IsJackson1Unlocked() || NetworkUpgrade.IsJackson2Unlocked() || NetworkUpgrade.GetRuinedMachineTier() >= 1)
+		{
+			string[] tOOL_IDS = MaterialCompactorHelper.TOOL_IDS;
+			foreach (string text in tOOL_IDS)
+			{
+				if (StocksWhileNotOwned(text, hashSet))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(text);
+				}
+			}
+			if (StocksWhileNotOwned("deconstructor", hashSet))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(MachineDeconstructor.CreateWithNote());
+			}
+		}
+		bool flag = false;
+		if ((NetworkUpgrade.IsJackson1Unlocked() || NetworkUpgrade.IsJackson2Unlocked() || NetworkUpgrade.IsWinemakerUnlocked()) && StocksWhileNotOwned("printer", hashSet))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreatePrinter());
+			flag = true;
+		}
+		if (hashSet.Contains("printer") | flag)
+		{
+			string[] tOOL_IDS = GLASS_CHIP_IDS;
+			foreach (string text2 in tOOL_IDS)
+			{
+				if (StocksWhileNotOwned(text2, hashSet))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(text2);
+				}
+			}
+			foreach (string guaranteedChipId in StoreClientListSpec.GetGuaranteedChipIds(hashSet))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(guaranteedChipId);
+			}
+		}
+		if (hashSet.Contains("printer") && RNG.Roll(8))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("programmable_printer_chip");
+		}
+		foreach (string reloadingChipId in StoreClientListSpec.GetReloadingChipIds())
+		{
+			if (StocksWhileNotOwned(reloadingChipId, hashSet))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(reloadingChipId);
+			}
+		}
 		if (hashSet.Contains("fridge"))
 		{
 			if (RNG.Roll(25))
@@ -739,7 +840,7 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("powerblock");
 		}
-		for (int i = 0; i < CurrentConverterHelper.GetJacksonStockCount(); i++)
+		for (int num2 = 0; num2 < CurrentConverterHelper.GetJacksonStockCount(); num2++)
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("current_converter");
 		}
@@ -755,8 +856,8 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("furnace_module_junk");
 		}
-		int num = 1;
-		for (int j = 0; j < num; j++)
+		int num3 = 1;
+		for (int num4 = 0; num4 < num3; num4++)
 		{
 			if (RNG.Roll(33))
 			{
@@ -1005,12 +1106,12 @@ public class StoreClientList
 				PlayerStore.Instance.AddDirectSellingItemToTable("dna_manipulator_module_precision");
 			}
 		}
-		bool flag = NetworkUpgrade.IsRetiredRancherUnlocked();
+		bool flag2 = NetworkUpgrade.IsRetiredRancherUnlocked();
 		if (NetworkUpgrade.IsPlantDnaUnlocked())
 		{
-			flag = true;
+			flag2 = true;
 		}
-		if (flag)
+		if (flag2)
 		{
 			AddIfNotOwn("gene_scanner", hashSet);
 		}
@@ -1062,6 +1163,8 @@ public class StoreClientList
 				PlayerStore.Instance.AddDirectSellingItemToTable(gameItem);
 			}
 		}
+		CassetteHelper.RollUnownedCassetteForSale(4, 1);
+		CassetteHelper.RollUnownedCassetteForSale(2, 0);
 		if (PlayerStore.Instance.isAugIntroduced && !PlayerStore.Instance.isAugEnded && RNG.Roll(50))
 		{
 			AddIfNotOwn("aug_scanner", hashSet);
@@ -1075,6 +1178,7 @@ public class StoreClientList
 		AddIfNotOwn("sign_medical", hashSet);
 		AddIfNotOwn("sign_household", hashSet);
 		AddIfNotOwn("sign_material", hashSet);
+		AddIfNotOwn("sign_out_of_stock", hashSet);
 		if (NetworkUpgrade.IsGunPermitIUnlocked())
 		{
 			AddIfNotOwn("sign_firearm", hashSet);
@@ -1083,12 +1187,18 @@ public class StoreClientList
 		{
 			AddIfNotOwn("sign_firearm_heavy", hashSet);
 		}
-		AddIfNotOwn("black_lamp", hashSet);
-		if (RNG.Roll(15 + StoreReputation.GetBMReputation() / 2))
+		if (SpecialistHelper.CanGetBlackLamp())
 		{
-			PlayerStore.Instance.AddDirectSellingItemToTable(ItemSpawner.Spawn("black_lamp"));
+			AddIfNotOwn("black_lamp", hashSet);
+			if (RNG.Roll(15 + StoreReputation.GetBMReputation() / 2))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(ItemSpawner.Spawn("black_lamp"));
+			}
 		}
-		AddIfNotOwn("cigarette_guide", hashSet);
+		if (SpecialistHelper.CanInspectVisually())
+		{
+			AddIfNotOwn("cigarette_guide", hashSet);
+		}
 		AddIfNotOwn("cigarette_color", hashSet);
 		if (!StartingPerk.IsBannedCommissary())
 		{
@@ -1137,7 +1247,7 @@ public class StoreClientList
 			if (LockHelper.IsCurrentlyLocked(playerItem))
 			{
 				string key = LockHelper.GetLock(playerItem);
-				if ((!lockToKeycard.TryGetValue(key, out var value) || !ownedIds.Contains(value)) && lockToCryptoModule.TryGetValue(key, out var value2))
+				if ((!lockToKeycard.TryGetValue(key, out var value) || !ownedIds.Contains(value)) && !HackedKeycardHelper.CanAnyOpen(playerItems, playerItem) && lockToCryptoModule.TryGetValue(key, out var value2))
 				{
 					num++;
 					hashSet.Add(value2);
@@ -1171,6 +1281,15 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("blank_keycard");
 		}
+	}
+
+	private static bool StocksWhileNotOwned(string itemId, HashSet<string> ownedIds)
+	{
+		if (ownedIds.Contains(itemId))
+		{
+			return RNG.Roll(25);
+		}
+		return true;
 	}
 
 	public static void AddIfNotOwn(string itemId, HashSet<string> ownedIds)
@@ -1332,7 +1451,7 @@ public class StoreClientList
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_shady_pharma_1")).NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_shady_pharma_2"))
 			.SetEndAction(() =>
 			{
-				if (PlayerStore.Instance.isInjectorIntroduced && RNG.Roll(50))
+				if (PlayerStore.Instance.isInjectorIntroduced && !OutOfStockSignHelper.IsInspectableKindTurnedAway("inspectable_injector") && RNG.Roll(50))
 				{
 					PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRandomInjector(), isOwend: false, isStolen: true);
 					if (StoreStation.GetDayCounter() >= 20)
@@ -1390,6 +1509,32 @@ public class StoreClientList
 			if (RNG.Roll(33))
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateBrokenBrokenMoistureFarm());
+			}
+		});
+		storeClient.AddBasicDialog();
+		storeClient.CompleteClientCreation();
+		return storeClient;
+	}
+
+	public static StoreClient CreateRuinedMachineScav()
+	{
+		StoreClient storeClient = new StoreClient();
+		storeClient.identifier = "rm_scav";
+		storeClient.displayName = LocHelper.GetLocalizedClientName("name_scavenger");
+		storeClient.spriteName = SpriteDict.GetRandomScavSpriteName();
+		storeClient.clientFaction = "FACTION_LOWER_LEVEL";
+		storeClient.cooldown = 3;
+		StoreClientFactionSetup.InitScav(storeClient);
+		storeClient.clientIntent = StoreClient.ClientIntent.SELL;
+		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_scrap_seller_1")).SetEndAction(() =>
+		{
+			int[] array = RM_SCAV_MACHINES[Mathf.Clamp(NetworkUpgrade.GetRuinedMachineTier(), 1, 3) - 1];
+			for (int i = 0; i < array.Length; i++)
+			{
+				for (int j = 0; j < array[i]; j++)
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(RM_SCAV_MACHINE_IDS[i]);
+				}
 			}
 		});
 		storeClient.AddBasicDialog();
@@ -1652,6 +1797,18 @@ public class StoreClientList
 		}
 		if (RNG.Roll(15))
 		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("glass_cullet");
+		}
+		if (RNG.Roll(15))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("glass_cullet");
+		}
+		if (RNG.Roll(15))
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable("glass_cullet");
+		}
+		if (RNG.Roll(15))
+		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("water_ration_small");
 		}
 		if (RNG.Roll(15))
@@ -1706,15 +1863,18 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("birth_control_pill");
 		}
-		if (RNG.Roll(15))
+		if (!OutOfStockSignHelper.IsInspectableKindTurnedAway("inspectable_cigarette"))
 		{
-			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.RandomCigarette());
+			if (RNG.Roll(15))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.RandomCigarette());
+			}
+			if (RNG.Roll(15))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.RandomCigarette());
+			}
 		}
-		if (RNG.Roll(15))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.RandomCigarette());
-		}
-		if (PlayerStore.Instance.isInjectorIntroduced && RNG.Roll(20))
+		if (PlayerStore.Instance.isInjectorIntroduced && !OutOfStockSignHelper.IsInspectableKindTurnedAway("inspectable_injector") && RNG.Roll(20))
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRandomInjector());
 		}
@@ -1977,41 +2137,23 @@ public class StoreClientList
 		storeClient.mainDialogue.SetText(storeClient.displayName, scavGreetingLines[RNG.GetRandomInt(0, scavGreetingLines.Count - 1)]).NextDialogue().SetText(storeClient.displayName, scavOfferLines[RNG.GetRandomInt(0, scavOfferLines.Count - 1)])
 			.SetEndAction(() =>
 			{
-				List<Action> list = new List<Action>();
-				if (PlayerStore.Instance.isStampIntroduced)
+				List<OutOfStockSignHelper.InspectableKind> inspectableKindsOnOffer = OutOfStockSignHelper.GetInspectableKindsOnOffer();
+				if (inspectableKindsOnOffer.Count > 0)
 				{
-					list.Add(() =>
+					OutOfStockSignHelper.InspectableKind inspectableKind = inspectableKindsOnOffer[RNG.GetRandomIntExculsive(0, inspectableKindsOnOffer.Count)];
+					PlayerStore.Instance.AddDirectSellingItemToTable(inspectableKind.create());
+					if (StoreStation.Instance.dayCounter >= 15)
 					{
-						PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRandomStamp());
-					});
-				}
-				if (PlayerStore.Instance.isVisualInspectionIntroduced)
-				{
-					list.Add(() =>
+						PlayerStore.Instance.AddDirectSellingItemToTable(inspectableKind.create());
+					}
+					if (StoreStation.Instance.dayCounter >= 40)
 					{
-						PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.RandomCigarette());
-					});
-				}
-				if (PlayerStore.Instance.isInjectorIntroduced)
-				{
-					list.Add(() =>
+						PlayerStore.Instance.AddDirectSellingItemToTable(inspectableKind.create());
+					}
+					if (StoreStation.Instance.dayCounter >= 75)
 					{
-						PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRandomInjector());
-					});
-				}
-				int randomIntExculsive = RNG.GetRandomIntExculsive(0, list.Count);
-				list[randomIntExculsive]();
-				if (StoreStation.Instance.dayCounter >= 15)
-				{
-					list[randomIntExculsive]();
-				}
-				if (StoreStation.Instance.dayCounter >= 40)
-				{
-					list[randomIntExculsive]();
-				}
-				if (StoreStation.Instance.dayCounter >= 75)
-				{
-					list[randomIntExculsive]();
+						PlayerStore.Instance.AddDirectSellingItemToTable(inspectableKind.create());
+					}
 				}
 				if (EmporiumEntry.Instance.IsFrontCounterEmptyNonOwned())
 				{
@@ -2082,6 +2224,10 @@ public class StoreClientList
 				if (RNG.Roll(5f * bMRepStockMult))
 				{
 					PlayerStore.Instance.AddDirectSellingItemToTable("turbo_booster_adv", isOwend: false, isStolen: true);
+				}
+				if (RNG.Roll(5f * bMRepStockMult))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable("module_programmer", isOwend: false, isStolen: true);
 				}
 				if (RNG.Roll(5f * bMRepStockMult))
 				{
@@ -2490,6 +2636,8 @@ public class StoreClientList
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("cassette" + RNG.GetRandomInt(1, 14));
 		}
+		CassetteHelper.RollUnownedCassetteForSale(20, 1);
+		CassetteHelper.RollUnownedCassetteForSale(10, 0);
 	}
 
 	public static StoreClient CreateSupplier()
@@ -2725,6 +2873,8 @@ public class StoreClientList
 		vendingFountainDialogue.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dialog_landlord_vending_player_water"));
 		vendingMachineDialogue.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dialog_landlord_vending_player_machine"));
 		noDialogue.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dialog_landlord_vending_player_decline"));
+		Dialogue neverDialogue = new Dialogue();
+		neverDialogue.SetText("PLAYER", LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_landlord_vending_player_decline_for_good", "[Decline for good]"));
 		Dialogue lastLineDialogue = new Dialogue();
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_1")).NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_2"))
 			.NextDialogue()
@@ -2732,43 +2882,56 @@ public class StoreClientList
 			.SetNextDialogue(lastLineDialogue);
 		lastLineDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_last")).SetStartAction(() =>
 		{
-			if (!PlayerStore.Instance.isVendingFountainUnlocked)
+			if (lastLineDialogue.choices.Count <= 0)
 			{
-				lastLineDialogue.AddChoice(DirectoryMaster.Item("$"), "", "", vendingFountainDialogue, () =>
+				if (!PlayerStore.Instance.isVendingFountainUnlocked)
 				{
-					vendingFountainDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_1")).NextDialogue()
-						.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_2"))
-						.SetEndAction(() =>
-						{
-							VendingFountainHelper.UnlockVendingFountain();
-							PlayerStore.Instance.rentValue += 150;
-							DialogUIManager.Instance.CurrentClientLeave();
-						});
-				});
-			}
-			if (!PlayerStore.Instance.isVendingMachineUnlocked)
-			{
-				lastLineDialogue.AddChoice(DirectoryMaster.Item("$"), "", "", vendingMachineDialogue, () =>
-				{
-					vendingMachineDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_1")).NextDialogue()
-						.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_2"))
-						.SetEndAction(() =>
-						{
-							VendingMachineHelper.UnlockVendingMachine();
-							PlayerStore.Instance.rentValue += 150;
-							DialogUIManager.Instance.CurrentClientLeave();
-						});
-				});
-			}
-			lastLineDialogue.AddChoice(DirectoryMaster.Item("x"), "", "", noDialogue, () =>
-			{
-				noDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_no_1")).NextDialogue()
-					.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_no_2"))
-					.SetEndAction(() =>
+					lastLineDialogue.AddChoice(DirectoryMaster.Item("$"), "", "", vendingFountainDialogue, () =>
 					{
-						DialogUIManager.Instance.CurrentClientLeave();
+						vendingFountainDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_1")).NextDialogue()
+							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_2"))
+							.SetEndAction(() =>
+							{
+								VendingFountainHelper.UnlockVendingFountain();
+								PlayerStore.Instance.rentValue += 150;
+								DialogUIManager.Instance.CurrentClientLeave();
+							});
 					});
-			});
+				}
+				if (!PlayerStore.Instance.isVendingMachineUnlocked)
+				{
+					lastLineDialogue.AddChoice(DirectoryMaster.Item("$"), "", "", vendingMachineDialogue, () =>
+					{
+						vendingMachineDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_1")).NextDialogue()
+							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_yes_2"))
+							.SetEndAction(() =>
+							{
+								VendingMachineHelper.UnlockVendingMachine();
+								PlayerStore.Instance.rentValue += 150;
+								DialogUIManager.Instance.CurrentClientLeave();
+							});
+					});
+				}
+				lastLineDialogue.AddChoice(DirectoryMaster.Item("x"), "", "", noDialogue, () =>
+				{
+					noDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_no_1")).NextDialogue()
+						.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_no_2"))
+						.SetEndAction(() =>
+						{
+							DialogUIManager.Instance.CurrentClientLeave();
+						});
+				});
+				lastLineDialogue.AddChoice(DirectoryMaster.Item("x"), "", "", neverDialogue, () =>
+				{
+					PlayerStore.Instance.storeClientData.isLandlordVendingDeclinedForGood = true;
+					neverDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_landlord_vending_never_1", "Your loss. I will not bring it up again.")).NextDialogue()
+						.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_landlord_vending_no_2"))
+						.SetEndAction(() =>
+						{
+							DialogUIManager.Instance.CurrentClientLeave();
+						});
+				});
+			}
 		});
 		return storeClient;
 	}
@@ -3024,8 +3187,11 @@ public class StoreClientList
 		Dialogue noDialogue = new Dialogue();
 		yesDialogue.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_player_pay", PlayerStore.Instance.mortgageWeeklyPayment));
 		noDialogue.SetText("PLAYER", LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_player_no"));
+		Dialogue payoffDialogue = new Dialogue();
+		payoffDialogue.SetText("PLAYER", LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_loan_shark_collect_player_payoff", "[Pay off the whole loan ({0} Credits)]", PlayerStore.Instance.GetMortgagePayoffAmount()));
 		Dialogue lastDialogue = new Dialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_2"));
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_1")).SetNextDialogue(lastDialogue);
+		bool isLoanSettled = false;
 		lastDialogue.SetStartAction(() =>
 		{
 			if (lastDialogue.choices.Count <= 0)
@@ -3034,28 +3200,10 @@ public class StoreClientList
 				{
 					if (PlayerStore.Instance.mortgageWeekLeft == 1)
 					{
-						yesDialogue.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_1")).SetStartAction(() =>
+						BuildLoanSettled(yesDialogue, () =>
 						{
 							PlayerStore.Instance.PayWeeklyMortgage();
-							PlayerStore.Instance.OnMortgagePaidOff();
-						})
-							.NextDialogue()
-							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_2"))
-							.NextDialogue()
-							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_3"))
-							.NextDialogue()
-							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_4"))
-							.SetStartAction(() =>
-							{
-								PlayerStore.Instance.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true);
-							})
-							.NextDialogue()
-							.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_5"))
-							.SetEndAction(() =>
-							{
-								PlayerStore.Instance.ExecuteGameOver("buyout_mortgage");
-								DialogUIManager.Instance.CurrentClientLeave();
-							});
+						});
 					}
 					else
 					{
@@ -3073,6 +3221,16 @@ public class StoreClientList
 							});
 					}
 				}, () => PlayerStore.Instance.playerCash >= PlayerStore.Instance.mortgageWeeklyPayment);
+				if (PlayerStore.Instance.mortgageWeekLeft > 1)
+				{
+					lastDialogue.AddChoice(DirectoryMaster.Item("$"), "yes choice", "", payoffDialogue, () =>
+					{
+						BuildLoanSettled(payoffDialogue, () =>
+						{
+							PlayerStore.Instance.PayOffMortgage();
+						});
+					}, () => PlayerStore.Instance.playerCash >= PlayerStore.Instance.GetMortgagePayoffAmount());
+				}
 				if (PlayerStore.Instance.IsEnoughForRepo())
 				{
 					lastDialogue.AddChoice(DirectoryMaster.Item("$"), "no choice", "", noDialogue, () =>
@@ -3116,6 +3274,35 @@ public class StoreClientList
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
+		void BuildLoanSettled(Dialogue playerLine, Action pay)
+		{
+			playerLine.NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_1")).SetStartAction(() =>
+			{
+				if (!isLoanSettled)
+				{
+					isLoanSettled = true;
+					pay();
+					PlayerStore.Instance.OnMortgagePaidOff();
+				}
+			})
+				.NextDialogue()
+				.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_2"))
+				.NextDialogue()
+				.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_3"))
+				.NextDialogue()
+				.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_4"))
+				.SetStartAction(() =>
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("deed"), isOwend: true);
+				})
+				.NextDialogue()
+				.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_loan_shark_collect_last_5"))
+				.SetEndAction(() =>
+				{
+					PlayerStore.Instance.ExecuteGameOver("buyout_mortgage");
+					DialogUIManager.Instance.CurrentClientLeave();
+				});
+		}
 	}
 
 	public static StoreClient CreateMercBuyer()
@@ -3174,6 +3361,18 @@ public class StoreClientList
 				if (RNG.Roll(15))
 				{
 					PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRevolver());
+				}
+				if (RNG.Roll(25))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateStingerSmg());
+				}
+				if (RNG.Roll(10))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateDeckerSmg());
+				}
+				if (RNG.Roll(25))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateDoubleBarrelShotgun());
 				}
 				if (RNG.Roll(50))
 				{
@@ -3248,6 +3447,10 @@ public class StoreClientList
 				if (RNG.Roll(33))
 				{
 					PlayerStore.Instance.AddDirectSellingItemToTable("turbo_booster_adv");
+				}
+				if (RNG.Roll(33))
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable("module_programmer");
 				}
 			});
 		storeClient.AddBasicDialog();
@@ -3362,6 +3565,54 @@ public class StoreClientList
 					{
 						PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreatePoliceShotgun(ItemFeatureList.EquipmentCondition.Fair));
 					}
+					if (RNG.Roll(50))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+					}
+					if (RNG.Roll(50))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo");
+					}
+					if (RNG.Roll(50))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_nl");
+					}
+					if (RNG.Roll(50))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_nl");
+					}
+					if (RNG.Roll(30))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+					}
+					if (RNG.Roll(30))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("shotgun_ammo_p");
+					}
+					if (RNG.Roll(30))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_nl");
+					}
+					if (RNG.Roll(30))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_nl");
+					}
+					if (RNG.Roll(20))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+					}
+					if (RNG.Roll(20))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo");
+					}
+					if (RNG.Roll(10))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_p");
+					}
+					if (RNG.Roll(10))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grenade_ammo_s");
+					}
 					if (RNG.Roll(30))
 					{
 						PlayerStore.Instance.AddDirectSellingItemToTable("stock");
@@ -3377,6 +3628,14 @@ public class StoreClientList
 					if (RNG.Roll(30))
 					{
 						PlayerStore.Instance.AddDirectSellingItemToTable("bipod");
+					}
+					if (RNG.Roll(25))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("scope_variable");
+					}
+					if (RNG.Roll(20))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("sight_ar_reflex");
 					}
 					if (RNG.Roll(50))
 					{
@@ -3443,6 +3702,14 @@ public class StoreClientList
 					}
 					if (RNG.Roll(50))
 					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("grip_express");
+					}
+					if (RNG.Roll(40))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("scope_compact");
+					}
+					if (RNG.Roll(50))
+					{
 						PlayerStore.Instance.AddDirectSellingItemToTable("laser2");
 					}
 					if (RNG.Roll(50))
@@ -3484,6 +3751,10 @@ public class StoreClientList
 					{
 						PlayerStore.Instance.AddDirectSellingItemToTable("silencer");
 					}
+					if (RNG.Roll(50))
+					{
+						PlayerStore.Instance.AddDirectSellingItemToTable("barrel");
+					}
 				}
 				if (StoreReputation.IsPerkUnlocked("SEC_RELIABLE_VENDOR"))
 				{
@@ -3506,13 +3777,10 @@ public class StoreClientList
 						PlayerStore.Instance.AddDirectSellingItemToTable("pink_injector");
 					}
 				}
-				if (PermitHelper.IsNoGunPermit())
-				{
-					PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
-					PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
-					PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
-					PlayerStore.Instance.AddDirectSellingItemToTable("pink_injector");
-				}
+				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
+				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
+				PlayerStore.Instance.AddDirectSellingItemToTable("heavy_pistol_ammo_nl");
+				PlayerStore.Instance.AddDirectSellingItemToTable("pink_injector");
 			});
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -3804,6 +4072,7 @@ public class StoreClientList
 		storeClient.clientBuyingTagList.Add("WEAPON");
 		storeClient.clientBuyingTagList.Add("MUNITION");
 		storeClient.clientBuyingTagList.Add("AMMUNITION");
+		storeClient.clientBuyingTagList.Add("SECURITY_SUPPLY");
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
 		return storeClient;
@@ -4211,7 +4480,13 @@ public class StoreClientList
 	public static int GetBribeAmount()
 	{
 		int item = RNG.ModuloWithCount(StoreStation.Instance.dayCounter, 7).Item1;
-		return 25 + item * 10;
+		int num = 25 + item * 10;
+		float permitBribeMultiplier = Difficulty.Rules.permitBribeMultiplier;
+		if (!Mathf.Approximately(permitBribeMultiplier, 1f))
+		{
+			num = Mathf.Max(1, Mathf.RoundToInt((float)num * permitBribeMultiplier));
+		}
+		return num;
 	}
 
 	public static StoreClient CreateAugMed(int forcedTier = -1)

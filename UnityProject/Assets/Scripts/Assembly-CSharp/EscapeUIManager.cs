@@ -115,7 +115,6 @@ public class EscapeUIManager : MonoBehaviour
 	{
 		if (!isPendingTransition)
 		{
-			_ = EmporiumOption.Instance.hasWishlistRecommended;
 			isPendingTransition = true;
 			OnAnyClick();
 			StartCoroutine(QuitWithAnalytics());
@@ -132,18 +131,21 @@ public class EscapeUIManager : MonoBehaviour
 		Application.Quit();
 	}
 
+	[ModRestricted("process-start", "opens a web page with the shell")]
 	public void OnDiscordClicked()
 	{
 		OnAnyClick();
 		Application.OpenURL("https://discord.gg/probablystolen");
 	}
 
+	[ModRestricted("process-start", "opens a web page with the shell")]
 	public void OnWishListClicked()
 	{
 		OnAnyClick();
 		Application.OpenURL("steam://store/4348910");
 	}
 
+	[ModRestricted("process-start", "opens a web page with the shell")]
 	public void OnFeedbackClicked()
 	{
 		OnAnyClick();

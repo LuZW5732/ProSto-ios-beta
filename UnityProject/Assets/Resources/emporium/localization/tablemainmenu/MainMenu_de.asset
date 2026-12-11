@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: Gegenstand umdrehen (Alternativtaste)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: Beta-Version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: Du spielst eine Beta-Version des Spiels. Einige Übersetzungen fehlen möglicherweise noch oder sind nicht endgültig.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: Hausregeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: Individueller Modus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: Wähle selbst deinen Schwierigkeitsgrad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 'Du spielst: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 'Einstellungen geändert: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: Errungenschaften sind deaktiviert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: Eigener Schwierigkeitsgrad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 'Start ab:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: Importieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: Exportieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: Einstellungen in die Zwischenablage kopiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: Einstellungen aus der Zwischenablage importiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: Handel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: Miete und Services
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: Immobilie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: Ansehen und Gefallen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: Security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: Hilfe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: Verkaufsaufschlag (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: Lieferantenaufschlag (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: Aufschlag der Händler im Ruhestand (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: Ausverkaufrabatt (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: Schmuggleraufschlag (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: Aufschlag von Dr. Jackson (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: Wilds Netzwerkpreise (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: Startmiete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: Die wöchentliche Miete zu Beginn des Durchgangs. Durch bestimmte Spezialisierungen werden weitere Modifikatoren hinzugefügt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: Mieterhöhung (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: Mit Mietaufschub starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: Erlaubt es dir, eine Mietzahlung zu verpassen und sie mit der nächsten zu begleichen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: Nächtliche Servicegebühren (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: Preis der Händlergenehmigung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: Bestechung für Genehmigungsbeamten (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: Immobilienpreis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: Tag, an dem der Preis der Immobilie steigt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: Täglicher Anstieg des Immobilienpreises
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: Maximaler Immobilienpreis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: Hypothekenzins (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: Die jährliche Kredithai-Zinsrate für die Hypothek für den Laden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: Länge der Hypothek (Wochen)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: Anzahlung für Hypothek (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: Der Anteil des Immobilienpreises, der vorab gezahlt wird. Die Hypothek wird angeboten, wenn du das Doppelte von diesem Betrag besitzt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: Mehr Ansehen (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: Weniger Ansehen (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: Mehr Fortschritt beim Gutachterausschuss (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: Weniger Fortschritt beim Gutachterausschuss (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: Mehr Gefallen von Wild (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: Passt das durch Handeln und die Gebühren von Wilds Dienstleistungen verdiente Ansehen an.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: Wilds Gefallen durch Handeln verdienen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: Höheres Verdächtigkeitslevel (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: Ermittlungstempo (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: Bestechungskosten für Inspektor (Multiplikator)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: Pro erschossenem Augmentierten entfernte Augmentierten-Bevölkerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: Pro geflohenem Augmentierten gestiegene Augmentierten-Bevölkerung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: Warnung in der Nacht vor einem Augmentierten-Besuch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: Ende, wenn die Augmentierten-Bevölkerung 100 erreicht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: Wilds Rettung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: Wild schickt Hilfe, aber nur einmal, wenn dein Reichtum immer weiter abnimmt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: Joe Wilds Erinnerungsbesuche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: Timing-Tipp fürs Schaufenster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: Zeigen, wenn Nachrichtenereignisse enden
     m_Metadata:
       m_Items: []
   references:

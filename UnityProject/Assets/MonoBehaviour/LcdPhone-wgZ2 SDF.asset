@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: LcdPhone-wgZ2 SDF
   m_EditorClassIdentifier:
   hashCode: 2135652403
-  material: {fileID: 2100000, guid: 9fb6a9dbd30c5a44b8a1eec0be325f64, type: 2}
+  material: {fileID: 2100000, guid: 8c1e3613e1048c045b0565743eedb816, type: 2}
   materialHashCode: 1929715251
   m_Version: 1.1.0
   m_SourceFontFileGUID: 0e4641efadd38e040a02f81ac7a86a03
@@ -1241,7 +1241,7 @@ MonoBehaviour:
     m_GlyphIndex: 65
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: e051420d7e4a76140b68b7b762327843, type: 3}
+  - {fileID: 2800000, guid: f9257c86f448ce54b9b5f61b39563d09, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

@@ -277,6 +277,14 @@ public class StoreClientListWanted
 	private static void SetupButcherSurvivesShot(StoreClient storeClient)
 	{
 		storeClient.survivesShot = true;
+		storeClient.onShotSurvived = () =>
+		{
+			StoreClientData storeClientData = PlayerStore.Instance.storeClientData;
+			if (storeClientData.butcherArrestedDay < 0)
+			{
+				storeClientData.butcherArrestedDay = StoreStation.Instance.dayCounter;
+			}
+		};
 		storeClient.shotSurvivedDialogue = () =>
 		{
 			Dialogue dialogue = new Dialogue();
@@ -447,6 +455,7 @@ public class StoreClientListWanted
 			}
 		};
 		storeClient.clientBuyingTagList.Add("AMMUNITION");
+		storeClient.clientBuyingTagList.Add("SECURITY_SUPPLY");
 		storeClient.clientBuyingTagList.Add("WEAPON");
 		storeClient.clientBuyingTagList.Add("MELEE_WEAPON");
 		storeClient.clientBuyingTagList.Add("ACCESS_CARD");
@@ -562,6 +571,7 @@ public class StoreClientListWanted
 		{
 			PlayerStore.Instance.storeClientData.louArrestedDay = StoreStation.Instance.dayCounter;
 		};
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -612,6 +622,7 @@ public class StoreClientListWanted
 			{
 				PlayerStore.Instance.DismissCurrentClient(callNextWhenPossible: false);
 			});
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -647,6 +658,7 @@ public class StoreClientListWanted
 			{
 				PlayerStore.Instance.DismissCurrentClient(callNextWhenPossible: false);
 			});
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -682,6 +694,7 @@ public class StoreClientListWanted
 			{
 				PlayerStore.Instance.DismissCurrentClient(callNextWhenPossible: false);
 			});
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -704,6 +717,7 @@ public class StoreClientListWanted
 				takeBack.SetNextDialogue(CreateLouBoxOutcome(storeClient, LouToyBoxHelper.CollectBox()));
 			}
 		});
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -885,6 +899,7 @@ public class StoreClientListWanted
 			DialogUIManager.Instance.HideChoiceBubble();
 			return DialogUIManager.Instance.StartDialogue(dialogue3);
 		};
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -1056,6 +1071,7 @@ public class StoreClientListWanted
 				DialogUIManager.Instance.StartDialogue(dialogue3, forcedStart: true);
 			}
 		};
+		storeClient.IsPersonalConsumption = false;
 		LouOperativeHelper.SetupLouShootable(storeClient);
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation(IgnoreExposeFunc: true);

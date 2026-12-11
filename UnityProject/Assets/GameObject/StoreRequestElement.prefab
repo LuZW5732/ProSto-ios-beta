@@ -294,7 +294,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: f761ba03138cdea4b9c5be245d2bece3, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 521e07efd007d8640b1cae8331e45dd0, type: 2}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -375,8 +375,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Request: Medical Supply Crate'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 907f5590a84fa3d4fa717cb75aebc26f, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5b4578be53b459443b3dd8a813dfe73b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bcd7db0ad41e6fe41a728a5131627972, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 323ee0087018de24f99976c87380ae59, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -536,8 +536,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Security Department
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -697,8 +697,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: The Upper Levels Community pool was damaged during the meteor shower. It was due for renovation anyway. We are interested to buy a crate of engineering supply to speed up to process.
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -858,8 +858,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: From Lower Level Engineers
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1017,7 +1017,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 64d56aa0ba01a224a84e1f9a0fcc0cf5, type: 2}
+  m_Sprite: {fileID: 21300000, guid: ec3d18f8209778e409a90529537cd0db, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1077,8 +1077,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: x1 Engineering Supply Crate (Sealed)
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 907f5590a84fa3d4fa717cb75aebc26f, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5b4578be53b459443b3dd8a813dfe73b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bcd7db0ad41e6fe41a728a5131627972, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 323ee0087018de24f99976c87380ae59, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1238,8 +1238,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Reward:\n"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 7ea5c6903aeb4b048bb85a792331d01b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: f15125404e4079944bc93543d6fb1b40, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1399,8 +1399,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: " 25 Credits\n 20 Reputation With Security"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1560,8 +1560,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 5 Days Left
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 7ea5c6903aeb4b048bb85a792331d01b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: f15125404e4079944bc93543d6fb1b40, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1720,7 +1720,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e1edce01e40e6184c9125ce6735323bd, type: 2}
+  m_Sprite: {fileID: 21300000, guid: ccc975300ed35f64aa0781903eac0230, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1762,7 +1762,7 @@ MonoBehaviour:
     m_HighlightedSprite: {fileID: 0}
     m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 21300000, guid: e35d80e18ecd606429128aa7f3a2377c, type: 2}
+    m_DisabledSprite: {fileID: 21300000, guid: a755477cb439b0548babf05e99e04df7, type: 2}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -1836,8 +1836,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Turn In Item
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4dec85497a91e8c40b8313d871c9a7c0, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5833bd872990f4642a10192b3bfc9205, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 35d9afeca73db754cb32e8982f3aca19, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 73a5ea0c768ed144a8906566124624a9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

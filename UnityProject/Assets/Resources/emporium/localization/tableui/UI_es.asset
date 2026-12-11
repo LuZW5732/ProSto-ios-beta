@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: d2871279070a02c4cad0d83341acf88b, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 0d1866db44390d84c84c102c44dbd61b, type: 2}
   m_Metadata:
     m_Items:
     - rid: 5621084498384125961
@@ -929,7 +929,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97554477146226688
-    m_Localized: Una edición limitada del manjar clásico de Davre. Hace tiempo que está descatalogado, pero la gente sigue consumiéndola y, como tal, el precio no para de subir.
+    m_Localized: Una edición limitada del manjar clásico de Davre. Hace tiempo que está descatalogado, pero la gente sigue consumiéndolo y, como tal, el precio no para de subir.
     m_Metadata:
       m_Items: []
   - m_Id: 97553856145965056
@@ -1129,7 +1129,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97581052319285248
-    m_Localized: "Los cartuchos de plasma de CNZH plantean un precio más asequible sin llegar a afectar a su calidad.\n\nEstado del cartucho: normal o reforzado\nCalidad del color: normal\nSello: sí"
+    m_Localized: "Los cartuchos de plasma de CNZH plantean un precio más asequible sin llegar a afectar a la calidad.\n\nEstado del cartucho: normal o reforzado\nCalidad del color: normal\nSello: sí"
     m_Metadata:
       m_Items: []
   - m_Id: 97581069801144320
@@ -1213,7 +1213,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97583660907937792
-    m_Localized: ¡Cuidado! Contenido muy tóxico, no consumir
+    m_Localized: ¡Cuidado! Contenido muy tóxico. No consumir
     m_Metadata:
       m_Items: []
   - m_Id: 97585811071746048
@@ -1237,7 +1237,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: La pastilla potabilizadora reduce primero la contaminación química y, con lo que le queda, elimina los microbios. Una pastilla basta para una botella grande de aguarrumbre; si el agua está más sucia, puede que necesites varias.
+    m_Localized: La pastilla potabilizadora reduce primero la contaminación química y, con lo que le queda, elimina los patógenos. Una pastilla basta para una botella grande de aguarrumbre; si el agua está más sucia, puede que necesites varias.
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -1309,7 +1309,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97590039429300224
-    m_Localized: "En general, los residueros están a dos velas y no tienen para comprar tiras reactivas para el agua.\nAlgunos ciudadanos de los niveles inferiores y algunos residueros no compran aguapura.\nPor otro lado, los turistas y los ciudadanos de los niveles superiores no se molestan en comprobar la pureza del agua.\nSi algún cliente pide una gran cantidad de agua, lo normal es que lleve alguna tira reactiva."
+    m_Localized: "En general, los residueros están a dos velas y no tienen para comprar tiras reactivas para el agua.\nAlgunos ciudadanos de los niveles inferiores y algunos residueros no comprarán aguapura.\nPor otro lado, los turistas y los ciudadanos de los niveles superiores no se molestan en comprobar la pureza del agua.\nSi algún cliente pide una cantidad de agua considerable, lo normal es que lleve alguna tira reactiva encima."
     m_Metadata:
       m_Items: []
   - m_Id: 97593349360107520
@@ -2945,15 +2945,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185637425564663808
-    m_Localized: Tus piezas en el arma
+    m_Localized: Piezas añadidas por ti
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: 'Regalo de agradecimiento de Serpico: elige uno.'
+    m_Localized: Regalo de agradecimiento de Serpico. Escoge uno.
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: 'Regalo de agradecimiento de Eleanor: elige uno.'
+    m_Localized: Regalo de agradecimiento de Eleanor. Escoge uno.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
@@ -2961,27 +2961,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: Coordinador de almacenaje
+    m_Localized: Coordinainventarios
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: Crear preajuste
+    m_Localized: Crear ajuste nuevo
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: Añade un preajuste vacío.
+    m_Localized: Añade un ajuste vacío.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
-    m_Localized: Preajuste {0}
+    m_Localized: Ajuste {0}
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: Todavía no hay preajustes. Haz clic en «Crear preajuste» para empezar.
+    m_Localized: Todavía no has creado ningún ajuste. Haz clic en Crear ajuste nuevo para empezar.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
-    m_Localized: Nombre del preajuste
+    m_Localized: Nombre
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401350
@@ -2993,7 +2993,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: Haz clic en un contenedor de la tienda para añadirlo a este preajuste. Escape o clic derecho para dejar de añadir.
+    m_Localized: Haz clic en un contenedor en la tienda para añadirlo a este ajuste. Pulsa Escape o clic derecho para dejar de añadir.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
@@ -3001,19 +3001,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: Haz clic y pulsa una tecla para asignarla como tecla rápida de este preajuste. Algunas teclas no se pueden usar.
+    m_Localized: Haz clic y luego pulsa una tecla para asignarla a este ajuste. Hay ciertas teclas que no se pueden usar.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: Elimina este preajuste.
+    m_Localized: Elimina este ajuste.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0}: haz clic para quitarlo de este preajuste.'
+    m_Localized: '{0}: haz clic para eliminar este ajuste.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
-    m_Localized: (falta)
+    m_Localized: (no existe)
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
@@ -3021,19 +3021,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: 'Añadiendo a {0}: haz clic en un contenedor de la tienda. Escape o clic derecho para parar.'
+    m_Localized: 'Añadir a {0}: haz clic en un contenedor que esté en la tienda. Pulsa Escape o haz clic derecho para parar.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: Pulsa la tecla para {0}. Escape o clic derecho para cancelar.
+    m_Localized: Pulsa la tecla para {0}. Pulsa Escape o haz clic derecho para cancelar.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: La tecla {0} ya la usa el juego. Pulsa otra. Escape o clic derecho para cancelar.
+    m_Localized: '{0} ya está en uso. Pulsa otra tecla. Pulsa Escape o haz clic derecho para cancelar.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: 'Añadiendo a {0}: haz clic en un contenedor. Escape o clic derecho para parar.'
+    m_Localized: 'Añadir a {0}: haz clic en un contenedor. Pulsa Escape o haz clic derecho para parar.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
@@ -3053,7 +3053,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401367
-    m_Localized: Quitar
+    m_Localized: Eliminar
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401368
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: Demostrar al servicio en línea de este mod que tienes el juego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0} accede a permisos que los mods ya no pueden utilizar:\n{1}\n\nEl autor del mod tiene que actualizar el archivo de manifiesto. Más detalles en el panel (escáner de mods).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: Accede a permisos que la próxima actualización del juego no permite ({0}). El autor del mod tiene que actualizarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: Mantiene código funcionando de fondo, incluso después de que el juego deje de usar el mod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: Mueve y reajusta la ventana del juego en tus monitores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: intentaba iniciar comandos en la consola de desarrollo desde el código, algo que los mods no tienen permitido hacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: Fijado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: Los artículos fijados no se pueden vender. Desfija el artículo para venderlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: Ningún especialista jubilado visitará tu tienda todavía.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 'Visitas: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: Residueros (generalistas)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: Trocadores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: Artículos inspeccionables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 'Visitas: al azar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: Comida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: Armas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: Artículos del hogar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 'Mercaderes jubilados:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 'Compradores:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 'Vendedores:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 'Especiales:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: Residueros (comida en lote)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: Aguadores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: Materiales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: Suministros médicos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: Comprobando la cuenta de Steam del autor del mod…
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: El perfil de Steam del autor del mod es privado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: La cuenta de Steam del autor del mod se creó el {0} ({1}).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: No se ha podido comprobar la cuenta de Steam del autor del mod.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 'Artículos inspeccionables:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: Los vendedores dejarán de traer los artículos no permitidos. Si un vendedor solo vende ese tipo de artículo, dejará de venir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 'Página del catálogo: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: 'Oferta ({0}): Descuento del {1} % a cambio de reputación.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: Descuento otorgado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: Reputación
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0} PR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: Hacer descuento ({0} %)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: Precio completo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 'Trueque: {0} % de la recompensa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: Artículos de recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: Escoge tu recompensa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: Despide al cliente cuando hayas terminado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: Recompensa restante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: Seleccionado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: Aceptar artículos ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: Externa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: Interna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: Compartimento oculto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: Guía de química avanzada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: Carbón
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "— Introducir un recipiente para líquidos en la licuadora.\n— Echar unas cuantas amanitas comestibles, amanitas oníricas o nutrifrutas.\n— Licuar los ingredientes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: 'Paso 2: Evaporación'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "— (Opcional) Solo para nutrifruta: Añadir solución ácida igual al volumen de proteína y luego filtrar la solución con un filtro de agua para eliminar los sedimentos contaminantes más grandes.\n— Colocar el recipiente en el vaporizador.\n— Asegurarse de que el vaporizador tenga una batería suministrándole energía.\n— Esperar hasta el día siguiente para que el vaporizador haga su trabajo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: 'Paso 3: Carbonización'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "— (OBLIGATORIO) El recipiente debe estar completamente seco.\n— Colocar el recipiente en una placa calefactora mejorada.\n— Calentar el recipiente hasta los 130-150 °C para transformar la materia vegetal y el almidón en carbón."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 'ADVERTENCIA: EL CARBÓN ARDERÁ AL SUPERAR LOS 150 °C.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: Nitrato de potasio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: Se puede hallar nitrato de potasio con impurezas en las cajas de suministros químicos de uso restringido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "— Introducir un recipiente para líquidos en la licuadora.\n— Echar unos cuantos excrementos de animales.\n— Licuar los ingredientes hasta obtener residuos orgánicos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: 'Paso 2: Cultivo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "— Añadir cultivo catalítico (incluido en los suministros químicos comunes) igual a 1/20 del volumen de residuos orgánicos.\n— Añadir minerales iguales a 1/40 del volumen de residuos orgánicos (pastilla de nutrientes hidropónicos).\n— Mantener el recipiente entre 20 y 40 °C."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 'ADVERTENCIA: A TEMPERATURAS DE MÁS DE 70 °C, EL CLORO Y LA LUZ ULTRAVIOLETA DESTRUIRÁN EL CULTIVO CATALÍTICO.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "— Añadir agua y después filtrar la solución con un filtro de agua para eliminar los sedimentos contaminantes más grandes.\n— Calentar la solución a 100 °C para matar el cultivo catalítico.\n— Colocar el recipiente en el vaporizador y esperar hasta el día siguiente para que el vaporizador haga su trabajo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: Pólvora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "— Preparar nitrato de potasio y (ver recetas en páginas anteriores).\n— Adquirir azufre de suministros químicos comunes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: 'Paso 2: Mezclar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "— Añadir nitrato de potasio, carbón y azufre a un recipiente en una proporción de 75/15/10.\n— Para un lote: 37,5 ml de nitrato de potasio, 7,5 ml de carbón y 5 ml de azufre.\n— La mezcla de los ingredientes resultará en pólvora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 'Aviso: No filtrar la mezcla; hacerlo eliminaría el carbón y el azufre.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: 'Paso 3: Empaquetar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "— (OBLIGATORIO) Asegurarse de que la mezcla esté seca y luego colocar el recipiente en la estación de acabado.\n— Escoger «pólvora» como receta.\n— Pulsar el botón Producción.\n— Cada producción utiliza 50 ml de mezcla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: 'Paso 4: Cantidad obtenida'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "— Cuanta mayor sea la pureza, más pólvora útil se producirá.\n— La estación de acabado no aceptará pólvora con una pureza por debajo del 45 %."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 'Recetas en la memoria: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: Escanear todos los microchips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: Activo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: Borrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: Receta desconocida ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}: La primera mejora de otra profesión cuesta un {1} % de su precio habitual.'
     m_Metadata:
       m_Items: []
   references:

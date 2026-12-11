@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class ContrabandHelper
 {
@@ -542,7 +543,16 @@ public class ContrabandHelper
 
 	public static int GetBribeAmount()
 	{
-		return Math.Clamp(100 + StoreStation.Instance.dayCounter * 2 + StoreReputation.GetSecReputation() * -2, 40, 400);
+		int num = 100;
+		num += StoreStation.Instance.dayCounter * 2;
+		num += StoreReputation.GetSecReputation() * -2;
+		num = Math.Clamp(num, 40, 400);
+		float inspectorBribeMultiplier = Difficulty.Rules.inspectorBribeMultiplier;
+		if (!Mathf.Approximately(inspectorBribeMultiplier, 1f))
+		{
+			num = Math.Max(1, Mathf.RoundToInt((float)num * inspectorBribeMultiplier));
+		}
+		return num;
 	}
 
 	public static void OnShowContrabandItemToOfficier(GameItem item)

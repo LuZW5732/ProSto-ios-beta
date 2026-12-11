@@ -1,0 +1,326 @@
+{
+    "id": "hc7",
+    "size": 0,
+    "section": "internal",
+    "weight": 1,
+    "enabled": true,
+    "intro": 0,
+    "note": "",
+    "items": [
+        {
+            "id": "rm_wire_set",
+            "x": 0,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 1,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 2,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_anti_tamper_powered",
+            "x": 3,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "3x2:111111"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 6,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 7,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 8,
+            "y": 0,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 0,
+            "y": 1,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_screw_set",
+            "x": 2,
+            "y": 1,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 8,
+            "y": 1,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 0,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 1,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 2,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 3,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 4,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 5,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 6,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 7,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 8,
+            "y": 2,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 4,
+            "y": 3,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 8,
+            "y": 3,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 0,
+            "y": 4,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_screw_set",
+            "x": 3,
+            "y": 4,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 7,
+            "y": 4,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 8,
+            "y": 4,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "energy_credit",
+            "x": 0,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x2:11"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 1,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 2,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "energy_credit",
+            "x": 3,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x2:11"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 4,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 5,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_wire_set",
+            "x": 6,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "energy_credit_ext",
+            "x": 7,
+            "y": 5,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x2:11"
+        },
+        {
+            "id": "rm_screw_set",
+            "x": 1,
+            "y": 6,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        },
+        {
+            "id": "rm_screw_set",
+            "x": 8,
+            "y": 6,
+            "o": 0,
+            "f": false,
+            "opt": "",
+            "shape": "1x1:1"
+        }
+    ]
+}

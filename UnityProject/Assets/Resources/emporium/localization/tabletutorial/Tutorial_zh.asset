@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 00e2e9faf693a7b4ebe7f85dd0053af1, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8fe586c0b5e6fa7489f3ae37f1f07b10, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -43,11 +43,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 78375725875200
-    m_Localized: 将便签拖入手册以将其保存
+    m_Localized: 将笔记拖入手册即可保存
     m_Metadata:
       m_Items: []
   - m_Id: 78436396482560
-    m_Localized: 使用 CTRL + 点击 快速转移物品
+    m_Localized: 按住Ctrl并点击物品，即可快速转移。
     m_Metadata:
       m_Items: []
   - m_Id: 78492965060608
@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 136290261554479104
-    m_Localized: 使用议价界面，你可以向顾客索要更高的要价或提供更好的价格，这会影响他们的预算以及交易时获取的声望数额。
+    m_Localized: 在议价界面里，你可以争取对自己更有利的价格，也可以给顾客让利。这会影响顾客的预算以及交易时获得的声望。
     m_Metadata:
       m_Items: []
   - m_Id: 141925777155080192

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 8733b0844cf071443a46f0df4a075d09, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 2ba5e3e242d95b64f8c8c4fd2d3b631d, type: 2}
   m_Metadata:
     m_Items:
     - rid: 5621084498384125954
@@ -273,7 +273,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96053359593439232
-    m_Localized: '假冒的海明威香烟在空间站上很常见。正如其低劣的质量一样，赝品的价值远低于正品海明威香烟。 '
+    m_Localized: 假冒的海明威香烟在空间站上很常见。其质量和价值均远低于正品。
     m_Metadata:
       m_Items: []
   - m_Id: 96053451670994944
@@ -325,7 +325,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96056565048328192
-    m_Localized: 海明威香烟绝不会在没有防伪标的情况下出售。如果防伪标缺失或破损，该香烟即为假冒伪劣品。
+    m_Localized: 海明威香烟在售出时必定带有防伪标。如防伪标缺失或破损，即为假冒伪劣品。
     m_Metadata:
       m_Items: []
   - m_Id: 96057260392628224
@@ -401,7 +401,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96060400747724800
-    m_Localized: "可能出现的错误：\n-拼写错误\n-缺失公司名称\n-缺失产品名称\n-明显的字体差异"
+    m_Localized: "可能出现的错误：\n-拼写错误\n-缺少公司名称\n-缺少产品名称\n-字体明显不符"
     m_Metadata:
       m_Items: []
   - m_Id: 96060752268148736
@@ -425,7 +425,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96061800735096832
-    m_Localized: 如果在注射器上看到任何损坏，例如清晰可见的裂纹，应将其视为不可使用。
+    m_Localized: 注射器只要有裂纹等可见损坏，就应视为不可使用。
     m_Metadata:
       m_Items: []
   - m_Id: 96061957102944256
@@ -517,7 +517,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96069476978311168
-    m_Localized: 示例彩票号码（匹配3个数字）
+    m_Localized: 示例彩票号码（中3个号码）
     m_Metadata:
       m_Items: []
   - m_Id: 96069672667758592
@@ -525,19 +525,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96070226617876480
-    m_Localized: 中6个号码（头奖）
+    m_Localized: 中6/6个号码（头奖）
     m_Metadata:
       m_Items: []
   - m_Id: 96070259631243264
-    m_Localized: 中5个号码
+    m_Localized: 中5/6个号码
     m_Metadata:
       m_Items: []
   - m_Id: 96070272549699584
-    m_Localized: 中4个号码
+    m_Localized: 中4/6个号码
     m_Metadata:
       m_Items: []
   - m_Id: 96070284029509632
-    m_Localized: 中3个号码
+    m_Localized: 中3/6个号码
     m_Metadata:
       m_Items: []
   - m_Id: 97530854868041728
@@ -601,7 +601,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401870
-    m_Localized: " 某些标记为[待鉴定物品]的贵重物品具有复杂的价值结构。顾客将光顾店铺并使用你的鉴定服务来确定其物品的价值。\n\n你将获得一笔基础的鉴定服务费，外加一笔基于鉴定精确度的奖金。\n你可以通过鉴定考试并获得证书，从而提高基础服务费，并解锁可鉴定的新物品种类。"
+    m_Localized: "某些标记为[待鉴定物品]的贵重物品，价值计算方式较为复杂。顾客会上门请你鉴定物品的价值。\n\n你将获得一笔基础鉴定服务费，外加一笔根据鉴定精确度计算的奖金。\n你可以通过鉴定考试获得证书，从而提高基础服务费，并解锁新的可鉴定物品种类。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401871
@@ -613,7 +613,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401873
-    m_Localized: " 某些事件会影响物品的市场价格，导致其暂时上涨或下跌。报纸上会列出大多数正在发生的事件。\n有些内部人士会在事件发生前向你兜售情报。"
+    m_Localized: "某些事件会影响物品的市场价格，导致其暂时上涨或下跌。报纸上会列出大多数正在发生的事件。\n有些知情人士会在事件发生前向你兜售情报。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401874
@@ -629,7 +629,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401877
-    m_Localized: " 在卷帘门的左侧是展示柜，这是店铺的关键功能之一。\n根据你放入其中的物品种类，你每天可以吸引一位想要购买该类物品的顾客。\n例如，如果你放入许多[食物]物品和一件低价值的[医疗]物品，第二天就会有一位购买食物的顾客造访店铺。\n存放物品的总价值将影响被吸引顾客的社会阶层。\n升级展示柜能让你吸引到更多顾客。\n\n<b>确保在每天开店前为展示柜补充存货。</b>\n不要将违禁品放在展示柜内，否则你将被逮捕。"
+    m_Localized: "在卷帘门的左侧是展示柜，这是店铺的关键功能之一。\n根据放入其中的物品种类，你每天可以吸引一位想要购买该类物品的顾客。\n例如，如果你放入许多[食物]物品和一件低价值的[医疗]物品，第二天就会有一位购买食物的顾客造访店铺。\n存放物品的总价值将影响被吸引顾客的社会阶层。\n升级展示柜能让你吸引到更多顾客。\n\n<b>确保在每天开店前为展示柜补充存货。</b>\n不要将违禁品放在展示柜内，否则你将被逮捕。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401878
@@ -645,7 +645,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401881
-    m_Localized: " 某些物品会被标记为可使用放大镜检查。\n在可检查的物品上使用放大镜即可打开检查托盘。\n如果物品存在问题，你可以在检查托盘界面底部选择一个原因，并就此与顾客对质。\n<b>如果物品是假冒的，指出一个问题就足以与顾客对质。</b>\n\n若指控属实，顾客将会调整价格。如果发生误判，你将失去声望，且顾客可能会去别处做生意。"
+    m_Localized: "部分物品会被标记为可使用放大镜检查。\n在可检查的物品上使用放大镜即可打开检查托盘。\n如果物品存在问题，你可以在检查托盘界面底部选择一个原因，并就此与顾客对质。\n<b>如果物品是赝品，指出一个问题就足以与顾客对质。</b>\n\n如果判断正确，顾客将会调整价格。如果判断错误，你将损失声望，顾客还可能会转身就走。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401882
@@ -653,7 +653,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401883
-    m_Localized: " 食品券是社会福利计划的一部分，旨在帮助符合条件的下层区公民，并预防发生动乱。\n食品券可以用来在配给站兑换食物。\n食品券有不同的面值。由于它们只能用来购买食物，因此人们经常以低于面值的价格将它们折现成信用点。\n有时，伪造的食品券会被卖给毫无防备的受害者，这些人只有在兑换失败时才会发现自己上当受骗了。"
+    m_Localized: "食品券是社会福利计划的一部分，旨在帮助符合条件的下层区公民，并预防社会动乱。\n食品券可以用来在配给站兑换食物。\n食品券有不同的面值。由于它们只能用来购买食物，因此人们经常以低于面值的价格将它们折现成信用点。\n有时，伪造的食品券会被卖给毫无防备的受害者，这些人只有在兑换失败时才会发现自己上当受骗了。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401884
@@ -661,7 +661,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401885
-    m_Localized: " 配给站由共和国运营。这里出售的所有物品价格都是固定的，不受市场影响。\n\n然而，虽然价格固定，但是物品的供应情况在很大程度上会受到市场的影响。\n在配给站购买商品只能使用食品券。\n\n<u>请在关店后访问配给站以购买商品。</u>"
+    m_Localized: "配给站由共和国运营，所有商品均按固定价格出售，不受市场影响。\n\n然而虽然价格固定，商品供应却仍然很容易受到市场影响。\n在配给站只能使用食品券购买商品。\n\n<u>关店后可前往配给站购买商品。</u>"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401886
@@ -669,7 +669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401887
-    m_Localized: " 某些物品可以更换标签。例如，你可以给一盒假冒香烟贴上正品标签来提高其价格。\n\n但要当心——大多数工人、治安部警官和下层区公民都对常见的造假手段了如指掌。诈骗企图将会失败，且会导致你的声望受到惩罚。\n拾荒者虽然也熟悉物品造假，但他们通常不会带用于检测真伪的设备——如果需要用到设备的话。\n然而，游客和上层区公民一般对此更加欠缺防备。\n不过，纸包不住火，人们迟早会发现端倪的。"
+    m_Localized: "部分物品可以更换标签。例如，你可以给一盒假冒香烟贴上正品标签，以此抬高售价。\n\n但要当心——大多数工人、治安部警官和下层区公民都对常见的造假手段了如指掌。诈骗企图将会失败，还会导致你的声望下降。\n拾荒者虽然也熟悉物品造假，但他们通常不会随身携带鉴别真假的设备——如果需要用到设备的话。\n相比之下，游客和上层区公民一般对此更加欠缺防备。\n不过，纸包不住火，人们迟早会发现端倪的。"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401888
@@ -685,7 +685,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401891
-    m_Localized: " \n市场委托中将使用以下暗号：\n“生日派对” = 即将开展的行动，\n“茶点” = 奥克西莫注射剂，\n“聚会” = 突袭，\n“花园” = 安全屋，\n“乔迁之礼” = 治安部识别卡，\n“度假” = 紧急撤离，\n“年久失修” = 已暴露，\n“最后一刻” = 高度紧急情况\n"
+    m_Localized: "市场委托中将使用以下暗号：\n即将开展的行动=“生日派对”\n奥克西莫注射器=“茶点”\n突袭=“聚会”\n安全屋=“花园”\n治安部钥匙卡=“乔迁之礼”\n撤离=“度假”\n已暴露=“年久失修”\n高度紧急情况=“临时”"
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401892
@@ -701,7 +701,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97578536374419456
-    m_Localized: "等离子燃料匣是脉冲等离子引擎的标准燃料，这种引擎在中小型航天器上非常普及。\n由于需求量巨大且监管松散，不论是血汗黑工厂还是工业实验室均有生产。产地将直接影响等离子燃料匣的质量。\n\n本指南将提供鉴定等离子燃料匣价值所需的全部知识。"
+    m_Localized: "等离子燃料匣是脉冲等离子引擎的标准燃料，这种引擎在中小型航天器上非常普及。\n由于需求量巨大且监管松散，不论是血汗工厂还是工业实验室均有生产。产地将直接影响等离子燃料匣的质量。\n\n本指南将提供鉴定等离子燃料匣价值所需的全部知识。"
     m_Metadata:
       m_Items: []
   - m_Id: 97578620231139328
@@ -713,7 +713,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97578677403697152
-    m_Localized: 无论制造商是谁，也无论当前品相如何，等离子燃料匣的基础价值均为300信用点，且最低价值为90信用点。
+    m_Localized: 无论由哪家制造商生产，也无论品相如何，等离子燃料匣的基础价值均为300信用点，最低价值为90信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 97578837257011200
@@ -785,7 +785,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97580685535789056
-    m_Localized: "WLD等离子燃料匣产自下层区，质量参差不齐。\n可能的外壳品相：所有类型\n可能的颜色：低级、标准\n防伪标：必定带有"
+    m_Localized: "WLD等离子燃料匣产自下层区，质量参差不齐。\n可能的外壳品相：不限\n可能的颜色：低级、标准\n防伪标：必有"
     m_Metadata:
       m_Items: []
   - m_Id: 97580739558424576
@@ -813,7 +813,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97581576204632064
-    m_Localized: "作为一家专业的研发实验室，IGN制造的等离子燃料匣代表着最高水准。\n可能的外壳品相：无特殊\n可能的颜色：高级\n防伪标：必定带有"
+    m_Localized: "作为一家专业的研发实验室，IGN制造的等离子燃料匣代表着最高水准。\n可能的外壳品相：无特殊状况\n可能的颜色：高级\n防伪标：必有"
     m_Metadata:
       m_Items: []
   - m_Id: 97581555937755136
@@ -825,7 +825,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97581527986913280
-    m_Localized: "由共和国直接拨款资助，RNR等离子燃料匣通常会被回收并循环使用。\n\n可能的外壳品相：除破裂外的任意品相\n可能的颜色：标准\n防伪标：必定带有"
+    m_Localized: "由共和国直接拨款资助，RNR等离子燃料匣通常会被回收并循环使用。\n\n可能的外壳品相：除破裂外的任意品相\n可能的颜色：标准\n防伪标：必有"
     m_Metadata:
       m_Items: []
   - m_Id: 97581506910535680
@@ -893,7 +893,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97585867443191808
-    m_Localized: 水质检测试纸是一种测试水质纯度的廉价且便捷的方法。
+    m_Localized: 水质检测试纸价格低廉、使用方便，可以用来检测水的纯度。
     m_Metadata:
       m_Items: []
   - m_Id: 97586321032003584
@@ -905,7 +905,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: 净水药片会先减少化学污染物，再用剩下的药效清除微生物污染物。一片药片足够处理一大瓶铁锈水，更脏的水可能需要好几片。
+    m_Localized: 净水药片会先减少水中的化学污染物，再用剩余药效清除微生物污染物。一大瓶铁锈水用一片就够，更脏的水则可能要用好几片。
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -913,11 +913,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587234954067968
-    m_Localized: 同时使用净水药片和滤水器，大多数水都能提升到基础水，甚至优质水，具体取决于水的初始纯度。污染严重的水可能需要好几片药片。
+    m_Localized: 净水药片配合滤水器使用，大多数水都能达到基础水标准，原本纯度较高的甚至能达到优质水标准。污染严重时，可能要用好几片药片。
     m_Metadata:
       m_Items: []
   - m_Id: 97587251731283968
-    m_Localized: 想要得到纯水，你就需要一台配备了合适模组的专用净水器。
+    m_Localized: 要达到纯水标准，必须使用专用净水器，并正确安装模组。
     m_Metadata:
       m_Items: []
   - m_Id: 97587259113259008
@@ -941,15 +941,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97589447902412800
-    m_Localized: "肉眼无法将其与优质水区分，但若未经过滤便饮用并不安全。幽灵水常被用于农业和工业。\n<b>在下层区，给幽灵水贴标签冒充好水出售是一种十分常见的诈骗手段。</b>"
+    m_Localized: "肉眼无法将其与其他品质更高的水区分，但若未经过滤便饮用并不安全。幽灵水常被用于农业和工业。\n<b>在下层区，在下层区，虚标幽灵水品质、以次充好，是一种常见的诈骗手段。</b>"
     m_Metadata:
       m_Items: []
   - m_Id: 97589459784876032
-    m_Localized: "不适合农业灌溉，且饮用非常危险。\n\\t<b>可以通过肉眼进行识别。</b>"
+    m_Localized: "不适用于农业生产，且直接饮用也非常危险。\n\t<b>肉眼即可辨认。</b>"
     m_Metadata:
       m_Items: []
   - m_Id: 97589471994494976
-    m_Localized: "受到严重污染并带有剧毒。如果不慎饮用，请立即就医。\n\\t<b>可以通过肉眼进行识别。</b>"
+    m_Localized: "受到严重污染，具有剧毒。如果不慎饮用，请立即就医。\n\t<b>肉眼即可辨认。</b>"
     m_Metadata:
       m_Items: []
   - m_Id: 97589767374159872
@@ -969,7 +969,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97589998794883072
-    m_Localized: 给幽灵水贴上基础水的标签来出售是下层区常见的诈骗手段。大批量出售贴错标签的幽灵水属于犯罪行为。
+    m_Localized: 给幽灵水贴上基础水的标签来出售是下层区常见的诈骗手段。大批量出售这种虚标品质的幽灵水属于犯罪行为。
     m_Metadata:
       m_Items: []
   - m_Id: 97590016012500992
@@ -977,7 +977,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97590039429300224
-    m_Localized: "拾荒者通常穷困潦倒，没有条件随身携带水质检测试剂盒。\n下层区公民和拾荒者通常不会购买优质水或纯水。\n游客和上层区公民往往缺乏防备心，不会去检测他们买来的水纯不纯。\n但要求购买大量水的顾客通常都会随身携带水质检测试剂盒。"
+    m_Localized: "拾荒客通常买不起水质检测试剂盒，很少随身携带。\n下层区公民和拾荒客中，有些人不买纯水。\n游客和上层区公民买水时，往往想不到要检测纯度。\n一次要买很多水的顾客通常会随身携带水质检测试剂盒。"
     m_Metadata:
       m_Items: []
   - m_Id: 97593996276973568
@@ -1425,7 +1425,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 125432946680971267
-    m_Localized: 当卷帘门打开时，出现的顾客类型将取决于店铺的状态。
+    m_Localized: 当卷帘门打开时，出现的顾客将取决于店铺的状态。
     m_Metadata:
       m_Items: []
   - m_Id: 125432946680971268
@@ -1477,7 +1477,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 127279034018873344
-    m_Localized: 清洁工上次打扫店面的时间，以及某些机器和升级项目，都会影响店铺吸引力。
+    m_Localized: 清洁工上次打扫店面的时间，以及某些特定机器和升级项目，都会影响店铺吸引力。
     m_Metadata:
       m_Items: []
   - m_Id: 127279034052427776
@@ -1489,7 +1489,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 127290448741711873
-    m_Localized: 顾客声称这件物品是正品且状况良好。如果你发现任何迹象表明它是赝品或已损坏，请使用此面板与其对质。指出一个问题就足够了。如果发生误判，你的声望可能会受损。
+    m_Localized: 顾客声称这件物品是正品且状况良好。如果你发现任何是赝品或已损坏的迹象，请使用此面板与其对质。指出一个问题就足够了。如果判断有误，你的声望可能会下降。
     m_Metadata:
       m_Items: []
   - m_Id: 127290448741711874
@@ -1521,11 +1521,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 131679029870510080
-    m_Localized: 关闭后，对话文本将瞬间全部显示，而非模拟打字效果。
+    m_Localized: 关闭后，对话文本将立即完整显示，不再逐字出现。
     m_Metadata:
       m_Items: []
   - m_Id: 131679029870510081
-    m_Localized: 关闭后，对话将不再自动推进。需按空格键继续浏览下一行。
+    m_Localized: 关闭后，对话将不再自动推进，需按空格键继续浏览下一行。
     m_Metadata:
       m_Items: []
   - m_Id: 131684622186364928
@@ -1601,7 +1601,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 133010627912056845
-    m_Localized: 此倍率决定了与该顾客交易时，派系声望增减的倍数。
+    m_Localized: 此倍率决定了与该顾客交易时，派系声望增减的幅度。
     m_Metadata:
       m_Items: []
   - m_Id: 133010627912056846
@@ -1681,7 +1681,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 135547655178469393
-    m_Localized: 附加组件的加成为独立计算，且均可叠加生效。
+    m_Localized: 各项附加组件的加成独立计算，且可叠加生效。
     m_Metadata:
       m_Items: []
   - m_Id: 135547655178469394
@@ -1749,11 +1749,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 144609586782715904
-    m_Localized: 视觉特征
+    m_Localized: 外观特征
     m_Metadata:
       m_Items: []
   - m_Id: 144609586782715905
-    m_Localized: 非视觉特征
+    m_Localized: 非外观特征
     m_Metadata:
       m_Items: []
   - m_Id: 144609586782715906
@@ -1829,7 +1829,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97554477146226688
-    m_Localized: 这是达夫雷推出的限量版三明治，如今已经停产。由于现存的肋明治仍在不断被吃掉，其价格正稳步上涨。
+    m_Localized: 这是达夫雷推出的限量版三明治，如今已经停产。市面上的肋明治越吃越少，价格也在稳步上涨。
     m_Metadata:
       m_Items: []
   - m_Id: 97553856145965056
@@ -2137,7 +2137,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602053216190464
-    m_Localized: "- 取下上一步使用的容器\n- 将其放入加热板\n- （可选但推荐）加入相当于咖啡豆糊体积3至6倍的溶剂（酒精）\n- 将混合物加热到至少80°C"
+    m_Localized: "- 取下上一步使用的容器\n- 将其放入加热板\n- （非必要但推荐）加入相当于咖啡豆糊体积3至6倍的溶剂（酒精）\n- 将混合物加热到至少80°C"
     m_Metadata:
       m_Items: []
   - m_Id: 97602068449902592
@@ -2437,7 +2437,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180859801936117766
-    m_Localized: 总计／批发价
+    m_Localized: 总计/批发价
     m_Metadata:
       m_Items: []
   - m_Id: 180859801936117767
@@ -2449,7 +2449,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180859801936117769
-    m_Localized: 选择报价：{0}／{1}
+    m_Localized: 选择报价：{0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 180859801936117770
@@ -2505,7 +2505,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 170512356412801024
-    m_Localized: 匹配数：2/6
+    m_Localized: 中2/6个号码
     m_Metadata:
       m_Items: []
   - m_Id: 182082734612332544
@@ -2577,7 +2577,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228430
-    m_Localized: 最佳收获
+    m_Localized: 最佳拾获
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228431
@@ -2625,15 +2625,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228442
-    m_Localized: 钱都花在哪儿了
+    m_Localized: 钱款去向
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228443
-    m_Localized: '{0}／{1}，无漏缴'
+    m_Localized: '{0}/{1}，无漏缴'
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228444
-    m_Localized: '{0}／{1}，漏缴{2}次'
+    m_Localized: '{0}/{1}，漏缴{2}次'
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228445
@@ -2661,7 +2661,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228452
-    m_Localized: '{0}／{1}'
+    m_Localized: '{0}/{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228453
@@ -2669,15 +2669,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228454
-    m_Localized: 向他购货
+    m_Localized: 购入货品
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228455
-    m_Localized: 借给他的资金
+    m_Localized: 出借资金
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228456
-    m_Localized: 已归还的借款
+    m_Localized: 已还借款
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228457
@@ -2685,7 +2685,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228458
-    m_Localized: 夜晚都去哪儿了
+    m_Localized: 夜晚行动
     m_Metadata:
       m_Items: []
   - m_Id: 182822235991228459
@@ -2773,7 +2773,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 184275725380796420
-    m_Localized: 通过反射访问系统和引擎的内部实现
+    m_Localized: 通过映射访问系统和引擎的内部实现
     m_Metadata:
       m_Items: []
   - m_Id: 184275725380796421
@@ -2945,43 +2945,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185637425564663808
-    m_Localized: 你装上的零件
+    m_Localized: 你加装的配件
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: 塞尔皮科的谢礼：任选一份。
+    m_Localized: 塞尔皮科的谢礼，请任选一份。
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: 埃莉诺的谢礼：任选一份。
+    m_Localized: 埃莉诺的谢礼，请任选一份。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
-    m_Localized: 高级
+    m_Localized: 进阶
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: 储物协调器
+    m_Localized: 仓储管理器
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: 新建预设
+    m_Localized: 新建编组
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: 添加一个空的预设。
+    m_Localized: 添加一行空编组。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
-    m_Localized: 预设{0}
+    m_Localized: 编组{0}
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: 还没有预设。点击“新建预设”开始吧。
+    m_Localized: 尚无编组。点击“新建编组”即可创建。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
-    m_Localized: 预设名称
+    m_Localized: 编组名称
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401350
@@ -2993,7 +2993,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: 点击店里的容器即可将其加入此预设。按Esc或右键停止添加。
+    m_Localized: 点击店内的容器，即可将其加入此编组。按Esc或点击右键可停止添加。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
@@ -3001,15 +3001,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: 点击后按下一个键，将其设为此预设的快捷键。部分按键无法使用。
+    m_Localized: 点击后，按下要为此编组设置的快捷键。部分按键无法使用。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: 删除此预设。
+    m_Localized: 删除此编组。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0}：点击将其从此预设中移除。'
+    m_Localized: 点击可将{0}移出此编组。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
@@ -3017,39 +3017,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
-    m_Localized: 这件物品已经不在店里了。
+    m_Localized: 这件物品已不在店内。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: 正在添加到{0}：点击店里的容器。按Esc或右键停止。
+    m_Localized: 点击店内的容器，将其加入“{0}”。按Esc或点击右键可停止添加。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: 请按下{0}的按键。按Esc或右键取消。
+    m_Localized: 按下要为“{0}”设置的快捷键。按Esc或点击右键可取消。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: '{0}已被游戏占用。请换一个键。按Esc或右键取消。'
+    m_Localized: 游戏已占用按键“{0}”，请换一个键。按Esc或点击右键可取消。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: 正在添加到{0}：点击一个容器。按Esc或右键停止。
+    m_Localized: 点击容器，将其加入“{0}”。按Esc或点击右键可停止添加。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
-    m_Localized: 无法将{0}添加到{1}。
+    m_Localized: 无法将{0}加入“{1}”。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401364
-    m_Localized: '{0}已经在{1}里了。'
+    m_Localized: '{0}已在“{1}”中。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401365
-    m_Localized: 点击将{0}添加到{1}。
+    m_Localized: 点击可将{0}加入“{1}”。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401366
-    m_Localized: '[已生效]'
+    m_Localized: '[已激活]'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401367
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: 向该模组的在线服务证明你拥有本游戏
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0}的清单文件中声明了以下已禁用的模组权限：\n{1}\n\n模组作者需要更新该模组。详情请查看控制台中的mod-scan记录。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: 下次游戏更新后，此模组使用的权限（{0}）将被禁用。模组作者需要更新该模组。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: 即使游戏已停用模组，仍可在后台继续运行代码
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: 在你的显示器上移动游戏窗口并调整其大小
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: 该模组试图通过自身代码执行开发者控制台命令，游戏严禁任何模组执行此操作
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: 已固定
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: 已固定的物品不会出售。要将物品加入报价，请先取消固定。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: 目前还没有退休商人定期到访。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 来访时间：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: 普通拾荒客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: 以物易物的顾客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: 出售可检查物品的顾客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 来访时间：随机
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: 食物买家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: 武器买家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: 日用品买家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 退休商人：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 买家：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 卖家：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 特殊顾客：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: 批量出售食物的拾荒客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: 卖水的顾客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: 材料卖家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: 医疗品卖家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: 正在查询模组上传者的Steam账户……
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: 模组上传者的Steam个人资料已设为私密。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: 模组上传者的Steam账户创建于{0}（{1}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: 无法查询模组上传者的Steam账户。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: 今天
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 可检查物品：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: 取消勾选某种物品后，随机来访的卖家就不会再带这种物品来。只卖这种物品的卖家也不会再上门。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 库存页码：{0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: '{0}提议：降价{1}%换声望'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: 折扣
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: 声望
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0}声望
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: 降价{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: 按原价结算
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 以货抵款：奖励金额的{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: 实物奖励总值
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: 选择奖励
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: 拿完货后，请遣散顾客。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: 剩余额度
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: 已选总值
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: 领取物品（{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: 外部
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: 内部
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: 暗格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: 进阶化学指南
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: 木炭配方
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "- 将液体容器接到搅拌机上\n- 加入一些食用帽菇、梦帽菇或营养果\n- 搅拌原料"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: 第2步：蒸发
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "- （可选，仅适用于营养果）加入与蛋白质等体积的酸性溶液，再用滤水器滤去大颗粒杂质\n- 将容器放入蒸发器\n- 确保蒸发器装有能量电池供电\n- 等到第二天，让蒸发器完成处理"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: 第3步：炭化
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "- （必需）确保容器内完全干燥\n- 将容器放入升级后的加热板\n- 将容器加热到130至150°C，使植物质和淀粉转化为木炭"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 警告：温度超过150°C时，木炭会烧成灰。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: 硝石配方
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: 有时能从“化学用品（管制）”中找到现成的硝石，但这种硝石含有杂质。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "- 将液体容器接到搅拌机上\n- 加入几份动物粪便\n- 搅拌原料，制成有机废物"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: 第2步：培养
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "- 加入催化菌种（可从普通化学用品中取得），体积为有机废物的1/20\n- 加入矿物质（水培营养片），体积为有机废物的1/40\n- 让容器保持在20-40°C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 警告：温度超过70°C、接触氯或受到紫外线照射，都会使催化菌种失活。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "- 加水，然后用滤水器过滤溶液，去除大颗粒杂质\n- 将溶液加热至100°C，使催化菌种失活\n- 将容器放入蒸发器，等待至第二天蒸发器处理完毕"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: 火药配方
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "- 准备好硝石和木炭（参见前几页）\n- 硫磺可从化学用品（普通）中取得"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: 第2步：混合
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "- 将硝石、木炭和硫磺按75:15:10的比例放入容器\n- 每批用量：37.5毫升硝石、7.5毫升木炭和5毫升硫磺\n- 原料混合后会生成火药"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 注意：不要过滤混合物，否则木炭和硫磺会被滤除。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: 第3步：成型封装
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "- （必需）确保混合物已经干燥，再将容器放入化学制剂成型机\n- 选择“火药”配方\n- 按下“输出”按钮\n- 每按一次消耗50毫升混合物"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: 第4步：产量
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "- 纯度越高，得到的可用火药就越多\n- 化学制剂成型机不接收纯度低于45%的火药"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 已存配方：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: 扫描自己的全部芯片
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: 使用中
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: 删除
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: 未知配方（{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}：这项升级属于其他专精。你首次购买该专精的升级，需支付原价的{1}%。'
     m_Metadata:
       m_Items: []
   references:

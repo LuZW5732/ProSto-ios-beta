@@ -75,6 +75,7 @@ public class StoreStation
 		{
 			value.OnDayStart();
 		}
+		StoreClientListSpec.TrackPrinterModuleWait();
 	}
 
 	public void HandleFaction()

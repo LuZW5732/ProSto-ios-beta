@@ -21,6 +21,8 @@ public class Difficulty
 
 	public const string CHALLENGE = "challenge";
 
+	public const string CUSTOM = "custom";
+
 	public string id;
 
 	public int order;
@@ -36,6 +38,14 @@ public class Difficulty
 	public DifficultyRules rules;
 
 	public readonly List<Func<string>> notes = new List<Func<string>>();
+
+	public bool unranked;
+
+	public Func<Difficulty> standIn;
+
+	public bool achievementsDisabled;
+
+	public bool hideEffectLines;
 
 	private static List<Difficulty> vanilla;
 
@@ -82,11 +92,46 @@ public class Difficulty
 	public bool IsAtLeast(string difficultyId)
 	{
 		Difficulty difficulty = Get(difficultyId);
-		if (difficulty != null)
+		if (difficulty == null)
 		{
-			return order >= difficulty.order;
+			return false;
+		}
+		if (difficulty.id == id)
+		{
+			return true;
+		}
+		if (difficulty.unranked)
+		{
+			return false;
+		}
+		Difficulty difficulty2 = Ranked();
+		if (difficulty2 != null)
+		{
+			return difficulty2.order >= difficulty.order;
 		}
 		return false;
+	}
+
+	public Difficulty Ranked()
+	{
+		if (!unranked)
+		{
+			return this;
+		}
+		if (standIn == null)
+		{
+			return null;
+		}
+		try
+		{
+			Difficulty difficulty = standIn();
+			return (difficulty != null && !difficulty.unranked) ? difficulty : null;
+		}
+		catch (Exception arg)
+		{
+			Debug.LogError($"[Difficulty] standIn of '{id}' threw: {arg}");
+			return null;
+		}
 	}
 
 	private string Resolve(Func<string> provider)
@@ -165,6 +210,20 @@ public class Difficulty
 	public static bool IsHardOrAbove()
 	{
 		return Current.IsAtLeast("hard");
+	}
+
+	public static bool AchievementsDisabledForRun()
+	{
+		if (!PlayerStore.HasInstance)
+		{
+			return false;
+		}
+		Difficulty difficulty = Get(PlayerStore.Instance.difficultyId);
+		if (difficulty != null && difficulty.achievementsDisabled)
+		{
+			return difficulty.Ranked() == null;
+		}
+		return false;
 	}
 
 	public static void Register(Difficulty difficulty)
@@ -247,7 +306,17 @@ public class Difficulty
 			wildReminders = true,
 			displayCaseTip = true,
 			eventEndCountdown = true,
-			impostorTell = true
+			impostorTell = true,
+			contrabandMarkupMultiplier = 1f,
+			startingRent = 200,
+			propertyPriceIncreaseStartDay = 50,
+			crimeGainMultiplier = 1f,
+			evidenceGainMultiplier = 1f,
+			permitBribeMultiplier = 1f,
+			inspectorBribeMultiplier = 1f,
+			streetDealerDiscount = 15,
+			wildFavorGainMultiplier = 1f,
+			serviceCostMultiplier = 1f
 		};
 		DifficultyRules difficultyRules2 = new DifficultyRules
 		{
@@ -291,7 +360,17 @@ public class Difficulty
 			wildReminders = true,
 			displayCaseTip = true,
 			eventEndCountdown = true,
-			impostorTell = true
+			impostorTell = true,
+			contrabandMarkupMultiplier = 1f,
+			startingRent = 200,
+			propertyPriceIncreaseStartDay = 50,
+			crimeGainMultiplier = 1f,
+			evidenceGainMultiplier = 1f,
+			permitBribeMultiplier = 1f,
+			inspectorBribeMultiplier = 1f,
+			streetDealerDiscount = 15,
+			wildFavorGainMultiplier = 1f,
+			serviceCostMultiplier = 1f
 		};
 		DifficultyRules difficultyRules3 = new DifficultyRules
 		{
@@ -335,7 +414,17 @@ public class Difficulty
 			wildReminders = false,
 			displayCaseTip = false,
 			eventEndCountdown = false,
-			impostorTell = false
+			impostorTell = false,
+			contrabandMarkupMultiplier = 1f,
+			startingRent = 200,
+			propertyPriceIncreaseStartDay = 50,
+			crimeGainMultiplier = 1f,
+			evidenceGainMultiplier = 1f,
+			permitBribeMultiplier = 1f,
+			inspectorBribeMultiplier = 1f,
+			streetDealerDiscount = 15,
+			wildFavorGainMultiplier = 1f,
+			serviceCostMultiplier = 1f
 		};
 		DifficultyRules difficultyRules4 = new DifficultyRules
 		{
@@ -379,7 +468,17 @@ public class Difficulty
 			wildReminders = false,
 			displayCaseTip = false,
 			eventEndCountdown = false,
-			impostorTell = false
+			impostorTell = false,
+			contrabandMarkupMultiplier = 1f,
+			startingRent = 200,
+			propertyPriceIncreaseStartDay = 50,
+			crimeGainMultiplier = 1f,
+			evidenceGainMultiplier = 1f,
+			permitBribeMultiplier = 1f,
+			inspectorBribeMultiplier = 1f,
+			streetDealerDiscount = 15,
+			wildFavorGainMultiplier = 1f,
+			serviceCostMultiplier = 1f
 		};
 		vanilla = new List<Difficulty>
 		{
@@ -388,6 +487,20 @@ public class Difficulty
 			CreateVanilla("hard", 300, "difficulty_hard_title", "Thin Margins", "difficulty_hard_subtitle", "Hard Mode", difficultyRules3),
 			CreateVanilla("challenge", 400, "difficulty_challenge_title", "Red Ink", "difficulty_challenge_subtitle", "Challenge Mode", difficultyRules4)
 		};
+		Difficulty difficulty = new Difficulty
+		{
+			id = "custom",
+			order = 500,
+			titleProvider = () => (!PlayerStore.HasInstance) ? CustomDifficulty.PlainTitle() : CustomDifficulty.DisplayTitle(),
+			subtitleProvider = () => (!PlayerStore.HasInstance) ? CustomDifficulty.PlainSubtitle() : CustomDifficulty.DisplaySubtitle(),
+			rules = difficultyRules2.Clone(),
+			unranked = true,
+			standIn = CustomDifficulty.MatchDefinition,
+			achievementsDisabled = true,
+			hideEffectLines = true
+		};
+		difficulty.notes.Add(() => LocHelper.GetLocalizedOrDefault("MainMenu", "difficulty_custom_note_rules", "Set your own difficulty"));
+		vanilla.Add(difficulty);
 		return vanilla;
 	}
 
@@ -414,6 +527,10 @@ public class Difficulty
 		bool flag = difficulty.id == "normal";
 		foreach (DifficultyEffect effect in Effects)
 		{
+			if (difficulty.hideEffectLines)
+			{
+				break;
+			}
 			try
 			{
 				if (flag || effect.differs(difficulty.rules, arg))

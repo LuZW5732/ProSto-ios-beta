@@ -58,11 +58,13 @@ public class DumpingGroundLocation : AfterhourLocation
 	{
 		ScavHelper.ResetScavenging();
 		MapUIManager.Instance.UpdateScavUI();
+		HiddenStashHelper.OnArriveDumpingGround();
 		SerpicoStoryline.OnArriveDumpingGround();
 	}
 
 	public override void Leave()
 	{
+		HiddenStashHelper.Park();
 		SerpicoStoryline.OnLeaveDumpingGround(EmporiumEntry.Instance.afterhourInventory);
 	}
 

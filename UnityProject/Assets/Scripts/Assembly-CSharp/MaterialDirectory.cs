@@ -28,6 +28,27 @@ public class MaterialDirectory : ItemDirectory
 		Add("advanced_flux_agent", () => AdvancedFluxAgent());
 		Add("gun_part", () => GunPart());
 		Add("nuclear_waste", () => NuclearWaste());
+		Add("glass_cullet", () => GlassCullet());
+		Add("compacted_scrap_metal", () => MaterialCompactorHelper.CreateCompacted("compacted_scrap_metal"));
+		Add("common_electronic_tray", () => MaterialCompactorHelper.CreateCompacted("common_electronic_tray"));
+		Add("wire_spool", () => MaterialCompactorHelper.CreateCompacted("wire_spool"));
+		Add("compacted_junk", () => MaterialCompactorHelper.CreateCompacted("compacted_junk"));
+		Add("screw_box", () => MaterialCompactorHelper.CreateCompacted("screw_box"));
+		Add("filament_spool", () => MaterialCompactorHelper.CreateCompacted("filament_spool"));
+	}
+
+	private GameItem GlassCullet()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_material", "glass_cullet");
+		gameItem.name = RecyclerHelper.GlassCulletName();
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_glass_cullet_desc", "A 3D printer material for printing glass bottles.");
+		gameItem.EnableTag("PRINTER_MATERIAL_TAG");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_glass_cullet_flavor", "Crushed glass, sorted and ready to be melted down again.");
+		gameItem.unitValue = 15L;
+		gameItem.SetGameItemType("MATERIAL");
+		gameItem.SetGameItemType("BASIC_MATERIAL");
+		AudioHelper.InitGlass(gameItem);
+		return gameItem;
 	}
 
 	private GameItem MetalIngot()
@@ -111,6 +132,8 @@ public class MaterialDirectory : ItemDirectory
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateLipobondAgentBottle());
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateAcidBottle());
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateBaseBottle());
+				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateSulfurBottle());
+				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateCatalyticCultureBottle());
 			});
 		};
 		return item;
@@ -152,6 +175,7 @@ public class MaterialDirectory : ItemDirectory
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateFantaPrecusorBottle());
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateFantaPrecusorBottle());
 				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateReducingAgentBottle());
+				GraphUtils.EmporiumTryAdd(curInv, PreBuildChemHelper.CreateSaltpeterBottle());
 			});
 		};
 		return item;
@@ -223,6 +247,18 @@ public class MaterialDirectory : ItemDirectory
 		{
 			return true;
 		}
+		if (RepackagerHelper.CanUpgradeHeat(target))
+		{
+			return true;
+		}
+		if (AmmoPressHelper.CanUpgradeSpeed(target))
+		{
+			return true;
+		}
+		if (HiddenStashHelper.CanRepair(target))
+		{
+			return true;
+		}
 		if (target.IsTag("RAS_TAG") && MachineRAS.CanUpgradeWidth(target))
 		{
 			return true;
@@ -254,6 +290,18 @@ public class MaterialDirectory : ItemDirectory
 		else if (WaterTankHelper.IsTank(target))
 		{
 			WaterTankHelper.Upgrade(target, source);
+		}
+		else if (RepackagerHelper.IsRepackager(target))
+		{
+			RepackagerHelper.UpgradeHeat(target, source);
+		}
+		else if (AmmoPressHelper.IsPress(target))
+		{
+			AmmoPressHelper.UpgradeSpeed(target, source);
+		}
+		else if (HiddenStashHelper.IsStash(target))
+		{
+			HiddenStashHelper.Repair(target, source);
 		}
 		else if (target.IsTag("RAS_TAG"))
 		{
@@ -329,7 +377,10 @@ public class MaterialDirectory : ItemDirectory
 			CurrentConverterHelper.UpgradeEfficiency(t, s);
 			MachineRAS.UpgradePowerEfficiency(t, s);
 			ReactorHelper.Upgrade(t, s);
+			RepackagerHelper.UpgradeEfficiency(t, s);
+			AmmoPressHelper.UpgradeEfficiency(t, s);
 		};
+		MaterialCompactorHelper.SetupAddByHand(gameItem);
 		return gameItem;
 	}
 
@@ -379,6 +430,7 @@ public class MaterialDirectory : ItemDirectory
 		gameItem.unitValue = 16L;
 		gameItem.SetGameItemType("MATERIAL");
 		gameItem.SetGameItemType("BASIC_MATERIAL");
+		MaterialCompactorHelper.SetupAddByHand(gameItem);
 		return gameItem;
 	}
 
@@ -391,6 +443,7 @@ public class MaterialDirectory : ItemDirectory
 		gameItem.SetGameItemType("MATERIAL");
 		gameItem.SetGameItemType("BASIC_MATERIAL");
 		gameItem.EnableTag("PRINTER_MATERIAL_TAG");
+		MaterialCompactorHelper.SetupAddByHand(gameItem);
 		return gameItem;
 	}
 

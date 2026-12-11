@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: 108c79e8fb1700744a0a88cc8a3389bf, type: 2}
+  m_SharedData: {fileID: 11400000, guid: d84479770642d5045aaf27cc60293c58, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -503,11 +503,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 181875959623630852
-    m_Localized: 改良の価格が{0}%高くなる
+    m_Localized: 改良が{0}%高くなる
     m_Metadata:
       m_Items: []
   - m_Id: 181875959623630853
-    m_Localized: 改良の価格が{0}%安くなる
+    m_Localized: 改良が{0}%安くなる
     m_Metadata:
       m_Items: []
   - m_Id: 181875959623630854
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: アイテムを裏返す（代替キー）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: ベータブランチ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: このバージョンはベータブランチ版です。一部の翻訳がまだ完了していないか、最終版ではない可能性があります。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: 独自ルール
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: カスタムモード
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: 自分で難易度を設定できる
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 難易度：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 変更した設定：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: 実績は無効になる
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: カスタム難易度
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 初期値：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: インポート
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: エクスポート
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: 設定がクリップボードにコピーされました。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: 設定がクリップボードからインポートされました。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: 取引
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: 家賃＆サービス
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: 不動産
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: 評判＆ワイルドの好感度
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: セキュリティ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: アシスト
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: 小売（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: 仕入れ上乗せ（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: 引退した商人の上乗せ（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: 在庫処分による割引（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: 禁制品の上乗せ（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: ジャックソン博士の上乗せ（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: ワイルド・ネットワークの価格（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: 開始時の家賃
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: プレイを始めてから最初に請求される、週ごとの家賃。専門分野によっては変動する場合もある。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: 家賃の増加率（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: 家賃の猶予あり
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: 一度だけ家賃の支払いをスキップし、次回分と合わせて支払うことができる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: 夜ごとのサービス料金（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: 販売許可証の価格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: 許可証役人への賄賂（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: 不動産価格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: 不動産価格が上がりはじめる日
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: 1日あたりの不動産価格上昇量
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: 不動産価格の上限
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: ローンの利息（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: 高利貸しの店舗ローンに対する年利
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: ローンの期間（週）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: ローンの頭金（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: 不動産価格のうち、前払いが必要な割合。所持クレジットが2倍になると、ローンの提案をされる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: 評判の増加量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: 評判の減少量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: 鑑定委員会の進行度上昇量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: 鑑定委員会の進行度低下量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: ワイルドの好感度上昇量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: 取引やワイルドのサービスの料金から得られる好感度の量を調整できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: 取引によるワイルドの好感度上昇量
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: 犯罪容疑レベル上昇量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: 捜査の速度（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: 検査員への賄賂価格（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: AI人間への発砲1回で減少するAI人間の数
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: AI人間が逃げ切るたびに増加するAI人間の数
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: AI人間が来る前夜の警告
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: AI人間の数が100人に達するとゲームオーバー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: ワイルドの救済措置
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: 資金が減りつづけている場合、ワイルドが一度だけ支援してくれる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: ジョー・ワイルドのリマインド
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: ショーケースのタイミングヒント
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: ニュースイベントの終了時期表示
     m_Metadata:
       m_Items: []
   references:

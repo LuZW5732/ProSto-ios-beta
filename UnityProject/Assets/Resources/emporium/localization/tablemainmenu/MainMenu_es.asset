@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items:
     - rid: 8322904584142454788
@@ -830,6 +830,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: Voltear objeto (tecla alternativa)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: Versión de pruebas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: Estás jugando en la versión de pruebas del juego. La traducción de ciertos textos puede no estar disponible o no ser final.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: Normas de la casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: Modo personalizado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: Ajusta la dificultad a tu gusto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 'Jugar como: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 'Ajustes cambiados: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: Los logros se desactivarán.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: Dificultad personalizada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 'Empezar desde:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: Ajustes copiados al portapapeles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: Ajustes pegados del portapapeles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: Comercio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: Alquiler y servicios
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: Local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: Reputación y favores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: Seguridad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: Ayuda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: Margen de beneficio (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: Margen de beneficio - Proveedores (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: Margen de beneficio - Mercaderes jubilados (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: Descuento - Liquidación (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: Margen de beneficio - Contrabando (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: Margen de beneficio - Dr. Jackson (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: Precios - Red de contactos de Wild (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: Alquiler inicial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: El coste del alquiler semanal al empezar la partida. Hay especializaciones que añaden sus propios modificadores.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: Aumento del alquiler (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: Periodo de gracia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: Permite pasarse en el pago del alquiler una vez y pagarlo junto el alquiler de la semana siguiente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: Tarifas de servicios nocturnos (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: Precio de la licencia comercial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: Soborno para la licencia (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: Precio del local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: Día en el que empieza a subir el precio del local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: Aumento del precio del local por día
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: Precio máximo del local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: Interés de la hipoteca (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: Interés anual de la hipoteca pedida al prestamista para pagar el local.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: Duración de la hipoteca (semanas)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: Entrada de la hipoteca (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: La parte del precio del local que se paga al contado. La hipoteca se ofrece cuando tienes el doble de esa cantidad.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: Obtención de reputación (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: Pérdida de reputación (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: Obtención de progreso en la Asociación de Tasadores (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: Pérdida de progreso en la Asociación de Tasadores (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: Obtención de favor de Wild (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: Escala el favor obtenido al comerciar y de las tarifas de los servicios de Wild.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: Obtener favor de Wild al comerciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: Obtención de sospecha (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: Velocidad de investigaciones (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: Coste de sobornos a inspectores (multiplicador)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: Población de cíbers reducida al disparar a un cíber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: Población de cíbers añadida al dejar escapar un cíber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: Advertencia nocturna antes de la visita de un cíber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: Fin de partida si la población de cíbers alcanza 100
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: Ayuda de Wild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: Wild enviará ayuda, una sola vez, si tu salud sigue deteriorándose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: Recordatorios de visitas de Joe Wild
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: Consejo para el expositor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: Mostrar cuándo terminan eventos
     m_Metadata:
       m_Items: []
   references:

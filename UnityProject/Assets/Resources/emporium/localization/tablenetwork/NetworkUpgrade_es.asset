@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 51497bd2ea02b6c4b8fe669147dd7259, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 09fc5806b24fb8b4eb7753979da98ad1, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -55,7 +55,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: Te instalarán inmediatamente una máquina expendedora en la tienda que te permitirá vender artículos por la noche.
+    m_Localized: Te instalarán inmediatamente una máquina expendedora en la parte externa de la tienda que te permitirá vender artículos por la noche.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: Te instalarán inmediatamente una fuente expendedora en la tienda que te permitirá vender artículos por la noche.
+    m_Localized: Te instalarán inmediatamente una fuente expendedora en la parte externa de la tienda que te permitirá vender agua por la noche.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916384
-    m_Localized: Tras pinchar la red eléctrica, te proveerá un panel solar externo de alguien que (probablemente) no lo necesita. El servicio eléctrico nocturno ahora es gratis. Los convertidores de corriente se siguen cobrando, ya que el panel no produce lo suficiente para hacerlos funcionar, pero cuestan un 15 % menos. Los apagones ya no afectan a tu tienda ni a tus convertidores de corriente.
+    m_Localized: Tras pinchar la red eléctrica, te proveerá un panel solar externo de alguien que (probablemente) no lo necesita. El servicio eléctrico nocturno ahora es gratis. Se te seguirá cobrando por los convertidores de corriente, ya que el panel no produce lo suficiente para hacerlos funcionar, pero costarán un 15 % menos. Los apagones dejarán de afectar a tu tienda o a tus transformadores.
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916385
@@ -279,7 +279,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110671
-    m_Localized: Wild negociará por ti para conseguirte una licencia de venta de armas de fuego que suele estar reservada a los mercaderes infranivelenses, lo que te permitirá vender legalmente munición y armas de contrabando menor. La licencia se te entregará cuando alcances {0} puntos de reputación con Seguridad y se revocará si baja de 0. Seguridad te deja conservar una escopeta para defensa propia, una vez que la hayas conseguido.
+    m_Localized: Wild negociará por ti para conseguirte una licencia de venta de armas de fuego que suele estar reservada a los mercaderes infranivelenses, lo que te permitirá vender legalmente munición y armas de contrabando menor. La licencia se te entregará cuando alcances {0} puntos de reputación con Seguridad y se revocará si baja de 0. Una vez que te hagas con ella, Seguridad te permitirá tener una escopeta para defenderte.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110672
@@ -383,7 +383,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428608
-    m_Localized: Compra un pequeño porcentaje en acciones de El Diablillo Rojo. Sus descuentos por lote suben un {0} % y cada jueves por la mañana obtendrás {1:plural:{} caja|{} cajas} de cerveza que recibirás en el mostrador.
+    m_Localized: Compra un pequeño porcentaje en acciones de El Diablillo Rojo. Sus descuentos por lote suben un {0} % y, cada jueves por la mañana, obtendrás {1:plural:{} caja|{} cajas} de cerveza que recibirás en el mostrador.
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428609
@@ -399,7 +399,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428612
-    m_Localized: Compra un pequeño porcentaje en acciones de la operación del químico infranivelense. Sus descuentos por lote suben un {0} % y cada sábado por la mañana obtendrás {1:plural:{} vial|{} viales} de onírica de pureza aceptable que recibirás en el mostrador.
+    m_Localized: Compra un pequeño porcentaje en acciones de la operación del químico infranivelense. Sus descuentos por lote suben un {0} % y, cada sábado por la mañana, obtendrás {1:plural:{} vial|{} viales} de onírica de pureza aceptable que recibirás en el mostrador.
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428613
@@ -407,7 +407,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428614
-    m_Localized: Compra un pequeño porcentaje en acciones de la farmacia del farmaceuta supranivelense. Sus descuentos por lote suben un {0} % y cada domingo por la mañana obtendrás {1:plural:{} inyector|{} inyectores} de Oxyplús que recibirás en el mostrador.
+    m_Localized: Compra un pequeño porcentaje en acciones de la farmacia del farmaceuta supranivelense. Sus descuentos por lote suben un {0} % y, cada domingo por la mañana, obtendrás {1:plural:{} inyector|{} inyectores} de Oxyplús que recibirás en el mostrador.
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428615
@@ -427,39 +427,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592013217792
-    m_Localized: Contrabandista de Hypertech
+    m_Localized: Contrabandista de hipertecnología
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577920
-    m_Localized: Joe Wild te pone en contacto con un contrabandista que trafica con objetos Hypertech, una tecnología muy por encima de lo que puede fabricar la industria de la estación. Desbloquea el servicio nocturno Contrabandista de Hypertech.
+    m_Localized: 'Joe Wild te ha pasado el contacto de alguien que trafica con hipertecnología, un tipo de artículo muy por encima de lo que la industria de la estación puede producir. Desbloquea el servicio nocturno: Contrabandista de hipertecnología.'
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577921
-    m_Localized: Respaldo
+    m_Localized: Patrocinio
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577922
-    m_Localized: Respaldo de Wild I
+    m_Localized: Patrocinio de Wild I
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577923
-    m_Localized: Joe Wild recomienda tu tienda en persona. Los clientes que te visitan tienen un {0} % más de presupuesto.
+    m_Localized: Joe Wild en persona respalda tu tienda. Los clientes vendrán con un {0} % más de presupuesto.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577924
-    m_Localized: Respaldo de Wild II
+    m_Localized: Patrocinio de Wild II
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577925
-    m_Localized: Joe Wild les habla maravillas de tu tienda a sus mejores contactos. Los clientes que te visitan tienen otro {0} % más de presupuesto.
+    m_Localized: Joe Wild en persona promociona tu tienda. Los clientes vendrán con un {0} % más de presupuesto.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577926
-    m_Localized: Respaldo de Wild III
+    m_Localized: Patrocinio de Wild III
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577927
-    m_Localized: Joe Wild pone su propio nombre en juego por tu tienda. Los clientes que te visitan tienen otro {0} % más de presupuesto.
+    m_Localized: Joe Wild en persona patrocina públicamente tu tienda. Los clientes vendrán con un {0} % más de presupuesto.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577928
@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577929
-    m_Localized: Wild te asigna a sus apañadores más expertos. Hacen desaparecer las pruebas más rápido, así que el nivel de sospecha sobre ti baja más cada noche. La tarifa nocturna aumenta.
+    m_Localized: Wild asignará a sus apañadores más veteranos a tus casos. Se desharán antes de las pruebas, lo que reducirá más tu nivel de sospecha cada noche. La tarifa nocturna aumenta.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577930
@@ -475,7 +475,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577931
-    m_Localized: Wild pone a su mejor equipo a cuidar tu tienda. Los testigos olvidan, las pruebas desaparecen y el nivel de sospecha sobre ti baja aún más rápido cada noche. La tarifa nocturna aumenta.
+    m_Localized: Wild te asignará a la crema y nata de su equipo. Los testigos olvidarán lo que han visto, las pruebas desaparecerán por arte de magia y tu nivel de sospecha se reducirá aún más rápido cada noche. La tarifa nocturna aumenta.
     m_Metadata:
       m_Items: []
   - m_Id: 95679291312619520
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: El equipo de Wild te engancha un tejado entero de paneles. Mantener tus convertidores de corriente en marcha cuesta ahora un {0}% menos en total.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: Recarga de munición
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: Recibirás inmediatamente un equipo básico de recarga de munición. El armero jubilado ahora tendrá disponibles artículos relacionados con la recarga de munición. (Desbloquea la el contenido relacionado con la recargad de munición).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: Chatarrear maquinaria averiada I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: Recibirás inmediatamente un neón de chatarreo y un equipo básico de chatarrería. Mañana vendrá a visitarte un chatarrero jubilado y, después, lo hará una vez a la semana para venderte herramientas. Al colocar el neón de chatarreo en el expositor, atraerá a residueros que vendan máquinas averiadas pequeñas. (Desbloquea el contenido relacionado con las máquinas averiadas).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: Chatarrear maquinaria averiada II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: Los residueros atraídos por el neón de chatarreo empezarán a vender máquinas averiadas medianas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: Chatarrear maquinaria averiada III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: Los residueros atraídos por el neón de chatarreo empezarán a vender máquinas averiadas grandes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: Detectafalsificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: Recibes inmediatamente las herramientas y guías necesarias para distinguir artículos genuinos de falsificaciones. Los vendedores traerán artículos para que los inspecciones. (Desbloquea el contenido relacionado con la inspección visual).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: Acceso al mercado clandestino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: Wild dará la cara por ti en el mercado negro. Gana inmediatamente acceso al mercado clandestino y recibes una directiva del mercado clandestino. El Dr. Jackson empezará a vender la lámpara negra.
     m_Metadata:
       m_Items: []
   references:

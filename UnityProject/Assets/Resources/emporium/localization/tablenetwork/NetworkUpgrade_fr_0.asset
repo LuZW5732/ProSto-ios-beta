@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916384
-    m_Localized: Votre électricité proviendra d'un panneau solaire appartenant à quelqu'un qui n'en a (sans doute) pas besoin. Le service électricité nocturne deviendra gratuit. Les convertisseurs de courant restent payants, car le panneau ne produit pas assez pour les alimenter, mais ils coûtent 15 % de moins. Les coupures de courant n'affectent plus votre boutique ni vos convertisseurs de courant.
+    m_Localized: Votre électricité proviendra d'un panneau solaire appartenant à quelqu'un qui n'en a (sans doute) pas besoin. Le service électricité nocturne deviendra gratuit. Les transformateurs de courant resteront payants, car le panneau ne produit pas assez pour les alimenter, mais coûteront 15 % de moins. Les coupures de courant n'affecteront plus votre boutique ni vos transformateurs.
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916385
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110671
-    m_Localized: Wild vous remettra un permis de vente d'armes réservé aux commerçants des strates inférieures. Vous pourrez acheter et vendre des armes et munitions de contrebande (faible niveau) en toute légalité. Le permis vous sera remis dès que votre réputation auprès du service de sécurité atteindra {0}, et retiré si elle passe sous 0. Le service de sécurité vous laisse garder un fusil à pompe pour vous défendre, une fois que vous l'avez obtenu.
+    m_Localized: Wild vous remettra un permis de vente d'armes réservé aux commerçants des strates inférieures. Vous pourrez acheter et vendre des armes et munitions de contrebande (faible niveau) en toute légalité. Le permis vous sera remis une fois que votre réputation auprès du service de sécurité atteindra {0}, et retiré si elle passe sous 0. Le service de sécurité vous autorisera à posséder un fusil à pompe pour vous défendre.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110672
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: Un distributeur est installé dans votre boutique. Les articles qu'il contient sont vendus passivement pendant la nuit.
+    m_Localized: Un distributeur est installé devant votre boutique. Les articles qu'il contient sont vendus passivement pendant la nuit.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -355,7 +355,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: Une machine à eau est installée dans votre boutique. L'eau qu'elle contient est vendue passivement pendant la nuit.
+    m_Localized: Une machine à eau est installée devant votre boutique. L'eau qu'elle contient est vendue passivement pendant la nuit.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -427,55 +427,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592013217792
-    m_Localized: Contrebandier Hypertech
+    m_Localized: Hyper-technologie
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577920
-    m_Localized: Joe Wild vous met en contact avec un contrebandier qui vend des objets Hypertech, une technologie bien au-delà de ce que l'industrie de la station peut produire. Débloque le service nocturne Contrebandier Hypertech.
+    m_Localized: Wild recommandera votre boutique à une personne spécialisée dans l'hyper-technologie, ces produits rares qui repoussent les limites. (Permet d'accéder au service nocturne associé.)
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577921
-    m_Localized: Soutien
+    m_Localized: Appui
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577922
-    m_Localized: Soutien de Wild I
+    m_Localized: Appui de Wild I
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577923
-    m_Localized: Joe Wild recommande personnellement votre boutique. Les clients qui vous rendent visite ont {0} % de budget en plus.
+    m_Localized: Joe Wild appuie personnellement votre boutique. Le budget de vos clients augmente de {0} %.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577924
-    m_Localized: Soutien de Wild II
+    m_Localized: Appui de Wild II
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577925
-    m_Localized: Joe Wild vante votre boutique auprès de ses meilleurs contacts. Les clients ont encore {0} % de budget en plus.
+    m_Localized: Joe Wild vante les mérites de votre boutique auprès de ses meilleurs contacts. Le budget de vos clients augmente de {0} % supplémentaires.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577926
-    m_Localized: Soutien de Wild III
+    m_Localized: Appui de Wild III
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577927
-    m_Localized: Joe Wild engage sa propre réputation pour votre boutique. Les clients ont encore {0} % de budget en plus.
+    m_Localized: Joe Wild se porte garant de votre boutique. Le budget de vos clients augmente de {0} % supplémentaires.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577928
-    m_Localized: '"Nettoyeurs" de Wild II'
+    m_Localized: '"Nettoyeurs" de Wild II'
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577929
-    m_Localized: 'Wild vous confie ses "nettoyeurs" les plus expérimentés. Ils font disparaître les preuves plus vite : votre niveau de criminalité baisse davantage chaque nuit. Le tarif journalier augmente.'
+    m_Localized: Wild vous laisse embaucher des "nettoyeurs" plus expérimentés. Ils font disparaître les preuves plus rapidement, ce qui réduit davantage votre niveau de criminalité chaque nuit. Le tarif journalier est plus élevé.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577930
-    m_Localized: '"Nettoyeurs" de Wild III'
+    m_Localized: '"Nettoyeurs" de Wild III'
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577931
-    m_Localized: Wild met sa meilleure équipe sur votre boutique. Les témoins oublient, les preuves disparaissent, et votre niveau de criminalité baisse encore plus vite chaque nuit. Le tarif journalier augmente.
+    m_Localized: Wild met ses meilleurs "nettoyeurs" à votre service. Les témoins oublient tout et les preuves sont inexistantes, ce qui réduit encore plus votre niveau de criminalité chaque nuit. Le tarif journalier est plus élevé.
     m_Metadata:
       m_Items: []
   - m_Id: 95679291312619520
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: L'équipe de Wild vous branche sur tout un toit de panneaux. Le fonctionnement de vos convertisseurs de courant coûte désormais {0} % de moins au total.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: Création de munitions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: Vous recevez immédiatement un kit pour créer vos propres munitions. L'armurier retraité propose maintenant du matériel pour la presse à munitions. (Permet de créer des munitions)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: Recyclage de machines cassées I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: Vous recevrez immédiatement une enseigne néon et un kit de recyclage. Dès demain, un recycleur à la retraite vous rendra visite. Ensuite, il passera vous vendre des outils une fois par semaine. Quand l'enseigne néon fournie est installée en vitrine, elle peut attirer des fureteurs cherchant à vendre de petites machines cassées. (Permet de recycler des machines cassées.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: Recyclage de machines cassées II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: Les fureteurs attirés par votre enseigne néon de recyclage vendent également des machines cassées de taille moyenne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: Recyclage de machines cassées III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: Les fureteurs attirés par votre enseigne néon de recyclage vendent également des machines cassées de grande taille.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: Détection de contrefaçons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: Vous recevez immédiatement les outils et guides qui permettent d'identifier les contrefaçons. Les vendeurs vous apporteront des articles analysables. (Permet d'analyser les articles.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: Accès à l'échange clandestin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: Wild vous facilite l'accès au marché noir. Vous recevez immédiatement un catalogue d'échange clandestin, et le Pr Jackson propose maintenant une lampe noire.
     m_Metadata:
       m_Items: []
   references:

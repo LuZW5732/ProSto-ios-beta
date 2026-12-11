@@ -28,9 +28,41 @@ public static class ModTrust
 		public List<StoppedEntry> stopped = new List<StoppedEntry>();
 	}
 
+	[Serializable]
+	private class RecordList
+	{
+		public List<ModTrustRecord> records = new List<ModTrustRecord>();
+	}
+
+	[Serializable]
+	private class MachineSection
+	{
+		public string machine;
+
+		public string json;
+
+		public string mac;
+
+		public string savedAt;
+	}
+
+	[Serializable]
+	private class StoreFile
+	{
+		public List<MachineSection> machines = new List<MachineSection>();
+
+		public List<StoppedEntry> stopped = new List<StoppedEntry>();
+	}
+
 	public const string ES3_KEY = "modTrust";
 
+	public const string STORE_ES3_KEY = "modTrustStore";
+
+	private const int MAX_OTHER_MACHINES = 7;
+
 	private static Store store = new Store();
+
+	private static readonly List<MachineSection> otherMachines = new List<MachineSection>();
 
 	private static bool loaded;
 
@@ -65,53 +97,134 @@ public static class ModTrust
 		loaded = true;
 		try
 		{
-			if (ES3.KeyExists("modTrust"))
+			string text = MachineId();
+			bool flag = false;
+			bool flag2 = false;
+			if (ES3.KeyExists("modTrustStore"))
 			{
-				string json = ES3.Load<string>("modTrust");
-				Store store = JsonUtility.FromJson<Store>(json);
-				if (store != null && store.records != null)
+				StoreFile storeFile = JsonUtility.FromJson<StoreFile>(ES3.Load<string>("modTrustStore"));
+				if (storeFile != null)
 				{
-					ModTrust.store = store;
+					if (storeFile.stopped != null)
+					{
+						store.stopped = storeFile.stopped;
+					}
+					foreach (MachineSection item in storeFile.machines ?? new List<MachineSection>())
+					{
+						if (item == null || string.IsNullOrEmpty(item.machine))
+						{
+							continue;
+						}
+						if (item.machine != text)
+						{
+							otherMachines.Add(item);
+						}
+						else
+						{
+							if (flag)
+							{
+								continue;
+							}
+							flag = true;
+							if (string.Equals(item.mac, ComputeMac(text + "\n" + item.json), StringComparison.Ordinal))
+							{
+								RecordList recordList = JsonUtility.FromJson<RecordList>(item.json);
+								if (recordList != null && recordList.records != null)
+								{
+									store.records = recordList.records;
+								}
+							}
+							else
+							{
+								TamperedOnLoad = true;
+								Debug.LogError($"[ModTrust] The trust store does not match its signature; this computer's approvals discarded, {store.stopped.Count} stop(s) kept. Every active mod needs Review and enable.");
+								flag2 = true;
+							}
+						}
+					}
 				}
-				Store store2 = ModTrust.store;
-				if (store2.stopped == null)
-				{
-					store2.stopped = new List<StoppedEntry>();
-				}
-				string text = (ES3.KeyExists("modTrustMac") ? ES3.Load<string>("modTrustMac") : null);
-				if (text == null)
-				{
-					Save();
-				}
-				else if (!string.Equals(text, ComputeMac(json), StringComparison.Ordinal))
-				{
-					TamperedOnLoad = true;
-					Debug.LogError($"[ModTrust] The trust store does not match its signature; {ModTrust.store.records.Count} approval(s) discarded, {ModTrust.store.stopped.Count} stop(s) kept. Every active mod needs Review and enable.");
-					ModTrust.store.records.Clear();
-					Save();
-				}
+			}
+			if (!flag && AdoptLegacyStore())
+			{
+				flag2 = true;
+			}
+			if (flag2)
+			{
+				Save();
 			}
 		}
 		catch (Exception ex)
 		{
 			Debug.LogError("[ModTrust] Could not read the trust store, starting empty: " + ex.Message);
-			ModTrust.store = new Store();
+			store = new Store();
 		}
+	}
+
+	private static bool AdoptLegacyStore()
+	{
+		if (!ES3.KeyExists("modTrust"))
+		{
+			return false;
+		}
+		string text = ES3.Load<string>("modTrust");
+		Store store = JsonUtility.FromJson<Store>(text);
+		if (store == null)
+		{
+			return false;
+		}
+		bool result = false;
+		foreach (StoppedEntry stop in store.stopped ?? new List<StoppedEntry>())
+		{
+			if (stop != null && !string.IsNullOrEmpty(stop.hash) && !ModTrust.store.stopped.Exists((StoppedEntry s) => s.hash == stop.hash))
+			{
+				ModTrust.store.stopped.Add(stop);
+				result = true;
+			}
+		}
+		string text2 = (ES3.KeyExists("modTrustMac") ? ES3.Load<string>("modTrustMac") : null);
+		if ((text2 == null || string.Equals(text2, ComputeMac(text), StringComparison.Ordinal)) && store.records != null && store.records.Count > 0)
+		{
+			ModTrust.store.records = store.records;
+			result = true;
+		}
+		return result;
 	}
 
 	private static void Save()
 	{
-		string text = JsonUtility.ToJson(store);
-		ES3.Save("modTrust", text);
-		ES3.Save("modTrustMac", ComputeMac(text));
+		EnsureLoaded();
+		string text = MachineId();
+		string text2 = JsonUtility.ToJson(new RecordList
+		{
+			records = store.records
+		});
+		StoreFile storeFile = new StoreFile
+		{
+			stopped = store.stopped
+		};
+		storeFile.machines.Add(new MachineSection
+		{
+			machine = text,
+			json = text2,
+			mac = ComputeMac(text + "\n" + text2),
+			savedAt = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+		});
+		storeFile.machines.AddRange(otherMachines.OrderByDescending((MachineSection m) => m.savedAt ?? "", StringComparer.Ordinal).Take(7));
+		ES3.Save("modTrustStore", JsonUtility.ToJson(storeFile));
 	}
 
-	private static string ComputeMac(string json)
+	private static string ComputeMac(string text)
 	{
 		string s = "dse-mod-trust-1|" + SafeDeviceId() + "|" + Application.persistentDataPath + "|" + Application.productName;
 		using SHA256 sHA = SHA256.Create();
 		using HMACSHA256 hMACSHA = new HMACSHA256(sHA.ComputeHash(Encoding.UTF8.GetBytes(s)));
-		return ModFingerprint.ToHexPublic(hMACSHA.ComputeHash(Encoding.UTF8.GetBytes(json)));
+		return ModFingerprint.ToHexPublic(hMACSHA.ComputeHash(Encoding.UTF8.GetBytes(text)));
+	}
+
+	private static string MachineId()
+	{
+		string s = "dse-mod-trust-machine-1|" + SafeDeviceId() + "|" + Application.persistentDataPath + "|" + Application.productName;
+		return ModFingerprint.HashBytes(Encoding.UTF8.GetBytes(s)).Substring(0, 32);
 	}
 
 	private static string SafeDeviceId()
@@ -139,6 +252,10 @@ public static class ModTrust
 		EnsureLoaded();
 		ModTrustRecord modTrustRecord = Get(mod.Manifest.ID);
 		string text = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+		if (modTrustRecord != null && modTrustRecord.detected != null && mod.Manifest.Builds.Count > 0 && modTrustRecord.combinedHash == fingerprint.Combined && modTrustRecord.source == mod.Source.ToString() && modTrustRecord.workshopId == mod.WorkshopId.ToString(CultureInfo.InvariantCulture))
+		{
+			detected = modTrustRecord.detected.Concat(detected).Distinct().ToList();
+		}
 		ModTrustRecord record = new ModTrustRecord
 		{
 			id = mod.Manifest.ID,
@@ -150,11 +267,12 @@ public static class ModTrust
 			folderHash = fingerprint.FolderHash,
 			declared = ModCapability.Order(mod.Manifest.Capabilities).ToList(),
 			detected = ModCapability.Order(detected).ToList(),
-			gameVersion = Application.version,
+			gameVersion = "1.0.1.5",
 			approvedAt = text,
 			updatedAt = text,
 			developerMode = (modTrustRecord?.developerMode ?? false),
-			scannerVersion = 4
+			scannerVersion = 5,
+			build = mod.Manifest.ActiveBuildKey
 		};
 		store.records.RemoveAll((ModTrustRecord r) => r.id == record.id);
 		store.records.Add(record);
@@ -175,7 +293,7 @@ public static class ModTrust
 			record.detected = ModCapability.Order(detected).ToList();
 		}
 		record.updatedAt = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
-		record.scannerVersion = 4;
+		record.scannerVersion = 5;
 		Save();
 	}
 

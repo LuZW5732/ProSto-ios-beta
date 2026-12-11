@@ -466,6 +466,151 @@ public class ModuleEffectHelper
 		}
 	}
 
+	public static bool CanUndoEffect(string effectIdentifier)
+	{
+		if (string.IsNullOrEmpty(effectIdentifier) || !moduleEffects.TryGetValue(effectIdentifier, out var value))
+		{
+			return false;
+		}
+		if (!IsVanillaEffect(effectIdentifier))
+		{
+			return value.onRemoveAction != null;
+		}
+		return true;
+	}
+
+	private static bool IsVanillaEffect(string effectIdentifier)
+	{
+		switch (effectIdentifier)
+		{
+		case "MODULE_EFFECT_PREMIUM":
+		case "MODULE_EFFECT_INFERIOR":
+		case "MODULE_EFFECT_RECEIVER":
+		case "MODULE_EFFECT_TOP_MOUNT":
+		case "MODULE_EFFECT_SIDE_MOUNT":
+		case "MODULE_EFFECT_NEGATIVE_FEEDBACK":
+		case "MODULE_EFFECT_DEGRADING":
+		case "MODULE_EFFECT_LEARNING_ALGORITHM":
+		case "MODULE_EFFECT_OVERVOLTED":
+		case "NODE_EFFECT_SUPPORT":
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	public static bool UndoEffect(GameItem item, string effectIdentifier)
+	{
+		if (item == null || !CanUndoEffect(effectIdentifier))
+		{
+			return false;
+		}
+		switch (effectIdentifier)
+		{
+		case "MODULE_EFFECT_PREMIUM":
+			UndoBaseStatMult(item, 1.2f);
+			AdjustValue(item, -40);
+			break;
+		case "MODULE_EFFECT_INFERIOR":
+			UndoBaseStatMult(item, 0.8f);
+			AdjustValue(item, 40);
+			break;
+		case "MODULE_EFFECT_RECEIVER":
+			AdjustValue(item, -15);
+			break;
+		case "MODULE_EFFECT_TOP_MOUNT":
+			AdjustValue(item, -15);
+			break;
+		case "MODULE_EFFECT_SIDE_MOUNT":
+			AdjustValue(item, -15);
+			break;
+		case "MODULE_EFFECT_OVERVOLTED":
+			UndoBaseStatMult(item, 2f);
+			break;
+		case "MODULE_EFFECT_DEGRADING":
+			UndoBaseStatMult(item, 2f);
+			break;
+		case "MODULE_EFFECT_NEGATIVE_FEEDBACK":
+			UndoBaseStatMult(item, 1.25f);
+			break;
+		case "MODULE_EFFECT_LEARNING_ALGORITHM":
+			UndoLearningAlgo(item);
+			break;
+		default:
+			moduleEffects[effectIdentifier].onRemoveAction(item);
+			break;
+		case "NODE_EFFECT_SUPPORT":
+			break;
+		}
+		ResetAllTempStat(item);
+		return true;
+	}
+
+	private static void UndoBaseStatMult(GameItem item, float mult)
+	{
+		string[] array = new string[3] { "BONUS_PERCENTAGE_PERFORMANCE_INT", "BONUS_PERCENTAGE_EFFICIENCY_INT", "BONUS_PERCENTAGE_QUALITY_INT" };
+		foreach (string tagName in array)
+		{
+			int restored = UndoStatMult(item.GetTagReadonly(tagName).GetInt(), mult);
+			item.ModifyTag(tagName, (TagState state) =>
+			{
+				state.SetInt(restored);
+			});
+		}
+	}
+
+	private static int UndoStatMult(int stat, float mult)
+	{
+		if (stat == 0 || mult <= 0f)
+		{
+			return stat;
+		}
+		int num = Mathf.RoundToInt((float)stat / mult);
+		int num2 = 0;
+		bool flag = false;
+		for (int i = num - 2; i <= num + 2; i++)
+		{
+			if ((int)((float)i * mult) == stat && (!flag || Mathf.Abs(i) > Mathf.Abs(num2)))
+			{
+				num2 = i;
+				flag = true;
+			}
+		}
+		if (!flag)
+		{
+			return (int)((float)stat / mult);
+		}
+		return num2;
+	}
+
+	private static void UndoLearningAlgo(GameItem item)
+	{
+		(string, string)[] array = new (string, string)[3]
+		{
+			("BONUS_PERCENTAGE_PERFORMANCE_INT", "LEARNING_ALGO_MAX_PERFORMANCE_INT"),
+			("BONUS_PERCENTAGE_EFFICIENCY_INT", "LEARNING_ALGO_MAX_EFFICIENCY_INT"),
+			("BONUS_PERCENTAGE_QUALITY_INT", "LEARNING_ALGO_MAX_QUALITY_INT")
+		};
+		for (int i = 0; i < array.Length; i++)
+		{
+			(string, string) tuple = array[i];
+			string item2 = tuple.Item1;
+			string item3 = tuple.Item2;
+			if (item.IsTag(item3))
+			{
+				int restored = item.GetTagReadonly(item3).GetInt() / 2;
+				item.ModifyTag(item2, (TagState state) =>
+				{
+					state.SetInt(restored);
+				});
+				item.ModifyTag(item3, (TagState state) =>
+				{
+					state.Disable().SetInt(0);
+				});
+			}
+		}
+	}
+
 	public static void HandleModuleEffectAction(GameItem item, GameInventory inventory)
 	{
 		if (item.IsTag("MODULE_EFFECT1_TAG"))

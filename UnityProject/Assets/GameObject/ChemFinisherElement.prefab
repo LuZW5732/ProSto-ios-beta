@@ -170,7 +170,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d1fb5babda197754f9e8efd78e0ff491, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 68fd40424e505894081108aefdce643f, type: 2}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -246,8 +246,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Chem Display Name
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 7ea5c6903aeb4b048bb85a792331d01b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: f15125404e4079944bc93543d6fb1b40, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -407,8 +407,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Required Volume: 5ml'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -568,8 +568,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Required Dry Incredient only: Yes'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -728,7 +728,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 770b77f3369c76b40b1af0bd02d7c700, type: 2}
+  m_Sprite: {fileID: 21300000, guid: f47e7be5f3530fe41be54fcd5351c6fd, type: 2}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -844,8 +844,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Select
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4d1c2cab696c5f946a7dfbc16f17d670, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 7ea5c6903aeb4b048bb85a792331d01b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 2294877a2304d5048a8a79eaabf8cc36, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: f15125404e4079944bc93543d6fb1b40, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

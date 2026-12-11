@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Caveat-Medium SDF
   m_EditorClassIdentifier:
   hashCode: 881198405
-  material: {fileID: 2100000, guid: b0426379841b82c498071003d3713388, type: 2}
+  material: {fileID: 2100000, guid: 7cba7fc514b5c8743973da92bf95f5bc, type: 2}
   materialHashCode: -2103219387
   m_Version: 1.1.0
   m_SourceFontFileGUID: 9f2f30c6e2351ad409d850e6dc0287ec
@@ -12812,7 +12812,7 @@ MonoBehaviour:
     m_GlyphIndex: 442
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: dbb46af05f869b64e8fb4b5be5bfc8d2, type: 3}
+  - {fileID: 2800000, guid: b05e1b7905dbbd348adb9ad89a6ec8d6, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

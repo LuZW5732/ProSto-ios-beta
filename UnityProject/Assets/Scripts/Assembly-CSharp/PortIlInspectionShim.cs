@@ -370,6 +370,7 @@ namespace ProbablyStolen.Port.Mods
 
         private const string HarmonyPatchName = "HarmonyLib.HarmonyPatch";
         private const string HarmonyPatchAllName = "HarmonyLib.HarmonyPatchAll";
+        private const string HarmonyReversePatchName = "HarmonyLib.HarmonyReversePatch";
         private const string ByRefLikeName = "System.Runtime.CompilerServices.IsByRefLikeAttribute";
         private const string ReadOnlyName = "System.Runtime.CompilerServices.IsReadOnlyAttribute";
 
@@ -453,11 +454,20 @@ namespace ProbablyStolen.Port.Mods
             foreach (var patchType in module.GetTypes())
             {
                 bool patchAll = HasAttribute(patchType, HarmonyPatchAllName);
+                bool classReversePatch = HasAttribute(patchType, HarmonyReversePatchName);
                 var classSelector = new SelfPatchSelector().WithAttributes(patchType.CustomAttributes);
                 bool needsClassTarget = false;
                 bool hasCallback = false;
                 foreach (var patch in patchType.Methods)
                 {
+                    if (HasAttribute(patch, HarmonyReversePatchName) ||
+                        (classReversePatch && IsReversePatchStubCandidate(patch)))
+                    {
+                        if (seen.Add(patch) && CanWeaveSelfPatch(patch)) targets.Add(patch);
+                        if (HasAttribute(patch, HarmonyPatchName))
+                            Collect(classSelector.WithAttributes(patch.CustomAttributes), patchAll);
+                        continue;
+                    }
                     bool isCallback = IsPatchCallback(patch);
                     hasCallback |= isCallback;
                     if (HasAttribute(patch, HarmonyPatchName))
@@ -477,6 +487,18 @@ namespace ProbablyStolen.Port.Mods
                     if (seen.Add(target) && CanWeaveSelfPatch(target)) targets.Add(target);
             }
         }
+
+        private static bool IsReversePatchStubCandidate(MethodDefinition method) =>
+            method.IsStatic && !method.IsConstructor &&
+            !method.Name.StartsWith("<", StringComparison.Ordinal) &&
+            !IsPatchCallback(method) &&
+            method.Name != "Prepare" && method.Name != "Cleanup" &&
+            method.Name != "TargetMethod" && method.Name != "TargetMethods" &&
+            method.Name != "ILManipulator" &&
+            !HasAttribute(method, "HarmonyLib.HarmonyPrepare") &&
+            !HasAttribute(method, "HarmonyLib.HarmonyCleanup") &&
+            !HasAttribute(method, "HarmonyLib.HarmonyTargetMethod") &&
+            !HasAttribute(method, "HarmonyLib.HarmonyTargetMethods");
 
         private static bool IsPatchCallback(MethodDefinition method) =>
             method.Name == "Prefix" || method.Name == "Postfix" || method.Name == "Finalizer" ||

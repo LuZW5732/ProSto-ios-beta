@@ -827,6 +827,258 @@ MonoBehaviour:
     m_Key: option_key_flip_item_alt
     m_Metadata:
       m_Items: []
+  - m_Id: 197172166419857408
+    m_Key: beta_notice_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Key: beta_notice_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Key: difficulty_custom_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Key: difficulty_custom_subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Key: difficulty_custom_note_rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Key: difficulty_custom_note_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Key: difficulty_custom_note_changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Key: difficulty_custom_note_achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Key: difficulty_custom_window_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Key: difficulty_custom_start_from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Key: difficulty_custom_import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Key: difficulty_custom_export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Key: difficulty_custom_export_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Key: difficulty_custom_import_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Key: difficulty_section_trade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Key: difficulty_section_rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Key: difficulty_section_property
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Key: difficulty_section_reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Key: difficulty_section_security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Key: difficulty_section_assistance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Key: difficulty_setting_retail_markup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Key: difficulty_setting_supplier_markup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Key: difficulty_setting_retired_supplier_markup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Key: difficulty_setting_clearance_discount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Key: difficulty_setting_contraband_markup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Key: difficulty_setting_inventor_markup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Key: difficulty_setting_upgrade_prices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Key: difficulty_setting_starting_rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Key: difficulty_setting_starting_rent_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Key: difficulty_setting_rent_increase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Key: difficulty_setting_landlord_grace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Key: difficulty_setting_landlord_grace_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Key: difficulty_setting_service_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Key: difficulty_setting_vendor_permit_fee
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Key: difficulty_setting_permit_bribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Key: difficulty_setting_property_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Key: difficulty_setting_property_increase_start_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Key: difficulty_setting_property_increase_per_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Key: difficulty_setting_property_max_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Key: difficulty_setting_mortgage_interest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Key: difficulty_setting_mortgage_interest_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Key: difficulty_setting_mortgage_weeks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Key: difficulty_setting_mortgage_down_payment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Key: difficulty_setting_mortgage_down_payment_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Key: difficulty_setting_reputation_gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Key: difficulty_setting_reputation_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Key: difficulty_setting_appraisal_gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Key: difficulty_setting_appraisal_loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Key: difficulty_setting_wild_favor_gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Key: difficulty_setting_wild_favor_gain_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Key: difficulty_setting_trade_favor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Key: difficulty_setting_crime_gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Key: difficulty_setting_evidence_gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Key: difficulty_setting_inspector_bribe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Key: difficulty_setting_aug_kill_presence_drop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Key: difficulty_setting_aug_left_alive_presence_rise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Key: difficulty_setting_aug_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Key: difficulty_setting_aug_game_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Key: difficulty_setting_wild_bailout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Key: difficulty_setting_wild_bailout_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Key: difficulty_setting_wild_reminders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Key: difficulty_setting_display_case_tip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Key: difficulty_setting_event_end_countdown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

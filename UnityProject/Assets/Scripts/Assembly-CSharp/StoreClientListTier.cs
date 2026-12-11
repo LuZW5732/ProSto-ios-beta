@@ -61,8 +61,8 @@ public class StoreClientListTier
 			.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_water_scavenger_4"))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{
@@ -116,8 +116,8 @@ public class StoreClientListTier
 			.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_thirsty_spacer_3", storeClient.GetBudget()))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{
@@ -169,8 +169,8 @@ public class StoreClientListTier
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_hydration_seeker_1")).NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_hydration_seeker_2", storeClient.GetBudget()))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{
@@ -225,9 +225,9 @@ public class StoreClientListTier
 			.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_water_shopper_3", storeClient.GetBudget()))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("water_jug");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{
@@ -287,6 +287,7 @@ public class StoreClientListTier
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable("water_jug");
 				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("water_jug");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{

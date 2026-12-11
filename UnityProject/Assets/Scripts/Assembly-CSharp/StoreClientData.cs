@@ -64,6 +64,9 @@ public class StoreClientData
 	public bool isSawyerDead;
 
 	[ES3Serializable]
+	public bool isLandlordVendingDeclinedForGood;
+
+	[ES3Serializable]
 	public bool isEleanorDead;
 
 	public const int BUTCHER_RETURN_INTERVAL = 7;
@@ -170,6 +173,9 @@ public class StoreClientData
 
 	[ES3Serializable]
 	public bool isLouLockerReissued;
+
+	[ES3Serializable]
+	public int dividendAnnouncedDay = -1;
 
 	public static bool louTestMode;
 
@@ -482,6 +488,10 @@ public class StoreClientData
 			return false;
 		}
 		if ((day - num) % ButcherDelay(7) != 0)
+		{
+			return false;
+		}
+		if (PlayerStore.Instance.storeClientData.butcherArrestedDay >= 0)
 		{
 			return false;
 		}

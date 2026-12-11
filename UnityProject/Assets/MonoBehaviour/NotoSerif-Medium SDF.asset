@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NotoSerif-Medium SDF
   m_EditorClassIdentifier:
   hashCode: 459987568
-  material: {fileID: 2100000, guid: 08f687f9fe6338640b37a951ac4fa740, type: 2}
+  material: {fileID: 2100000, guid: 4aa4690f8b932b14ebdd0343a0b6ab9e, type: 2}
   materialHashCode: 1324305104
   m_Version: 1.1.0
   m_SourceFontFileGUID: e5f6272ff8b62e344b9fa00b7d6dd36c
@@ -34833,7 +34833,7 @@ MonoBehaviour:
     m_GlyphIndex: 570
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 2582ae08b8bc34d469411cd0858818fa, type: 3}
+  - {fileID: 2800000, guid: 8c9990ed6de0f174d82e50d952a25606, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

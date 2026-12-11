@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NotoSerif-Bold SDF
   m_EditorClassIdentifier:
   hashCode: 1275801256
-  material: {fileID: 2100000, guid: c010b437a2249d84a9a63c5c76235023, type: 2}
+  material: {fileID: 2100000, guid: 9de0a02e9a14a1c43a7e2b44c54d36e7, type: 2}
   materialHashCode: -166256760
   m_Version: 1.1.0
   m_SourceFontFileGUID: 7e7017aca06fa9e4f816f3f5093ae5a5
@@ -34833,7 +34833,7 @@ MonoBehaviour:
     m_GlyphIndex: 570
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: db9573a9f99b17240939773ca6c2a4e0, type: 3}
+  - {fileID: 2800000, guid: e2428b9bcd7b63e46a03dfec9d1e7b26, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

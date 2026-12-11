@@ -24,7 +24,33 @@ public class GunOrderData
 
 	public const int BEST_PREMIUM_PERCENT = 50;
 
+	public const int ITEM_REWARD_CHANCE = 15;
+
+	public const int ITEM_REWARD_PERCENT = 115;
+
+	public const int ITEM_REWARD_STOCK_PERCENT = 150;
+
+	public bool isItemReward;
+
+	public bool isRewardStockPlaced;
+
+	public bool isRewardPickOpen;
+
+	public int rewardAllowance;
+
+	public StoreClientListGun.DeliveryFollowUp pendingFollowUp;
+
 	private static readonly string[] PRICE_EVENT_TYPES = new string[2] { "WEAPON", "FIREARM" };
+
+	public const int FACTION_ORDER_CHANCE = 15;
+
+	public const int FACTION_DISCOUNT_PERCENT = 25;
+
+	public const int FACTION_REP_PERCENT = 1;
+
+	public string factionId = "";
+
+	public bool isFactionDealAccepted;
 
 	public bool isServiceOrder;
 
@@ -72,11 +98,37 @@ public class GunOrderData
 	{
 		new string[0],
 		new string[2] { "printed_gun", "handmade_pistol" },
-		new string[3] { "heavy_handmade_pistol", "glock_receiver", "revolver" },
-		new string[2] { "smg", "shotgun" }
+		new string[5] { "heavy_handmade_pistol", "glock_receiver", "revolver", "double_barrel_shotgun", "stinger_smg" },
+		new string[3] { "smg", "shotgun", "decker_smg" }
 	};
 
 	public const int SERVICE_ORDER_CHANCE_WITHOUT_GUN = 50;
+
+	private static readonly List<(string gunId, int tier, int serviceWeight, string source)> registeredGuns = new List<(string, int, int, string)>();
+
+	public static GunOrderData AsItemReward(GunOrderData order)
+	{
+		order.isItemReward = true;
+		if (order.isBestOrder && order.mandatoryRequirements.Count > 0)
+		{
+			order.dialogText = LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_req_best_goods", "Give me your best {0}.", GunHelper.GetCaliberName(order.mandatoryRequirements[0].value));
+		}
+		return order;
+	}
+
+	public static int ToItemReward(int credits)
+	{
+		return Mathf.RoundToInt((float)(credits * 115) / 100f);
+	}
+
+	public int GetItemRewardAllowance(GameItem gun)
+	{
+		if (!isItemReward)
+		{
+			return 0;
+		}
+		return ToItemReward(GetCreditReward(gun));
+	}
 
 	public static GameItem ResolveOrderGun()
 	{
@@ -162,7 +214,73 @@ public class GunOrderData
 
 	public int GetBaseReward()
 	{
-		return ApplyRewardModifiers(baseReward);
+		return ApplyFactionDeal(ApplyRewardModifiers(baseReward));
+	}
+
+	public bool IsFactionOrder()
+	{
+		return !string.IsNullOrEmpty(factionId);
+	}
+
+	public bool HasFactionDeal()
+	{
+		if (IsFactionOrder())
+		{
+			return isFactionDealAccepted;
+		}
+		return false;
+	}
+
+	public void SetFactionDeal(bool accepted)
+	{
+		if (IsFactionOrder())
+		{
+			isFactionDealAccepted = accepted;
+		}
+	}
+
+	public int ApplyFactionDeal(int amount)
+	{
+		if (!HasFactionDeal())
+		{
+			return amount;
+		}
+		return Mathf.RoundToInt((float)(amount * 75) / 100f);
+	}
+
+	public float GetLineReputation(int fullAmount)
+	{
+		if (!HasFactionDeal())
+		{
+			return 0f;
+		}
+		return (float)fullAmount / 100f;
+	}
+
+	private int GetFullRewardLines(GameItem gun)
+	{
+		if (isBestOrder)
+		{
+			return GetMarketPrice(gun) + GetBestPremium(gun);
+		}
+		int num = ApplyRewardModifiers(baseReward);
+		foreach (GunOrderRequirement bonusRequirement in bonusRequirements)
+		{
+			if (gun != null && bonusRequirement.IsMet(gun))
+			{
+				num += bonusRequirement.GetReward();
+			}
+		}
+		return num;
+	}
+
+	public int GetReputationReward(GameItem gun)
+	{
+		if (!HasFactionDeal())
+		{
+			return 0;
+		}
+		return Mathf.Max(1, Mathf.RoundToInt((float)GetFullRewardLines(gun) / 100f));
 	}
 
 	public static int GetMarketPrice(GameItem gun)
@@ -198,9 +316,18 @@ public class GunOrderData
 
 	public int GetTotalReward(GameItem gun)
 	{
+		if (isItemReward)
+		{
+			return 0;
+		}
+		return GetCreditReward(gun);
+	}
+
+	public int GetCreditReward(GameItem gun)
+	{
 		if (isBestOrder)
 		{
-			return GetMarketPrice(gun) + GetBestPremium(gun);
+			return ApplyFactionDeal(GetMarketPrice(gun)) + ApplyFactionDeal(GetBestPremium(gun));
 		}
 		int num = GetBaseReward();
 		if (isServiceOrder)
@@ -211,7 +338,7 @@ public class GunOrderData
 		{
 			if (gun != null && bonusRequirement.IsMet(gun))
 			{
-				num += bonusRequirement.GetReward();
+				num += ApplyFactionDeal(bonusRequirement.GetReward());
 			}
 		}
 		return num;
@@ -226,31 +353,28 @@ public class GunOrderData
 		}
 		if (IsAccepted())
 		{
+			if (isItemReward)
+			{
+				return GetItemRewardAllowance(gameItem) + GeneralHelper.CreditIcon();
+			}
 			return GetTotalReward(gameItem) + GeneralHelper.CreditIcon();
 		}
 		return "";
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GunOrderData), "OnOrderAccepted", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void OnOrderAccepted()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        PlayerStore.Instance.ModCash(GetTotalReward(ResolveOrderGun()));
-    }
-}
+	public void OnOrderAccepted()
+	{
+		if (!isItemReward)
+		{
+			GameItem gun = ResolveOrderGun();
+			PlayerStore.Instance.ModCash(GetTotalReward(gun));
+			int reputationReward = GetReputationReward(gun);
+			if (reputationReward > 0)
+			{
+				StoreReputation.ModReputation(factionId, reputationReward);
+			}
+		}
+	}
 
 	private static string RequestText(string key, string english)
 	{
@@ -283,14 +407,42 @@ public void OnOrderAccepted()
 		return gunOrderData;
 	}
 
+	public static void RegisterGun(string source, string gunId, int tier, int serviceWeight = 0)
+	{
+		if (string.IsNullOrEmpty(gunId))
+		{
+			Debug.LogError("[GunOrderData] RegisterGun needs a gun id");
+			return;
+		}
+		registeredGuns.RemoveAll(((string gunId, int tier, int serviceWeight, string source) entry) => entry.gunId == gunId);
+		registeredGuns.Add((gunId, Mathf.Clamp(tier, 1, 3), Mathf.Max(0, serviceWeight), source ?? ""));
+	}
+
+	public static int RemoveRegisteredGuns(string source)
+	{
+		return registeredGuns.RemoveAll(((string gunId, int tier, int serviceWeight, string source) entry) => entry.source == source);
+	}
+
 	public static bool PlayerHasGunOfTier(int tier)
 	{
-		string[] array = TIER_GUN_IDS[Mathf.Clamp(tier, 1, 3)];
+		tier = Mathf.Clamp(tier, 1, 3);
+		string[] array = TIER_GUN_IDS[tier];
 		foreach (GameItem allOwnedItem in EmporiumEntry.Instance.GetAllOwnedItems())
 		{
-			if (allOwnedItem.IsTag("ADV_GUN_TAG") && Array.IndexOf(array, allOwnedItem.identifier) >= 0)
+			if (!allOwnedItem.IsTag("ADV_GUN_TAG"))
+			{
+				continue;
+			}
+			if (Array.IndexOf(array, allOwnedItem.identifier) >= 0)
 			{
 				return true;
+			}
+			foreach (var registeredGun in registeredGuns)
+			{
+				if (registeredGun.tier == tier && registeredGun.gunId == allOwnedItem.identifier)
+				{
+					return true;
+				}
 			}
 		}
 		return false;
@@ -312,15 +464,20 @@ public void OnOrderAccepted()
 		gunOrderData.tier = tier;
 		gunOrderData.isServiceOrder = true;
 		gunOrderData.baseReward = SERVICE_FEE[tier] + RNG.GetRandomInt(0, 10);
-		(string, int)[] array = SERVICE_GUNS[tier];
-		List<int> list = new List<int>();
-		(string, int)[] array2 = array;
-		for (int i = 0; i < array2.Length; i++)
+		List<(string, int)> list = new List<(string, int)>(SERVICE_GUNS[tier]);
+		foreach (var registeredGun in registeredGuns)
 		{
-			(string, int) tuple = array2[i];
-			list.Add(tuple.Item2);
+			if (registeredGun.tier == tier && registeredGun.serviceWeight > 0 && DirectoryMaster.Has<GameItem>(registeredGun.gunId))
+			{
+				list.Add((registeredGun.gunId, registeredGun.serviceWeight));
+			}
 		}
-		gunOrderData.serviceGunId = array[RNG.GetOdd(list)].Item1;
+		List<int> list2 = new List<int>();
+		foreach (var item in list)
+		{
+			list2.Add(item.Item2);
+		}
+		gunOrderData.serviceGunId = list[RNG.GetOdd(list2)].Item1;
 		int randomInt = RNG.GetRandomInt(0, 99);
 		gunOrderData.serviceGunCondition = ((randomInt < 40) ? ItemFeatureList.EquipmentCondition.Poor : ((randomInt < 80) ? ItemFeatureList.EquipmentCondition.Fair : ItemFeatureList.EquipmentCondition.Good));
 		gunOrderData.dialogText = LocHelper.GetLocalizedOrDefault("Dialogue", "dialog_gun_order_req_service", "Can you work on my {0}? I want it to do better. I pay for the parts you put on it.", GeneralHelper.GetDisplayNameFromID(gunOrderData.serviceGunId));

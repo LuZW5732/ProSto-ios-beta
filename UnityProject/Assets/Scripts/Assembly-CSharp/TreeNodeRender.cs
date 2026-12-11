@@ -4,12 +4,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Localization;
+using UnityEngine.Localization.Components;
 using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 
 public class TreeNodeRender : MonoBehaviour, IDragHandler, IEventSystemHandler, IBeginDragHandler, IEndDragHandler, IDropHandler, IInitializePotentialDragHandler, IPointerClickHandler, IPointerUpHandler, IPointerDownHandler, IPointerDoubleClickHandler, IPointerMoveHandler, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler, IUpdateSelectedHandler, IScrollHandler
 {
 	public MultiEventHandler eventHandler;
+
+	private static bool localeFontHooked;
 
 	public PixelWindow window { get; private set; }
 
@@ -44,6 +47,11 @@ public class TreeNodeRender : MonoBehaviour, IDragHandler, IEventSystemHandler, 
 		component.image = gameObject.GetComponent<Image>();
 		component.mask = gameObject.GetComponent<RectMask2D>();
 		component.text = gameObject.GetComponent<TextMeshProUGUI>();
+		if (isText)
+		{
+			SilenceNodeLocalizers(gameObject);
+			ApplyLocaleFont(component);
+		}
 		return component;
 	}
 
@@ -54,9 +62,7 @@ public class TreeNodeRender : MonoBehaviour, IDragHandler, IEventSystemHandler, 
 
 	public static TreeNodeRender InstantiateText()
 	{
-		TreeNodeRender treeNodeRender = Instantiate(RenderHandler.current.tempRoot, isText: true);
-		ApplyLocaleFont(treeNodeRender);
-		return treeNodeRender;
+		return Instantiate(RenderHandler.current.tempRoot, isText: true);
 	}
 
 	private static void ApplyLocaleFont(TreeNodeRender handler)
@@ -72,6 +78,50 @@ public class TreeNodeRender : MonoBehaviour, IDragHandler, IEventSystemHandler, 
 			if (fontByRole != null)
 			{
 				handler.text.font = fontByRole;
+			}
+		}
+	}
+
+	private static void SilenceNodeLocalizers(GameObject obj)
+	{
+		if (obj.TryGetComponent<TMPLocalizer>(out var component))
+		{
+			component.enabled = false;
+		}
+		if (obj.TryGetComponent<LocalizeStringEvent>(out var component2))
+		{
+			component2.enabled = false;
+		}
+		if (!localeFontHooked)
+		{
+			localeFontHooked = true;
+			LocalizationSettings.SelectedLocaleChanged += OnSelectedLocaleChanged;
+		}
+	}
+
+	private static void OnSelectedLocaleChanged(Locale locale)
+	{
+		if (locale == null || FontLoader.Instance == null)
+		{
+			return;
+		}
+		TreeNodeRender[] array = Resources.FindObjectsOfTypeAll<TreeNodeRender>();
+		foreach (TreeNodeRender treeNodeRender in array)
+		{
+			if (treeNodeRender.text == null)
+			{
+				continue;
+			}
+			if (treeNodeRender.TryGetComponent<ScriptFontSwap>(out var component))
+			{
+				component.Reapply();
+				continue;
+			}
+			FontLoader.FontRole role = (treeNodeRender.TryGetComponent<TMPLocalizer>(out var component2) ? component2.fontRole : FontLoader.FontRole.Noto_Sans);
+			TMP_FontAsset fontByRole = FontLoader.Instance.GetFontByRole(role, locale);
+			if (fontByRole != null)
+			{
+				treeNodeRender.text.font = fontByRole;
 			}
 		}
 	}

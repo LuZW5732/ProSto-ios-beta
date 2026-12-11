@@ -1,6 +1,6 @@
 fileFormatVersion: 2
-guid: 3546e27e9d5350c49a337d67c27ae030
-timeCreated: 1794463017
+guid: 974ddf0b907f3fe49b99c88d6d87eee9
+timeCreated: 1796996910
 licenseType: Free
 TrueTypeFontImporter:
   serializedVersion: 4
@@ -13,7 +13,7 @@ TrueTypeFontImporter:
   fontNames:
   - Mx437 Tandy2K
   fallbackFontReferences:
-  - {fileID: 12800000, guid: 859f2d84450325a479451e67fd8ae61d, type: 3}
+  - {fileID: 12800000, guid: f1ae6f9097f657b46a33ace5a2b97849, type: 3}
   customCharacters:
   fontRenderingMode: 2
   output:

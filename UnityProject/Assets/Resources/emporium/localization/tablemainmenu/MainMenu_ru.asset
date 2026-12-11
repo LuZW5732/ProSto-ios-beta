@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ru
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: Перевернуть предмет (дополнительная клавиша)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: Бета-версия
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: Вы играете в бета-версию игры. Некоторые тексты могут быть ещё не переведены или вариант перевода может быть не окончательным.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: Правила заведения
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: Пользовательский режим
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: Настройте сложность сами
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 'Эквивалентно этой сложности: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 'Настроек изменено: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: Достижения отключены
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: Пользовательская сложность
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 'Начать с этой сложности:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: Импортировать
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: Экспортировать
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: Настройки скопированы в буфер обмена.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: Настройки из буфера обмена перенесены в игру.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: Торговля
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: Аренда и услуги
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: Собственность
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: Репутация и благосклонность
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: Безопасность
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: Помощь
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: Розничная наценка (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: Наценка поставщиков (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: Наценка опытных торговцев (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: Скидка в связи с распродажей (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: Наценка на контрабанду (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: Наценка доктора Джексона (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: Цены в сети Уайлда (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: Начальная арендная плата
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: Еженедельная арендная плата в начале игры. Некоторые специализации добавляют к этому значению свои модификаторы.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: Увеличение арендной платы (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: Начать с отсрочкой платежа
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: Позволяет один раз пропустить оплату аренды. На следующей неделе после этого придётся заплатить сразу за две недели.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: Цены на ночные услуги (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: Цена на разрешение на торговлю
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: Взятка за получение разрешения (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: Цена на недвижимость
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: День, в который цена на недвижимость начнёт расти
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: Рост цены на недвижимость в день
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: Максимальная цена на недвижимость
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: Ставка по ипотеке (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: Годовая процентная ставка по ипотеке на магазин, выданной нелегальным ростовщиком
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: Срок ипотеки (недель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: Первый взнос по ипотеке (%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: Первоначальный взнос по ипотеке на выкуп магазина. Ипотеку вам предложат, когда у вас будет в два раза больше денег, чем эта сумма.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: Получение репутации (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: Потеря репутации (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: Прогресс карьерного роста в Оценочной комиссии (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: Потеря прогресса карьерного рост в Оценочной комиссии (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: Рост благосклонности Уайлда (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: Показатель набора благосклонности Уайлда в результате сделок и оплаты ночных услуг.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: Получать благосклонность Уайлда в результате сделок
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: Усиление подозрений в преступлениях (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: Скорость расследования (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: Размер взятки инспектору (множитель)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: На сколько процентов уменьшается популяция аугов при устранении одного ауга
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: На сколько процентов увеличивается популяция аугов, когда ауг уходит невредимым
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: Предупреждение перед приходом ауга
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: Конец игры, когда количество аугов достигнет ста
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: Помощь Уайлда
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: Уайлд пошлёт помощь (только один раз), если вы продолжаете терять деньги.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: Регулярные визиты Джо Уайлда
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: Подсказка о необходимости наполнить витрину
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: Показывать, когда закончатся события, о которых пишут в новостях
     m_Metadata:
       m_Items: []
   references:

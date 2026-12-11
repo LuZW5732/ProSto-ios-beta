@@ -134,7 +134,7 @@ public class StoreClientListStory
 				}
 				else if (PlayerStore.Instance.startType == NewGameData.StartType.SCAV)
 				{
-					PlayerStore.Instance.AddDirectSellingItemToTable("sign_material", isOwend: true);
+					PlayerStore.Instance.AddDirectSellingItemToTable(ItemFeatureHelper.SetShabby(DirectoryMaster.Item("sign_ruined_machine")), isOwend: true);
 				}
 				else
 				{
@@ -1309,11 +1309,11 @@ public class StoreClientListStory
 			});
 		storeClient.onItemAddedToWeighted = (GameItem item) =>
 		{
-			foreach (GameItem otherItem in EmporiumEntry.Instance.backInvinvElement.childItems.ToList())
+			foreach (GameItem item2 in EmporiumEntry.Instance.backInvinvElement.childItems.ToList())
 			{
-				if (otherItem != item && !GeneralHelper.IsItemOwned(item))
+				if (item2 != item && !GeneralHelper.IsItemOwned(item2))
 				{
-					GraphUtils.TryAcceptAll(EmporiumEntry.Instance.frontInvinvElement, otherItem);
+					GraphUtils.TryAcceptAll(EmporiumEntry.Instance.frontInvinvElement, item2);
 				}
 			}
 			if (!GeneralHelper.IsItemOwned(item))
@@ -1442,7 +1442,10 @@ public class StoreClientListStory
 		storeClient.dismissable = false;
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_mentor_sec_1")).SetEndAction(() =>
 		{
-			PlayerStore.Instance.isVisualInspectionIntroduced = true;
+			if (SpecialistHelper.CanInspectVisually())
+			{
+				PlayerStore.Instance.isVisualInspectionIntroduced = true;
+			}
 			PlayerStore.Instance.AddDirectSellingItemToTableMiddle(DirectoryMaster.Item("intel_sec"), isOwend: true);
 		}).NextDialogue()
 			.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_mentor_sec_2"))
@@ -1515,6 +1518,7 @@ public class StoreClientListStory
 			.SetEndAction(() =>
 			{
 				PlayerStore.Instance.isBrokenMachineIntroduced = true;
+				storeClient.dismissable = true;
 				PlayerStore.Instance.AddDirectSellingItemToTable("ruined_machine_small");
 			});
 		storeClient.CompleteClientCreation();

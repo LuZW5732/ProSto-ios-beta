@@ -20,11 +20,11 @@ public class ModFingerprint
 		ModFingerprint modFingerprint = new ModFingerprint();
 		modFingerprint.ManifestHash = HashFile(Path.Combine(folderPath, "manifest.xml"));
 		HashSet<string> hashSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.GetFullPath(Path.Combine(folderPath, "manifest.xml")) };
-		foreach (string assembly in manifest.Assemblies)
+		foreach (string item in manifest.DeclaredAssemblies())
 		{
-			string path = Path.Combine(folderPath, assembly);
+			string path = Path.Combine(folderPath, item);
 			hashSet.Add(Path.GetFullPath(path));
-			modFingerprint.Files.Add((assembly, File.Exists(path) ? HashFile(path) : "missing"));
+			modFingerprint.Files.Add((item, File.Exists(path) ? HashFile(path) : "missing"));
 		}
 		StringBuilder stringBuilder = new StringBuilder(modFingerprint.ManifestHash);
 		foreach (var (value, value2) in modFingerprint.Files)

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: OfficeCodePro-Regular SDF
   m_EditorClassIdentifier:
   hashCode: 416639494
-  material: {fileID: 2100000, guid: 47a94e8bd329a4b498f24322688296b5, type: 2}
+  material: {fileID: 2100000, guid: 2f3d6312e331f074abbd6fbe3f2f9d94, type: 2}
   materialHashCode: 940154342
   m_Version: 1.1.0
   m_SourceFontFileGUID: eb42c3b8bd49c574bb98289bb3ea122c
@@ -3996,7 +3996,7 @@ MonoBehaviour:
     m_GlyphIndex: 208
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 6cb32476739be2f4989ac6f5c747553c, type: 3}
+  - {fileID: 2800000, guid: ca959f0a996c55e4087a10182ae4b207, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0
@@ -4024,7 +4024,7 @@ MonoBehaviour:
     Padding: 5
     AtlasWidth: 512
     AtlasHeight: 512
-  atlas: {fileID: 2800000, guid: 6cb32476739be2f4989ac6f5c747553c, type: 3}
+  atlas: {fileID: 2800000, guid: ca959f0a996c55e4087a10182ae4b207, type: 3}
   m_AtlasWidth: 512
   m_AtlasHeight: 512
   m_AtlasPadding: 5

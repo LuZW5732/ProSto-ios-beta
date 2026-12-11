@@ -376,7 +376,7 @@ public class GameCharacterRaidInventory : GameInventory, PixelElement
 			item = item,
 			inventory = this,
 			itemGridShape = item.modifiedShape,
-			index = childItems.IndexOf(item)
+			index = ((item is GameCharacterItem item2) ? characterItems.IndexOf(item2) : (-1))
 		};
 	}
 

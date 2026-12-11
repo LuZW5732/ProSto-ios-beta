@@ -3,11 +3,27 @@ using System.Collections.Generic;
 
 public class StoreClientListSupplier
 {
+	private static readonly int[] SCAV_MATERIAL_TIER_DAYS = new int[3] { 15, 40, 75 };
+
+	private static readonly int[] SCAV_SCRAP_GUARANTEED = new int[4] { 1, 2, 4, 6 };
+
+	private static readonly int[] SCAV_SCRAP_ROLLS = new int[4] { 4, 4, 6, 8 };
+
+	private static readonly int[] SCAV_ELECTRONIC_GUARANTEED = new int[4] { 0, 1, 2, 3 };
+
+	private static readonly int[] SCAV_PLASTIC_GUARANTEED = new int[4] { 2, 3, 4, 5 };
+
+	private static readonly int[] SCAV_PLASTIC_ROLLS = new int[4] { 3, 3, 4, 5 };
+
+	public const int SCAV_MATERIAL_GUNSMITH_BONUS = 4;
+
+	public const int THIEF_MATERIAL_GUNSMITH_GUN_PARTS = 3;
+
 	public const string HYPERTECH_SMUGGLER_ID = "hypertech_smuggler";
 
-	public const int HYPERTECH_SMUGGLER_STOCK_COUNT = 5;
+	public const int HYPERTECH_SMUGGLER_STOCK_COUNT = 6;
 
-	private static readonly string[] HYPERTECH_SMUGGLER_STOCK = new string[6] { "hypertech_electronic", "energy_credit_hyp", "turbo_booster_hypertech", "hypertech_bay", "mind_reprogrammer", "system_uncapped_neural_core" };
+	private static readonly string[] HYPERTECH_SMUGGLER_STOCK = new string[7] { "hypertech_electronic", "energy_credit_hyp", "turbo_booster_hypertech", "hypertech_bay", "mind_reprogrammer", "system_uncapped_neural_core", "module_programmer_hypertech" };
 
 	private static readonly HashSet<string> HYPERTECH_SMUGGLER_ONE_PER_VISIT = new HashSet<string> { "hypertech_bay", "system_uncapped_neural_core", "mind_reprogrammer" };
 
@@ -442,10 +458,40 @@ public class StoreClientListSupplier
 		PlayerStore.Instance.AddDirectSellingItemToTable("toilet_paper");
 	}
 
+	private static int GetScavMaterialTier()
+	{
+		int i;
+		for (i = 0; i < SCAV_MATERIAL_TIER_DAYS.Length && StoreStation.Instance.dayCounter >= SCAV_MATERIAL_TIER_DAYS[i]; i++)
+		{
+		}
+		return i;
+	}
+
+	private static void AddScavStock(string identifier, int guaranteed, int rolls, int chance)
+	{
+		for (int i = 0; i < guaranteed; i++)
+		{
+			PlayerStore.Instance.AddDirectSellingItemToTable(identifier);
+		}
+		for (int j = 0; j < rolls; j++)
+		{
+			if (RNG.Roll(chance))
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable(identifier);
+			}
+		}
+	}
+
 	public static void AddScavMaterialStock()
 	{
 		int chance = 25 + Math.Max(-15, StoreReputation.GetLLReputation() / 2);
 		int chance2 = 10 + Math.Max(-5, StoreReputation.GetLLReputation() / 5);
+		int scavMaterialTier = GetScavMaterialTier();
+		int num = 0;
+		if (PlayerStore.Instance.IsGunsmithStart() || NetworkUpgrade.IsRetiredGunsmithUnlocked())
+		{
+			num = 4;
+		}
 		if (RNG.Roll(20))
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("screwdriver");
@@ -458,18 +504,7 @@ public class StoreClientListSupplier
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("wire_cutter");
 		}
-		if (RNG.Roll(chance))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("printer_plastic");
-		}
-		if (RNG.Roll(chance))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("printer_plastic");
-		}
-		if (RNG.Roll(chance))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("printer_plastic");
-		}
+		AddScavStock("printer_plastic", SCAV_PLASTIC_GUARANTEED[scavMaterialTier] + num, SCAV_PLASTIC_ROLLS[scavMaterialTier], chance);
 		if (RNG.Roll(chance))
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("flux_agent");
@@ -478,10 +513,7 @@ public class StoreClientListSupplier
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("flux_agent");
 		}
-		if (RNG.Roll(80))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("common_electronic");
-		}
+		AddScavStock("common_electronic", SCAV_ELECTRONIC_GUARANTEED[scavMaterialTier], 1, 80);
 		if (RNG.Roll(chance))
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("wire");
@@ -498,23 +530,7 @@ public class StoreClientListSupplier
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("kotton_fabric");
 		}
-		if (RNG.Roll(50))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("scrap_metal");
-		}
-		if (RNG.Roll(50))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("scrap_metal");
-		}
-		if (RNG.Roll(50))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("scrap_metal");
-		}
-		if (RNG.Roll(50))
-		{
-			PlayerStore.Instance.AddDirectSellingItemToTable("scrap_metal");
-		}
-		PlayerStore.Instance.AddDirectSellingItemToTable("scrap_metal");
+		AddScavStock("scrap_metal", SCAV_SCRAP_GUARANTEED[scavMaterialTier] + num, SCAV_SCRAP_ROLLS[scavMaterialTier], 50);
 	}
 
 	public static void AddScavMedStock()
@@ -569,7 +585,7 @@ public class StoreClientListSupplier
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("common_medical");
 		}
-		if (PlayerStore.Instance.isInjectorIntroduced && RNG.Roll(chance2))
+		if (PlayerStore.Instance.isInjectorIntroduced && !OutOfStockSignHelper.IsInspectableKindTurnedAway("inspectable_injector") && RNG.Roll(chance2))
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable(PreBuiltItemHelper.CreateRandomInjector());
 		}
@@ -763,6 +779,13 @@ public class StoreClientListSupplier
 		{
 			PlayerStore.Instance.AddDirectSellingItemToTable("gun_part", isOwend: false, isStolen: true);
 		}
+		if (PlayerStore.Instance.IsGunsmithStart() || NetworkUpgrade.IsRetiredGunsmithUnlocked())
+		{
+			for (int i = 0; i < 3; i++)
+			{
+				PlayerStore.Instance.AddDirectSellingItemToTable("gun_part", isOwend: false, isStolen: true);
+			}
+		}
 		PlayerStore.Instance.AddDirectSellingItemToTable("common_electronic", isOwend: false, isStolen: true);
 	}
 
@@ -881,7 +904,7 @@ public class StoreClientListSupplier
 			.SetEndAction(() =>
 			{
 				List<string> list = new List<string>(HYPERTECH_SMUGGLER_STOCK);
-				for (int i = 0; i < 5; i++)
+				for (int i = 0; i < 6; i++)
 				{
 					if (list.Count <= 0)
 					{

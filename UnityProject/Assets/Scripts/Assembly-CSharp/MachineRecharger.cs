@@ -28,13 +28,14 @@ public class MachineRecharger
 		AudioHelper.InitSmallMachine(machine);
 		machine.onCycleEndSlotItemFunc = (GameItem item, GameInventory parentInventory, SlotMarker slot) =>
 		{
-			if (PlayerStore.Instance.isPowerOn)
+			if (PlayerStore.Instance.isPowerOn && !HiddenStashHelper.IsInStash(item))
 			{
+				bool flag = NetworkUpgrade.IsCommercialPowerUnlocked() || ReactorHelper.IsPowerOutputDoubled();
 				foreach (GameItem childItem in itemInventory.childItems)
 				{
 					if (childItem.IsTag("power_source_item"))
 					{
-						if (NetworkUpgrade.IsCommercialPowerUnlocked())
+						if (flag)
 						{
 							PowerHelper.ChargeBattery(childItem, 6);
 						}
@@ -65,7 +66,7 @@ public class MachineRecharger
 		{
 			AudioManager.Instance.Play3("battery_removed");
 		}));
-		machine.getItemSpriteModifierForItemFunc = (GameItem gameItem) =>
+		machine.getItemSpriteModifierForItemFunc = (GameItem item) =>
 		{
 			List<ItemSpriteModifier> list = new List<ItemSpriteModifier>();
 			int num = 0;
@@ -75,7 +76,7 @@ public class MachineRecharger
 				num++;
 			}
 			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_tool", "recharger_top"), new Vector2(0f, 0f), 0, isFlipped: false, 0, haveMask: false, Color.white));
-			if (!PlayerStore.Instance.isPowerOn)
+			if (!PlayerStore.Instance.isPowerOn || HiddenStashHelper.IsInStash(item))
 			{
 				return list;
 			}

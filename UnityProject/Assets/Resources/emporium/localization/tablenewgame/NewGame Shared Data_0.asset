@@ -324,6 +324,10 @@ MonoBehaviour:
     m_Key: aquafarmer_gear3
     m_Metadata:
       m_Items: []
+  - m_Id: 202015302279282688
+    m_Key: junker_gear_sign
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

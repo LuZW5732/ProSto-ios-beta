@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 93fe472e9fd181141974a1f58c3bef9e, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1bb2d4094dd10154b865b6dc08052399, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -1687,7 +1687,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619640
-    m_Localized: Appraisal Board Junior Certificate
+    m_Localized: Appraiser Board Junior Certificate
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619641
@@ -3607,7 +3607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700112
-    m_Localized: A module that allows the printer to use gun frame and gun part chips, together with the Metal Printing Module.
+    m_Localized: A module that allows the printer to use gun frame and gun part chips, together with the Metal Printer Module.
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700113
@@ -3639,7 +3639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 85667997352247296
-    m_Localized: Appraisal Board Certificate
+    m_Localized: Appraiser Board Certificate
     m_Metadata:
       m_Items: []
   - m_Id: 85667997381607424
@@ -3647,11 +3647,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 85667997381607425
-    m_Localized: Appraisal Board Senior Certificate
+    m_Localized: Appraiser Board Senior Certificate
     m_Metadata:
       m_Items: []
   - m_Id: 85667997381607426
-    m_Localized: Appraisal Board Master Certificate
+    m_Localized: Appraiser Board Master Certificate
     m_Metadata:
       m_Items: []
   - m_Id: 85939760602595328
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: Empty, unlocked, waiting. Fill it and leave it on the front counter when you close.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: Out of Stock Neon Sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: Can be configured to keep certain customers from visiting. It must be in the Display Case before the Shutter Door is opened to work. Some unique customers ignore this sign.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 'Powers the Store while its integrity is above {0}. Loses integrity every night and explodes at 0. Scrap metal restores {1} integrity. Junk restores {2} integrity but lowers maximum integrity by {3}. Each common electronic part gives 1 upgrade point: activate the reactor to spend them. Gains stored charge every night, which pays for your Current Converters first. An Energy Cell used on the reactor raises its maximum stored charge.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: Recycler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: Works overnight to break the items in its input down into basic materials.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: Recycler Instructions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[Module Impact]: \n  Efficiency: Power Consumption\n  Performance: Items Recycled per Night\n  Quality: Material Yield"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: Glass Cullet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: Crushed glass, sorted and ready to be melted down again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: A 3D printer material for printing glass bottles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: 3D Printer Chip (x{0} Empty Beer Bottle)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: 3D Printer Chip (x{0} Wine Bottle)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: Module Programmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: A tool that rewrites the traits of a module. Each rewrite replaces one trait with a random other one. Recharges over time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: Hypertech Module Programmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: A Module Programmer that banks its charges without limit. It gains a charge every night from its Energy Cell. Each rewrite replaces one trait of a module with a random other one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: Repackager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: Reduces the Heat of adjacent stolen items overnight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: An industrial packaging tool, often used to relabel and repackage stolen items.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: Gutterflow Press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: Use it on a Water Purifier to install it. The purifier then presses the Organic Waste it removes from water into Gutterflow Pellets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: Scrap Compactor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: Use it on {0} or {1} to press it into a block of up to {2}. Use it on a block to merge it into the one stored inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: Parts Organizer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: Use it on {0} or {1} to sort them into a tray or box of up to {2}. Use it on a tray or box to merge it into the one stored inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: Wire Spooler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: Use it on {0} or {1} to wind it onto a spool of up to {2}. Use it on a spool to merge it into the one stored inside.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: Compacted Scrap Metal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: Scrap metal pressed into a block.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: Electronic Parts Tray (Common)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: Common electronic parts sorted into a tray.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: Wire Spool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: Electrical wire wound onto a spool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: Ammo Reloading Press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: Works overnight to assemble ammunition from projectiles, casings, gunpowder and primers. Also cleans used casings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: Gunpowder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: Propellant for the Ammo Reloading Press that works for any caliber. Larger calibers take more uses per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: Primers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: Universal primers for the Ammo Reloading Press. One use per handful, for any caliber.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: .22 SR Brass Casings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: Empty .22 SR casings for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: 10mm Brass Casings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: Empty 10mm casings for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: .22 SR Projectiles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: Bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: .22 SR Projectiles (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: Armor-piercing bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: .22 SR Projectiles (Non-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: Non-lethal bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: 10mm Projectiles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: Bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: 10mm Projectiles (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: Armor-piercing bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: 10mm Projectiles (Non-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: Non-lethal bullets for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: 3D Printer Chip (x{0} .22 SR Non-Lethal Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: 3D Printer Chip (x{0} 10mm Non-Lethal Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: 3D Printer Chip (x{0} .22 SR Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: 3D Printer Chip (x{0} 10mm Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: 3D Printer Chip (.22 SR AP Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: 3D Printer Chip (10mm AP Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: 3D Printer Chip (x{0} .22 SR Brass Casings)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: 3D Printer Chip (x{0} 10mm Brass Casings)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: 12 Gauge Ammunition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: A handful of 12 gauge shells. Loaded with buckshot, it is devastating at close range.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: 12 Gauge Ammunition (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: A handful of 12 gauge Armor-Piercing shells. Each one fires a cluster of steel flechettes, capable of piercing body armor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: 12 Gauge Ammunition (Non-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: A handful of 12 gauge Non-Lethal shells. Loaded with rubber shot, it is designed to incapacitate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: 25mm Grenade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: A 25mm high-explosive grenade for a launcher. It clears a room, and most of what was in it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: 25mm Grenade (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: A 25mm Armor-Piercing grenade for a launcher. Its shaped charge is capable of piercing heavy armor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: 25mm Grenade (Less-Than-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: This was classed as non-lethal until Officer Jenkins shot a protester in the head with it. Damn it, Jenkins!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: 12 Gauge Hulls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: Empty 12 gauge hulls for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: 12 Gauge Projectiles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: Buckshot for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: 12 Gauge Projectiles (Flechettes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: Armor-piercing flechettes for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: 12 Gauge Projectiles (Non-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: Rubber shot for the Ammo Reloading Press. One use per handful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: 3D Printer Chip (x{0} 12 Gauge Non-Lethal Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: 3D Printer Chip (x{0} 12 Gauge Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: 3D Printer Chip (12 Gauge Flechettes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: 3D Printer Chip (x{0} 12 Gauge Hulls)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: Precision Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: While in your inventory, adds {0}% to the success chance of refurbishing firearms with Gun Parts. Can also be used on a firearm to disassemble it without losing any material.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: Advanced Precision Tools
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: While in your inventory, adds {0}% to the success chance of refurbishing firearms with Gun Parts. Can also be used on a firearm to disassemble it without losing any material.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: Used .22 SR Casings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: Spent .22 SR casings. They must be cleaned in the Ammo Reloading Press before they can be used.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: Used 10mm Casings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: Spent 10mm casings. They must be cleaned in the Ammo Reloading Press before they can be used.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: Compacted Junk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: Junk pressed into a block.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: Screw Box
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: Metal screws sorted into a box.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: Filament Spool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: 3D printing filament wound onto a spool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: Ruined Machine ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: A small wrecked machine. Open it up and strip it for parts, carefully.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: A medium wrecked machine. More to strip out of it, and more guarding it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: A large wrecked machine. Two live circuits inside; strip it slowly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: Card Swiper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: Junker Neon Sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: A neon sign that, when placed in the Display Case, will attract Scavengers willing to sell Ruined Machines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: Deconstructor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: Works overnight to take apart Ruined Machines. It can safely disable anti-tamper devices and keycard locks, and extract stuck modules.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: Deconstructor Instructions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[Module Impact]: \n  Efficiency: Power Consumption\n  Performance: Parts Deconstructed per Night\n  Quality: Basic Material Yield"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: Advanced Chemistry Manual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: A handy manual that contains advanced chemistry recipes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: Programmable 3D Printer Chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: A blank 3D Printer Chip with a memory. Use it on another 3D Printer Chip to scan its recipe, then activate this to select a recipe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: Hidden Stash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: A forgotten compartment someone buried under the junk of the Dumping Ground a long time ago. It can be used to safely store items.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: 3D Printer Chip (x{0} Primers)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: Pipette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: A high-precision pipette. Toggle it while empty to switch between 0.1 ml and 0.05 ml.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Express Foregrip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: 1-8x Variable Scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: Compact Scope
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: HIVEMIND AR Reflex Sight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: An augmented reality reflex sight with an encrypted uplink. It exchanges targeting data with every HIVEMIND unit in range and overlays it on the optic in real time, marking targets behind cover whenever another unit holds line of sight. Tactical response units use it in conjunction with HIVEMIND-capable assault bots and aerial drones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: A low-power variable optic with 1-8x magnification. Sightlines on the station rarely exceed a few hundred meters, so higher-power optics are not fielded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: Double Barrel Shotgun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: A trusty double barrel. Its simplicity makes it timeless. A favorite of every shopkeeper in the Lower Levels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: Double Barrel Stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: Double Barrel Pistol Grip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Decker Heavy SMG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: Hacked Blank Keycard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: A discreet modified keycard that can scan and cache the unique one-time authentication codes of other disposable keycards.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: 25mm Grenade (High Explosive Airburst)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: A 25mm programmable anti-personnel airburst grenade. Its sensor suite tracks the target and detonates at the optimal point of flight, bursting above anyone hunkered down behind hard cover.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: Stinger SMG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: 3D Printer Chip (x{0} Double Barrel Stock)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: 3D Printer Chip (x{0} Double Barrel Pistol Grip)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: 3D Printer Chip (x{0} Express Foregrip)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: 3D Printer Chip (x{0} Compact Scope)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: 3D Printer Chip (x{0} Attachable Extended Barrel)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: 3D Printer Chip (x{0} 1-8x Variable Scope)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: 3D Printer Chip (x{0} HIVEMIND AR Reflex Sight)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: Double Barrel Shotgun 3D Printer Chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: Stinger SMG Frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: Decker Heavy SMG Frame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: Stinger SMG Frame 3D Printer Chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: Decker Heavy SMG Frame 3D Printer Chip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: 25mm Cartridge Case
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: An empty 25mm cartridge case for the Ammo Reloading Press. Makes one grenade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: 25mm Projectile (Less-Than-Lethal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: A less-than-lethal grenade projectile for the Ammo Reloading Press. Takes {0} uses of Gunpowder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: 25mm Projectile (High Explosive)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: A high-explosive grenade projectile for the Ammo Reloading Press. Takes {0} uses of Gunpowder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: 25mm Projectile (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: An armor-piercing grenade projectile for the Ammo Reloading Press. Takes {0} uses of Gunpowder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: 25mm Projectile (High Explosive Airburst)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: A programmable airburst grenade projectile for the Ammo Reloading Press. Takes {0} uses of Gunpowder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: 3D Printer Chip (25mm Cartridge Cases)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: 3D Printer Chip (25mm Less-Than-Lethal Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: 3D Printer Chip (25mm High Explosive Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: 3D Printer Chip (25mm AP Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: 3D Printer Chip (25mm High Explosive Airburst Projectiles)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: Bottle of Sulfur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: Pure yellow sulfur powder. Burns with a blue flame.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: Bottle of Catalytic Culture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: Some reactions require it. It is not consumed in the reaction. Heat, chlorine and UV can neutralize it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: Bottle of Saltpeter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: Classified as a restricted chemical because it is a key ingredient of gunpowder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: Screw (Set)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: Access Panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: Wire (Set)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: Structural Panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: Reinforced Panel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: Anti-Tamper Device
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: This machine breaks items down into basic materials, and gives back part of what they were made of. Insert Junk, Glass Shards, empty bottles, ammunition or 3D printed items. Small items can take several to make one material. Requires a power source with enough energy. This is an overnight process. This machine can be improved with Modules.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: Works overnight when power and a Ruined Machine are provided. It takes the machines in its input apart one part at a time, without setting off any anti-tamper device. It automatically defeats keycard locks and extracts stuck modules.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: A budget SMG chambered in .22 SR with a very high rate of fire. It is a weapon of choice for spray and pray, but it has limited penetration against armored opponents. Its reliability issues make potential buyers think twice before choosing it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: A respectable SMG chambered in 10mm. It is very similar to the Peacemaker Heavy SMG, with slightly lower performance, but it is a cheaper, lighter and more compact choice.
     m_Metadata:
       m_Items: []
   references:

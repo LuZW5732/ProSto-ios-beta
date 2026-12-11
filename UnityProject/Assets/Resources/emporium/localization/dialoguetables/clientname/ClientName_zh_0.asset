@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: d0d60c60bdff4f94c9a6abcde2567fb6, type: 2}
+  m_SharedData: {fileID: 11400000, guid: f5cf9aef820718147b639f9921838145, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -247,11 +247,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96412990362664980
-    m_Localized: 快递员
+    m_Localized: 送货员
     m_Metadata:
       m_Items: []
   - m_Id: 96412990362664981
-    m_Localized: GP采矿快递员
+    m_Localized: GP采矿送货员
     m_Metadata:
       m_Items: []
   - m_Id: 96412990362664982
@@ -271,7 +271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96412990362664986
-    m_Localized: 红魔鬼快递员
+    m_Localized: 红魔鬼送货员
     m_Metadata:
       m_Items: []
   - m_Id: 96412990362664987
@@ -323,11 +323,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96434149128978436
-    m_Localized: 商人
+    m_Localized: 毒贩
     m_Metadata:
       m_Items: []
   - m_Id: 96434149128978437
-    m_Localized: 绝望的爱人
+    m_Localized: 焦急的恋人
     m_Metadata:
       m_Items: []
   - m_Id: 96434149128978438
@@ -419,7 +419,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 96434149128978460
-    m_Localized: 药商
+    m_Localized: 药剂师
     m_Metadata:
       m_Items: []
   - m_Id: 96434149128978461
@@ -779,7 +779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 186991818453073920
-    m_Localized: 超科技走私贩
+    m_Localized: 超科技走私商
     m_Metadata:
       m_Items: []
   - m_Id: 189734698179411968

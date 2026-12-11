@@ -1,8 +1,30 @@
 public class StoreServiceSheet
 {
+	public const int INFORMANT_FEE = 10;
+
+	public const int REFERAL_FEE = 10;
+
+	public const int CRIMINAL_NETWORK_FEE = 45;
+
 	public const int HYPERTECH_SMUGGLER_SERVICE_COST = 500;
 
 	public const int HYPERTECH_SMUGGLER_SERVICE_COOLDOWN = 5;
+
+	public static int GetFixedFee(string serviceId)
+	{
+		switch (serviceId)
+		{
+		case "SEC_INFORMANT":
+			return 10;
+		case "BUY_REFERAL":
+		case "SELL_REFERAL":
+			return 10;
+		case "CRIMINEL_NETWORK":
+			return 45;
+		default:
+			return -1;
+		}
+	}
 
 	public static StoreService CreatePowerService()
 	{

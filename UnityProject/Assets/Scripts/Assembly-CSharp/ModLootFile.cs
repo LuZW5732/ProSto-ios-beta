@@ -9,25 +9,38 @@ public static class ModLootFile
 
 	public static void Load(LoadedMod mod)
 	{
-		string path = Path.Combine(mod.FolderPath, "LootTables");
-		if (!System.IO.Directory.Exists(path))
+		List<string> list = new List<string>();
+		string[] array;
+		foreach (string item in ModLoader.AssetFolders(mod, "LootTables"))
+		{
+			string[] files = System.IO.Directory.GetFiles(item, "*.json");
+			Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+			array = files;
+			foreach (string text in array)
+			{
+				if (!ModLoader.IsReplacedByBuild(mod, text, ".json"))
+				{
+					list.Add(text);
+				}
+			}
+		}
+		if (list.Count == 0)
 		{
 			return;
 		}
-		string[] files = System.IO.Directory.GetFiles(path, "*.json");
-		Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+		string[] array2 = list.ToArray();
 		string iD = mod.Manifest.ID;
 		int num = 0;
 		int num2 = 0;
 		int num3 = 0;
-		string[] array = files;
-		foreach (string path2 in array)
+		array = array2;
+		foreach (string path in array)
 		{
-			string fileName = Path.GetFileName(path2);
+			string fileName = Path.GetFileName(path);
 			ModLootFileJson modLootFileJson;
 			try
 			{
-				modLootFileJson = JsonUtility.FromJson<ModLootFileJson>(File.ReadAllText(path2));
+				modLootFileJson = JsonUtility.FromJson<ModLootFileJson>(File.ReadAllText(path));
 			}
 			catch (Exception ex)
 			{
@@ -38,8 +51,8 @@ public static class ModLootFile
 			{
 				continue;
 			}
-			ModLootListJson[] array2 = modLootFileJson.tables ?? Array.Empty<ModLootListJson>();
-			foreach (ModLootListJson modLootListJson in array2)
+			ModLootListJson[] array3 = modLootFileJson.tables ?? Array.Empty<ModLootListJson>();
+			foreach (ModLootListJson modLootListJson in array3)
 			{
 				if (HasId(modLootListJson, fileName, mod, "table"))
 				{
@@ -47,8 +60,8 @@ public static class ModLootFile
 					num++;
 				}
 			}
-			array2 = modLootFileJson.groups ?? Array.Empty<ModLootListJson>();
-			foreach (ModLootListJson modLootListJson2 in array2)
+			array3 = modLootFileJson.groups ?? Array.Empty<ModLootListJson>();
+			foreach (ModLootListJson modLootListJson2 in array3)
 			{
 				if (HasId(modLootListJson2, fileName, mod, "group"))
 				{
@@ -56,18 +69,18 @@ public static class ModLootFile
 					num2++;
 				}
 			}
-			ModLootPatchJson[] array3 = modLootFileJson.patches ?? Array.Empty<ModLootPatchJson>();
-			for (int j = 0; j < array3.Length; j++)
+			ModLootPatchJson[] array4 = modLootFileJson.patches ?? Array.Empty<ModLootPatchJson>();
+			for (int j = 0; j < array4.Length; j++)
 			{
-				if (ApplyPatch(array3[j], iD, fileName, mod))
+				if (ApplyPatch(array4[j], iD, fileName, mod))
 				{
 					num3++;
 				}
 			}
 		}
-		if (files.Length != 0)
+		if (array2.Length != 0)
 		{
-			UnityEngine.Debug.Log($"[ModLoader] {mod.Manifest.Name}: {files.Length} loot file(s): {num} table(s), {num2} group(s), {num3} patch(es) loaded");
+			UnityEngine.Debug.Log($"[ModLoader] {mod.Manifest.Name}: {array2.Length} loot file(s): {num} table(s), {num2} group(s), {num3} patch(es) loaded");
 		}
 	}
 

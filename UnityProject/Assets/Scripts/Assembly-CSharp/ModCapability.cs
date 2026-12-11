@@ -30,7 +30,9 @@ public static class ModCapability
 
 	public const string Threads = "threads";
 
-	public static readonly string[] All = new string[9] { "files", "network", "process", "dynamic-code", "native", "reflection-external", "steam", "steam-auth", "threads" };
+	public const string Window = "window";
+
+	public static readonly string[] All = new string[10] { "files", "network", "process", "dynamic-code", "native", "reflection-external", "steam", "steam-auth", "threads", "window" };
 
 	public static readonly string[] Unscannable = new string[3] { "reflection-external", "native", "dynamic-code" };
 
@@ -72,6 +74,7 @@ public static class ModCapability
 			"steam" => LocHelper.GetLocalizedUIOrDefault("ui_mods_cap_steam", "Use Steam features with your account (achievements, friends, overlay)"), 
 			"steam-auth" => LocHelper.GetLocalizedUIOrDefault("ui_mods_cap_steam_auth", "Prove that you own the game to this mod's online service"), 
 			"threads" => LocHelper.GetLocalizedUIOrDefault("ui_mods_cap_threads", "Keep running code in the background, even after the game switches the mod off"), 
+			"window" => LocHelper.GetLocalizedUIOrDefault("ui_mods_cap_window", "Move and resize the game window on your monitors"), 
 			_ => capability, 
 		};
 	}
@@ -92,6 +95,8 @@ public static class ModCapability
 		case "steam":
 		case "process":
 			return Risk.Medium;
+		case "window":
+			return Risk.Low;
 		default:
 			return Risk.Severe;
 		}

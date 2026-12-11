@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: _FinalBlit
-  m_Shader: {fileID: 4800000, guid: 31bce7d8661186849b1511e61dcd65ce, type: 3}
+  m_Shader: {fileID: 4800000, guid: 5738dba4a59829e478f79a25fccda184, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4

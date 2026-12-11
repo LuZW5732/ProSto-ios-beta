@@ -80,6 +80,12 @@ public static class RunSummaryUI
 
 	private static readonly Dictionary<Sprite, Sprite> discCache = new Dictionary<Sprite, Sprite>();
 
+	private const float PERK_COLUMN_W = 120f;
+
+	private const float PERK_GAP = 28f;
+
+	private const float PERK_GAP_MIN = 8f;
+
 	public static bool IsOpen => root != null;
 
 	public static bool CanOpen()
@@ -321,27 +327,13 @@ public static class RunSummaryUI
 
 	private static string EndingTitle(string endingId)
 	{
-		return endingId switch
+		GameEnding gameEnding = GameEnding.Get(endingId);
+		string text = ((gameEnding != null) ? gameEnding.GetTitle() : "");
+		if (string.IsNullOrEmpty(text))
 		{
-			"rent" => LocHelper.GetLocalizedMechanic("mech_end_rent_reason"), 
-			"arrest" => LocHelper.GetLocalizedMechanic("mech_end_arrest_reason"), 
-			"execution" => LocHelper.GetLocalizedMechanic("mech_end_execution_reason"), 
-			"buyout" => LocHelper.GetLocalizedMechanic("mech_end_buyout_reason"), 
-			"buyout_mortgage" => LocHelper.GetLocalizedMechanic("mech_end_buyout_reason"), 
-			"repo" => LocHelper.GetLocalizedMechanic("mech_end_repo_reason"), 
-			"mob" => LocHelper.GetLocalizedMechanic("mech_end_mob_reason"), 
-			"sec" => LocHelper.GetLocalizedMechanic("mech_end_sec_reason"), 
-			"hitman" => LocHelper.GetLocalizedMechanic("mech_end_hitman_reason"), 
-			"sentinel" => LocHelper.GetLocalizedMechanic("mech_end_sentinel_reason"), 
-			"bombed" => LocHelper.GetLocalizedMechanic("mech_end_bombed_reason"), 
-			"lou_bombed" => LocHelper.GetLocalizedMechanic("mech_end_bombed_reason"), 
-			"lou_bombed_debt" => LocHelper.GetLocalizedMechanic("mech_end_bombed_reason"), 
-			"cartel_retired" => LocHelper.GetLocalizedMechanic("mech_end_cartel_retired_reason"), 
-			"vendor_permit" => LocHelper.GetLocalizedMechanic("mech_end_vendor_permit_reason"), 
-			"aug" => LocHelper.GetLocalizedMechanic("mech_end_aug_reason"), 
-			"reactor" => LocHelper.GetLocalizedMechanic("mech_end_reactor_reason"), 
-			_ => T("ui_run_summary_ending_unknown", "Game Over"), 
-		};
+			return T("ui_run_summary_ending_unknown", "Game Over");
+		}
+		return text;
 	}
 
 	private static string PlayTimeText(PlayerStore store)
@@ -352,6 +344,21 @@ public static class RunSummaryUI
 		return T("ui_run_summary_play_time", "{0} h {1} min played", num2, num3);
 	}
 
+	private static (float width, float gap) PerkRowMetrics(int count)
+	{
+		if (count <= 1 || (float)count * 120f + (float)(count - 1) * 28f <= 1200f)
+		{
+			return (width: 120f, gap: 28f);
+		}
+		float num = Mathf.Floor((1200f - (float)count * 120f) / (float)(count - 1));
+		if (num >= 8f)
+		{
+			return (width: 120f, gap: num);
+		}
+		float b = Mathf.Floor((1200f - (float)(count - 1) * 8f) / (float)count);
+		return (width: Mathf.Max(64f, b), gap: 8f);
+	}
+
 	private static void BuildOverview(CustomUIBuilder b, PlayerStore store, RunStats s)
 	{
 		if (store.startingPerks != null && store.startingPerks.Count > 0)
@@ -359,15 +366,24 @@ public static class RunSummaryUI
 			b.BeginColumn(10f);
 			ExpandChildrenWidth(b.CurrentContainer);
 			SectionTitle(b, LocHelper.GetLocalizedMainMenu("main_starting_perk"));
-			b.BeginRow(28f);
+			int num = 0;
 			foreach (StartingPerk startingPerk in store.startingPerks)
 			{
 				if (startingPerk != null)
 				{
+					num++;
+				}
+			}
+			var (num2, spacing) = PerkRowMetrics(num);
+			b.BeginRow(spacing);
+			foreach (StartingPerk startingPerk2 in store.startingPerks)
+			{
+				if (startingPerk2 != null)
+				{
 					b.BeginColumn(8f, TextAnchor.UpperCenter);
-					FixedWidth(b.CurrentContainer, 120f);
-					AddPerkSlot(b.CurrentContainer, startingPerk);
-					CustomUIElement customUIElement = Label(b, startingPerk.GetLocalizedDisplayName(), 16f, GREY);
+					FixedWidth(b.CurrentContainer, num2);
+					AddPerkSlot(b.CurrentContainer, startingPerk2);
+					CustomUIElement customUIElement = Label(b, startingPerk2.GetLocalizedDisplayName(), 16f, GREY);
 					if (customUIElement.text != null)
 					{
 						customUIElement.text.alignment = TextAlignmentOptions.Top;
@@ -375,8 +391,8 @@ public static class RunSummaryUI
 						customUIElement.text.fontSizeMax = 16f;
 						customUIElement.text.fontSizeMin = 11f;
 					}
-					customUIElement.SetFixedWidth(120f);
-					customUIElement.SetPreferredSize(120f, 40f);
+					customUIElement.SetFixedWidth(num2);
+					customUIElement.SetPreferredSize(num2, 40f);
 					b.End();
 				}
 			}

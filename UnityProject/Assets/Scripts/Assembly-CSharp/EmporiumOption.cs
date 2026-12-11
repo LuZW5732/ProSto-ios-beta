@@ -695,7 +695,7 @@ public class EmporiumOption : MonoBehaviour
 			stable = 0;
 		}
 		recoveringDisplay = false;
-		if (!appHasFocus || fullscreenMode == 2)
+		if (!appHasFocus || fullscreenMode == 2 || ModWindowControl.IsHeld)
 		{
 			yield break;
 		}

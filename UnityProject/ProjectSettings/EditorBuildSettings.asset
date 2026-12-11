@@ -7,8 +7,8 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 1
     path: Assets/Scenes/EmporiumMenu.unity
-    guid: c81574e56c1347e4e8d7ed2a899ab06c
+    guid: 7b0fd5f068d6dc34e8f448d4e09960bc
   - enabled: 1
     path: Assets/Scenes/InventoryScene.unity
-    guid: bf0520e4557e7b840b6ed28f3a89dfb6
+    guid: 7f93540b353b01246b7cd1361c1dfd0f
   m_configObjects: {}

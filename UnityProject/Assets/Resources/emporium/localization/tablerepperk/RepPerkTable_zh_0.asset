@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 6c079ba598ee8c547ae853c64617b946, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 606e0c5a691d58f45b6a3376eaf6674c, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -47,11 +47,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649475
-    m_Localized: 提供稀有货物或违禁品的新型顾客将开始光顾你的店铺。
+    m_Localized: 新类型的顾客将开始光顾你的店铺，出售稀有货物或违禁品。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649476
-    m_Localized: 只要人脉合适，即便在下层区也能找到值得你花时间的好东西。
+    m_Localized: 只要有门路，就算在下层区也能淘到好东西。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649477
@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649485
-    m_Localized: 只需几个不满意的顾客，你在下层区的声望就会遭受打击。
+    m_Localized: 只要有几个顾客不满意，你在下层区的声望就会受损。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649486
@@ -171,7 +171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649506
-    m_Localized: 你的臭名昭著已成功引起了治安部的关注。夹好尾巴做人，否则就脑袋搬家。
+    m_Localized: 你的恶名已经引起了治安部的注意。夹着尾巴做人，否则就等着脑袋搬家吧。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649507
@@ -191,7 +191,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649511
-    m_Localized: 治安部将停止派遣敷衍了事或涉黑腐败的检查员来你这里。此外，盘查将变得更加频繁。
+    m_Localized: 治安部将不再派遣敷衍了事或收受贿赂的盘查员来你这里。此外，盘查将变得更加频繁。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649512
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649515
-    m_Localized: 不再有警告，也不再接受贿赂。哪怕是最小的违禁品也能让你陷入大麻烦。
+    m_Localized: 不会再有警告，贿赂也行不通了。哪怕是一点违禁品，也能让你陷入大麻烦。
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649516
@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773372649518
-    m_Localized: 当他们想让你消失时，真相就无关紧要了。他们会确保所谓的“证据”完全如他们所愿。
+    m_Localized: 当他们想让你消失时，真相就无关紧要了。他们自会把所谓“证据”伪造成他们需要的样子。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843776
@@ -231,15 +231,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843778
-    m_Localized: 被空间站治安部盯着并不总是一件坏事。
+    m_Localized: 被空间站治安部盯着也不一定是坏事。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843779
-    m_Localized: 治安部盈余
+    m_Localized: 治安部富余物资
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843780
-    m_Localized: 一名治安部盈余物资商人偶尔会造访店铺。
+    m_Localized: 一名治安部富余物资商人偶尔会造访店铺。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843781
@@ -251,7 +251,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843783
-    m_Localized: 治安部盈余物资商人将提供更好的商品，且治安部顾客将增加{0}%的可花费信用点。
+    m_Localized: 治安部富余物资商人将提供更好的商品，且治安部顾客的可用信用点将增加{0}%。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843784
@@ -263,7 +263,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843786
-    m_Localized: 由于你在治安部拥有极高声望，小偷将不再把你的店铺当成目标。你也将不再接受任何盘查。
+    m_Localized: 由于你在治安部拥有极高声望，小偷不会再盯上你的店铺，治安部也不会再来盘查。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843787
@@ -275,11 +275,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843789
-    m_Localized: 盘查频率将降低，且所有调查的进度都会变慢。你将提前收到关于任何即将开展的治安部行动的警告。
+    m_Localized: 盘查频率将降低，所有调查的进展也会放缓。任何治安部行动开始前，你都会收到预警。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843790
-    m_Localized: 被信赖便意味着治安部会更少来刁难。盘查如今已变得寥寥无几。
+    m_Localized: 赢得治安部的信任，就能少受他们的刁难。现在他们已经很少来盘查了。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843791
@@ -323,11 +323,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843801
-    m_Localized: 小偷顾客光顾你店铺的几率提升。他们的货物质量现在会随着你黑市声望的提高而改善。
+    m_Localized: 扒手顾客光顾你店铺的几率提高。你的黑市声望越高，他们带来的货物就越好。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843802
-    m_Localized: 你开始在黑市中建立起名声。
+    m_Localized: 你开始在黑市上有些名气了。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843803
@@ -347,7 +347,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843807
-    m_Localized: 每周至少会有一名小偷顾客前来光顾。现在所有小偷都会提供更好的货物。
+    m_Localized: 每周至少会有一名小偷顾客上门。现在所有小偷顾客都会提供更好的货物。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843808
@@ -407,7 +407,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843822
-    m_Localized: 所有来自上层区的顾客都将增加{0}%的可花费信用点。
+    m_Localized: 所有上层区顾客可花费的信用点增加{0}%。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843823
@@ -507,7 +507,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843847
-    m_Localized: 人民的解放需要物资的解放。
+    m_Localized: 要解放人民，先解放物资。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843848
@@ -527,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843852
-    m_Localized: 一名卡特尔杀手已被派来清除你。
+    m_Localized: 一名卡特尔杀手已被派来取你的性命。
     m_Metadata:
       m_Items: []
   - m_Id: 10773376843853

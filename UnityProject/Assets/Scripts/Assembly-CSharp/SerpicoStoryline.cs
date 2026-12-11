@@ -223,7 +223,7 @@ public static class SerpicoStoryline
 		int num = 0;
 		foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(ground))
 		{
-			if (item.IsGameItemType("FOOD") && item.IsTag("CALORIE_VALUE_TAG"))
+			if (item.IsGameItemType("FOOD") && item.IsTag("CALORIE_VALUE_TAG") && !HiddenStashHelper.IsInStash(item))
 			{
 				num += item.GetTagReadonly("CALORIE_VALUE_TAG").GetInt() * Mathf.Max(1, item.unitCount);
 			}

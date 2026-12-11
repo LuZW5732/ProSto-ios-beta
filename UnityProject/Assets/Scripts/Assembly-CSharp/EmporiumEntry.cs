@@ -69,6 +69,14 @@ public class EmporiumEntry : MonoBehaviour
 
 	private float oneSecondTimer;
 
+	public const int EXPANDED_COUNTER_WIDTH = 14;
+
+	public const int EXPANDED_COUNTER_HEIGHT = 21;
+
+	public const int EXPANDED_COUNTER_MIN_HEIGHT = 10;
+
+	public const int EXPANDED_COUNTER_BAG_GAP = 4;
+
 	public int canvasWidth = -1;
 
 	public int canvasHeight = -1;
@@ -84,6 +92,8 @@ public class EmporiumEntry : MonoBehaviour
 	private const int FIXTURE_UID_TRASHCAN = -102;
 
 	private const int FIXTURE_UID_CASSETTE = -103;
+
+	private int lastAllItemsCount;
 
 	public float targetAspect = 1.7777778f;
 
@@ -147,6 +157,10 @@ public class EmporiumEntry : MonoBehaviour
 
 	public GameGridInventory soldElement { get; private set; }
 
+	public PixelWindow stashHolderWindow { get; private set; }
+
+	public GameGridInventory stashHolderElement { get; private set; }
+
 	public GameItem selectedBackpack { get; set; }
 
 	public PixelWindow hirelingWindow { get; private set; }
@@ -187,251 +201,239 @@ public class EmporiumEntry : MonoBehaviour
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(EmporiumEntry), "Start", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void Start()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        Stopwatch stopwatch = Stopwatch.StartNew();
-        AudioManager.Instance.PauseAllSource();
-        Debug.Log("Starting EmporiumEntry...");
-        TooltipContainer.isPaused = false;
-        vendingFountainWindow = new PixelWindow();
-        vendingFountainWindow.SetTransparency(1f);
-        vendingFountainElement = new GameSlotInventory();
-        vendingFountainElement.SetTransparency(1f);
-        vendingFountainWindow.Attach(vendingFountainElement);
-        vendingFountainWindow.Validate();
-        vendingFountainWindow.handler.gameObject.name = "Node VendingFountainWindow";
-        vendingMachineWindow = new PixelWindow();
-        vendingMachineWindow.SetTransparency(1f);
-        vendingMachineElement = new GameSlotInventory();
-        vendingMachineElement.SetTransparency(1f);
-        vendingMachineWindow.Attach(vendingMachineElement);
-        vendingMachineWindow.Validate();
-        vendingMachineWindow.handler.gameObject.name = "Node VendingMachineWindow";
-        frontInvWindow = new PixelWindow();
-        frontInvWindow.SetTransparency(0.99f);
-        frontInvinvElement = new GameGridInventory(18, 4);
-        frontInvinvElement.SetTransparency(0.99f);
-        frontInvWindow.Attach(frontInvinvElement);
-        frontInvWindow.Validate();
-        frontInvWindow.Show();
-        frontInvWindow.handler.gameObject.name = "Node FrontInvWindow";
-        frontInvinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 8;
-        showcaseWindow = new PixelWindow();
-        showcaseWindow.SetTransparency(0.99f);
-        showcaseElement = new GameGridInventory(7, 5);
-        showcaseElement.SetTransparency(0.8f);
-        showcaseWindow.Attach(showcaseElement);
-        showcaseWindow.HideBorder();
-        showcaseElement.HideBorder();
-        showcaseWindow.Validate();
-        showcaseWindow.Show();
-        showcaseElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        docInvWindow = new PixelWindow();
-        docInvWindow.SetTransparency(1f);
-        docInvElement = new GameSlotInventory();
-        docInvElement.SetTransparency(1f);
-        docInvWindow.Attach(docInvElement);
-        docInvWindow.Validate();
-        docInvWindow.Show();
-        showcaseElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        trashInvWindow = new PixelWindow();
-        trashInvWindow.SetTransparency(1f);
-        trashInvElement = new GameSlotInventory();
-        trashInvElement.SetTransparency(1f);
-        trashInvWindow.Attach(trashInvElement);
-        trashInvWindow.Validate();
-        trashInvWindow.Show();
-        trashInvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        swapBufferElement = new GameSlotInventory();
-        swapBufferElement.mayInventoryAddItemFunc = (GameItem _, GameInventory _) => true;
-        swapBufferElement.handler.gameObject.name = "Node SwapBuffer";
-        swapBufferElement.handler.gameObject.SetActive(value: false);
-        drainInvWindow = new PixelWindow();
-        drainInvWindow.SetTransparency(1f);
-        drainInvElement = new GameSlotInventory();
-        drainInvElement.SetTransparency(1f);
-        drainInvWindow.Attach(drainInvElement);
-        drainInvWindow.Validate();
-        drainInvWindow.Show();
-        drainInvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        invWindow = new PixelWindow();
-        invElement = new GameGridInventory(24, 10);
-        invWindow.Attach(invElement);
-        invWindow.Validate();
-        invWindow.Show();
-        invElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        backInvWindow = new PixelWindow();
-        backInvWindow.SetTransparency(0.85f);
-        backInvinvElement = new GameGridInventory(18, 4);
-        backInvinvElement.SetTransparency(0.85f);
-        backInvWindow.Attach(backInvinvElement);
-        backInvWindow.HideBorder();
-        backInvinvElement.HideBorder();
-        backInvWindow.Validate();
-        backInvWindow.Show();
-        backInvinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        backInvinvElementCounter = new GameGridInventory(18, 4);
-        hiddenWindow = new PixelWindow();
-        hiddenWindow.SetTransparency(0.99f);
-        hiddenElement = new GameGridInventory(2, 2);
-        hiddenElement.SetTransparency(0.8f);
-        hiddenWindow.Attach(hiddenElement);
-        hiddenWindow.HideBorder();
-        hiddenElement.HideBorder();
-        hiddenWindow.Validate();
-        hiddenWindow.Show();
-        hiddenElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        hiddenWindow.rectTransform.gameObject.SetActive(value: false);
-        faucetWindow = new PixelWindow();
-        faucetWindow.SetTransparency(1f);
-        faucetElement = new GameSlotInventory();
-        faucetElement.SetTransparency(1f);
-        faucetWindow.Attach(faucetElement);
-        faucetWindow.Validate();
-        faucetWindow.Show();
-        faucetElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        cassettePlayerWindow = new PixelWindow();
-        cassettePlayerWindow.SetTransparency(1f);
-        cassettePlayerElement = new GameSlotInventory();
-        cassettePlayerElement.SetTransparency(1f);
-        cassettePlayerWindow.Attach(cassettePlayerElement);
-        cassettePlayerWindow.Validate();
-        cassettePlayerWindow.Show();
-        cassettePlayerElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        hirelingWindow = new PixelWindow();
-        hirelingWindow.SetTransparency(1f);
-        hirelingInv = new GameGridInventory(10, 10);
-        hirelingInv.SetTransparency(1f);
-        hirelingWindow.Attach(hirelingInv);
-        hirelingWindow.Validate();
-        bazarLeftInvWindow = new PixelWindow();
-        bazarLeftInvWindow.SetTransparency(0.5f);
-        bazarLeftinvElement = new GameGridInventory(24, 4);
-        bazarLeftinvElement.SetTransparency(0.8f);
-        bazarLeftInvWindow.Attach(bazarLeftinvElement);
-        bazarLeftInvWindow.Validate();
-        bazarLeftinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
-        SetupAfterhourInv();
-        soldElement = new GameGridInventory(50, 50);
-        DisableAllHandlers();
-        EnableAllHandlers();
-        GameGridInventory gameGridInventory = backInvinvElement;
-        gameGridInventory.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.AddedItemToWeightedArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory2 = backInvinvElement;
-        gameGridInventory2.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory2.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.RemovedItemToWeightedArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory3 = invElement;
-        gameGridInventory3.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory3.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.AddedItemToMainInvArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory4 = invElement;
-        gameGridInventory4.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory4.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.RemovedItemToMainInvArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory5 = frontInvinvElement;
-        gameGridInventory5.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory5.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.AddedItemToClientArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory6 = frontInvinvElement;
-        gameGridInventory6.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory6.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.RemovedItemToClientArea(addedItem);
-        }));
-        GameGridInventory gameGridInventory7 = showcaseElement;
-        gameGridInventory7.onSlotAddItemLateFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory7.onSlotAddItemLateFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.AddedItemToDisplayCase(addedItem);
-        }));
-        GameGridInventory gameGridInventory8 = showcaseElement;
-        gameGridInventory8.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory8.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            PlayerStore.Instance.RemovedItemToDisplayCase(addedItem);
-        }));
-        GameGridInventory gameGridInventory9 = hiddenElement;
-        gameGridInventory9.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory9.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            if (!ContrabandHelper.IsSmugglerBay(addedItem))
-            {
-                addedItem.DisableTag("ITEM_HIDDEN_TAG");
-            }
-        }));
-        invElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
-        showcaseElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
-        hiddenElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
-        frontInvinvElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => (!GeneralHelper.IsHazardousWaste(item) || !MapUIManager.Instance.IsOutside) ? true : false;
-        backInvinvElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => (!GeneralHelper.IsHazardousWaste(item) || !MapUIManager.Instance.IsOutside) ? true : false;
-        InitResponseWindow();
-        AddAlwayItems();
-        if (NewGameData.Instance != null && NewGameData.Instance.saveSlot != -1)
-        {
-            try
-            {
-                PlayerStore preloadedStore = PlayerStore.PreLoadStore();
-                LoadDisplayCaseUpgrade(preloadedStore);
-                LoadFixtureUpgrades(preloadedStore);
-                PlayerStore.Instance.LoadGame();
-            }
-            catch (Exception error)
-            {
-                MainMenuUIController.ReturnAfterSaveFailure(error, endingDay: false);
-                return;
-            }
-            if (PlayerStore.Instance.nightLogs.Count > 0)
-            {
-                StartOfDayUIManager.Instance.ShowMorningReport();
-            }
-        }
-        else
-        {
-            PlayerStore.Instance.StartNewGame();
-            StartingPerkContent.HandleNewGamePerkBeforeItems();
-            AddStartingItem();
-            PlayerStore.Instance.HandleSkipIntro();
-            StartingPerkContent.HandleNewGamePerk();
-            PlayerStore.Instance.InitialSave();
-        }
-
-        LoadFaucetUpdate(PlayerStore.Instance);
-        SetAspectRatio();
-        HandleLocale();
-        AudioManager.Instance.ResumeAllSource();
-        frontInvWindow.Hide();
-        EmporiumOption.Instance.ApplySetting(applyResolution: false);
-        EmporiumOption.Instance.ApplyPixelPerfectCamera();
-        frontInvWindow.handler.gameObject.transform.SetAsFirstSibling();
-        vendingFountainWindow.handler.gameObject.transform.SetAsFirstSibling();
-        vendingMachineWindow.handler.gameObject.transform.SetAsFirstSibling();
-        StoreSoundPlayer.Instance.PlayStoreAmbient();
-        Debug.Log($"[EmporiumEntry.Start] TOTAL load time: {stopwatch.ElapsedMilliseconds}ms");
-        if (sceneLoadStartTime > 0f)
-        {
-            StartCoroutine(LogSceneTransitionOnFirstFrame());
-        }
-    }
-}
+	private void Start()
+	{
+		Stopwatch stopwatch = Stopwatch.StartNew();
+		AudioManager.Instance.PauseAllSource();
+		Debug.Log("Starting EmporiumEntry...");
+		TooltipContainer.isPaused = false;
+		vendingFountainWindow = new PixelWindow();
+		vendingFountainWindow.SetTransparency(1f);
+		vendingFountainElement = new GameSlotInventory();
+		vendingFountainElement.SetTransparency(1f);
+		vendingFountainWindow.Attach(vendingFountainElement);
+		vendingFountainWindow.Validate();
+		vendingFountainWindow.handler.gameObject.name = "Node VendingFountainWindow";
+		vendingMachineWindow = new PixelWindow();
+		vendingMachineWindow.SetTransparency(1f);
+		vendingMachineElement = new GameSlotInventory();
+		vendingMachineElement.SetTransparency(1f);
+		vendingMachineWindow.Attach(vendingMachineElement);
+		vendingMachineWindow.Validate();
+		vendingMachineWindow.handler.gameObject.name = "Node VendingMachineWindow";
+		frontInvWindow = new PixelWindow();
+		frontInvWindow.SetTransparency(0.99f);
+		frontInvinvElement = new GameGridInventory(18, 4);
+		frontInvinvElement.SetTransparency(0.99f);
+		frontInvWindow.Attach(frontInvinvElement);
+		frontInvWindow.Validate();
+		frontInvWindow.Show();
+		frontInvWindow.handler.gameObject.name = "Node FrontInvWindow";
+		frontInvinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 8;
+		showcaseWindow = new PixelWindow();
+		showcaseWindow.SetTransparency(0.99f);
+		showcaseElement = new GameGridInventory(7, 5);
+		showcaseElement.SetTransparency(0.8f);
+		showcaseWindow.Attach(showcaseElement);
+		showcaseWindow.HideBorder();
+		showcaseElement.HideBorder();
+		showcaseWindow.Validate();
+		showcaseWindow.Show();
+		showcaseElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		docInvWindow = new PixelWindow();
+		docInvWindow.SetTransparency(1f);
+		docInvElement = new GameSlotInventory();
+		docInvElement.SetTransparency(1f);
+		docInvWindow.Attach(docInvElement);
+		docInvWindow.Validate();
+		docInvWindow.Show();
+		showcaseElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		trashInvWindow = new PixelWindow();
+		trashInvWindow.SetTransparency(1f);
+		trashInvElement = new GameSlotInventory();
+		trashInvElement.SetTransparency(1f);
+		trashInvWindow.Attach(trashInvElement);
+		trashInvWindow.Validate();
+		trashInvWindow.Show();
+		trashInvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		swapBufferElement = new GameSlotInventory();
+		swapBufferElement.mayInventoryAddItemFunc = (GameItem _, GameInventory _) => true;
+		swapBufferElement.handler.gameObject.name = "Node SwapBuffer";
+		swapBufferElement.handler.gameObject.SetActive(value: false);
+		drainInvWindow = new PixelWindow();
+		drainInvWindow.SetTransparency(1f);
+		drainInvElement = new GameSlotInventory();
+		drainInvElement.SetTransparency(1f);
+		drainInvWindow.Attach(drainInvElement);
+		drainInvWindow.Validate();
+		drainInvWindow.Show();
+		drainInvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		invWindow = new PixelWindow();
+		invElement = new GameGridInventory(24, 10);
+		invWindow.Attach(invElement);
+		invWindow.Validate();
+		invWindow.Show();
+		invElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		backInvWindow = new PixelWindow();
+		backInvWindow.SetTransparency(0.85f);
+		backInvinvElement = new GameGridInventory(18, 4);
+		backInvinvElement.SetTransparency(0.85f);
+		backInvWindow.Attach(backInvinvElement);
+		backInvWindow.HideBorder();
+		backInvinvElement.HideBorder();
+		backInvWindow.Validate();
+		backInvWindow.Show();
+		backInvinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		backInvinvElementCounter = new GameGridInventory(18, 4);
+		hiddenWindow = new PixelWindow();
+		hiddenWindow.SetTransparency(0.99f);
+		hiddenElement = new GameGridInventory(2, 2);
+		hiddenElement.SetTransparency(0.8f);
+		hiddenWindow.Attach(hiddenElement);
+		hiddenWindow.HideBorder();
+		hiddenElement.HideBorder();
+		hiddenWindow.Validate();
+		hiddenWindow.Show();
+		hiddenElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		hiddenWindow.rectTransform.gameObject.SetActive(value: false);
+		faucetWindow = new PixelWindow();
+		faucetWindow.SetTransparency(1f);
+		faucetElement = new GameSlotInventory();
+		faucetElement.SetTransparency(1f);
+		faucetWindow.Attach(faucetElement);
+		faucetWindow.Validate();
+		faucetWindow.Show();
+		faucetElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		cassettePlayerWindow = new PixelWindow();
+		cassettePlayerWindow.SetTransparency(1f);
+		cassettePlayerElement = new GameSlotInventory();
+		cassettePlayerElement.SetTransparency(1f);
+		cassettePlayerWindow.Attach(cassettePlayerElement);
+		cassettePlayerWindow.Validate();
+		cassettePlayerWindow.Show();
+		cassettePlayerElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		hirelingWindow = new PixelWindow();
+		hirelingWindow.SetTransparency(1f);
+		hirelingInv = new GameGridInventory(10, 10);
+		hirelingInv.SetTransparency(1f);
+		hirelingWindow.Attach(hirelingInv);
+		hirelingWindow.Validate();
+		bazarLeftInvWindow = new PixelWindow();
+		bazarLeftInvWindow.SetTransparency(0.5f);
+		bazarLeftinvElement = new GameGridInventory(24, 4);
+		bazarLeftinvElement.SetTransparency(0.8f);
+		bazarLeftInvWindow.Attach(bazarLeftinvElement);
+		bazarLeftInvWindow.Validate();
+		bazarLeftinvElement.slotPriorityFunc = (GameItem _, GameInventory _, SlotMarker _) => 4;
+		SetupAfterhourInv();
+		soldElement = new GameGridInventory(50, 50);
+		stashHolderWindow = new PixelWindow();
+		stashHolderElement = new GameGridInventory(afterhourInventory.inventoryShape.width, afterhourInventory.inventoryShape.height);
+		stashHolderWindow.Attach(stashHolderElement);
+		stashHolderWindow.Validate();
+		stashHolderWindow.rectTransform.gameObject.SetActive(value: false);
+		DisableAllHandlers();
+		EnableAllHandlers();
+		GameGridInventory gameGridInventory = backInvinvElement;
+		gameGridInventory.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.AddedItemToWeightedArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory2 = backInvinvElement;
+		gameGridInventory2.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory2.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.RemovedItemToWeightedArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory3 = invElement;
+		gameGridInventory3.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory3.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.AddedItemToMainInvArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory4 = invElement;
+		gameGridInventory4.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory4.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.RemovedItemToMainInvArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory5 = frontInvinvElement;
+		gameGridInventory5.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory5.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.AddedItemToClientArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory6 = frontInvinvElement;
+		gameGridInventory6.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory6.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.RemovedItemToClientArea(addedItem);
+		}));
+		GameGridInventory gameGridInventory7 = showcaseElement;
+		gameGridInventory7.onSlotAddItemLateFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory7.onSlotAddItemLateFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.AddedItemToDisplayCase(addedItem);
+		}));
+		GameGridInventory gameGridInventory8 = showcaseElement;
+		gameGridInventory8.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory8.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			PlayerStore.Instance.RemovedItemToDisplayCase(addedItem);
+		}));
+		GameGridInventory gameGridInventory9 = hiddenElement;
+		gameGridInventory9.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameGridInventory9.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			if (!ContrabandHelper.IsSmugglerBay(addedItem))
+			{
+				addedItem.DisableTag("ITEM_HIDDEN_TAG");
+			}
+		}));
+		invElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
+		showcaseElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
+		hiddenElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => CanInsertIntoPlayerInventories(item);
+		frontInvinvElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => (!GeneralHelper.IsHazardousWaste(item) || !MapUIManager.Instance.IsOutside) ? true : false;
+		backInvinvElement.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => (!GeneralHelper.IsHazardousWaste(item) || !MapUIManager.Instance.IsOutside) ? true : false;
+		InitResponseWindow();
+		AddAlwayItems();
+		if (NewGameData.Instance != null && NewGameData.Instance.saveSlot != -1)
+		{
+			try
+			{
+				PlayerStore preloadedStore = PlayerStore.PreLoadStore();
+				LoadDisplayCaseUpgrade(preloadedStore);
+				LoadFixtureUpgrades(preloadedStore);
+				PlayerStore.Instance.LoadGame();
+			}
+			catch (Exception error)
+			{
+				MainMenuUIController.ReturnAfterSaveFailure(error, endingDay: false);
+				return;
+			}
+			if (PlayerStore.Instance.nightLogs.Count > 0)
+			{
+				StartOfDayUIManager.Instance.ShowMorningReport();
+			}
+		}
+		else
+		{
+			PlayerStore.Instance.StartNewGame();
+			StartingPerkContent.HandleNewGamePerkBeforeItems();
+			AddStartingItem();
+			PlayerStore.Instance.HandleSkipIntro();
+			StartingPerkContent.HandleNewGamePerk();
+			PlayerStore.Instance.InitialSave();
+		}
+		LoadFaucetUpdate(PlayerStore.Instance);
+		SetAspectRatio();
+		HandleLocale();
+		AudioManager.Instance.ResumeAllSource();
+		frontInvWindow.Hide();
+		EmporiumOption.Instance.ApplySetting(applyResolution: false);
+		EmporiumOption.Instance.ApplyPixelPerfectCamera();
+		frontInvWindow.handler.gameObject.transform.SetAsFirstSibling();
+		vendingFountainWindow.handler.gameObject.transform.SetAsFirstSibling();
+		vendingMachineWindow.handler.gameObject.transform.SetAsFirstSibling();
+		StoreSoundPlayer.Instance.PlayStoreAmbient();
+		Debug.Log($"[EmporiumEntry.Start] TOTAL load time: {stopwatch.ElapsedMilliseconds}ms");
+		if (sceneLoadStartTime > 0f)
+		{
+			StartCoroutine(LogSceneTransitionOnFirstFrame());
+		}
+	}
 
 	private IEnumerator LogSceneTransitionOnFirstFrame()
 	{
@@ -451,6 +453,38 @@ private void Start()
 	{
 		frontInvinvElement.SetShape(14, 21);
 		frontInvinvElement.Validate();
+	}
+
+	public void FitExpandedFrontCounterAboveBag()
+	{
+		if (afterhourWindow == null || !afterhourWindow.IsVisible())
+		{
+			return;
+		}
+		RectTransform component = RenderHandler.current.windowUICanvasObject.GetComponent<RectTransform>();
+		int newCanvasWidth = (int)component.sizeDelta.x;
+		int newCanvasHeight = (int)component.sizeDelta.y;
+		afterhourWindow.Validate();
+		frontInvWindow.Validate();
+		Vector2 afterhourWindowPosition = GetAfterhourWindowPosition(newCanvasWidth, newCanvasHeight);
+		Vector2 frontInvPosition = GetFrontInvPosition(newCanvasWidth, newCanvasHeight);
+		if (!(afterhourWindowPosition.x + (float)afterhourWindow.widthPixels <= frontInvPosition.x) && !(frontInvPosition.x + (float)frontInvWindow.widthPixels <= afterhourWindowPosition.x))
+		{
+			int height = frontInvinvElement.inventoryShape.height;
+			int num = frontInvWindow.heightPixels - frontInvinvElement.heightPixels;
+			int num2 = Mathf.Clamp(Mathf.FloorToInt((0f - afterhourWindowPosition.y - 4f - (0f - frontInvPosition.y) - (float)num) / (float)UISettings.current.gridSize), 10, height);
+			if (num2 < height)
+			{
+				frontInvinvElement.SetShape(frontInvinvElement.inventoryShape.width, num2);
+				frontInvinvElement.Validate();
+				frontInvWindow.Validate();
+			}
+		}
+	}
+
+	public Vector2 GetAfterhourWindowPosition(int newCanvasWidth, int newCanvasHeight)
+	{
+		return new Vector2((float)newCanvasWidth / 2.1f - (float)(afterhourWindow.widthPixels / 2), -(newCanvasHeight - afterhourWindow.heightPixels));
 	}
 
 	private void ChangeLanguage(string localeCode)
@@ -581,6 +615,13 @@ private void Start()
 				allItem.onOneSecondItemFunc(allItem, allItem.parentInventory, null);
 			}
 		}
+		foreach (GameItem parkedItem in HiddenStashHelper.GetParkedItems())
+		{
+			if (parkedItem != null && parkedItem.onOneSecondItemFunc != null)
+			{
+				parkedItem.onOneSecondItemFunc(parkedItem, parkedItem.parentInventory, null);
+			}
+		}
 	}
 
 	public void OneSecPrefixFunction()
@@ -663,7 +704,7 @@ private void Start()
 			responseWindowClosable.rectTransform.anchoredPosition = new Vector2(num / 2 - responseWindowClosable.widthPixels / 2, 0f - (float)(num2 / 100) * 40f);
 			responseWindowClosable.Validate();
 			afterhourWindow.Validate();
-			afterhourWindow.rectTransform.anchoredPosition = new Vector2((float)num / 2.1f - (float)(afterhourWindow.widthPixels / 2), -(num2 - afterhourWindow.heightPixels));
+			afterhourWindow.rectTransform.anchoredPosition = GetAfterhourWindowPosition(num, num2);
 			drainInvWindow.rectTransform.anchoredPosition = new Vector2(num / 100 * 7, -(num2 / 100 * 91));
 			drainInvWindow.Validate();
 			bazarLeftInvWindow.rectTransform.anchoredPosition = new Vector2(42f, -57f);
@@ -1000,7 +1041,7 @@ private void Start()
 				num = 1f;
 			}
 		}
-        Debug.Log("UI scale for game area " + gameAreaWidth + "x" + gameAreaHeight + ": " + num);
+		Debug.Log("UI scale for game area " + gameAreaWidth + "x" + gameAreaHeight + ": " + num);
 		RenderHandler.current.windowUICanvas.scaleFactor = num;
 		UIFamilyLayer.SyncScale();
 		Canvas overlayCanvas = RenderHandler.current.OverlayCanvas;
@@ -1266,91 +1307,41 @@ private void Start()
 		return list;
 	}
 
+	private static void CollectOwnedItems(GraphNodeStorage root, List<GameItem> gameItems)
+	{
+		int count = gameItems.Count;
+		GraphUtils.CollectAllChildrenType(root, gameItems);
+		int num = count;
+		for (int i = count; i < gameItems.Count; i++)
+		{
+			GameItem gameItem = gameItems[i];
+			if (GeneralHelper.IsItemOwned(gameItem))
+			{
+				gameItems[num++] = gameItem;
+			}
+		}
+		gameItems.RemoveRange(num, gameItems.Count - num);
+	}
+
 	public List<GameItem> GetAllOwnedItems(bool isBurglary = false, bool includeAfterhour = true)
 	{
-		List<GameItem> list = new List<GameItem>();
-		foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(invElement))
-		{
-			if (GeneralHelper.IsItemOwned(item))
-			{
-				list.Add(item);
-			}
-		}
-		foreach (GameItem item2 in GraphUtils.FindAllChildrenType<GameItem>(backInvinvElement))
-		{
-			if (GeneralHelper.IsItemOwned(item2))
-			{
-				list.Add(item2);
-			}
-		}
-		foreach (GameItem item3 in GraphUtils.FindAllChildrenType<GameItem>(backInvinvElementCounter))
-		{
-			if (GeneralHelper.IsItemOwned(item3))
-			{
-				list.Add(item3);
-			}
-		}
-		foreach (GameItem item4 in GraphUtils.FindAllChildrenType<GameItem>(frontInvinvElement))
-		{
-			if (GeneralHelper.IsItemOwned(item4))
-			{
-				list.Add(item4);
-			}
-		}
-		foreach (GameItem item5 in GraphUtils.FindAllChildrenType<GameItem>(docInvElement))
-		{
-			if (GeneralHelper.IsItemOwned(item5))
-			{
-				list.Add(item5);
-			}
-		}
-		foreach (GameItem item6 in GraphUtils.FindAllChildrenType<GameItem>(showcaseElement))
-		{
-			if (GeneralHelper.IsItemOwned(item6))
-			{
-				list.Add(item6);
-			}
-		}
-		foreach (GameItem item7 in GraphUtils.FindAllChildrenType<GameItem>(trashInvElement))
-		{
-			if (GeneralHelper.IsItemOwned(item7))
-			{
-				list.Add(item7);
-			}
-		}
-		foreach (GameItem item8 in GraphUtils.FindAllChildrenType<GameItem>(vendingFountainElement))
-		{
-			if (GeneralHelper.IsItemOwned(item8))
-			{
-				list.Add(item8);
-			}
-		}
-		foreach (GameItem item9 in GraphUtils.FindAllChildrenType<GameItem>(vendingMachineElement))
-		{
-			if (GeneralHelper.IsItemOwned(item9))
-			{
-				list.Add(item9);
-			}
-		}
+		List<GameItem> list = new List<GameItem>(lastAllItemsCount);
+		CollectOwnedItems(invElement, list);
+		CollectOwnedItems(backInvinvElement, list);
+		CollectOwnedItems(backInvinvElementCounter, list);
+		CollectOwnedItems(frontInvinvElement, list);
+		CollectOwnedItems(docInvElement, list);
+		CollectOwnedItems(showcaseElement, list);
+		CollectOwnedItems(trashInvElement, list);
+		CollectOwnedItems(vendingFountainElement, list);
+		CollectOwnedItems(vendingMachineElement, list);
 		if (includeAfterhour)
 		{
-			foreach (GameItem item10 in GraphUtils.FindAllChildrenType<GameItem>(afterhourWindow))
-			{
-				if (GeneralHelper.IsItemOwned(item10))
-				{
-					list.Add(item10);
-				}
-			}
+			CollectOwnedItems(afterhourWindow, list);
 		}
 		if (!isBurglary)
 		{
-			foreach (GameItem item11 in GraphUtils.FindAllChildrenType<GameItem>(hiddenElement))
-			{
-				if (GeneralHelper.IsItemOwned(item11))
-				{
-					list.Add(item11);
-				}
-			}
+			CollectOwnedItems(hiddenElement, list);
 		}
 		return list;
 	}
@@ -1429,47 +1420,18 @@ private void Start()
 
 	public List<GameItem> GetAllItems()
 	{
-		List<GameItem> list = new List<GameItem>();
-		foreach (GameItem item in GraphUtils.FindAllChildrenType<GameItem>(invElement))
-		{
-			list.Add(item);
-		}
-		foreach (GameItem item2 in GraphUtils.FindAllChildrenType<GameItem>(backInvinvElement))
-		{
-			list.Add(item2);
-		}
-		foreach (GameItem item3 in GraphUtils.FindAllChildrenType<GameItem>(frontInvinvElement))
-		{
-			list.Add(item3);
-		}
-		foreach (GameItem item4 in GraphUtils.FindAllChildrenType<GameItem>(docInvElement))
-		{
-			list.Add(item4);
-		}
-		foreach (GameItem item5 in GraphUtils.FindAllChildrenType<GameItem>(showcaseElement))
-		{
-			list.Add(item5);
-		}
-		foreach (GameItem item6 in GraphUtils.FindAllChildrenType<GameItem>(trashInvElement))
-		{
-			list.Add(item6);
-		}
-		foreach (GameItem item7 in GraphUtils.FindAllChildrenType<GameItem>(hiddenElement))
-		{
-			list.Add(item7);
-		}
-		foreach (GameItem item8 in GraphUtils.FindAllChildrenType<GameItem>(afterhourWindow))
-		{
-			list.Add(item8);
-		}
-		foreach (GameItem item9 in GraphUtils.FindAllChildrenType<GameItem>(vendingFountainElement))
-		{
-			list.Add(item9);
-		}
-		foreach (GameItem item10 in GraphUtils.FindAllChildrenType<GameItem>(vendingMachineElement))
-		{
-			list.Add(item10);
-		}
+		List<GameItem> list = new List<GameItem>(lastAllItemsCount);
+		GraphUtils.CollectAllChildrenType(invElement, list);
+		GraphUtils.CollectAllChildrenType(backInvinvElement, list);
+		GraphUtils.CollectAllChildrenType(frontInvinvElement, list);
+		GraphUtils.CollectAllChildrenType(docInvElement, list);
+		GraphUtils.CollectAllChildrenType(showcaseElement, list);
+		GraphUtils.CollectAllChildrenType(trashInvElement, list);
+		GraphUtils.CollectAllChildrenType(hiddenElement, list);
+		GraphUtils.CollectAllChildrenType(afterhourWindow, list);
+		GraphUtils.CollectAllChildrenType(vendingFountainElement, list);
+		GraphUtils.CollectAllChildrenType(vendingMachineElement, list);
+		lastAllItemsCount = list.Count;
 		return list;
 	}
 
@@ -1480,22 +1442,22 @@ private void Start()
 
 	public void TransferOwnedItemBackToInv()
 	{
-		foreach (GameItem childItem in backInvinvElement.childItems)
+		foreach (GameItem item in new List<GameItem>(backInvinvElement.childItems))
 		{
-			if (GeneralHelper.IsItemOwned(childItem))
+			if (GeneralHelper.IsItemOwned(item) && !ItemPinHelper.IsPinned(item))
 			{
-				GraphUtils.TryAcceptAll(invElement, childItem);
+				GraphUtils.TryAcceptAll(invElement, item);
 			}
 		}
 	}
 
 	public void TransferOwnedItemFrontToInv()
 	{
-		foreach (GameItem childItem in frontInvinvElement.childItems)
+		foreach (GameItem item in new List<GameItem>(frontInvinvElement.childItems))
 		{
-			if (GeneralHelper.IsItemOwned(childItem))
+			if (GeneralHelper.IsItemOwned(item) && !ItemPinHelper.IsPinned(item))
 			{
-				GraphUtils.TryAcceptAll(invElement, childItem);
+				GraphUtils.TryAcceptAll(invElement, item);
 			}
 		}
 	}
@@ -1507,6 +1469,7 @@ private void Start()
 			return;
 		}
 		Instance.DeselectDragItem(nonOwnedOnly: true);
+		StockPageHelper.Clear();
 		Debug.Log("Cleaned up non owned items");
 		foreach (GameItem childItem in frontInvinvElement.childItems)
 		{
@@ -1621,6 +1584,8 @@ private void Start()
 		{
 			allItem.RemoveTemporaryClientFeature();
 			allItem.RemoveFeatureTemporarySelling();
+			allItem.RemoveContrabandFeature();
+			allItem.RemoveRestrictedFeature();
 		}
 	}
 
@@ -1887,6 +1852,7 @@ private void Start()
 		{
 			TryAddToPlayerInv(afterhourPocketSlotInvLeft.childItem);
 		}
+		HiddenStashHelper.Park();
 		foreach (GameItem item in afterhourInventory.childItems.ToList())
 		{
 			if (countsDumpedWaste && item.identifier.Equals("nuclear_waste"))

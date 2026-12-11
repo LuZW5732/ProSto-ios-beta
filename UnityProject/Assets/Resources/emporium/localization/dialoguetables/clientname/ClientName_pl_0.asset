@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: d0d60c60bdff4f94c9a6abcde2567fb6, type: 2}
+  m_SharedData: {fileID: 11400000, guid: f5cf9aef820718147b639f9921838145, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -767,7 +767,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 186448655309127680
-    m_Localized: Fan skrzynek
+    m_Localized: Fan skrzyń
     m_Metadata:
       m_Items: []
   - m_Id: 186688265071149056
@@ -779,7 +779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 186991818453073920
-    m_Localized: Przemytnik Hypertechu
+    m_Localized: '[g:Przemytnik hipertechnologii|Przemytniczka hipertechnologii]'
     m_Metadata:
       m_Items: []
   - m_Id: 189734698179411968

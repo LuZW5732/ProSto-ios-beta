@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 93fe472e9fd181141974a1f58c3bef9e, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1bb2d4094dd10154b865b6dc08052399, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -3687,27 +3687,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87029687343955968
-    m_Localized: Neón de armas pesadas
+    m_Localized: Neón de armas de fuego pesadas
     m_Metadata:
       m_Items: []
   - m_Id: 87133274678018048
-    m_Localized: Convertidor de corriente
+    m_Localized: Transformador
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: Toma la corriente directamente de la red de los niveles inferiores para alimentar cualquier máquina en lugar de una batería. Para recibir corriente, tienes que pagar el servicio nocturno del convertidor de corriente.
+    m_Localized: Extrae electricidad directamente de la red eléctrica de los niveles inferiores para suministrar corriente a cualquier máquina y, así, prescindir de baterías. Tendrás que pagar por el servicio de usar el transformador por las noches.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
-    m_Localized: Fórmula de Noplus de Li Bei Wen
+    m_Localized: Fórmula de Noplús de Li Bei Wen
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411456
-    m_Localized: Explosivo plástico armado
+    m_Localized: Explosivo plástico activo
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: Esto es lo que escondió Lou. Según el temporizador, explotará a medianoche. Más te vale desactivarlo.
+    m_Localized: El explosivo colocado por Lou. El temporizador indica que explotará a medianoche. Tendrás que desactivarlo.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
@@ -3715,19 +3715,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: Es la bomba que escondió Lou, pero parece que dentro no hay ninguna carga explosiva.
+    m_Localized: El explosivo que Lou había colocado, pero resulta que no tiene carga explosiva.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: Antiguas órdenes de la República
+    m_Localized: Órdenes antiguas de la República
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: Una hoja amarillenta y quebradiza. Parece que la han doblado y desdoblado muchas veces. Es una orden escrita dirigida a Lou, fechada hace años. En la parte superior todavía se distingue un sello descolorido de la República.
+    m_Localized: Un papel amarilleado y cuarteado por el tiempo. Parece que lo han doblado y desdoblado muchas veces. En él, hay escritas unas órdenes para Lou con fecha de hace años. En la parte superior, todavía se puede distinguir el desteñido sello de la República.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "MANDO CONJUNTO DE OPERACIONES ESPECIALES DE LA REPÚBLICA, ORDEN PRIORITARIA\nPARA: Lou, jefa del Equipo de Respuesta de Emergencia\n\nDeje de ganar tiempo y cumpla esta orden de inmediato. Reúna a su equipo e inicie la secuencia de autodestrucción de la nave de investigación Ícaro. Inutilice todas las cápsulas de escape y no permita que ningún superviviente del Ícaro escape con su equipo. Hágalo, o haré que la sometan a un consejo de guerra.\n\n(La firma está tan desvaída que no se puede leer.)"
+    m_Localized: "COMANDO CONJUNTO DE OPERACIONES ESPECIALES DE LA REPÚBLICA, ORDEN PRIORITARIA\nPARA: Líder de la Unidad de Emergencias, Lou\n\nDeje de perder el tiempo y lleve a cabo esta orden de forma inmediata. Ponga a su escuadrón a salvo e inicie la secuencia de autodestrucción de la nave de investigación Ícaro. Desactive todas las cápsulas de escape y no permita que ningún superviviente de la Ícaro escape con su equipo. Si se niega, me aseguraré personalmente de ponerla ante el tribunal marcial.\n\n<i>(La firma se ha borrado y ya no se puede leer).</i>"
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
@@ -3735,7 +3735,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: Parece una caja de pruebas de las Fuerzas de Seguridad reutilizada. Mejor no tocar nada de lo que hay dentro.
+    m_Localized: Parece una caja de pruebas de las Fuerzas de Seguridad a la que Lou está dando su propio uso. Será mejor no tocar nada de lo que hay dentro.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
@@ -3743,15 +3743,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: ¡Te sube la suerte al 100% durante 3 días! ¡Palabra de Georgio! Sabe a aguarrumbre.
+    m_Localized: ¡Aumentará tu suerte durante 3 días, ultrasegurísimo! ¡Promesa de Georgio! Sabe a aguarrumbre.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
-    m_Localized: Mochila infantil
+    m_Localized: Mochila escolar
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649155
-    m_Localized: Mochila infantil (grande)
+    m_Localized: Mochila escolar (grande)
     m_Metadata:
       m_Items: []
   - m_Id: 88109785493061632
@@ -3783,63 +3783,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: Perfume neuroactivador autorrecargable SYNC
+    m_Localized: Perfume neuroactivador SYNC autorrellenable
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: Mejora un 15 % la bonificación al comerciar con el cliente actual. No puedes recibir los efectos de más de un perfume a la vez. Se recarga solo.
+    m_Localized: Mejora un 15 % la bonificación al comerciar con el cliente actual. No puedes beneficiarte de los efectos de más de un perfume a la vez. Se rellena automáticamente.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: La edición premium del perfume SYNC. Un depósito sellado en el tapón sintetiza poco a poco una nueva dosis, así que el frasco nunca llega a vaciarse del todo.
+    m_Localized: La edición de lujo del perfume SYNC. Un reservorio sellado en la tapa sintetiza lentamente una dosis nueva, así que la botella nunca termina de vaciarse.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
-    m_Localized: Kit de ampliación de depósito
+    m_Localized: Kit de expansión de depósito de almacenaje
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: Úsalo en un depósito de almacenaje para añadir dos pestañas de almacenaje, o en uno extendido para añadir una.
+    m_Localized: Úsalo en un depósito de almacenaje para añadir dos pestañas de almacenaje, o bien en un depósito de almacenaje ampliado para añadir una.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: Coordinador de almacenaje
+    m_Localized: Coordinainventarios
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: Asigna contenedores y máquinas a preajustes. Dale a cada preajuste una tecla rápida para abrirlos enseguida.
+    m_Localized: Asigna contenedores y máquinas a ajustes predefinidos. Establece un atajo de teclado para cada ajuste para abrirlo rápidamente.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
-    m_Localized: Componentes electrónicos (Hypertech)
+    m_Localized: Componentes electrónicos (hipertecnología)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: Lo último en electrónica. Nadie en la estación es capaz de fabricarlos.
+    m_Localized: Lo más puntero en componentes electrónicos. Nadie en la estación es capaz de producirla.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: Sirven para mejorar o cargar ciertos objetos Hypertech.
+    m_Localized: Se usa para mejorar o cargar ciertos artículos de hipertecnología.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: Célula de energía Hypertech
+    m_Localized: Batería (hipertecnología)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: Una célula experimental sin carga almacenada. Alimenta indefinidamente cualquier máquina cuyo consumo no supere su potencia nominal. Las máquinas que consumen más no reciben nada.
+    m_Localized: Una batería experimental sin cargas. Alimenta perpetuamente toda la maquinaria con un consumo dentro del límite de producción eléctrica de la batería. Las máquinas que consuman más de lo que produce, no recibirán energía.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
-    m_Localized: Instaturbo Hypertech
+    m_Localized: Instaturbo (hipertecnología)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: Un instaturbo alimentado por una batería. Se carga en cada ciclo y guarda la carga sobrante. Una vez cargado, completa al instante el ciclo actual de una máquina.
+    m_Localized: Un Instaturbo que recibe electricidad de una batería. Se carga cada ciclo y almacena la carga sobrante. Cuando se carga del todo, completa instantáneamente el ciclo de una máquina en funcionamiento.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
-    m_Localized: Depósito de almacenaje (Hypertech)
+    m_Localized: Depósito de almacenaje (hipertecnología)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
@@ -3847,7 +3847,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: Puede quitar y añadir ciertos rasgos. Consume componentes electrónicos (Hypertech) para cargarlo. El aparato necesita tiempo para reiniciarse tras cada uso.
+    m_Localized: Permite suprimir y añadir ciertos rasgos. Consume componentes electrónicos (hipertecnología) para añadirle cargas. El dispositivo tiene un tiempo de recarga tras cada uso.
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: Vacía, abierta, esperando. Llénala y déjala en el mostrador delantero al cerrar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: Neón «Sin existencias»
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: Se puede configurar para evitar a ciertos clientes. Debe colocarse en el expositor antes de abrir la persiana metálica para empezar el día. Algunos clientes únicos ignorarán el cartel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 'Genera suficiente electricidad para la tienda mientras su integridad esté por encima de {0}. Cada noche, pierde integridad y explotará cuando llegue a 0. La ferralla restaura {1} puntos de integridad. La chatarra restaura {2} puntos de integridad, pero reduce la integridad máxima en {3}. Los componentes electrónicos comunes otorgan 1 punto de mejora: activa el reactor para utilizarlos. Almacena electricidad cada noche, y los transformadores la consumirán antes de tirar de la red eléctrica. Las baterías que se usen en el reactor aumentarán su carga máxima.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: Recicladora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: Funciona durante la noche para descomponer objetos en materiales básicos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: Instrucciones de la recicladora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[Impacto del módulo]: \n  Eficiencia: Consumo energético\n  Rendimiento: Recicla objetos por la noche.\n  Calidad: Cantidad obtenida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: Cristal molido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: Cristal que se ha molido y clasificado, listo para volverse a fundir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: Un material para la impresora 3D que permite imprimir botellas de cristal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: Microchip de impresión 3D (×{0} botellines de cerveza vacíos)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: Microchip de impresión 3D (×{0} botellas de vino)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: Programador de módulos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: Una herramienta que rescribe los atributos de un módulo. Cada rescritura remplaza un atributo por otro al azar. Se recarga con el tiempo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: Programador de módulos (hipertecnología)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: Un programador de módulos sin límite de cargas. Obtiene cargas cada noche de su batería. Cada rescritura reemplaza un atributo de un módulo por otro al azar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: Embaladora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: Reduce el riesgo de los artículos robados adyacentes durante la noche.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: Una herramienta de empaquetado industrial que a menudo se usa para reemplazar la etiqueta y el embalaje de artículos robados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: Prensa de aguarrón
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: Úsala en un purificador de agua para instalarla. La prensa permite que el purificador comprese los residuos orgánicos, lo que los elimina del agua y produce cebo de aguarrón.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: Compactadora de metal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: Úsala en {0} o {1} para compactarlas en bloques de hasta {2}. Úsala en un bloque para combinarlo con otro que tenga almacenado dentro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: Organizador de componentes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: Úsalo en {0} o {1} para organizarlos en bandejas o cajas de {2}. Úsalo en una bandeja o caja para combinarla con otra que tenga almacenada dentro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: Bobinadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: Úsala en {0} o {1} para enrollarlos en carretes de hasta {2}. Úsala en un carrete para combinarlo con otro que tenga almacenado dentro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: Ferralla compactada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: Un bloque de ferralla prensada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: Bandeja de componentes electrónicos (comunes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: Bandeja de componentes electrónicos comunes organizados en una bandeja.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: Carrete de cable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: Cables eléctricos enrollados en un carrete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: Prensa de recarga de munición
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: Funciona toda la noche para ensamblar munición a partir de proyectiles, casquillos, pólvora y pistones. También limpia casquillos usados.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: Pólvora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: Propelente para la prensa de recarga de munición que sirve para cualquier calibre. Harán falta más usos conforme mayor sea el calibre para producir un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: Pistones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: Propelente para la prensa de recarga de munición. Un uso produce un puñado, independientemente del calibre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: Casquillos del calibre 22 de latón
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: Casquillos vacíos para fusiles cortos del calibre 22 que se rellenan en la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: Casquillos de 10 mm de latón
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: Casquillos vacíos de 10 mm que se rellenan en la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: Proyectiles del calibre 22
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: Balas para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: Proyectiles del calibre 22 (perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: Balas especialmente eficaces contra armadura para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: Proyectiles del calibre 22 (no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: Balas no letales para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: Proyectiles de 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: Balas para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: Proyectiles de 10 mm (perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: Balas especialmente eficaces contra armadura para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: Proyectiles de 10 mm (no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: Balas no letales para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles del calibre 22 no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles de 10 mm no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles del calibre 22)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles de 10 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles del calibre 22 perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles de 10 mm perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: Microchip de impresión 3D (×{0} casquillos del calibre 22 de latón)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: Microchip de impresión 3D (×{0} casquillos de 10 mm de latón)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: Munición del calibre 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: Un puñado de cartuchos del calibre 12. Cargados con perdigones, devastadores a distancia corta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: Munición del calibre 12 (perforante)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: Un puñado de cartuchos perforantes del calibre 12. Cada cartucho contiene cargas flechette, lo que le permite perforar armadura.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: Munición del calibre 12 (no letal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: Un puñado de cartuchos no letales del calibre 12. Cargados con balas de goma, están diseñados para incapacitar sin matar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: Granada de 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: Una granada de 25 mm con gran poder explosivo para un lanzagranadas. La deflagración consume una habitación entera y casi todo lo que contuviera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: Granada de 25 mm (perforante)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: Una granada perforante de 25 mm con para un lanzagranadas. La carga interna está diseñada para atravesar armadura pesada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: Granada de 25 mm (no tan letal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: Estaba clasificada como no letal hasta que el agente Jenkins disparó una a la cabeza de un manifestante. ¡Menuda cagada, Jenkins!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: Carcasas del calibre 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: Carcasas vacías del calibre 12 para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: Proyectiles del calibre 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: Perdigones para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: Proyectiles del calibre 12 (flechettes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: Cargas flechette para la prensa de recarga de munición con gran poder perforante. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: Proyectiles del calibre 12 (no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: Balas de goma para la prensa de recarga de munición. Un uso produce un puñado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles del calibre 12 no letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: Microchip de impresión 3D (×{0} proyectiles del calibre 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: Microchip de impresión 3D (flechettes para el calibre 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: Microchip de impresión 3D (×{0} carcasas del calibre 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: Herramientas de precisión
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: Mientras las tengas en el inventario, añadirán un {0} % de probabilidad de éxito para reparar armas de fuego con componentes de armas. También pueden usarse en armas de fuego para desmontarlas sin perder materiales.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: Herramientas de precisión avanzadas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: Mientras las tengas en el inventario, añadirán un {0} % de probabilidad de éxito para reparar armas de fuego con componentes de armas. También pueden usarse en armas de fuego para desmontarlas sin perder materiales.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: Casquillos del calibre 22 usados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: Casquillos usados del calibre 22. Tienen que limpiarse en la prensa de recarga de munición antes de poder usarse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: Casquillos de 10 mm usados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: Casquillos usados de 10 mm. Tienen que limpiarse en la prensa de recarga de munición antes de poder usarse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: Chatarra compactada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: Un bloque de chatarra prensada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: Caja de tornillos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: Tornillos de metal organizados en una caja.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: Carrete de filamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: Filamento para impresoras 3D enrollado en un carrete.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: Máquina averiada ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: Una máquina pequeña totalmente destrozada. Desmóntala con cuidado para conseguir partes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: Una máquina mediana totalmente destrozada. Tiene más componentes que merece la pena recuperar, pero también más protecciones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: Una máquina grande totalmente destrozada. Contiene dos circuitos de trampas funcionales; desmóntala con cuidado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: Lector de tarjetas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: Neón de chatarreo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: Al colocar este letrero de neón dentro del expositor, se acercarán más residueros dispuestos a vender máquina averiada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: Desguazadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: Funciona durante la noche para desmontar máquinas averiadas de forma segura, incluso si contienen dispositivo de prevención de manipulación y lectores de tarjetas, y extrae módulos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: Instrucciones de la desguazadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[Impacto del módulo]: \n  Eficiencia: Consumo energético\n  Rendimiento: Desguaza máquinas averiadas durante la noche.\n  Calidad: Cantidad obtenida básica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: Manual de química avanzada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: Un manual muy útil con recetas de química avanzada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: Microchip de impresión 3D grabable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: Un microchip de impresión 3D con una unidad de memoria. Úsalo en otro microchip de impresión 3D para escanear la receta que contiene y actívalo para seleccionar una receta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: Compartimento oculto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: Un compartimento olvidado que hace mucho tiempo alguien enterró debajo de una pila de basura en el vertedero. Se puede usar para guardar objetos en él de forma segura.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: Microchip de impresión 3D (×{0} pistones)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: Pipeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: Una pipeta de gran precisión. Acciónala mientras esté vacía para cambiar entre 0,1 ml y 0,05 ml.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Agarre rápido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: Mira variable 1-8×
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: Mira compacta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: Mira reflectora de RA HIVEMIND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: Una mira reflectora con realidad aumentada y un ascendente encriptado. Intercambia datos de apuntado con todas las unidades HIVEMIND dentro de su alcance y se superpone en tiempo real sobre la lente, lo que le permite marcar objetivos que estén a cubierto mientras otra unidad los tenga en el punto de mira. Las unidades de respuesta táctica las usan en conjunción con robots de asalto y drones HIVEMIND.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: Una mira telescópica variable con tan solo 1-8× aumentos. Las líneas de visión en la estación rara vez exceden unos pocos cientos de metros, así que no se emplean miras con más aumentos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: Escopeta de dos cañones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: Una escopeta de dos cañones de fácil uso. Su sencillez hace que nunca pase de moda. Es la favorita de todos los tenderos en los niveles inferiores.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: Culata para la dos cañones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: Empuñadura de pistola para la dos cañones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Subfusil pesado Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: Tarjeta magnética vacía hackeada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: Una tarjeta discretamente modificada que permite escanear y almacenar códigos de autentificación de un solo uso de otras tarjetas magnéticas desechables.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: Granada de 25 mm (alto explosivo aéreo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: Una granada antipersona programable de 25 mm que estalla en el aire. Su sensor rastrea al objetivo y detona en el punto óptimo de vuelo, justo encima de personas acuclilladas tras cobertura.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: Subfusil Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: Microchip de impresión 3D (×{0} culatas para la dos cañones)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: Microchip de impresión 3D (×{0} empuñaduras de pistola para la dos cañones)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: Microchip de impresión 3D (×{0} agarres rápidos)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: Microchip de impresión 3D (×{0} miras compactas)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: Microchip de impresión 3D (×{0} cañones extendidos)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: Microchip de impresión 3D (×{0} miras variables 1-8×)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: Microchip de impresión 3D (×{0} miras reflectoras de RA HIVEMIND)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: Microchip de impresión 3D (escopeta de dos cañones)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: Armazón de Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: Armazón de Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: Microchip de impresión 3D (armazón de Stinger)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: Microchip de impresión 3D (armazón de Decker)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: Carcasa de 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: Una carcasa vacía de 25 mm que se rellena en la prensa de recarga de munición. Fabrica una granada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: Proyectil de 25 mm (no tan letal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: Un proyectil de granada no tan letal para la prensa de recarga de munición. Consume {0} usos de pólvora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: Proyectil de 25 mm (alto explosivo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: Un proyectil de granada de alto explosivo para la prensa de recarga de munición. Consume {0} usos de pólvora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: Proyectil de 25 mm (perforante)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: Un proyectil de granada perforante para la prensa de recarga de munición. Consume {0} usos de pólvora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: Proyectil de 25 mm (alto explosivo aéreo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: Un proyectil de granadas antipersona programables que estalla en el aire para la prensa de recarga de munición. Consume {0} usos de pólvora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: Microchip de impresión 3D (carcasas de 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: Microchip de impresión 3D (proyectiles de 25 mm, no tan letales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: Microchip de impresión 3D (× proyectiles de 25 mm, alto explosivo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: Microchip de impresión 3D (proyectiles de 25 mm, perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: Microchip de impresión 3D (× proyectiles de 25 mm, alto explosivo aéreo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: Botella de azufre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: Polvo de azufre amarillo puro. Arde con una llama azul.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: Botella de cultivo catalítico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: Necesario para algunas reacciones. No se consume en la reacción. El calor, el cloro y la luz ultravioleta pueden neutralizarlo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: Botella de nitrato de potasio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: Clasificado como químico restringido al ser uno de los ingredientes clave en la fabricación de pólvora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: Tornillos (lote)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: Panel de acceso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: Cables (lote)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: Panel estructural
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: Panel reforzado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: Dispositivo de prevención de manipulación
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: Esta máquina desmantela objetos en materiales básicos, devolviéndote aquello de lo que estuvieran hechos. Funciona con chatarra, trozos de cristal, botellas vacías, munición o impresiones 3D. Puede que hagan falta varios objetos pequeños para conseguir material. Necesita una fuente de energía estable. El proceso se lleva a cabo durante la noche. La máquina puede mejorarse con módulos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: Funciona de noche cuando tiene acceso a electricidad y a máquinas averiadas. Desmonta una máquina averiada componente a componente sin activar ningún dispositivo de prevención de manipulación y saltándose la seguridad de los lectores de tarjetas. Extrae módulos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: Un subfusil económico con un cañón para el calibre 22 SR con una cadencia de disparo muy alta. La favorecen quienes buscan un arma de gran dispersión, pero tiene una capacidad de perforación limitada contra oponentes con armadura. Su escasa fiabilidad hace que los compradores potenciales se lo piensen dos veces antes de decantarse por él.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: Un subfusil de con un cañón para munición de 10 mm. Es muy similar a la Pacificadora, con un rendimiento ligeramente inferior, pero es más barato, ligero y compacto.
     m_Metadata:
       m_Items: []
   references:

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: YeonSung-Regular SDF
   m_EditorClassIdentifier:
   hashCode: 1124668980
-  material: {fileID: 2100000, guid: 4b2ce9ccc1c72b743afad92579ce2739, type: 2}
+  material: {fileID: 2100000, guid: f36dd57f0decb5c4aa0072f7859121f4, type: 2}
   materialHashCode: -1873441132
   m_Version: 1.1.0
   m_SourceFontFileGUID: 7068d61b95b8c8e47aa92aa463b68f1f
-  m_SourceFontFile: {fileID: 12800000, guid: ea2892b6c0cc0da4899d3888bff9c5a6, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: 2c02dca5a2ba45f44849cf311498e145, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -37588,7 +37588,7 @@ MonoBehaviour:
     m_GlyphIndex: 3020
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: a852292d95a700548a626af99024f2fe, type: 3}
+  - {fileID: 2800000, guid: 0c6084286354f444e915f9a8d518abd4, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

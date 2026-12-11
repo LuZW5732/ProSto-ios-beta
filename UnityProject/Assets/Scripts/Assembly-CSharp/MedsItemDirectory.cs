@@ -139,6 +139,12 @@ public class MedsItemDirectory : ItemDirectory
 		gameItem.SetGameItemType("FOOD");
 		gameItem.SetGameItemType("HOUSEHOLD_GOOD");
 		gameItem.RemoveGameItemType("MEDICAL");
+		gameItem.mayActivateSlotItemFunc = (GameItem tab, GameInventory _, SlotMarker _) => StartingPerkContent.CanTakeZeroChew(tab);
+		gameItem.canActivateSlotItemFunc = (GameItem tab, GameInventory _, SlotMarker _) => StartingPerkContent.CanTakeZeroChew(tab);
+		gameItem.onActivateSlotItemFunc = (GameItem tab, GameInventory _, SlotMarker _) =>
+		{
+			StartingPerkContent.TakeZeroChew(tab);
+		};
 		return gameItem;
 	}
 

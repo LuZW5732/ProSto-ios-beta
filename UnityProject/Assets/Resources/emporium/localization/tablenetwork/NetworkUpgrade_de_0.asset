@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916384
-    m_Localized: Du beziehst deinen Strom von einem externen Solarpanel, dessen Besitzer ihn (vermutlich) nicht braucht. Der nächtliche Stromservice ist jetzt kostenlos. Stromwandler werden weiterhin abgerechnet, da die Leistung des Panels für sie nicht ausreicht, kosten aber 15 % weniger. Stromausfälle betreffen weder deinen Laden noch deine Stromwandler.
+    m_Localized: Du beziehst deinen Strom von einem externen Solarpanel, dessen Besitzer ihn (vermutlich) nicht braucht. Der nächtliche Stromservice ist jetzt kostenlos. Für Stromrichter fallen weiterhin Kosten an, da die Leistung des Solarpanels für sie nicht ausreicht. Sie kosten aber 15 % weniger und Stromausfälle betreffen weder deinen Laden noch deine Stromrichter.
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916385
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110671
-    m_Localized: Wild verhandelt in deinem Namen und sichert dir eine Schusswaffen-Genehmigung, die normalerweise Unterdeck-Händlern vorbehalten ist. Damit kannst du legal mit minderwertigen geschmuggelten Schusswaffen und Munition handeln. Die Genehmigung wird geliefert, sobald du {0} Security-Ansehen erreichst, und entzogen, wenn es unter 0 fällt. Security lässt dich eine Schrotflinte zur Selbstverteidigung behalten, sobald du sie erhalten hast.
+    m_Localized: Wild verhandelt in deinem Namen und sichert dir einen Waffenschein für Schusswaffen, die normalerweise Unterdeck-Händlern vorbehalten ist. Damit kannst du legal mit minderwertigen geschmuggelten Schusswaffen und Munition handeln. Der Schein wird geliefert, sobald du {0} Security-Ansehen erreichst, und entzogen, wenn dein Ansehen unter 0 fällt. Die Security lässt dich eine Schrotflinte zur Selbstverteidigung behalten, sobald du eine hast.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110672
@@ -371,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: Im Laden wird sofort ein Verkaufsautomat aufgestellt. Damit können Waren auch nachts verkauft werden.
+    m_Localized: Vor dem Laden wird sofort ein Verkaufsautomat aufgestellt. Damit können Waren auch nachts verkauft werden.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: Im Laden wird sofort ein Wasserautomat aufgestellt. Damit kann Wasser auch nachts verkauft werden.
+    m_Localized: Vor dem Laden wird sofort ein Wasserautomat aufgestellt. Damit kann Wasser auch nachts verkauft werden.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -427,39 +427,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592013217792
-    m_Localized: Hypertech-Schmuggler
+    m_Localized: Hypertech-Smuggler
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577920
-    m_Localized: 'Joe Wild vermittelt dich an einen Schmuggler, der mit Hypertech-Gegenständen handelt: Technologie, die weit über das hinausgeht, was die Industrie der Station herstellen kann. Schaltet den nächtlichen Service Hypertech-Schmuggler frei.'
+    m_Localized: Joe Wild empfiehlt dich an einen Schmuggler weiter, der mit Hypertech handelt, Technologie, die weit über allem steht, das die Industrie der Station produzieren kann. Schaltet den nächtlichen Service „Hypertech“ frei.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577921
-    m_Localized: Empfehlung
+    m_Localized: Vitamin Be-Wild
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577922
-    m_Localized: Wilds Empfehlung I
+    m_Localized: Vitamin Be-Wild I
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577923
-    m_Localized: Joe Wild empfiehlt deinen Laden persönlich. Besuchende Kunden haben {0} % mehr Budget.
+    m_Localized: Joe Wild höchstpersönlich unterstützt deinen Laden. Kunden haben {0} % mehr Budget.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577924
-    m_Localized: Wilds Empfehlung II
+    m_Localized: Vitamin Be-Wild II
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577925
-    m_Localized: Joe Wild preist deinen Laden bei seinen besten Kontakten an. Besuchende Kunden haben weitere {0} % mehr Budget.
+    m_Localized: Joe Wild empfiehlt deinen Laden seinen besten Kontakten weiter. Kunden haben zusätzlich {0} % mehr Budget.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577926
-    m_Localized: Wilds Empfehlung III
+    m_Localized: Vitamin Be-Wild III
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577927
-    m_Localized: Joe Wild steht mit seinem eigenen Namen für deinen Laden ein. Besuchende Kunden haben weitere {0} % mehr Budget.
+    m_Localized: Joe Wild bürgt für deinen Laden mit seinem Namen. Kunden haben zusätzlich {0} % mehr Budget.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577928
@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577929
-    m_Localized: Wild teilt dir erfahrenere Fixer zu. Sie beseitigen Beweise schneller, sodass der Verdacht gegen dich jede Nacht stärker sinkt. Die nächtliche Gebühr steigt.
+    m_Localized: Wild schickt dir seine erfahreneren Fixer. Sie entfernen Beweismittel noch schneller, weswegen dein Verdächtigkeitslevel pro Nacht weiter sinkt. Die nächtliche Gebühr steigt.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577930
@@ -475,7 +475,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577931
-    m_Localized: Wild setzt seine beste Truppe auf deinen Laden an. Zeugen vergessen, Beweise verschwinden, und der Verdacht gegen dich sinkt jede Nacht noch schneller. Die nächtliche Gebühr steigt.
+    m_Localized: Wild schickt dir seine allerbeste Crew. Zeugen haben Gedächtnisverlust, Beweise verschwinden und dein Verdächtigkeitslevel sinkt pro Nacht noch schneller. Die nächtliche Gebühr steigt.
     m_Metadata:
       m_Items: []
   - m_Id: 95679291312619520
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: Wilds Crew zapft für dich ein ganzes Dach voller Panels an. Deine Stromwandler kosten im Betrieb jetzt insgesamt {0} % weniger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: Wiederladen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: Du erhältst sofort ein Starterset fürs Wiederladen. Der Waffenschmied im Ruhestand bietet jetzt Vorräte zum Wiederladen an. (Schaltet Wiederladen-Inhalte frei.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: Maschinenschrott-Recycling I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: Du erhältst sofort ein Schrotthändler-Neonschild und ein Schrotthändler-Starterset. Ein Schrotthändler im Ruhestand besucht dich am nächsten Tag, und daraufhin einmal wöchentlich. Er verkauft Werkzeuge zum Ausschlachten. Wenn du das Schrotthändler-Neonschild in dein Schaufenster stellst, lockt er Recycler an, die kleinen Maschinenschrott verkaufen. (Schaltet Maschinenschrott-Inhalte frei.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: Maschinenschrott-Recycling II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: Die Recycler, die dein Schrotthändler-Neonschild anlockt, verkaufen jetzt auch mittelgroßen Maschinenschrott.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: Maschinenschrott-Recycling III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: Die Recycler, die dein Schrotthändler-Neonschild anlockt, verkaufen jetzt auch großen Maschinenschrott.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: Echtheitserkennung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: Du erhältst sofort die Werkzeuge und Anleitungen, die du brauchst, um echte Waren von gefälschten zu unterscheiden. Verkäufer werden beginnen, inspizierbare Ware zum Laden zu bringen. (Schaltet visuelle Inspektionsinhalte frei.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: Zugang zur Unterweltbörse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: Wild bürgt für dich auf dem Schwarzmarkt. Du erhältst sofort Zugang zur Unterweltbörse und erhältst die Richtlinien der Unterweltbörse. Dr. Jackson wird die schwarze Lampe ins Sortiment aufnehmen.
     m_Metadata:
       m_Items: []
   references:

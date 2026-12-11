@@ -11,6 +11,7 @@ LOADED_MOD = SCRIPTS / "LoadedMod.cs"
 MOD_LOADER = SCRIPTS / "ModLoader.cs"
 INTERPRETED_MODS = SCRIPTS / "PortInterpretedMods.cs"
 HARMONY_HOOKS = SCRIPTS / "PortHarmonyHooks.cs"
+IL_INSPECTION_SHIM = SCRIPTS / "PortIlInspectionShim.cs"
 HOOK_BUILD = ROOT / "Tools" / "InterpreterExperiment" / "PortIlHookBuildProcessor.cs"
 STATIC_HOOKS_SOURCE = ROOT / "Tools" / "StaticMods" / "PortModRuntime" / "StaticModHooks.cs"
 STATIC_HOOKS_MIRROR = SCRIPTS / "PortMods" / "Runtime" / "StaticModHooks.cs"
@@ -237,8 +238,18 @@ def app_update_checks(raw):
         yield f"{LAUNCHER.name}: app updates must exclude GitHub drafts and prereleases"
 
 
+def reverse_patch_checks(static_hooks, il_shim, hooks_raw):
+    for name in ("BeginBypassSlot", "EndBypassSlot"):
+        if not re.search(rf"\bpublic\s+static\s+(?:int|void)\s+{name}\s*\(", static_hooks):
+            yield f"{STATIC_HOOKS_MIRROR.name}: missing public static {name}"
+    if "HarmonyLib.HarmonyReversePatch" not in il_shim:
+        yield f"{IL_INSPECTION_SHIM.name}: must handle HarmonyLib.HarmonyReversePatch"
+    if "does not support reverse patches" in hooks_raw:
+        yield f"{HARMONY_HOOKS.name}: must not throw 'does not support reverse patches'"
+
+
 def main():
-    sources = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, HOOK_BUILD, LAUNCHER, MOD_LOADER)
+    sources = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, IL_INSPECTION_SHIM, HOOK_BUILD, LAUNCHER, MOD_LOADER)
     paths = (*sources, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
@@ -253,10 +264,14 @@ def main():
         )
         return 1
 
-    loaded, interpreted, hooks, build, launcher, loader = (path.read_text(encoding="utf-8-sig") for path in sources)
+    loaded, interpreted, hooks, il_shim, build, launcher, loader = (
+        path.read_text(encoding="utf-8-sig") for path in sources
+    )
+    static_hooks = STATIC_HOOKS_MIRROR.read_text(encoding="utf-8-sig")
     issues = [
         *caller_attribution_checks(loader, interpreted),
         *harmony_checks(mask(loaded), mask(interpreted, keep_literals=True), mask(hooks)),
+        *reverse_patch_checks(mask(static_hooks), mask(il_shim, keep_literals=True), hooks),
         *woven_assembly_checks(build, hooks),
         *workshop_checks(launcher),
         *app_update_checks(launcher),

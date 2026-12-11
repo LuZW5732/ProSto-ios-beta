@@ -433,7 +433,7 @@ public class VendingMachineHelper
 		{
 			num = 0.165f;
 		}
-		else if (item.IsGameItemType("MATERIAL"))
+		else if (item.IsGameItemType("MATERIAL") || item.IsGameItemType("SECURITY_SUPPLY"))
 		{
 			num = 0.33f;
 		}

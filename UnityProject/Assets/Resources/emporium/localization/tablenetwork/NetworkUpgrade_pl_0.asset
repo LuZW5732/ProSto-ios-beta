@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916384
-    m_Localized: Energia będzie dostarczana z zewnętrznego panelu słonecznego należącego do kogoś, kto (chyba) jej nie potrzebuje. Usługa nocnej dostawy energii jest teraz darmowa. Za konwertery prądu nadal trzeba płacić, bo moc panelu nie wystarcza do ich zasilania, ale kosztują o 15% mniej. Awarie prądu nie wpływają już na twój sklep ani na twoje konwertery prądu.
+    m_Localized: Energia będzie dostarczana z zewnętrznego panelu słonecznego należącego do kogoś, kto (chyba) jej nie potrzebuje. Usługa nocnej dostawy energii jest teraz darmowa. Za przetwornice wciąż trzeba płacić, ponieważ moc panelu nie wystarcza do ich zasilania, kosztują jednak o 15% mniej. Awarie prądu nie wpływają już na sklep ani na przetwornice.
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916385
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110671
-    m_Localized: Wild wynegocjuje w twoim imieniu pozwolenie na broń, zazwyczaj przeznaczone dla handlarzy z Niższych Poziomów, co umożliwi legalny handel niskopoziomową kontrabandą w postaci broni i amunicji. Pozwolenie zostanie dostarczone po osiągnięciu w Wydziale Ochrony reputacji na poziomie {0} i cofnięte, jeśli spadnie ona poniżej 0. Wydział Ochrony pozwala ci zatrzymać strzelbę do samoobrony, gdy już ją zdobędziesz.
+    m_Localized: Wild wynegocjuje w twoim imieniu pozwolenie na broń, zazwyczaj przeznaczone dla handlarzy z Niższych Poziomów, co umożliwi legalny handel niskopoziomową kontrabandą w postaci broni i amunicji. Pozwolenie zostanie dostarczone po osiągnięciu w Wydziale Ochrony reputacji na poziomie {0}, a cofnięte, jeśli spadnie poniżej 0. Ochrona pozwala zatrzymać strzelbę do samoobrony, gdy już ją zdobędziesz.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110672
@@ -335,7 +335,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428608
-    m_Localized: Kup niewielkie udziały w Browarze Bordowy Pies. Ich zniżka za zakup hurtowy u kuriera wzrośnie o {0}%. Co czwartek rano otrzymasz dywidendę w postaci {1:plural:{} skrzyni piwa – będzie|{} skrzyń piwa – będą|{} skrzyń piwa – będą} czekać na ladzie.
+    m_Localized: Kup niewielkie udziały w Browarze Bordowy Bies. Ich zniżka za zakup hurtowy u kuriera wzrośnie o {0}%. Co czwartek rano otrzymasz dywidendę w postaci {1:plural:{} skrzyni piwa – będzie|{} skrzyń piwa – będą|{} skrzyń piwa – będą} czekać na ladzie.
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428609
@@ -411,7 +411,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: W sklepie od razu zostanie zamontowany automat do sprzedaży. Dzięki temu towary będą mogły być sprzedawane nocą.
+    m_Localized: Przed sklepem od razu zostanie zamontowany automat do sprzedaży. Dzięki temu towary będą mogły być sprzedawane nocą.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -419,7 +419,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: W sklepie od razu zostanie zamontowana fontanna do sprzedaży wody. Dzięki temu woda będzie mogła być sprzedawana nocą.
+    m_Localized: Przed sklepem od razu zostanie zamontowana fontanna do sprzedaży wody. Dzięki temu woda będzie mogła być sprzedawana nocą.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -427,39 +427,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592013217792
-    m_Localized: Przemytnik Hypertechu
+    m_Localized: Przemytnik hipertechnologii
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577920
-    m_Localized: Joe Wild poleca cię przemytnikowi, który handluje przedmiotami Hypertech, technologią daleko wykraczającą poza możliwości przemysłu stacji. Odblokowuje nocną usługę Przemytnik Hypertechu.
+    m_Localized: Joe Wild poleca cię przemytnikowi, który handluje hipertechnologią. Jest ona o wiele bardziej zaawansowana niż przedmioty wytwarzane na stacji. Odblokowuje nocną usługę przemytnika hipertechnologii.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577921
-    m_Localized: Poparcie
+    m_Localized: Polecenie
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577922
-    m_Localized: Poparcie Wilda I
+    m_Localized: Polecenie Wilda I
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577923
-    m_Localized: Joe Wild osobiście poleca twój sklep. Klienci odwiedzający sklep mają o {0}% większy budżet.
+    m_Localized: Joe Wild osobiście poleca twój sklep. Odwiedzający klienci mają budżet większy o {0}%.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577924
-    m_Localized: Poparcie Wilda II
+    m_Localized: Polecenie Wilda II
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577925
-    m_Localized: Joe Wild zachwala twój sklep swoim najlepszym kontaktom. Klienci odwiedzający sklep mają o kolejne {0}% większy budżet.
+    m_Localized: Joe Wild chwali twój sklep u najlepszych kontaktów. Odwiedzający klienci mają budżet większy o kolejne {0}%.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577926
-    m_Localized: Poparcie Wilda III
+    m_Localized: Polecenie Wilda III
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577927
-    m_Localized: Joe Wild ręczy za twój sklep własnym nazwiskiem. Klienci odwiedzający sklep mają o kolejne {0}% większy budżet.
+    m_Localized: Joe Wild sygnuje twój sklep swoim imieniem. Odwiedzający klienci mają budżet większy o kolejne {0}%.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577928
@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577929
-    m_Localized: Wild przydziela ci bardziej doświadczonych kombinatorów. Szybciej pozbywają się dowodów, więc co noc poziom podejrzenia popełnienia przestępstwa spada bardziej. Opłata nocna rośnie.
+    m_Localized: Wild przypisuje do ciebie bardziej doświadczonych kombinatorów. Szybciej sprzątają dowody, dzięki czemu poziom podejrzenia popełnienia przestępstwa bardziej obniża się każdej nocy. Opłata nocna się zwiększa.
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577930
@@ -475,7 +475,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577931
-    m_Localized: Wild przydziela do twojego sklepu swoją najlepszą ekipę. Świadkowie zapominają, dowody znikają, a poziom podejrzenia popełnienia przestępstwa co noc spada jeszcze szybciej. Opłata nocna rośnie.
+    m_Localized: Wild daje do twojego sklepu najlepszych kombinatorów. Świadkowie zapominają, dowody znikają, a poziom podejrzenia popełnienia przestępstwa jeszcze bardziej obniża się każdej nocy. Opłata nocna się zwiększa.
     m_Metadata:
       m_Items: []
   - m_Id: 95679291312619520
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: Ekipa Wilda podpina dla ciebie cały dach paneli. Twoje konwertery prądu kosztują teraz łącznie o {0}% mniej.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: Elaboracja amunicji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: Natychmiast otrzymujesz zestaw startowy elaboracji amunicji. Emerytowany rusznikarz sprzedaje teraz materiały do elaboracji amunicji. (Odblokowuje elaborację amunicji).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: Rozmontowywanie zepsutych maszyn I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: Natychmiast otrzymujesz neon – szrociarz oraz zestaw startowy szrociarza. Następnego dnia odwiedzi cię emerytowany szrociarz, który potem raz na tydzień sprzedawać będzie narzędzia do rozmontowywania. Po wstawieniu na wystawę neon – szrociarz przyciągnie złomiarzy, którzy sprzedają małe zepsute maszyny. (Odblokowuje zepsute maszyny).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: Rozmontowywanie zepsutych maszyn II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: Złomiarze, których przyciągnął neon – szrociarz, sprzedają również średnie zepsute maszyny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: Rozmontowywanie zepsutych maszyn III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: Złomiarze, których przyciągnął neon – szrociarz, sprzedają również duże zepsute maszyny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: Wykrywanie podróbek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: Natychmiast otrzymujesz narzędzia i podręczniki potrzebne do rozróżniania dóbr prawdziwych od podróbek. Sprzedający zaczną przynosić do sklepu przedmioty, które można sprawdzić. (Odblokowuje inspekcję wizualną).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: Dostęp do Podziemnej Giełdy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: Wild poręczy za ciebie na Czarnym Rynku. Natychmiast otrzymasz dostęp do Podziemnej Giełdy i dyrektywę Podziemnej Giełdy. Dr Jackson zacznie sprzedawać Czarną Lampę.
     m_Metadata:
       m_Items: []
   references:

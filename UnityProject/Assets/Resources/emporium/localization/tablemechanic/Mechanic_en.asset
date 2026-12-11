@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 75fe73244cb2cec429f1af586063db8d, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 97b99d7b62877af4fa74679586d042b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -5671,11 +5671,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825985
-    m_Localized: "- Add Alcohol equal to 5 times the volume of Dream Cap Mush\n- Heat the mixture to 40-50C to get Dream Cap Extract"
+    m_Localized: "- Add Alcohol equal to 5 times the volume of Dream Cap Mush\r\n- Heat the mixture to 40-50C to get Dream Cap Extract"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825986
-    m_Localized: "- Filter with a Kotton Fabric, then use the Evaporator\n- (REQUIRED) All water and alcohol are evaporated"
+    m_Localized: "- Filter with a Kotton Fabric, then use the Evaporator\r\n- (REQUIRED) All water and alcohol are evaporated"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825987
@@ -5683,7 +5683,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825988
-    m_Localized: "- Add Reducing Agent equal to the Dream Cap Extract\n- Add Lipobond Agent equal to a quarter of it\n- Heat the mixture to 45-55C to get Nomore"
+    m_Localized: "- Add Reducing Agent equal to the Dream Cap Extract\r\n- Add Lipobond Agent equal to a quarter of it\r\n- Heat the mixture to 45-55C to get Nomore"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825989
@@ -5695,7 +5695,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825991
-    m_Localized: "- Filter again and evaporate the Lipobond Agent\n- Select Nomore Injector in the Chem Finisher"
+    m_Localized: "- Filter again and evaporate the Lipobond Agent\r\n- Select Nomore Injector in the Chem Finisher"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825992
@@ -6328,6 +6328,510 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 93331566923399168
     m_Localized: 'Nutrifruit. Lost my locker already? Sloppy. Here''s another one, same deal: {0} Credits'' worth of goods, on your front counter when you close, {1} nights. There won''t be a third. Kisses.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96623541547274240
+    m_Localized: Decrepit Hydroponic System
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800383934464
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849024
+    m_Localized: Are you sure you want to cancel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849025
+    m_Localized: Are you sure you want to cancel? The materials used for this print are lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849026
+    m_Localized: 'Upgrade points: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849027
+    m_Localized: A node unlocks once a connected node is fully upgraded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849028
+    m_Localized: Integrity {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849029
+    m_Localized: Each level lowers the integrity loss per night by {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849030
+    m_Localized: Charge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849031
+    m_Localized: Charges adjacent batteries and machines by {0} more each night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849032
+    m_Localized: Junk Repair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849033
+    m_Localized: Each level lowers the maximum integrity lost per junk repair by {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849034
+    m_Localized: 'Maximum integrity lost per junk repair: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849035
+    m_Localized: Industrial Power
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849036
+    m_Localized: The Recharger and PowerBloc charge {0}% quicker.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849037
+    m_Localized: Generation {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849038
+    m_Localized: Each level raises the stored charge gain per night by {0} kJ.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849039
+    m_Localized: 'Stored charge: {0}/{1} kJ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849040
+    m_Localized: 'Stored charge gain per night: {0} kJ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849041
+    m_Localized: Your reactor supplied {0} kJ of stored charge to your Current Converters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800451043328
+    m_Localized: 'Burglars left your new shop alone one last time: the grace period is over.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043189678080
+    m_Localized: 'Disposable: cannot be recharged'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038208
+    m_Localized: 'Recycling Capacity: {0} Items per night'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038209
+    m_Localized: 'Yield Bonus: {0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038210
+    m_Localized: 'Items Recycled (Last Night): {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038211
+    m_Localized: Module
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038212
+    m_Localized: Rewrite Module Trait 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038213
+    m_Localized: Rewrite Module Trait 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038214
+    m_Localized: Trait 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038215
+    m_Localized: Trait 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038216
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038217
+    m_Localized: 'Charges: {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038218
+    m_Localized: 'Charges: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038219
+    m_Localized: 'Charges per Night: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038220
+    m_Localized: Use a Module Programmer on it to permanently gain one more charge per night, at a higher power draw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038221
+    m_Localized: 'Heat Reduction: {0}% per side in contact, up to {1}% per item each night'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038222
+    m_Localized: 'Heat Reduction ({0}): {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038223
+    m_Localized: 'Gutterflow Press: {0} kcal of pellets per mL of Organic Waste removed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038224
+    m_Localized: 'Pellets Pressed (Last Night): {0} kcal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038225
+    m_Localized: '{0}: {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038226
+    m_Localized: Activate to take one out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038227
+    m_Localized: While carrying this, scavenging in the Dumping Grounds yields {0}% more {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038228
+    m_Localized: Projectile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038229
+    m_Localized: Powder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038230
+    m_Localized: Casing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038231
+    m_Localized: Primer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038232
+    m_Localized: 'Pressing: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038233
+    m_Localized: 'Progress Speed ({0}): {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038234
+    m_Localized: 'Makes: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038235
+    m_Localized: Prints {0} to {1}, depending on the purity of the Metal Ingot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038236
+    m_Localized: Security Supply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038237
+    m_Localized: Works in place of {0}, in machines and when used on items, one at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038238
+    m_Localized: 25mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038239
+    m_Localized: Cleaning Input
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038240
+    m_Localized: Cleaning Output
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038241
+    m_Localized: 'Cleaning: {0} ({1}%)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038242
+    m_Localized: 'Cleans into: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038243
+    m_Localized: 'Cleaning Yield: {0} casings per {1} used casings'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038244
+    m_Localized: Use {0} on it to add one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038245
+    m_Localized: Works in place of {0} in machines, one at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038246
+    m_Localized: Small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038247
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038248
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038249
+    m_Localized: a screw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038250
+    m_Localized: a locked card swiper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232512
+    m_Localized: a screw and a locked card swiper
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232513
+    m_Localized: keycard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232514
+    m_Localized: The internal section is sealed behind an access panel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232515
+    m_Localized: Seals off a loot cache.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232516
+    m_Localized: Seals off the internal section.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232517
+    m_Localized: Double-click to pry it off. Its frame stays behind.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232518
+    m_Localized: Held shut by {0}. Clear that first.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232519
+    m_Localized: 'Pins every touching item in place: nothing next to it can be moved or activated.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232520
+    m_Localized: Remove with a {0}. Small chance to yield screws.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232521
+    m_Localized: Carries power along its run to everything it touches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232522
+    m_Localized: Cut with a {0}. Chance to yield wire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232523
+    m_Localized: Cutting a live circuit sets off its anti-tamper unless the cut is what kills its power.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232524
+    m_Localized: Welded plating.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232525
+    m_Localized: Remove with a {0}. Yields scrap metal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232526
+    m_Localized: Reinforced filler. Cannot be removed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232527
+    m_Localized: LOCKED. Items touching it cannot be moved or activated.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232528
+    m_Localized: Swipe a {0} on it to open it. The card is used up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232529
+    m_Localized: OPEN. Items touching it move freely.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232530
+    m_Localized: ENGAGED. Items touching it cannot be moved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232531
+    m_Localized: RELEASED. Items touching it can move freely.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232532
+    m_Localized: 'Electromagnetic: grips while it receives power. Cut its power to release it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232533
+    m_Localized: 'Spring loaded: grips until power forces it open. Feed it power to release it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232534
+    m_Localized: DISARMED. Completely safe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232535
+    m_Localized: ARMED. Touching anything on its circuit destroys the whole circuit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232536
+    m_Localized: OFFLINE. No connected power, but restoring power rearms it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232537
+    m_Localized: 'Externally powered: runs off a connected battery.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232538
+    m_Localized: Extract with a {0}. It fires unless it is disarmed or powered down; a dead one yields an electronic part.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232539
+    m_Localized: 'Fed by {0} cells: pulling one leaves it live. Only a cut that isolates it is safe.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232540
+    m_Localized: Also cuts the structural panels of a Ruined Machine, like a Plasma Cutter, and pries its access panels open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232541
+    m_Localized: 'Also cuts the wires of a Ruined Machine: the wire it is used on and every wire connected to it, in one cut.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232542
+    m_Localized: Toggle to cut one wire at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232543
+    m_Localized: Also cuts the wires of a Ruined Machine, one wire at a time, like a Wire Cutter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232544
+    m_Localized: Toggle to cut every connected wire in one cut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232545
+    m_Localized: 'Deconstruction Capacity: {0} Parts per night'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232546
+    m_Localized: 'Material Yield: {0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413667246080
+    m_Localized: 'Active Recipe: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411904
+    m_Localized: No Active Recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411905
+    m_Localized: 'Recipes in Memory: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411906
+    m_Localized: 'Jammed shut. Use {0} on it to repair it: {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411907
+    m_Localized: You found a hidden stash!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411908
+    m_Localized: '-{0}: {1} uses'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411909
+    m_Localized: 'You ate in your sleep: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411910
+    m_Localized: No access stored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411911
+    m_Localized: 'Stored access:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411912
+    m_Localized: '{0}: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411913
+    m_Localized: Moves to the Desequencer's output slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411914
+    m_Localized: Stays in the Desequencer's input slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411915
+    m_Localized: Toggle to switch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411916
+    m_Localized: Charcoal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411917
+    m_Localized: Saltpeter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411918
+    m_Localized: Catalytic Culture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411919
+    m_Localized: Sulfur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411920
+    m_Localized: Gunpowder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411921
+    m_Localized: Too impure (under {0}%)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441984
+    m_Localized: '<b>Dismantle</b> {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441985
+    m_Localized: Anything left inside will be destroyed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441986
+    m_Localized: A section of this Ruined Machine was never opened. If you dismantle it now, everything still inside will be destroyed with it. Are you sure you want to do that?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441987
+    m_Localized: This Ruined Machine still holds items worth about {0} Credits. If you dismantle it, they will be destroyed with it. Are you sure you want to do that?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441988
+    m_Localized: You can dismantle it with a {0} for scrap. Anything left inside will be destroyed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441989
+    m_Localized: Also removes the screws of a Ruined Machine and extracts its anti-tamper devices, like a Screwdriver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441990
+    m_Localized: 'Gunpowder required: {0} uses'
     m_Metadata:
       m_Items: []
   references:

@@ -33,8 +33,9 @@ public class TypeHelper
 		"CONTRABAND", "RESTRICTED_1", "RESTRICTED_2", "RESTRICTED_3", "MAKESHIFT", "LOWTECH", "MIDLINE", "HIGHEND", "RARE", "LUXURY_ITEM",
 		"ART", "WATER", "WATER_RATION", "FARMING_SUPPLIES", "CHEMICAL_SUPPLIES", "FRESH_FOOD", "PROCESSED_FOOD", "TREAT", "BREVAGE", "DOCUMENT",
 		"ACCESS_CARD", "SEED", "MODIFIED_SEED", "BASIC_MATERIAL", "REFINED_MATERIAL", "ENERGY_CELL", "NARCOTIC", "POISON", "STORAGE", "WATER_PURIFICATION_SUPPLY",
-		"OXYGEN_SUPPLY", "ALCOHOL", "MELEE_WEAPON", "FIREARM", "MODDABLE", "AMMUNITION", "MUNITION", "GUN_MOD", "MODULE", "NODE",
-		"HYDROPONIC_MODULE", "ALARM_MODULE", "PRINTER_MODULE", "EVAPORATOR_MODULE", "MACHINE", "ORGAN", "ARMOR", "FILTER", "LOTTERY", "JUNK"
+		"OXYGEN_SUPPLY", "ALCOHOL", "MELEE_WEAPON", "FIREARM", "MODDABLE", "AMMUNITION", "MUNITION", "GUN_MOD", "SECURITY_SUPPLY", "MODULE",
+		"NODE", "HYDROPONIC_MODULE", "ALARM_MODULE", "PRINTER_MODULE", "EVAPORATOR_MODULE", "MACHINE", "ORGAN", "ARMOR", "FILTER", "LOTTERY",
+		"JUNK"
 	};
 
 	public const string SUPPLY_CRATE = "SUPPLY_CRATE";
@@ -125,6 +126,8 @@ public class TypeHelper
 
 	public const string GUN_MOD = "GUN_MOD";
 
+	public const string SECURITY_SUPPLY = "SECURITY_SUPPLY";
+
 	public const string MODULE = "MODULE";
 
 	public const string NODE = "NODE";
@@ -165,6 +168,10 @@ public class TypeHelper
 
 	public static string GetTypeDisplayName(string typeConst)
 	{
+		if (typeConst == "SECURITY_SUPPLY")
+		{
+			return LocHelper.GetLocalizedMechanicOrDefault("type_security_supply", "Security Supply");
+		}
 		return LocHelper.GetLocalizedMechanic("type_" + typeConst.ToLowerInvariant());
 	}
 
@@ -200,6 +207,7 @@ public class TypeHelper
 		case "GUN_MOD":
 		case "AMMUNITION":
 		case "MUNITION":
+		case "SECURITY_SUPPLY":
 		case "ARMOR":
 		case "CONTRABAND":
 		case "RESTRICTED_1":

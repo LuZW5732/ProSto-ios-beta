@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: 8733b0844cf071443a46f0df4a075d09, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 2ba5e3e242d95b64f8c8c4fd2d3b631d, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -1223,7 +1223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: Tabletki do uzdatniania wody najpierw zmniejszają zanieczyszczenie chemiczne, a resztą działania usuwają zanieczyszczenie mikrobiologiczne. Jedna tabletka wystarczy na dużą butelkę Rdzawody, bardziej zanieczyszczona woda może wymagać kilku.
+    m_Localized: Tabletki do uzdatniania wody najpierw zmniejszają zanieczyszczenia chemiczne. Następnie pozostałe składniki usuwają zanieczyszczenia mikrobiologiczne. Jedna tabletka wystarczy na dużą butelkę rdzawody, bardziej zanieczyszczona woda może wymagać kilku.
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -1231,11 +1231,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587234954067968
-    m_Localized: Użycie tabletek do uzdatniania i filtru razem powinno podnieść większość wody do Podstawody, a nawet do wody wysokiej jakości, w zależności od początkowej czystości. Mocno zanieczyszczona woda może wymagać kilku tabletek.
+    m_Localized: Jednoczesne użycie tabletek do uzdatniania i filtra powinno podnieść jakość większości wody do podstawody, a nawet do wody wysokiej jakości – zależnie od początkowej czystości. Mocno zanieczyszczona woda może wymagać kilku tabletek.
     m_Metadata:
       m_Items: []
   - m_Id: 97587251731283968
-    m_Localized: Aby uzyskać czystą wodę, należy użyć oddzielnego uzdatniacza wody z odpowiednio zainstalowanymi modułami.
+    m_Localized: Aby uzyskać czystą wodę, należy użyć oddzielnego uzdatniacza wody z zamontowanymi odpowiednimi modułami.
     m_Metadata:
       m_Items: []
   - m_Id: 97587259113259008
@@ -1467,7 +1467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602053216190464
-    m_Localized: "– Wziąć pojemnik z poprzedniego kroku\n– Postawić go na płycie grzewczej\n– (Opcjonalne, ale zalecane) Dodać rozpuszczalnik (alkohol) do papki z nasion kawy w stosunku 3-6:1\n– Podgrzać miksturę przynajmniej do 80°C"
+    m_Localized: "– Wziąć pojemnik z poprzedniego kroku\n– Postawić go na płycie grzewczej\n– (Opcjonalne, ale zalecane) Dodać rozpuszczalnik (alkohol) do papki z nasion kawy w stosunku 3-6:1\n– Podgrzać mieszaninę przynajmniej do 80°C"
     m_Metadata:
       m_Items: []
   - m_Id: 97602068449902592
@@ -2943,15 +2943,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 185637425564663808
-    m_Localized: Twoje części na broni
+    m_Localized: Twoje części broni
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: 'Prezent od Serpico w podziękowaniu: wybierz jeden.'
+    m_Localized: 'Prezent w podziękowaniu od Serpica: wybierz jeden.'
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: 'Prezent od Eleanor w podziękowaniu: wybierz jeden.'
+    m_Localized: 'Prezent w podziękowaniu od Eleanor: wybierz jeden.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
@@ -2959,27 +2959,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: Koordynator schowków
+    m_Localized: Koordynator przechowywania
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: Utwórz zestaw
+    m_Localized: Stwórz nowy układ
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: Dodaje pusty zestaw.
+    m_Localized: Dodaje pusty wiersz na układ.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
-    m_Localized: Zestaw {0}
+    m_Localized: Układ {0}
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: Nie ma jeszcze zestawów. Kliknij „Utwórz zestaw”, żeby zacząć.
+    m_Localized: Brak układów. Kliknij Stwórz nowy układ, by rozpocząć.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
-    m_Localized: Nazwa zestawu
+    m_Localized: Nazwa układu
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401350
@@ -2987,11 +2987,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401351
-    m_Localized: Zakończ
+    m_Localized: Przestań
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: Kliknij pojemnik w sklepie, żeby dodać go do tego zestawu. Escape lub prawy przycisk myszy kończy dodawanie.
+    m_Localized: Kliknij pojemnik w sklepie, by dodać go do układu. Naciśnięcie klawisza Escape lub PPM zatrzymuje dodawanie.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
@@ -2999,19 +2999,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: Kliknij, a potem naciśnij klawisz, żeby ustawić go jako skrót tego zestawu. Niektórych klawiszy nie można użyć.
+    m_Localized: Kliknij, a następnie naciśnij klawisz, by przypisać go do układu. Niektórych klawiszy nie można użyć.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: Usuwa ten zestaw.
+    m_Localized: Usuwa układ.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0}: kliknij, żeby usunąć z tego zestawu.'
+    m_Localized: '{0}: kliknij, by usunąć z układu.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
-    m_Localized: (brak)
+    m_Localized: (brakuje)
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
@@ -3019,35 +3019,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: 'Dodawanie do zestawu {0}: kliknij pojemnik w sklepie. Escape lub prawy przycisk myszy, żeby przerwać.'
+    m_Localized: 'Dodanie do układu {0}: kliknij pojemnik w sklepie. Naciśnięcie klawisza Escape lub PPM zatrzymuje dodawanie.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: Naciśnij klawisz dla zestawu {0}. Escape lub prawy przycisk myszy anuluje.
+    m_Localized: Naciśnij klawisz, by otworzyć układ {0}. Naciśnij klawisz Escape lub PPM, by anulować.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: Klawisz {0} jest już używany przez grę. Naciśnij inny. Escape lub prawy przycisk myszy anuluje.
+    m_Localized: Klawisz {0} jest już wykorzystywany w grze. Naciśnij inny klawisz. Klawisz Escape i PPM służą do anulowania.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: 'Dodawanie do zestawu {0}: kliknij pojemnik. Escape lub prawy przycisk myszy, żeby przerwać.'
+    m_Localized: 'Dodanie do układu {0}: kliknij pojemnik. Naciśnięcie klawisza Escape lub PPM zatrzymuje dodawanie.'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
-    m_Localized: 'Nie można dodać do zestawu {1}: {0}.'
+    m_Localized: Nie można dodać przedmiotu {0} do układu {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401364
-    m_Localized: '{0}: już jest w zestawie {1}.'
+    m_Localized: Przedmiot {0} jest już w układzie {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401365
-    m_Localized: 'Kliknij, żeby dodać do zestawu {1}: {0}.'
+    m_Localized: Kliknij, by dodać przedmiot {0} do układu {1}.
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401366
-    m_Localized: '[aktywny]'
+    m_Localized: '[aktywne]'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401367
@@ -3059,7 +3059,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401369
-    m_Localized: 'Niezgodne z: {0}.'
+    m_Localized: Niezgodne z atutem {0}.
     m_Metadata:
       m_Items: []
   - m_Id: 187856895863472128
@@ -3232,6 +3232,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: Potwierdzanie usłudze online tego moda, że posiadasz grę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0} deklaruje możliwości, których modyfikacje nie mogą już używać:\n{1}\n\nautor modyfikacji musi ją zaktualizować. Szczegóły w konsoli (skan modyfikacji).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: Używa możliwości, których odmawia następna aktualizacja gry ({0}). Autor modyfikacji musi ją zaktualizować.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: Kod wykonuje się w tle, nawet po wyłączeniu modyfikacji przez grę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: Przesuwanie okna gry i zmiany jego rozmiaru na monitorach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: próbowano używać komend konsoli deweloperskiej; modyfikacje nie mogą tego robić
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: Przypięto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: Przypięte przedmioty nie zostaną sprzedane. Odepnij, by sprzedać.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: Żaden emerytowany handlarz nie odwiedza jeszcze sklepu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 'Odwiedziny: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: Złomiarz ogólny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: Klienci barterowi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: Sprzedający sprawdzalne przedmioty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 'Odwiedziny: losowe'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: Kupujący żywność
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: Kupujący broń
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: Kupujący artykuły domowe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 'Emerytowani handlarze:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 'Kupujący:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 'Sprzedający:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 'Specjalni:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: Złomiarz z hurtowym jedzeniem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: Sprzedający wodę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: Sprzedający materiały
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: Sprzedający wyr. medyczne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: Sprawdzanie konta Steam uploadera modyfikacji…
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: Profil Steam uploadera modyfikacji jest prywatny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: Konto Steam uploadera modyfikacji utworzono {0} ({1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: Nie udało się sprawdzić konta Steam uploadera modyfikacji.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: dziś
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 'Sprawdzalne przedmioty:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: Niedozwolone przedmioty nie są już przynoszone przez losowych sprzedających. Sprzedający, którzy oferują ten przedmiot, nie będą odwiedzać sklepu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 'Strona z towarami: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: '{0} oferuje: {1}% zniżki za reputację'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: Zniżka zapewniona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: Reputacja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0} pkt. reputacji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: Daj zniżkę {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: Podaj pełną cenę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 'Zapłacono w dobrach: {0}% nagrody'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: Nagroda w dobrach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: Wybierz nagrodę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: Odeślij klienta, kiedy skończysz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: Pozostała nagroda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: Wybrano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: Weź przedmioty ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: Z zewnątrz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: Wnętrze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: Skrytka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: Zaawansowany poradnik chemii
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: Przepis na węgiel roślinny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "– Podłączyć pojemnik na płyn do blendera\n– Dodać kilka jedzeniówek, snówek lub Pożywnowoców\n– Zblendować składniki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: 'Krok 2: ewaporacja'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "– (Opcjonalne) Tylko dla Pożywnowoców: dodać roztwór kwasowy w ilości równej ilości białka, następnie odfiltrować roztwór przy użyciu filtra wody, by usunąć większe zanieczyszczenia\n– Wprowadzić pojemnik do parownika\n– Upewnić się, że parownik jest podłączony do ogniwa energetycznego\n– Poczekać do następnego dnia, aż parownik skończy pracę"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: 'Krok 3: zwęglanie'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "– (WYMAGANE) Pojemnik musi być całkowicie suchy\n– Wprowadzić do ulepszonej płyty grzewczej\n– Podgrzewać pojemnik do temperatury 130-150°C, by zmienić materię roślinną w skrobię i węgiel roślinny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 'UWAGA: WĘGIEL ROŚLINNY SPALA SIĘ W TEMPERATURZE POWYŻEJ 150°C'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: Przepis na saletrę
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: Wcześniej przygotowana saletra z zanieczyszczeniami to środek chemiczny objęty ograniczeniami.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "– Podłączyć pojemnik na płyn do blendera\n– Dodać trochę zwierzęcych odchodów\n– Zblendować składniki, by otrzymać odpady organiczne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: 'Krok 2: uprawa'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "– Dodać kulturę katalityczną (zwykły środek chemiczny) w ilości równej 1/20 objętości odpadów organicznych\n– Dodać minerały w ilości równej 1/40 objętości odpadów organicznych (tabletka z odżywką hydroponiczną)\n– Utrzymywać pojemnik w temperaturze 20-40°C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 'UWAGA: W TEMPERATURACH POWYŻEJ 70°C CHLOR I ŚWIATŁO ULTRAFIOLETOWE NISZCZĄ KULTURĘ KATALITYCZNĄ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "– Dodać wodę, następnie odfiltrować roztwór przy użyciu filtra wody, by usunąć większe zanieczyszczenia\n– Podgrzać pojemnik do temperatury 100°C, by zniszczyć kulturę katalityczną\n– Wstawić pojemnik do parownika i poczekać do następnego dnia, aż parownik skończy pracę"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: Przepis na proch strzelniczy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "– Przygotować saletrę i węgiel roślinny (patrz: poprzednie strony)\n– Siarka to zwykły środek chemiczny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: 'Krok 2: mieszanie'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "– Dodać saletrę, węgiel roślinny i siarkę do pojemnika w stosunku 75:15:10\n– Jedna partia: 37,5 ml saletry, 7,5 ml węgla roślinnego i 5 ml siarki\n– Składniki połączą się w proch strzelniczy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 'Uwaga: nie filtrować mieszaniny, usunęłoby to węgiel roślinny i siarkę'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: 'Krok 3: pakowanie'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "– (WYMAGANE) Upewnić się, że mieszanina jest sucha, następnie wstawić pojemnik do wykańczacza chemicznego\n– Wybrać przepis na proch strzelniczy\n– Nacisnąć przycisk „Wyjście”\n– Każde naciśnięcie zużywa 50 ml mieszaniny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: 'Krok 4: materiał wyjściowy'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "– Wyższa czystość zapewni dodatkowe ilości używalnego prochu strzelniczego\n– Wykańczacz chemiczny nie przyjmie prochu strzelniczego o czystości poniżej 45%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 'Przepisy w pamięci: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: Skanuj wszystkie posiadane czipy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: Aktywny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: Usuń
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: Nieznany przepis ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}: pierwsze ulepszenie z innej profesji kosztuje {1}% ceny standardowej.'
     m_Metadata:
       m_Items: []
   references:

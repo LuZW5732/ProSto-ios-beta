@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public static class ItemSpawnerHiddenList
 {
-	private static readonly string[] HIDDEN = new string[5] { "save_bag", "back_inv_save_bag", "hidden_save_bag", "showcase_save_bag", "sold_save_bag" };
+	private static readonly string[] HIDDEN = new string[6] { "save_bag", "back_inv_save_bag", "hidden_save_bag", "showcase_save_bag", "sold_save_bag", "dumping_ground_stash" };
 
 	private static HashSet<string> exact;
 

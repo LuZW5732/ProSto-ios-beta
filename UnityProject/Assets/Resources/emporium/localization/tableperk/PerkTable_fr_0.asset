@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: 121ca1bc99fe66246ac98a4fd477ca17, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8970b163a34c4724783b4075349aba70, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: Vous ne dépendez plus de l'électricité de la station. Les coupures de courant ne vous affectent donc pas. Vous commencez avec un micro-réacteur nucléaire improvisé, vendu par le Pr Jackson, qui alimente la boutique en énergie mais a fréquemment besoin de réparations.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: Votre boutique a {0} points d'attractivité en moins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: Cachette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: Vous commencez la partie avec un mini casier de contrebandier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: Réseau de fournisseurs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: Vous commencez la partie avec un accès à tous les fournisseurs de Joe Wild, mais ne recevez plus aucun échantillon. Les commandes arrivent un jour plus tôt. Quant aux commandes pour le lendemain, elles sont livrées le jour même si vous les passez avant d'ouvrir le volet roulant.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: Trouble alimentaire nocturne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: Il vous arrive de manger un article comestible aléatoire pendant la nuit. Prenez une tablette Satié-T pour contrôler votre appétit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: Hyperspécialisation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: Vous commencez la partie avec {0} emplacements de traits supplémentaires et une enseigne néon (rupture de stock). Dans le réseau de Wild, la première amélioration d'une autre spécialité que la vôtre est {1} % plus chère, et les améliorations suivantes ne changent pas de prix. La première amélioration de la prochaine spécialité coûte {2} % plus cher, puis {3} % et ainsi de suite. Les frais d'adhésion au comité d'estimation sont {4} % plus chers, sauf pour les spécialités Initiation et Fond du trou.
     m_Metadata:
       m_Items: []
   references:

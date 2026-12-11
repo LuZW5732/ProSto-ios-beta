@@ -53,7 +53,7 @@ public static class HopperHelper
 
 	public const int KEEP_MAX = 20;
 
-	public const int VALUE = 300;
+	public const int VALUE = 100;
 
 	public const string ATLAS = "Items/items_tool";
 
@@ -448,7 +448,7 @@ public static class HopperHelper
 		GameItem gameItem = ItemDirectory.CreateEmptyItem().SetSpriteAndShape("Items/items_tool", sprite);
 		gameItem.name = name;
 		gameItem.shortDescription = description;
-		gameItem.unitValue = 300L;
+		gameItem.unitValue = 100L;
 		gameItem.EnableTag("IMPORTANT_TAG");
 		AudioHelper.InitSmallMachine(gameItem);
 		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
@@ -752,7 +752,7 @@ public static class HopperHelper
 		HashSet<string> list = new HashSet<string>(GetFilterList(intake));
 		int num = 0;
 		int num2 = 0;
-		foreach (IGrouping<string, GameItem> item in from i in parentInventory.childItems.Where((GameItem i) => i != intake && !IsHopper(i) && GeneralHelper.IsItemOwned(i) && !string.IsNullOrEmpty(i.identifier) && i.MayRemove() && Passes(mode, list, i)).ToList()
+		foreach (IGrouping<string, GameItem> item in from i in parentInventory.childItems.Where((GameItem i) => i != intake && !IsHopper(i) && GeneralHelper.IsItemOwned(i) && !string.IsNullOrEmpty(i.identifier) && i.MayRemove() && !ItemPinHelper.IsPinned(i) && Passes(mode, list, i)).ToList()
 			group i by i.identifier)
 		{
 			int num3 = ((IEnumerable<GameItem>)item).Sum((Func<GameItem, int>)Units) - keep;
@@ -763,6 +763,8 @@ public static class HopperHelper
 					break;
 				}
 				int num4 = Mathf.Min(Units(item2), num3);
+				MachineFeedDispenser.FlushPendingAutoBlend(gameInventory);
+				MachineBlender.FlushPendingAutoBlend(gameInventory);
 				if (!GraphUtils.CanAccept(gameInventory, item2))
 				{
 					num2 += num4;
@@ -774,6 +776,14 @@ public static class HopperHelper
 				num2 += num4 - num5;
 				num3 -= num5;
 			}
+		}
+		if (num > 0)
+		{
+			MachineFeedDispenser.FlushPendingAutoBlend(gameInventory);
+		}
+		if (num > 0)
+		{
+			MachineBlender.FlushPendingAutoBlend(gameInventory);
 		}
 		return (moved: num, stuck: num2);
 	}
@@ -800,13 +810,48 @@ public static class HopperHelper
 					continue;
 				}
 				GameInventory gameInventory = FindOutlet(item2)?.parentInventory;
-				if (gameInventory != null && gameInventory != grid && GraphUtils.CanAccept(gameInventory, item) && GraphUtils.TryAcceptAll(gameInventory, item) <= 0)
+				if (gameInventory == null || gameInventory == grid)
+				{
+					continue;
+				}
+				MachineFeedDispenser.FlushPendingAutoBlend(gameInventory);
+				MachineBlender.FlushPendingAutoBlend(gameInventory);
+				if (GraphUtils.CanAccept(gameInventory, item) && GraphUtils.TryAcceptAll(gameInventory, item) <= 0)
 				{
 					if (item.parentInventory == null)
 					{
 						GraphUtils.DestroyIfUnplaced(item);
 					}
 					return true;
+				}
+			}
+			return false;
+		}
+		finally
+		{
+			transferring = false;
+		}
+	}
+
+	public static bool TryRouteOverflowInto(GameInventory grid, GameItem filtered, Func<GameInventory, bool> place)
+	{
+		if (grid == null || filtered == null || place == null || transferring || IsAway())
+		{
+			return false;
+		}
+		transferring = true;
+		try
+		{
+			foreach (GameItem item in grid.childItems.Where((GameItem i) => IsIntake(i) && GeneralHelper.IsItemOwned(i)).OrderBy(GetOrder).ThenBy((GameItem i) => i.uniqueId)
+				.ToList())
+			{
+				if (Passes(GetFilterMode(item), new HashSet<string>(GetFilterList(item)), filtered))
+				{
+					GameInventory gameInventory = FindOutlet(item)?.parentInventory;
+					if (gameInventory != null && gameInventory != grid && place(gameInventory))
+					{
+						return true;
+					}
 				}
 			}
 			return false;

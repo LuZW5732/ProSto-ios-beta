@@ -245,15 +245,28 @@ public static class LouOperativeHelper
 		StoreUIManager.Instance.StartCoroutine(MetaHelper.WaitAndDo(0.3f, () =>
 		{
 			isRevealScheduled = false;
-			StoreClient storeClient = CurrentLouVisit();
-			if (storeClient != null && data.louRevealDay < 0 && IsTransmitterOnCounter())
+			if (CurrentLouVisit() != null && data.louRevealDay < 0 && IsTransmitterOnCounter())
 			{
-				DialogUIManager.Instance.HideChoiceBubble();
-				Dialogue dialogue = CreateRevealDialogue(storeClient);
-				if (DialogUIManager.Instance.StartDialogue(dialogue, forcedStart: true))
+				DialogUIManager instance = DialogUIManager.Instance;
+				Dialogue currentDialog = instance.currentDialog;
+				if (currentDialog != null && currentDialog.endAction != null && !currentDialog.isEndActionExecuted && instance.IsLineStillDisplaying(currentDialog))
 				{
-					data.louRevealDay = StoreStation.Instance.dayCounter;
-					RemoveTransmitters();
+					ScheduleReveal();
+				}
+				else
+				{
+					instance.FlushScheduledEndActions();
+					StoreClient storeClient = CurrentLouVisit();
+					if (storeClient != null && IsTransmitterOnCounter())
+					{
+						instance.HideChoiceBubble();
+						Dialogue dialogue = CreateRevealDialogue(storeClient);
+						if (instance.StartDialogue(dialogue, forcedStart: true))
+						{
+							data.louRevealDay = StoreStation.Instance.dayCounter;
+							RemoveTransmitters();
+						}
+					}
 				}
 			}
 		}));
@@ -276,7 +289,13 @@ public static class LouOperativeHelper
 		storeClient.resumeAfterConfrontDialogue = null;
 		storeClient.onItemBought = null;
 		storeClient.onDealAccepted = null;
+		if (storeClient.barterOffer != null)
+		{
+			storeClient.acceptDealDialogue = StoreClientDialogList.GetRandomDialogAccepted();
+			storeClient.acceptDealDialoguePlayed = true;
+		}
 		storeClient.barterOffer = null;
+		storeClient.ReopenBusiness();
 		storeClient.clientIntent = StoreClient.ClientIntent.DIALOGUE;
 		storeClient.dismissable = false;
 		storeClient.clientBuyingTagList.Clear();

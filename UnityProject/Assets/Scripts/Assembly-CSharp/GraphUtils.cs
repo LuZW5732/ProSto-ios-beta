@@ -5,16 +5,43 @@ using System.Text;
 
 public class GraphUtils
 {
+	private static class CollectScratch<T>
+	{
+		[ThreadStatic]
+		public static Queue<GraphNodeStorage> queue;
+
+		[ThreadStatic]
+		public static HashSet<T> seen;
+
+		[ThreadStatic]
+		public static bool busy;
+	}
+
 	private static readonly Dictionary<(string identifier, string context), int> unplacedCounts = new Dictionary<(string, string), int>();
 
 	private static bool unplacedFlushScheduled;
 
 	public static void EmporiumTryAdd(GraphNodeStorage currentNode, GameItem item)
 	{
-		if (item != null && !TryAddInto(currentNode, item) && (!(currentNode is GameInventory grid) || !HopperHelper.TryRouteOverflow(grid, item)) && (!(MapUIManager.Instance != null) || !MapUIManager.Instance.isOutside || item.parentInventory == EmporiumEntry.Instance.afterhourInventory || !TryAddInto(EmporiumEntry.Instance.afterhourWindow, item)) && !TryAddInto(EmporiumEntry.Instance.backInvinvElement, item) && !TryAddInto(EmporiumEntry.Instance.invElement, item) && !TryAddInto(EmporiumEntry.Instance.showcaseElement, item) && !TryAddInto(EmporiumEntry.Instance.frontInvinvElement, item))
+		if (item == null || TryAddInto(currentNode, item) || (currentNode is GameInventory grid && HopperHelper.TryRouteOverflow(grid, item)) || (MapUIManager.Instance != null && MapUIManager.Instance.isOutside && item.parentInventory != EmporiumEntry.Instance.afterhourInventory && TryAddInto(EmporiumEntry.Instance.afterhourWindow, item)))
 		{
-			DestroyIfUnplaced(item, "EmporiumTryAdd: every store inventory is full");
+			return;
 		}
+		GraphNodeStorage[] storeSpillChain = GetStoreSpillChain();
+		for (int i = 0; i < storeSpillChain.Length; i++)
+		{
+			if (TryAddInto(storeSpillChain[i], item))
+			{
+				return;
+			}
+		}
+		DestroyIfUnplaced(item, "EmporiumTryAdd: every store inventory is full");
+	}
+
+	public static GraphNodeStorage[] GetStoreSpillChain()
+	{
+		EmporiumEntry instance = EmporiumEntry.Instance;
+		return new GraphNodeStorage[4] { instance.backInvinvElement, instance.invElement, instance.showcaseElement, instance.frontInvinvElement };
 	}
 
 	private static bool TryAddInto(GraphNodeStorage node, GameItem item)
@@ -103,27 +130,10 @@ public class GraphUtils
 		return DestroyIfUnplaced(item, context);
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GraphUtils), "EmporiumTryAdd", new System.Type[] { typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static void EmporiumTryAdd(GameItem item)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook1, null, new object[] { item }, __portArguments =>
-    {
-        item = (GameItem)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
-    }
-}
+	public static void EmporiumTryAdd(GameItem item)
+	{
+		EmporiumTryAdd(EmporiumEntry.Instance.invElement, item);
+	}
 
 	public static bool CanAccept(GraphNodeStorage currentNode, GameItem item)
 	{
@@ -180,70 +190,45 @@ public static void EmporiumTryAdd(GameItem item)
 		return amount - num;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GraphUtils), "TryAcceptAll", new System.Type[] { typeof(GraphNodeStorage), typeof(GameItem), typeof(int) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static int TryAcceptAll(GraphNodeStorage currentNode, GameItem item, int amount = -1)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<int>(__portHook0, null, new object[] { currentNode, item, amount }, __portArguments =>
-    {
-        currentNode = (GraphNodeStorage)__portArguments[0];
-        item = (GameItem)__portArguments[1];
-        amount = (int)__portArguments[2];
-        return __PortOriginal();
-    });
-    int __PortOriginal()
-    {
-        if (item == null)
-        {
-            return 0;
-        }
-
-        if (currentNode == null)
-        {
-            return 0;
-        }
-
-        if (amount < 0)
-        {
-            amount = item.unitCount;
-        }
-
-        if (amount <= 0)
-        {
-            return 0;
-        }
-
-        int num = 0;
-        for (int i = 0; i < 40; i++)
-        {
-            if (num >= amount)
-            {
-                break;
-            }
-
-            SlotMarker slotMarker = currentNode.TryFindOneValidInventorySlot(item);
-            if (slotMarker == null || slotMarker.numTransfer <= 0)
-            {
-                break;
-            }
-
-            int num2 = slotMarker.TryAcceptOnce(amount - num);
-            if (num2 == 0)
-            {
-                break;
-            }
-
-            num += num2;
-        }
-
-        return amount - num;
-    }
-}
+	public static int TryAcceptAll(GraphNodeStorage currentNode, GameItem item, int amount = -1)
+	{
+		if (item == null)
+		{
+			return 0;
+		}
+		if (currentNode == null)
+		{
+			return 0;
+		}
+		if (amount < 0)
+		{
+			amount = item.unitCount;
+		}
+		if (amount <= 0)
+		{
+			return 0;
+		}
+		int num = 0;
+		for (int i = 0; i < 40; i++)
+		{
+			if (num >= amount)
+			{
+				break;
+			}
+			SlotMarker slotMarker = currentNode.TryFindOneValidInventorySlot(item);
+			if (slotMarker == null || slotMarker.numTransfer <= 0)
+			{
+				break;
+			}
+			int num2 = slotMarker.TryAcceptOnce(amount - num);
+			if (num2 == 0)
+			{
+				break;
+			}
+			num += num2;
+		}
+		return amount - num;
+	}
 
 	public static int TryAcceptAllMid(GameGridInventory currentNode, GameItem item, int amount = -1)
 	{
@@ -666,6 +651,44 @@ public static int TryAcceptAll(GraphNodeStorage currentNode, GameItem item, int 
 			}
 		}
 		return hashSet.ToList();
+	}
+
+	public static void CollectAllChildrenType<T>(GraphNodeStorage currentNode, List<T> results)
+	{
+		if (currentNode == null || results == null)
+		{
+			return;
+		}
+		if (CollectScratch<T>.busy)
+		{
+			results.AddRange(FindAllChildrenType<T>(currentNode));
+			return;
+		}
+		Queue<GraphNodeStorage> queue = CollectScratch<T>.queue ?? (CollectScratch<T>.queue = new Queue<GraphNodeStorage>());
+		HashSet<T> hashSet = CollectScratch<T>.seen ?? (CollectScratch<T>.seen = new HashSet<T>());
+		CollectScratch<T>.busy = true;
+		try
+		{
+			queue.Enqueue(currentNode);
+			while (queue.Count > 0)
+			{
+				GraphNodeStorage graphNodeStorage = queue.Dequeue();
+				if (graphNodeStorage != currentNode && graphNodeStorage is T item && hashSet.Add(item))
+				{
+					results.Add(item);
+				}
+				foreach (GraphNodeStorage child in graphNodeStorage.children)
+				{
+					queue.Enqueue(child);
+				}
+			}
+		}
+		finally
+		{
+			queue.Clear();
+			hashSet.Clear();
+			CollectScratch<T>.busy = false;
+		}
 	}
 
 	public static bool CanInsertToActiveContainer(PixelWindow parentWindow, GameItem newItem, PixelWindow compareWindow)

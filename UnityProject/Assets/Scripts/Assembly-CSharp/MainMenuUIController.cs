@@ -21,6 +21,7 @@ public class MainMenuUIController : MonoBehaviour
 
 	public const string CREATOR_LINK = null;
 
+	[Obsolete("The Steam playtest app is retired: always false.")]
 	public const bool IS_PLAYTEST_APP = false;
 
 	public AudioSource audioSource;
@@ -158,9 +159,9 @@ public class MainMenuUIController : MonoBehaviour
 	private void Awake()
 	{
 #if UNITY_IOS
-        ProbablyStolen.Port.PortDisplaySettings.ConfigureFont(settingsTypeface, modPanel);
+		ProbablyStolen.Port.PortDisplaySettings.ConfigureFont(settingsTypeface, modPanel);
 #endif
-        Debug.Log("MainMenuUIController Awake.");
+		Debug.Log("MainMenuUIController Awake.");
 		EmporiumAnalytics.InitAnalytics();
 		NewGameData.HardReset();
 		if (Instance != null && Instance != this)
@@ -187,6 +188,7 @@ public class MainMenuUIController : MonoBehaviour
 		PreLoadLocalizationTable();
 		HandleLocaleDropdown();
 		HandleWelcomePanel();
+		BetaNotice.ShowOnLaunch();
 		if (saveFailureMessage != null)
 		{
 			confirmPanelUIManager.OpenPanel(saveFailureMessage, hideNoButton: true);
@@ -396,7 +398,6 @@ public class MainMenuUIController : MonoBehaviour
 
 	public void SetUnavailableInDemo()
 	{
-		UpdateDemoAvailability();
 	}
 
 	public void OnWelcomeClick()
@@ -414,7 +415,6 @@ public class MainMenuUIController : MonoBehaviour
 		skipIntroLock.SetActive(value: false);
 		ResetAllTab();
 		tabWelcome.sprite = tabSelected;
-		SetAvailableInDemo();
 	}
 
 	public void OnAnyStartClick()
@@ -427,7 +427,6 @@ public class MainMenuUIController : MonoBehaviour
 			comingsoon.SetActive(value: true);
 			startGameButton.interactable = false;
 		}
-		UpdateDemoAvailability();
 	}
 
 	public void UpdateDemoAvailability()
@@ -774,15 +773,7 @@ public class MainMenuUIController : MonoBehaviour
 
 	public void HandleWelcomePanel()
 	{
-		if (ES3.KeyExists("welcomeVersion"))
-		{
-			if (!ES3.Load<string>("welcomeVersion").Equals(PlayerStore.PORT_DISPLAY_VERSION) && !NewGameData.Instance.isShowcase)
-			{
-				OpenWelcomePanel();
-				ES3.Save("welcomeVersion", PlayerStore.PORT_DISPLAY_VERSION);
-			}
-		}
-		else
+		if (!ES3.KeyExists("welcomeVersion"))
 		{
 			if (!NewGameData.Instance.isShowcase)
 			{

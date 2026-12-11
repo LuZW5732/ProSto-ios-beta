@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: WDXLLubrifontSC-Regular SDF
   m_EditorClassIdentifier:
   hashCode: -453743806
-  material: {fileID: 2100000, guid: 5833bd872990f4642a10192b3bfc9205, type: 2}
+  material: {fileID: 2100000, guid: 73a5ea0c768ed144a8906566124624a9, type: 2}
   materialHashCode: -218704606
   m_Version: 1.1.0
   m_SourceFontFileGUID: 3d38a446e006caa4f95bfa80898cb44d
-  m_SourceFontFile: {fileID: 12800000, guid: 8a2afd130cb94684abd985e5081cdf29, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: 64bf65ccc1e53a24e936fca8627a9fe7, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -11697,6 +11697,36 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 5523
+    m_Metrics:
+      m_Width: 60.03125
+      m_Height: 82.625
+      m_HorizontalBearingX: 4.40625
+      m_HorizontalBearingY: 73.265625
+      m_HorizontalAdvance: 68.84375
+    m_GlyphRect:
+      m_X: 1130
+      m_Y: 3039
+      m_Width: 61
+      m_Height: 84
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
+  - m_Index: 1200
+    m_Metrics:
+      m_Width: 60.03125
+      m_Height: 82.625
+      m_HorizontalBearingX: 4.40625
+      m_HorizontalBearingY: 73.265625
+      m_HorizontalAdvance: 68.84375
+    m_GlyphRect:
+      m_X: 1130
+      m_Y: 3142
+      m_Width: 61
+      m_Height: 84
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 32
@@ -14806,8 +14836,16 @@ MonoBehaviour:
     m_Unicode: 22806
     m_GlyphIndex: 3166
     m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 26368
+    m_GlyphIndex: 5523
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 20116
+    m_GlyphIndex: 1200
+    m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 66dff03cb9bfcfd4cb6503749c747b68, type: 3}
+  - {fileID: 2800000, guid: 43923e0aaf7e3834e9dcf755402dc7aa, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_ClearDynamicDataOnBuild: 0
@@ -17908,6 +17946,14 @@ MonoBehaviour:
     m_Y: 2926
     m_Width: 80
     m_Height: 103
+  - m_X: 1120
+    m_Y: 3029
+    m_Width: 80
+    m_Height: 103
+  - m_X: 1120
+    m_Y: 3132
+    m_Width: 80
+    m_Height: 103
   m_FreeGlyphRects:
   - m_X: 31
     m_Y: 0
@@ -19790,9 +19836,9 @@ MonoBehaviour:
     m_Width: 2256
     m_Height: 4095
   - m_X: 1120
-    m_Y: 3029
+    m_Y: 3235
     m_Width: 2975
-    m_Height: 1066
+    m_Height: 860
   m_fontInfo:
     Name:
     PointSize: 0

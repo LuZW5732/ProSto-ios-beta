@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mx437_Tandy2K_2 SDF Material
-  m_Shader: {fileID: 4800000, guid: 371f6198ec0e55942aa8f7904635a516, type: 3}
+  m_Shader: {fileID: 4800000, guid: 073dfc1ddfcf48e46bb75d0a9902d33b, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -33,7 +33,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
       _MainTex:
-        m_Texture: {fileID: 2800000, guid: 9bbe93f68dbe72c489d34d7fbf6e9d36, type: 3}
+        m_Texture: {fileID: 2800000, guid: f9274bdf3f6f0fc44844ad21736025d9, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
       _OutlineTex:

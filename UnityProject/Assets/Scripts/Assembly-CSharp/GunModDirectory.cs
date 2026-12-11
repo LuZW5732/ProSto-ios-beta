@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,11 +6,25 @@ public class GunModDirectory : ItemDirectory
 {
 	private readonly string[] ALLOW_GUN_PISTOL = new string[4] { "printed_gun", "handmade_pistol", "heavy_handmade_pistol", "glock_receiver" };
 
+	public const string RDS_ATLAS = "Items/items_mod2";
+
+	public const string RDS_VIEW = "rds_view";
+
+	public const string RDS_MAKESHIFT_VIEW = "makeshift_rds_view";
+
+	public const string SCOPE_VARIABLE_ID = "scope_variable";
+
+	public const string SCOPE_COMPACT_ID = "scope_compact";
+
+	public const string SIGHT_AR_REFLEX_ID = "sight_ar_reflex";
+
 	private readonly string[] ALLOW_GUN_BARREL = new string[1] { "smg" };
 
 	private readonly string[] ALLOW_GUN_UNDERBARREL = new string[1] { "smg" };
 
 	private readonly string[] ALLOW_GUN_GRIP = new string[2] { "smg", "shotgun" };
+
+	public const string GRIP_EXPRESS_ID = "grip_express";
 
 	private readonly string[] ALLOW_GUN_10MM_PISTOL = new string[2] { "heavy_handmade_pistol", "glock_receiver" };
 
@@ -17,42 +32,59 @@ public class GunModDirectory : ItemDirectory
 
 	private readonly string[] ALLOW_GUN_22 = new string[2] { "printed_gun", "handmade_pistol" };
 
+	public const string DOUBLE_BARREL_STOCK_ID = "double_barrel_stock";
+
+	public const string DOUBLE_BARREL_PISTOL_GRIP_ID = "double_barrel_pistol_grip";
+
+	private readonly string[] ALLOW_GUN_DOUBLE_BARREL = new string[1] { "double_barrel_shotgun" };
+
 	private readonly string[] ALLOW_GUN_STOCK = new string[2] { "smg", "shotgun" };
 
 	protected override void InitDirectory()
 	{
-		Add("rds", () => CreateRDS());
-		Add("rds_makeshift", () => CreateRDSMakeshift());
-		Add("silencer", () => CreateSilencer());
-		Add("silencer2", () => CreateSilencerAdv());
-		Add("silencer_makeshift", () => CreateSilencerMakeshift());
-		Add("barrel", () => CreateBarrel());
-		Add("compensator", () => CreateCompensator());
-		Add("mag_10mm", () => Create10MMMag());
-		Add("mag_10mm_high", () => Create10MMMagHigh());
-		Add("mag_10mm_ext", () => Create10MMMagExt());
-		Add("mag_22", () => Create22Mag());
-		Add("mag_22_high", () => Create22MagHigh());
-		Add("mag_22_ext", () => Create22MagExt());
-		Add("mag_10mm_smg", () => Create10MMMagSMG());
-		Add("mag_10mm_smg_high", () => Create10MMMagSMGHigh());
-		Add("mag_10mm_smg_box", () => Create10MMMagSMGBox());
-		Add("laser", () => CreateLaser());
-		Add("laser2", () => CreateLaser2());
-		Add("laser_toy", () => CreateLaserToy());
-		Add("bipod", () => CreateBipod());
-		Add("gl", () => CreateGL());
-		Add("grip", () => CreateGrip());
-		Add("stock", () => CreateStock());
-		Add("short_stock", () => CreateShortStock());
-		Add("internal_springs", () => CreateInternalSprings());
-		Add("internal_springs_improved", () => CreateInternalSpringsImproved());
-		Add("trigger_group", () => CreateTriggerGroup());
-		Add("match_barrel", () => CreateMatchBarrel());
-		Add("pistol_switch", () => CreatePistolSwitch());
-		Add("ammo_display", () => CreateAmmoDisplay());
-		Add("grip_gel", () => CreateGripGel());
+		AddGunMod("rds", () => CreateRDS());
+		AddGunMod("rds_makeshift", () => CreateRDSMakeshift());
+		AddGunMod("scope_variable", () => CreateScopeVariable());
+		AddGunMod("scope_compact", () => CreateScopeCompact());
+		AddGunMod("sight_ar_reflex", () => CreateSightArReflex());
+		AddGunMod("silencer", () => CreateSilencer());
+		AddGunMod("silencer2", () => CreateSilencerAdv());
+		AddGunMod("silencer_makeshift", () => CreateSilencerMakeshift());
+		AddGunMod("barrel", () => CreateBarrel());
+		AddGunMod("compensator", () => CreateCompensator());
+		AddGunMod("mag_10mm", () => Create10MMMag());
+		AddGunMod("mag_10mm_high", () => Create10MMMagHigh());
+		AddGunMod("mag_10mm_ext", () => Create10MMMagExt());
+		AddGunMod("mag_22", () => Create22Mag());
+		AddGunMod("mag_22_high", () => Create22MagHigh());
+		AddGunMod("mag_22_ext", () => Create22MagExt());
+		AddGunMod("mag_10mm_smg", () => Create10MMMagSMG());
+		AddGunMod("mag_10mm_smg_high", () => Create10MMMagSMGHigh());
+		AddGunMod("mag_10mm_smg_box", () => Create10MMMagSMGBox());
+		AddGunMod("laser", () => CreateLaser());
+		AddGunMod("laser2", () => CreateLaser2());
+		AddGunMod("laser_toy", () => CreateLaserToy());
+		AddGunMod("bipod", () => CreateBipod());
+		AddGunMod("gl", () => CreateGL());
+		AddGunMod("grip", () => CreateGrip());
+		AddGunMod("grip_express", () => CreateGripExpress());
+		AddGunMod("stock", () => CreateStock());
+		AddGunMod("short_stock", () => CreateShortStock());
+		AddGunMod("double_barrel_stock", () => CreateDoubleBarrelStock());
+		AddGunMod("double_barrel_pistol_grip", () => CreateDoubleBarrelPistolGrip());
+		AddGunMod("internal_springs", () => CreateInternalSprings());
+		AddGunMod("internal_springs_improved", () => CreateInternalSpringsImproved());
+		AddGunMod("trigger_group", () => CreateTriggerGroup());
+		AddGunMod("match_barrel", () => CreateMatchBarrel());
+		AddGunMod("pistol_switch", () => CreatePistolSwitch());
+		AddGunMod("ammo_display", () => CreateAmmoDisplay());
+		AddGunMod("grip_gel", () => CreateGripGel());
 		GunModHelper.RegisterExclusiveGroup("internal_springs", "internal_springs", "internal_springs_improved");
+	}
+
+	private void AddGunMod(string identifier, Func<GameItem> factory)
+	{
+		Add(identifier, () => GunModPlacements.Bind(factory(), identifier));
 	}
 
 	private GameItem CreateInternalSprings()
@@ -142,7 +174,7 @@ public class GunModDirectory : ItemDirectory
 
 	private GameItem CreateRDS()
 	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod", "rds_item");
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "rds_item");
 		gameItem.name = LocHelper.GetLocalizedItem("item_rds_name");
 		gameItem.unitValue = 60L;
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_rds_desc");
@@ -162,33 +194,68 @@ public class GunModDirectory : ItemDirectory
 	{
 		if (parent.IsID("printed_gun"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(16f, 4f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(15f, 4f)));
 		}
 		if (parent.IsID("handmade_pistol"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(16f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(15f, 5f)));
 		}
 		if (parent.IsID("heavy_handmade_pistol"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(16f, 4f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(15f, 4f)));
 		}
 		if (parent.IsID("glock_receiver"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(16f, 4f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(15f, 4f)));
 		}
 		if (parent.IsID("smg"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(32f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(31f, 5f)));
 		}
 		if (parent.IsID("shotgun"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_view2"), new Vector2(32f, 4f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "rds_view"), new Vector2(31f, 4f)));
 		}
+	}
+
+	private GameItem CreateScopeVariable()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "scope_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_scope_variable_name", "1-8x Variable Scope");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_scope_variable_flavor", "A low-power variable optic with 1-8x magnification. Sightlines on the station rarely exceed a few hundred meters, so higher-power optics are not fielded.");
+		gameItem.unitValue = 100L;
+		GunModHelper.InitGunModRail(gameItem);
+		GunModHelper.InitGunMod(gameItem, 0, 30, 0, 0, -20, 40);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 10, 0, 0, -10, 20);
+		return gameItem;
+	}
+
+	private GameItem CreateScopeCompact()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "compact_scope_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_scope_compact_name", "Compact Scope");
+		gameItem.unitValue = 80L;
+		GunModHelper.InitGunModRail(gameItem);
+		GunModHelper.InitGunMod(gameItem, 0, 25, 0, 0, -10, 30);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 8, 0, 0, -5, 15);
+		return gameItem;
+	}
+
+	private GameItem CreateSightArReflex()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "ar_scope_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_sight_ar_reflex_name", "HIVEMIND AR Reflex Sight");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_sight_ar_reflex_flavor", "An augmented reality reflex sight with an encrypted uplink. It exchanges targeting data with every HIVEMIND unit in range and overlays it on the optic in real time, marking targets behind cover whenever another unit holds line of sight. Tactical response units use it in conjunction with HIVEMIND-capable assault bots and aerial drones.");
+		gameItem.unitValue = 120L;
+		GunModHelper.InitGunModRail(gameItem);
+		GunModHelper.InitGunMod(gameItem, 0, 30, 0, 0, 0, 30);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 15, 0, 0, 0, 15);
+		return gameItem;
 	}
 
 	private GameItem CreateRDSMakeshift()
 	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod", "rds_makeshift_item");
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "makeshift_rds_item");
 		gameItem.name = LocHelper.GetLocalizedItem("item_rds_makeshift_name");
 		gameItem.unitValue = 25L;
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_rds_makeshift_desc");
@@ -209,27 +276,27 @@ public class GunModDirectory : ItemDirectory
 	{
 		if (parent.IsID("printed_gun"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(17f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(17f, 5f)));
 		}
 		if (parent.IsID("handmade_pistol"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(16f, 7f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(16f, 6f)));
 		}
 		if (parent.IsID("heavy_handmade_pistol"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(16f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(16f, 5f)));
 		}
 		if (parent.IsID("glock_receiver"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(20f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(20f, 5f)));
 		}
 		if (parent.IsID("smg"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(32f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(32f, 6f)));
 		}
 		if (parent.IsID("shotgun"))
 		{
-			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "rds_makeshift_view"), new Vector2(38f, 5f)));
+			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod2", "makeshift_rds_view"), new Vector2(38f, 5f)));
 		}
 	}
 
@@ -466,11 +533,11 @@ public class GunModDirectory : ItemDirectory
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod", "barrel_item");
 		gameItem.name = LocHelper.GetLocalizedItem("item_barrel_name");
-		gameItem.unitValue = 60L;
+		gameItem.unitValue = 80L;
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_barrel_desc");
 		GunModHelper.InitGunModBarrel(gameItem);
-		GunModHelper.InitGunMod(gameItem, 0, 0, 0, 0, -20, 25);
-		GunModHelper.InitGunModBaseStats(gameItem, 0, 0, 0, 0, -6, 8);
+		GunModHelper.InitGunMod(gameItem, 15, 0, -5, 0, -20, 25);
+		GunModHelper.InitGunModBaseStats(gameItem, 5, 0, -2, 0, -6, 8);
 		GunModHelper.AllowOnlyWeapon(ALLOW_GUN_BARREL, gameItem);
 		gameItem.parentItemShapeModifierForItemFunc = (GameItem item, GameInventory inventory, SlotMarker _, GridShape _, TagSystem _, GameItem parent) => SetBarrelShape(parent, item);
 		gameItem.parentItemSpriteModifierForItemFunc = (GameItem item, GameInventory inventory, SlotMarker _, GridShape _, TagSystem _, GameItem parent) =>
@@ -804,6 +871,18 @@ public class GunModDirectory : ItemDirectory
 		}
 	}
 
+	private GameItem CreateGripExpress()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "express_grip_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_grip_express_name", "Express Foregrip");
+		gameItem.unitValue = 40L;
+		GunModHelper.InitGunModUnderRail(gameItem);
+		GunModHelper.InitGunMod(gameItem, 0, 15, 0, 10, 20);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 5, 0, 3, 7);
+		GunModHelper.AllowOnlyWeapon(ALLOW_GUN_GRIP, gameItem);
+		return gameItem;
+	}
+
 	private GameItem Create10MMMag()
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod", "10mm_mag_item");
@@ -1102,6 +1181,28 @@ public class GunModDirectory : ItemDirectory
 		{
 			list.Add(new ItemSpriteModifier(RenderHandler.LoadFromAtlas("Items/items_mod", "22_mag_ext_view"), new Vector2(1f, -38f)));
 		}
+	}
+
+	private GameItem CreateDoubleBarrelStock()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "double_barrel_stock_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_double_barrel_stock_name", "Double Barrel Stock");
+		gameItem.unitValue = 25L;
+		GunModHelper.InitGunModStock(gameItem);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 0, 0, 35, 40);
+		GunModHelper.AllowOnlyWeapon(ALLOW_GUN_DOUBLE_BARREL, gameItem);
+		return gameItem;
+	}
+
+	private GameItem CreateDoubleBarrelPistolGrip()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_mod2", "double_barrel_pistol_grip_item");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_double_barrel_pistol_grip_name", "Double Barrel Pistol Grip");
+		gameItem.unitValue = 25L;
+		GunModHelper.InitGunModStock(gameItem);
+		GunModHelper.InitGunModBaseStats(gameItem, 0, 0, 0, 25, 50);
+		GunModHelper.AllowOnlyWeapon(ALLOW_GUN_DOUBLE_BARREL, gameItem);
+		return gameItem;
 	}
 
 	private GameItem CreateStock()

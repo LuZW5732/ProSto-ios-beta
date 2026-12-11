@@ -431,6 +431,42 @@ MonoBehaviour:
     m_Key: perk_makeshift_reactor_desc
     m_Metadata:
       m_Items: []
+  - m_Id: 108147984357441536
+    m_Key: perk_side_street_attractiveness_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Key: perk_secret_stash_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Key: perk_secret_stash_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Key: perk_supplier_connection_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Key: perk_supplier_connection_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Key: perk_night_eating_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Key: perk_night_eating_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Key: perk_specialist_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Key: perk_specialist_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

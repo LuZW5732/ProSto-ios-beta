@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NotoSans-BoldItalic SDF
   m_EditorClassIdentifier:
   hashCode: -1254428298
-  material: {fileID: 2100000, guid: 2f3c3863da4222546aa9044d1e19ab17, type: 2}
+  material: {fileID: 2100000, guid: 3af3ab23e6688f644b48a8b018258c9a, type: 2}
   materialHashCode: 1726081302
   m_Version: 1.1.0
   m_SourceFontFileGUID: facbd35c0dfe0e545905cab9c2e15bf1
@@ -20697,7 +20697,7 @@ MonoBehaviour:
     m_GlyphIndex: 2123
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 2c7000e87b580d745bc5918687be2589, type: 3}
+  - {fileID: 2800000, guid: 27fd12b70353f044ab8992a4e39dfde6, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

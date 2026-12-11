@@ -25,6 +25,8 @@ public class MachinePurifier
 		(3750, 20.0)
 	};
 
+	private static readonly HashSet<string> PURIFIER_ONLY = new HashSet<string> { "heavy_metal", "chemical_contaminant" };
+
 	private static readonly HashSet<string> REMOVED_LAST = new HashSet<string> { "mineral", "chemical_contaminant", "heavy_metal" };
 
 	public static GameItem WaterPurifier()
@@ -82,14 +84,17 @@ public class MachinePurifier
 			{
 				state.Enable().SetInt(0);
 			});
+			GutterflowPressHelper.BeginNight(gameItem);
 			if (bottleInv.childItem != null && !WaterHelper.IsEmpty(bottleInv.childItem))
 			{
 				int machinePowerUsage = MachineryHelper.GetMachinePowerUsage(gameItem);
 				if (powerInv.childItem != null && PowerHelper.CanDrawPowerSource(powerInv.childItem, machinePowerUsage))
 				{
+					int organicWaste = GutterflowPressHelper.GetOrganicWaste(bottleInv.childItem);
 					int removedAmount = PurifyContainer(gameItem, bottleInv.childItem);
 					if (removedAmount > 0)
 					{
+						GutterflowPressHelper.OnPurified(gameItem, organicWaste - GutterflowPressHelper.GetOrganicWaste(bottleInv.childItem));
 						PowerHelper.DrawPowerSource(powerInv.childItem, machinePowerUsage);
 						gameItem.ModifyTag("TOTAL_CONTAMINANT_REMOVED_TAG", (TagState state) =>
 						{
@@ -111,54 +116,34 @@ public class MachinePurifier
 		return machine;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MachinePurifier), "PurifyContainer", new System.Type[] { typeof(GameItem), typeof(GameItem), typeof(bool) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static int PurifyContainer(GameItem machine, GameItem waterContainer, bool ignoreBonus = false)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<int>(__portHook0, null, new object[] { machine, waterContainer, ignoreBonus }, __portArguments =>
-    {
-        machine = (GameItem)__portArguments[0];
-        waterContainer = (GameItem)__portArguments[1];
-        ignoreBonus = (bool)__portArguments[2];
-        return __PortOriginal();
-    });
-    int __PortOriginal()
-    {
-        if (!waterContainer.IsTag("LIQUID_CONTAINER_TAG"))
-        {
-            return 0;
-        }
-
-        Debug.Log("Purifying water container");
-        int num = MachineryHelper.GetCurrentPerformanceBonus(machine);
-        int bonusQuality = MachineryHelper.GetCurrentQualityBonus(machine);
-        int totalVolume = WaterHelper.GetTotalVolume(waterContainer);
-        if (ignoreBonus)
-        {
-            num = 0;
-            bonusQuality = 0;
-        }
-
-        double dirtBonus = GetDirtBonus(WaterHelper.GetWaterPurity(waterContainer));
-        dirtBonus += (double)num / 100.0;
-        if (dirtBonus < 0.0)
-        {
-            dirtBonus = 0.0;
-        }
-
-        dirtBonus *= 1.25;
-        Debug.Log("Amount multiplier: " + dirtBonus);
-        long budget = (long)((double)((long)Math.Min(totalVolume, 10000000) * 3L / 1000 + 25000) * dirtBonus);
-        int result = RemoveLargestFirst(waterContainer, GetMaxPurityCap(bonusQuality), budget);
-        WaterFeatureHelper.UpdateWaterFeature(waterContainer, isExpose: false);
-        return result;
-    }
-}
+	public static int PurifyContainer(GameItem machine, GameItem waterContainer, bool ignoreBonus = false)
+	{
+		if (!waterContainer.IsTag("LIQUID_CONTAINER_TAG"))
+		{
+			return 0;
+		}
+		Debug.Log("Purifying water container");
+		int num = MachineryHelper.GetCurrentPerformanceBonus(machine);
+		int bonusQuality = MachineryHelper.GetCurrentQualityBonus(machine);
+		int totalVolume = WaterHelper.GetTotalVolume(waterContainer);
+		if (ignoreBonus)
+		{
+			num = 0;
+			bonusQuality = 0;
+		}
+		double dirtBonus = GetDirtBonus(WaterHelper.GetWaterPurity(waterContainer));
+		dirtBonus += (double)num / 100.0;
+		if (dirtBonus < 0.0)
+		{
+			dirtBonus = 0.0;
+		}
+		dirtBonus *= 1.25;
+		Debug.Log("Amount multiplier: " + dirtBonus);
+		long budget = (long)((double)((long)Math.Min(totalVolume, 10000000) * 3L / 1000 + 25000) * dirtBonus);
+		int result = RemoveOthersThenPurifierOnly(waterContainer, GetMaxPurityCap(bonusQuality), budget);
+		WaterFeatureHelper.UpdateWaterFeature(waterContainer, isExpose: false);
+		return result;
+	}
 
 	public static (PixelWindow, GameSlotInventory, GameInventory, GameSlotInventory, GameSlotInventory) CreateMachineInventoryWindow(bool isDraggable = true, bool isCentered = true, int minWidth = 5)
 	{
@@ -189,7 +174,7 @@ public static int PurifyContainer(GameItem machine, GameItem waterContainer, boo
 		}
 		if (bonusQuality >= 100)
 		{
-			return 0.1;
+			return 0.09;
 		}
 		if (bonusQuality >= 75)
 		{
@@ -232,6 +217,147 @@ public static int PurifyContainer(GameItem machine, GameItem waterContainer, boo
 	public static int GetMaxPurityCap(int bonusQuality)
 	{
 		return 10000 - (int)Math.Round(99.0 * GetPurityMult(bonusQuality));
+	}
+
+	private static int RemoveOthersThenPurifierOnly(GameItem container, int cap, long budget)
+	{
+		int totalVolume = WaterHelper.GetTotalVolume(container);
+		if (totalVolume <= 0)
+		{
+			return 0;
+		}
+		string currentPartFromId = Liquid.GetCurrentPartFromId("water");
+		int water = container.GetTagReadonly(currentPartFromId).GetInt();
+		if (water <= 0)
+		{
+			return 0;
+		}
+		long num = (long)totalVolume * (long)(10000 - cap) / 10000;
+		long num2 = Math.Min(budget, totalVolume - water - num);
+		if (num2 <= 0)
+		{
+			return 0;
+		}
+		List<Liquid> list = new List<Liquid>();
+		List<Liquid> list2 = new List<Liquid>();
+		foreach (Liquid liquid in Liquid.Liquids)
+		{
+			if (!(liquid.identifier == "water") && liquid.canBeRemovedByPurifier)
+			{
+				(PURIFIER_ONLY.Contains(liquid.identifier) ? list2 : list).Add(liquid);
+			}
+		}
+		long removed = TakeInProportion(container, list, num2);
+		removed += TakeInProportion(container, list2, num2 - removed);
+		if (removed <= 0)
+		{
+			return 0;
+		}
+		container.ModifyTag(currentPartFromId, (TagState state) =>
+		{
+			state.Enable().SetInt(water + (int)removed);
+		});
+		return (int)removed;
+	}
+
+	private static long TakeInProportion(GameItem container, List<Liquid> liquids, long take)
+	{
+		if (take <= 0)
+		{
+			return 0L;
+		}
+		List<Liquid> list = new List<Liquid>();
+		List<int> list2 = new List<int>();
+		long num = 0L;
+		foreach (Liquid liquid in liquids)
+		{
+			int num2 = container.GetTagReadonly(liquid.currentPart).GetInt();
+			if (num2 > 0)
+			{
+				list.Add(liquid);
+				list2.Add(num2);
+				num += num2;
+			}
+		}
+		if (num <= 0)
+		{
+			return 0L;
+		}
+		take = Math.Min(num, take);
+		long[] array = new long[list.Count];
+		long num3 = 0L;
+		for (int i = 0; i < list.Count; i++)
+		{
+			array[i] = list2[i] * take / num;
+			num3 += array[i];
+		}
+		for (; num3 < take; num3++)
+		{
+			int num4 = -1;
+			for (int j = 0; j < list.Count; j++)
+			{
+				if (array[j] < list2[j] && (num4 < 0 || list2[j] - array[j] > list2[num4] - array[num4]))
+				{
+					num4 = j;
+				}
+			}
+			if (num4 < 0)
+			{
+				break;
+			}
+			array[num4]++;
+		}
+		for (int k = 0; k < list.Count; k++)
+		{
+			if (array[k] > 0)
+			{
+				int left = list2[k] - (int)array[k];
+				container.ModifyTag(list[k].currentPart, (TagState state) =>
+				{
+					state.Enable().SetInt(left);
+				});
+			}
+		}
+		return num3;
+	}
+
+	private static int RemoveProportional(GameItem container, int cap, long budget)
+	{
+		int totalVolume = WaterHelper.GetTotalVolume(container);
+		if (totalVolume <= 0)
+		{
+			return 0;
+		}
+		string currentPartFromId = Liquid.GetCurrentPartFromId("water");
+		int water = container.GetTagReadonly(currentPartFromId).GetInt();
+		if (water <= 0)
+		{
+			return 0;
+		}
+		long num = (long)totalVolume * (long)(10000 - cap) / 10000;
+		long num2 = Math.Min(budget, totalVolume - water - num);
+		if (num2 <= 0)
+		{
+			return 0;
+		}
+		List<Liquid> list = new List<Liquid>();
+		foreach (Liquid liquid in Liquid.Liquids)
+		{
+			if (!(liquid.identifier == "water") && liquid.canBeRemovedByPurifier)
+			{
+				list.Add(liquid);
+			}
+		}
+		long removed = TakeInProportion(container, list, num2);
+		if (removed <= 0)
+		{
+			return 0;
+		}
+		container.ModifyTag(currentPartFromId, (TagState state) =>
+		{
+			state.Enable().SetInt(water + (int)removed);
+		});
+		return (int)removed;
 	}
 
 	private static int RemoveLargestFirst(GameItem container, int cap, long budget)
@@ -314,6 +440,7 @@ public static int PurifyContainer(GameItem machine, GameItem waterContainer, boo
 			}
 			string text = ((double)GetMaxPurityCap(MachineryHelper.GetCurrentQualityBonus(item)) / 100.0).ToString("0.##");
 			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_purifier_tooltip_max_purity", "Max Purity: {0}%", text), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+			GutterflowPressHelper.CreateTooltip(builder, item);
 		}
 	}
 }

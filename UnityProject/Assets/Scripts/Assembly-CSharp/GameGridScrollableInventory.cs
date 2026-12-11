@@ -552,7 +552,7 @@ public class GameGridScrollableInventory : GameInventory, PixelElement
 		{
 			return slotMarker;
 		}
-		if (!items.All((GameItem o) => (item == o && requestedNum >= item.unitCount) || !tempShape.Intersects(o.modifiedShape)))
+		if (!items.All((GameItem o) => (item == o && requestedNum >= item.unitCount) || GameInventory.IsLeaving(o) || !tempShape.Intersects(o.modifiedShape)))
 		{
 			return slotMarker;
 		}
@@ -582,7 +582,7 @@ public class GameGridScrollableInventory : GameInventory, PixelElement
 			item = item,
 			inventory = this,
 			itemGridShape = item.modifiedShape,
-			index = childItems.IndexOf(item)
+			index = items.IndexOf(item)
 		};
 	}
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: 58be4cb0b849ac14ba59a0c571d49f34, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 7457541f609663746aa864113c7af5bf, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -3607,7 +3607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700112
-    m_Localized: 金属プリンターモジュールと組み合わせて、プリンターで銃の骨格と銃の部品のチップが使えるようになるモジュール。
+    m_Localized: 金属のプリンターモジュールと組み合わせて、プリンターで銃の骨格と銃の部品のチップが使えるようになるモジュール。
     m_Metadata:
       m_Items: []
   - m_Id: 83474906205700113
@@ -3691,43 +3691,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87133274678018048
-    m_Localized: 電流コンバーター
+    m_Localized: パワーコンバーター
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: 下層世界の電力網から直接電気を引いて、バッテリーの代わりにどんな機械にも給電する。電気を受け取るには、夜間の「電流コンバーター」サービス料を払う必要がある。
+    m_Localized: バッテリーの代わりに下層世界の電力網から直接電力を引き出し、機械に供給するアダプター。該当する夜間サービスを使わなければ、電力を受け取れない。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
-    m_Localized: リー・ベイウェンのNomore製法
+    m_Localized: リー・ベイウェンのNomore調合法
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411456
-    m_Localized: 起動済みのプラスチック爆発物
+    m_Localized: プラスチック爆弾（爆発寸前）
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: ルーが仕掛けたもの。タイマーによると、午前0時に爆発するらしい。解除しておいたほうがいい。
+    m_Localized: ルーが仕掛けた爆弾。タイマーを見るに、午前0時に爆発する。解除した方がいい。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
-    m_Localized: 偽のプラスチック爆発物
+    m_Localized: プラスチック爆弾（偽物）
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: ルーが仕掛けた爆弾。だが、中に爆薬は入っていないようだ。
+    m_Localized: ルーが仕掛けた爆弾。本物の爆薬は入っていないようだ。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: 共和国の古い命令書
+    m_Localized: 旧共和国の命令書
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: 黄ばんで、もろくなった紙。何度も折ったり広げたりした跡がある。ルーに宛てた命令書で、日付は何年も前のものだ。上部には、色あせた共和国の印章がまだ見える。
+    m_Localized: 黄ばんでもろくなった紙。何年も前にルー宛てに書かれ、何度も折りたたまれては広げられたようだ。上部には、色あせた共和国のシールがまだ確認できる。
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "共和国統合特殊作戦司令部・優先命令\n宛先：緊急対応チーム隊長 ルー\n\n時間稼ぎはやめ、直ちに本命令を実行せよ。チームを率いて研究船イカロスの自爆シーケンスを起動すること。脱出ポッドはすべて使用不能にし、イカロスの生存者を一人たりともチームと共に脱出させてはならない。従わなければ、軍法会議にかける。\n\n（署名は色あせて読めない。）"
+    m_Localized: "共和国合同特殊作戦司令部、最優先命令\n宛先：緊急対応チームリーダー、ルー\n\n時間稼ぎはやめ、直ちに命令を遂行するように。お前の先導で、調査船イカロスの自爆手順を開始せよ。脱出ポッドはすべて無力化すること。生存者を連れて脱出してはならない。失敗すれば、お前を軍法会議にかける。\n\n（署名は色あせて、判読不能）"
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
@@ -3735,23 +3735,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: 保安部の証拠品箱を流用したもののようだ。中の物には触らないほうがいい。
+    m_Localized: 元々は保安部の証拠品箱だったようだ。入っているものには触れない方がいい。
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
-    m_Localized: リキッド・ラック
+    m_Localized: 幸運の液体
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: 3日間、運が100%アップ！ジョルジオのお墨付き！味はラストウォーターそっくり。
+    m_Localized: 3日間、運が100%上がる！ ジョルジオの保証付き！ 味そのものはラストウォーター。
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
-    m_Localized: 子ども用リュック
+    m_Localized: 子供用カバン
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649155
-    m_Localized: 子ども用リュック（大）
+    m_Localized: 子供用カバン（大）
     m_Metadata:
       m_Items: []
   - m_Id: 88109785493061632
@@ -3783,15 +3783,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: SYNC自動補充ニューロアクティブ香水
+    m_Localized: SYNCニューロアクティブ香水（自動補充）
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: 使用すると、その時点での客の取引ボーナスが15%上がる。一度に効果を得られる香水は1つのみ。中身は自動で補充される。
+    m_Localized: 使用すると、その時点での客の取引ボーナスが15%上がる。一度に効果を得られる香水は1つのみ。自動で補充される。
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: SYNC香水のプレミアム版。キャップ内の密閉リザーバーが少しずつ新しい1回分を合成するので、瓶が完全に空になることはない。
+    m_Localized: SYNC香水のプレミアム版。キャップ内の密閉された貯蔵部分から徐々に合成されて中身が増えていくため、空っぽにならない。
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
@@ -3799,15 +3799,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: 保管ケースに使うと保管タブが2つ、保管ケース（拡張）に使うと1つ増える。
+    m_Localized: 保管ケースに使用すると、保管タブが2つ追加される。拡張版の場合は1つ。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: 収納コーディネーター
+    m_Localized: 保管コーディネーター
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: 容器や機械をプリセットに割り当てる。プリセットごとにホットキーを決めれば、すぐに開ける。
+    m_Localized: 容器や機械をプリセットに割り当てる。プリセットごとにホットキーを振り分けると、素早く開けられる。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
@@ -3815,39 +3815,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: 電子工学の最先端。ステーションの誰にも作れない。
+    m_Localized: 最先端の電子部品が集まっている。ステーションの誰にも作れない。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: 一部のハイパーテック製品の強化や充電に使う。
+    m_Localized: 特定のハイパーテックアイテムを改良またはチャージできる。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: ハイパーテック・パワーセル
+    m_Localized: バッテリー（ハイパーテック）
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: 電力を蓄えない実験的なセル。消費電力が定格出力以内の機械なら、いくらでも動かし続けられる。定格を超える機械には一切給電しない。
+    m_Localized: 充電のいらない実験的なバッテリー。消費電力が定格出力の範囲内であれば、機械に電力を無制限に供給する。定格出力を超えている場合は、効果がない。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
-    m_Localized: ハイパーテック・ターボブースター
+    m_Localized: ターボブースター（ハイパーテック）
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: バッテリーで動くターボブースター。サイクルごとに充電され、余った分は蓄えておける。充電が済むと、機械の現在のサイクルを即座に完了させる。
+    m_Localized: バッテリーを動力源としているターボブースター。毎サイクルチャージされ、余った電力を蓄える。チャージが完了すると、即座に機械の現在のサイクルを完了させる。
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
-    m_Localized: ハイパーテックの保管ケース
+    m_Localized: 保管ケース（ハイパーテック）
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
-    m_Localized: マインド・リプログラマー
+    m_Localized: マインドリプログラマー
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: 特定のパークを外したり付けたりできる。電子部品（ハイパーテック）を消費して充電する。使うたびにリセットの時間が必要。
+    m_Localized: 特定のパークを追加・削除できる。電子部品（ハイパーテック）を使用すると、チャージされる。使用後はリセットに時間を要する。
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: 空っぽで、鍵もかかっておらず、待っている。中身を入れて、閉店時に店頭のカウンターに置いておこう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: ネオンサイン（売り切れ）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: 特定の客が来店しないように設定できる。シャッターを開ける前にショーケースに設置しなければ、効果はない。一部の客はこのサインを無視する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 完全性が{0}を上回る場合、店に電力を供給する。完全性は毎晩低下し、0になると爆発する。金属くずで{1}回復可能。ガラクタでは{2}回復できるが、最大完全性が{3}低下する。一般の電子部品1つにつき、改良ポイントを1獲得する。ポイントは原子炉を起動すると使用可能。毎晩チャージが蓄積され、蓄積されたチャージはまずパワーコンバーターに使用される。バッテリーを使えば、チャージの最大蓄積量を増やせる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: リサイクラー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: 一晩中動作し、入れたアイテムを分解して基本的な素材にする。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: リサイクラーの説明書
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[モジュールの影響]：\n効率：電力消費\n性能：一晩あたりのリサイクル数\n品質：素材の獲得量"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: カレット
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: 破砕されたガラス。選別済みで、いつでも再溶解できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: ガラス瓶をプリントするための、3Dプリンター用素材。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: 3Dプリンターチップ（ビールの空き瓶 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: 3Dプリンターチップ（ワインの瓶 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: モジュールプログラマー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: モジュールの特性を書き換える道具。書き換えるたびに、1つの特性がランダムな別の特性に置き換わる。時間が経つと、もう一度使えるようになる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: モジュールプログラマー（ハイパーテック）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: チャージを無制限に蓄えられるモジュールプログラマー。毎晩、バッテリーからチャージを獲得する。書き換えるたびに、1つの特性がランダムな別の特性に置き換わる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: リパッケージャー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: 夜間に、隣接する盗品のヒート値を減少させる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: 産業用の包装道具。盗品のラベルを貼り替えたり、包装をやり直すのによく使われる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: ガターフロー用プレス機
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: 浄水器に使用すると、取り付けられる。浄水器が水から除去した有機廃棄物に圧力が加わり、ガターフローのペレットに加工される。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: スクラップコンパクター
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: '{0}か{1}に使用すると、圧力が加わり最大{2}個のブロックに加工される。ブロックに使用すると、中に保管されているブロックと統合される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: 部品オーガナイザー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: '{0}か{1}に使用すると、最大{2}個のトレイか箱に整理される。トレイか箱に使用すると、中に保管されている同種のものと統合される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: ワイヤースプーラー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: '{0}か{1}に使用すると、最大{2}個のスプールに巻きつけられる。スプールに使用すると、中に保管されているスプールと統合される。'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: 圧縮済みの金属くず
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: ブロック状に加工された金属くず。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: 電子部品用のトレイ（一般）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: トレイに整理された一般の電子部品。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: ワイヤースプール
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: スプールに巻きつけられた電線。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: 弾薬ハンドロードプレス
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: 一晩中動作し、弾丸、薬莢、火薬、雷管から弾薬を完成させる。また、使用済みの薬莢を洗浄する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: 火薬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: 弾薬ハンドロードプレスに使える発射火薬。どの口径にも対応。口径が大きいほど、弾薬1つあたりの消費使用回数が多くなる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: 雷管
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: 弾薬ハンドロードプレスに使える汎用雷管。弾薬1つにつき使用回数1回。どの口径にも対応。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: .22 SR真鍮薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: 弾薬ハンドロードプレスに使える空の.22 SR薬莢。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: 10mm真鍮薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: 弾薬ハンドロードプレスに使える空の10mm薬莢。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: .22 SR弾丸
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: 弾薬ハンドロードプレスに使える弾丸。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: .22 SR弾丸（AP）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: 弾薬ハンドロードプレスに使える徹甲弾。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: .22 SR弾丸（非致死性）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: 弾薬ハンドロードプレスに使える非致死性の弾丸。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: 10mm弾丸
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: 弾薬ハンドロードプレスに使える弾丸。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: 10mm弾丸（AP）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: 弾薬ハンドロードプレスに使える徹甲弾。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: 10mm弾丸（非致死性）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: 弾薬ハンドロードプレスに使える非致死性の弾丸。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: 3Dプリンターチップ（非致死性の.22 SR弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: 3Dプリンターチップ（非致死性の10mm弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: 3Dプリンターチップ（.22 SR弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: 3Dプリンターチップ（10mm弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: 3Dプリンターチップ（.22 SR AP弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: 3Dプリンターチップ（10mm AP弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: 3Dプリンターチップ（.22 SR真鍮薬莢 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: 3Dプリンターチップ（10mm真鍮薬莢 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: 12ゲージ弾薬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: 少量の12ゲージの弾薬。バックショットが装填されており、近距離で威力を発揮する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: 12ゲージ弾薬（AP）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: 12ゲージの徹甲弾の弾薬少量。1発ごとに鋼鉄製のフレシェット弾が大量発射され、防弾チョッキを貫通できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: 12ゲージ弾薬（非致死性）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: 12ゲージの非致死性弾薬少量。ゴム弾が装填されており、相手を無力化する設計になっている。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: 25mmグレネード
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: 高い爆発力を持つ25mmのグレネード。グレネードランチャーに使える。部屋を一掃し、中にあった大半のものを吹き飛ばす。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: 25mmグレネード（AP）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: 25mmの徹甲グレネード。グレネードランチャーに使える。成形炸薬弾で、重装甲を貫通できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: 25mmグレネード（致死性未満）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: ジェンキンズ警部が抗議者の頭を撃つまでは、非致死性と分類されていた。全部ジェンキンズのせいだ！
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: 12ゲージ薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: 弾薬ハンドロードプレスに使える空の12ゲージ薬莢。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: 12ゲージ弾丸
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: 弾薬ハンドロードプレスに使えるバックショット。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: 12ゲージ弾丸（フレシェット）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: 弾薬ハンドロードプレスに使える徹甲フレシェット弾。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: 12ゲージ弾丸（非致死性）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: 弾薬ハンドロードプレスに使えるゴム弾。弾薬1つにつき使用回数1回。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: 3Dプリンターチップ（非致死性12ゲージ弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: 3Dプリンターチップ（12ゲージ弾丸 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: 3Dプリンターチップ（12ゲージフレシェット弾）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: 3Dプリンターチップ（12ゲージ薬莢 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: 精密道具
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: インベントリに入っている間、銃の部品を使った銃器の修復成功率が{0}%上がる。また、銃器に使用することで、素材を失わずに分解できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: 高度な精密道具
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: インベントリに入っている間、銃の部品を使った銃器の修復成功率が{0}%上がる。また、銃器に使用することで、素材を失わずに分解できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: 使用済み.22 SR薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: 使用済みの.22 SR薬莢。弾薬ハンドロードプレスで洗浄するまでは使用できない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: 使用済み10mm薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: 使用済みの10mm薬莢。弾薬ハンドロードプレスで洗浄するまでは使用できない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: 圧縮済みのガラクタ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: ブロック状に加工されたガラクタ。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: ネジの箱
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: 箱に整理されたネジ。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: フィラメントスプール
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: スプールに巻きつけられた3Dプリント用フィラメント。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: 破損機械（{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: 小型の壊れた機械。慎重に開けて部品を取り出そう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: 中型の壊れた機械。取り出せる部品は多いが、その分取り出しにくい。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: 大型の壊れた機械。内部に稼働中の回路が2つある。部品を取り出すときはゆっくりと。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: カードリーダー
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: ネオンサイン（廃品商人）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: ショーケースに設置すると、破損機械を売りたがっている漁り屋が来てくれるネオンサイン。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: デコンストラクター
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: 一晩中動作し、破損機械を分解する。改ざん防止装置とカードキーのロックを安全に無効化し、詰まったモジュールを取り出せる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: デコンストラクターの説明書
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[モジュールの影響]：\n効率：電力消費\n性能：一晩あたりの分解数\n品質：基本素材の獲得量"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: 上級化学マニュアル
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: 上級の化学レシピが掲載された便利なマニュアル。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: 3Dプリンターチップ（プログラミング可能）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: メモリを搭載した、空の3Dプリンターチップ。別の3Dプリンターチップに使用するとそのチップのレシピをスキャンできる。その後、起動するとレシピを選択できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: 隠し場所
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: ずっと昔、誰かがゴミ捨て場のガラクタの下に埋めてから忘れられていたもの。アイテムを安全に保管するのに使える。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: 3Dプリンターチップ（雷管 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: ピペット
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: 高精度のピペット。空の状態で切り替えると、0.1mlと0.05mlの間で切り替えられる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Expressフォアグリップ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: 1～8倍の可変スコープ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: コンパクトスコープ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: HIVEMINDのAR反射照準器
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: 暗号化されたアップリンク機能のある、拡張現実（AR）対応の反射照準器。範囲内にあるすべてのHIVEMINDユニットと照準データを共有し、それをリアルタイムで光学レンズに重ねる。他のユニットが対象を視認できていれば、遮蔽物の後ろにいる対象にも狙いをつけられる。戦術対応部隊は、HIVEMIND対応の突撃ロボットや空中ドローンと組み合わせて使用している。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: 1～8倍の倍率を持つ、低消費電力の可変光学レンズ。ステーション内で見通せる距離が数百メートルを超えることはめったにないため、高消費電力のレンズは採用されていない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: 二連式ショットガン
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: 頼りになる二連式ショットガン。シンプルな造りで、長年愛されている。下層世界の店主たちのお気に入り。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: 二連用銃床
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: 二連用ピストルグリップ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: デッカー・ヘビーSMG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: ハッキング済みカードキー（空白）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: 目立たないように改造されたカードキー。他の使い捨てカードキー固有のワンタイム認証コードをスキャンし、キャッシュできる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: 25mmグレネード（高火力空中爆発）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: 25mmのプログラミング可能な対人用空中爆発グレネード。センサーが標的を追跡し、飛行経路上の最適な地点で起爆する。丈夫な遮蔽物に隠れていても、頭上で爆発が起きるだろう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: スティンガーSMG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: 3Dプリンターチップ（二連用銃床 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: 3Dプリンターチップ（二連用ピストルグリップ x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: 3Dプリンターチップ（Expressフォアグリップ x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: 3Dプリンターチップ（コンパクトスコープ x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: 3Dプリンターチップ（取り付け式の延長銃身 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: 3Dプリンターチップ（1～8倍の可変スコープ x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: 3Dプリンターチップ（HIVEMINDのAR反射照準器 x{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: 二連式ショットガンの3Dプリンターチップ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: スティンガーSMGの骨格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: デッカー・ヘビーSMGの骨格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: スティンガーSMGの骨格の3Dプリンターチップ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: デッカー・ヘビーSMGの骨格の3Dプリンターチップ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: 25mm薬莢
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: 弾薬ハンドロードプレスに使える空の25mm薬莢。グレネードを1つ作れる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: 25mm弾丸（致死性未満）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: 弾薬ハンドロードプレスに使える致死性未満のグレネード弾。火薬{0}回分を消費する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: 25mm弾丸（高火力）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: 弾薬ハンドロードプレスに使える高火力のグレネード弾。火薬{0}回分を消費する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: 25mm弾丸（AP）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: 弾薬ハンドロードプレスに使える徹甲弾。火薬{0}回分を消費する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: 25mm弾丸（高火力空中爆発）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: 弾薬ハンドロードプレスに使える、プログラミング可能な空中爆発グレネード弾。火薬{0}回分を消費する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: 3Dプリンターチップ（25mm薬莢）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: 3Dプリンターチップ（致死性未満の25mm弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: 3Dプリンターチップ（高火力の25mm弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: 3Dプリンターチップ（25mm AP弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: 3Dプリンターチップ（高火力空中爆発の25mm弾丸）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: 硫黄
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: 純粋な黄色の硫黄粉末。青い炎で燃える。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: 触媒培養菌
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: 一部の反応に必要になる。反応で消費されることはない。高温、塩素、紫外線によって死滅する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: 硝石
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: 火薬の主要成分であるため、制限付きになっている。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: ネジ（セット）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: アクセスパネル
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: ワイヤー（セット）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: 構造パネル
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: 補強パネル
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: 改ざん防止装置
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: アイテムを基本の素材に分解し、その構成要素の一部を元の状態に戻す機械です。ガラクタ、ガラスの破片、空きボトル、弾薬、3Dプリントされたアイテムのいずれかを投入してください。小さなアイテムの場合は、1つの素材を作るのに数個必要になることがあります。十分なエネルギーを供給できるエネルギー源が必要となり、処理には一晩を要します。モジュールを使って改良可能です。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: 電力と破損機械があれば、一晩中動作する。改ざん防止装置を作動させることなく、入力にある機械を部品1つずつ分解する。カードキーのロックを自動的に無効化し、詰まったモジュールを取り出す。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: .22 SR口径の格安SMG。射撃速度が非常に速い。連射しまくる戦法には最適だが、装甲のある相手に対する貫通力は限られている。信頼性に問題があるため、購入を検討している者は一度考え直してしまう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: 10mm口径のまともなSMG。「ピースメーカー・ヘビーSMG」とよく似ており、性能は少し劣るが、安価で軽量なため、気軽に使いやすい。
     m_Metadata:
       m_Items: []
   references:

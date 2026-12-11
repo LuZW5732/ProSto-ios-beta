@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: e74d80136420ae64d8590b92c6911c88, type: 2}
+  m_SharedData: {fileID: 11400000, guid: ac121f03284da0a419188fe07a946f16, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -187,7 +187,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736849
-    m_Localized: Synaprest？私が中毒だとでも言いたいんですか？
+    m_Localized: Synaprest？ 私が中毒だとでも？
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736850
@@ -5135,7 +5135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931189
-    m_Localized: 研究を完成させるために、資金が必要なんです。
+    m_Localized: 研究を終えるために、資金が必要なんです。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931190
@@ -8715,35 +8715,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88850639862153216
-    m_Localized: この{0}、ちょっといじってもらえない？もっと使えるやつにしたいんだ。付けてもらった部品の分はちゃんと払うよ。
+    m_Localized: '{0}を改造してもらえますか？ もっと性能をよくしたくて。部品の料金は払います。'
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513344
-    m_Localized: このラベル、嘘だな。本当の中身で計算させてもらうよ。
+    m_Localized: ラベルが間違っていますね。本来の価値として見ますよ。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513345
-    m_Localized: よう、物資を少し仕入れたいんだ。
+    m_Localized: 物資が欲しいんですが。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513346
-    m_Localized: もうすぐ、でかいことをやるんだ。
+    m_Localized: もうすぐ行動を起こすので。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513347
-    m_Localized: 武器と薬、置いてる？
+    m_Localized: 武器や薬はありますか？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935436865536
-    m_Localized: あなたですね！私を通報したのは！
+    m_Localized: 何で通報するんですか！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254144
-    m_Localized: 警察に2日も拘束されて、やっと人違いだって気づいてもらえたんですよ。
+    m_Localized: 別人だとわかってもらえるまで、2日も拘束されていたんですよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254145
-    m_Localized: 人違いだって言ったのに、それでも通報したんですね！
+    m_Localized: あなたにも、ちゃんと別人だって言ったのに！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254146
@@ -8751,15 +8751,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254147
-    m_Localized: で、今回は食べ物を売ってくれるんですか？
+    m_Localized: で、今回は売ってくれるんですか？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254148
-    m_Localized: また！？どうして！？
+    m_Localized: はあ！？ また！？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254149
-    m_Localized: おはようございます！新しい塗装、気に入りました？
+    m_Localized: おはようございます！ この塗装どうです？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254150
@@ -8767,31 +8767,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254151
-    m_Localized: 掃除、頑張ってくださいね！
+    m_Localized: お片付け楽しんでくださいね！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254152
-    m_Localized: ちょっと、私のこと知ってるでしょう。人違いですよ！
+    m_Localized: いや、もう面識ありますよね。別人ですって！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254153
-    m_Localized: 器物損壊の容疑で逮捕する。
+    m_Localized: 器物破損の罪で、逮捕する。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254154
-    m_Localized: 待って待って！通報はやめてください！
+    m_Localized: あっ、通報は待ってください！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254155
-    m_Localized: これからも安い食べ物を持ってきますから。約束します。
+    m_Localized: これから安価な食品をお届けすると約束します。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254156
-    m_Localized: 後悔はさせませんよ。
+    m_Localized: 後悔はさせません。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254157
-    m_Localized: 前と同じ条件でよければ、どうぞ。
+    m_Localized: よろしければ、前回と同じ条件で。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254158
@@ -8799,111 +8799,111 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254159
-    m_Localized: 見逃してください！完成したら、製法をお教えしますから！
+    m_Localized: 見逃してくださるなら、完成後に調合法を教えます！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254160
-    m_Localized: ありがとうございます。あなたのおかげで、Oxymoreの過剰摂取から大勢が救われるかもしれません。
+    m_Localized: ありがとうございました。これで多くのOxymore中毒者を救えるかもしれません。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254161
-    m_Localized: どうも、また来ました。
+    m_Localized: また来ました。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254162
-    m_Localized: 研究はもうすぐ終わるんですが、化学用品が足りなくて。
+    m_Localized: 研究はもうすぐ終わりますが、化学用品が必要でして。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254163
-    m_Localized: 警察はまだ、あちこちで私を探してるんです。
+    m_Localized: まだ警察には追われつづけています。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254164
-    m_Localized: 手を貸してくれたら、製法をお教えします。
+    m_Localized: 見逃してもらえれば、調合法は必ず教えますよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254165
-    m_Localized: 今、持ってたりしませんか？なければ、一週間後にまた来ますね。
+    m_Localized: 今、在庫はありますか？ なければ、1週間後にまた来ます。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254166
-    m_Localized: たくさんもらえるほど、早く完成しますよ。
+    m_Localized: たくさんあれば、研究も早く終わるでしょう。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254167
-    m_Localized: もう十分です、ありがとうございます！
+    m_Localized: それだけあれば十分です！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254168
-    m_Localized: 完成したら、すぐに戻ってきます。
+    m_Localized: 研究が終わり次第、また来ます。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254169
-    m_Localized: やりました、完成しましたよ！
+    m_Localized: 終わりましたよ！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254170
-    m_Localized: 助けてくれて、それに通報しないでくれて、本当にありがとうございました。
+    m_Localized: 通報せずご協力いただいて、ありがとうございました。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254171
-    m_Localized: これからなんとかステーションを出て、研究を公表するつもりです。
+    m_Localized: これからステーションを出て、研究成果を公表します。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254172
-    m_Localized: こちらが製法です。
+    m_Localized: こちらが調合法です。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047478210560
-    m_Localized: 本当にそれでいいんですか、お友達？
+    m_Localized: 本当にいいのですか？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736512
-    m_Localized: こんなに新鮮な肉は、なかなか手に入りませんよ。いつだって、誰かがその代償を払うんです。
+    m_Localized: これほど新鮮な肉は、なかなか手に入りませんよ。代償はつきものです。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736513
-    m_Localized: 私が肉を持ってきて、あなたが売る。どこから来た肉かなんて、誰も聞かなくていいんですよ。
+    m_Localized: 私が持ってきた肉を、あなたが売る。仕入れ先を詮索する人はいません。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736514
-    m_Localized: 私を長く閉じ込めておける人なんていませんよ。出てきたら、あなたのお肉をいただきに戻りますから。
+    m_Localized: どうせすぐに脱獄しますけどね。そうしたら、あなたの肉をもらいに戻ってきます。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736515
-    m_Localized: くそっ！ なんてデカいやつだ！ 応援を呼べ！
+    m_Localized: くそっ！ でかすぎる！ もっと人を呼べ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736516
-    m_Localized: またお会いしましたね。新鮮なお肉を持ってきましたよ。
+    m_Localized: こんにちは。新鮮な肉を持ってきましたよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736517
-    m_Localized: よう、{0}と揉めてるんだって？
+    m_Localized: よう。{0}のことで困ってるらしいな。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736518
-    m_Localized: あいつには、うちのチームも手を焼いてるんだ。
+    m_Localized: あいつは、うちの仲間にも迷惑かけてんだ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736519
-    m_Localized: '{0}クレジット出してくれりゃ、こっちで片付けてやるよ。どうだ？'
+    m_Localized: '{0}クレジットで、こっちで解決してやってもいいぞ。'
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736520
-    m_Localized: 準備ができたら、<b>夜間サービス</b>の端末で払ってくれ。
+    m_Localized: 準備ができたら、<b>夜間サービス</b>の端末から料金を払ってくれ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736521
-    m_Localized: 待ってください、通報しないで！
+    m_Localized: 通報は待ってください！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736522
-    m_Localized: 革命家とは、もうほとんど関わりがないんです。
+    m_Localized: もう革命家とはほとんど関わっていません。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736523
-    m_Localized: 見逃してくれたら、革命家の若い連中に、あなたのことをよく言っておきますよ。
+    m_Localized: 通報しなければ、革命家の若手にこの店のことを推薦しておきますよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736524
@@ -8911,75 +8911,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736525
-    m_Localized: ちょっと待って、それはやめてくださいよ。
+    m_Localized: ちょっと待ってください。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736526
-    m_Localized: 通報しないでくれたら、これからも警察の装備を持ってきますから。
+    m_Localized: 通報しなければ、これからも警察の装備を持ってきます。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736527
-    m_Localized: きっと、高く買ってくれる客が見つかりますよ。
+    m_Localized: 気前のいい買い手も見つかることでしょう。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736528
-    m_Localized: どうも、また来ましたよ。
+    m_Localized: 来ましたよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736529
-    m_Localized: 警察の「余った」装備が手に入ったんです。
+    m_Localized: 警察の「余った」装備を持ってきました。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736530
-    m_Localized: 興味あります？
+    m_Localized: どうでしょう？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736531
-    m_Localized: 工具でもいいかな。
+    m_Localized: 道具でも大丈夫だと思う。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736532
-    m_Localized: プラズマカッターとか、ドライバーとか？
+    m_Localized: プラズマカッターとか、ドライバーとか。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736533
-    m_Localized: おはよう、ねぼすけさん！
+    m_Localized: おはよ、ねぼすけさん！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736534
-    m_Localized: 寝てる間に、あなたの荷物のどこかにちょっとしたプレゼントを隠しといたよ。
+    m_Localized: 寝てる間に、持ち物の中にプレゼント隠しといたんだあ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736535
-    m_Localized: 夜中の12時にドカーンだよ。チクタク、チクタク！
+    m_Localized: 午前0時にドカーン、だよ。チクタク、チクタク！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736536
-    m_Localized: 寝る前に見つけたほうがいいよ、ニュートリフルーツさん。<i>ウインク</i>
+    m_Localized: 寝る前に見つけた方がいいだろうね。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736537
-    m_Localized: ねえ、ニュートリフルーツさん。わたしの「爆弾」、気に入ってくれた？
+    m_Localized: ニュートリフルーツさん、「爆弾」は気に入ってくれた？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736538
-    m_Localized: あのときの顔、見せてあげたかったなあ！<i>クスクス</i>
+    m_Localized: あの時の顔、見てほしかったな。ふふっ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736539
-    m_Localized: それはそうと、ちょっと用事があってね。
+    m_Localized: それより、ちょっと用事があってね。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736540
-    m_Localized: ちょっとの間、わたしのおもちゃ箱を預かっててくれる？
+    m_Localized: しばらく、わたしのおもちゃ箱を預かってくれない？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736541
-    m_Localized: 中の物には触っちゃダメだよ？ さもないと……<i>ウインク</i>
+    m_Localized: 中のものには触らないでね。触ったら……えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736542
-    m_Localized: ありがとね！
+    m_Localized: よろしくね！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736543
@@ -8987,63 +8987,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736544
-    m_Localized: じゃ、わたしの荷物、返してもらうね。
+    m_Localized: あれを回収させてもらうね。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736545
-    m_Localized: だれかさん、わたしの箱の中、ちょっとのぞいたでしょ？
+    m_Localized: へえ、箱の中をのぞいちゃったんだ？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736546
-    m_Localized: もう、そんな後ろめたそうな顔しないの。いけないニュートリフルーツさんだね。
+    m_Localized: そんな気まずそうな顔しないでよ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736547
-    m_Localized: 女の子にだって、ちょっとした趣味くらいあるの。
+    m_Localized: 女の子だって、趣味があってもいいでしょ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736548
-    m_Localized: 今度、使い方を見せてあげよっか。またね！<i>ウインク</i>
+    m_Localized: 次は、使い方を教えてあげてもいいかもね。じゃあね！ えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736549
-    m_Localized: ちょっとものぞかなかったの？
+    m_Localized: のぞきもしてないんだ？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736550
-    m_Localized: なんていい子のニュートリフルーツさん。食べちゃいたいくらい。
+    m_Localized: お利口さんだね。食べちゃいたいくらい。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736551
-    m_Localized: またね！
+    m_Localized: バイバイ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736552
-    m_Localized: ん？ 何か足りないなあ。
+    m_Localized: ん？ 足りないなあ。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736553
-    m_Localized: わたしのおもちゃには触らないでって言ったよね、ニュートリフルーツさん。
+    m_Localized: 触っちゃだめだって、言ったよね？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736554
-    m_Localized: 悪い子のニュートリフルーツさんには、おしおきだよ。<i>ウインク</i>
+    m_Localized: いたずらっ子には、おしおきしなきゃ。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736555
-    m_Localized: もうひとつプレゼントをあげる。今度のは本物だよ。バイバ～イ！
+    m_Localized: はい、プレゼント。今度は本物だよ。バイバイ！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422362210304
-    m_Localized: やあ、友よ！今日の君はツイてるぞ！
+    m_Localized: やあ！ 今日はラッキーデーだぞ！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404608
-    m_Localized: ジョルジオは新品のリュックを手に入れたのでな、古いのは手放すことにしたのだ。
+    m_Localized: ジョルジオはまっさらなカバンを手に入れたから、古いのを手放したいのだ。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404609
-    m_Localized: 君だけに大特価だぞ！
+    m_Localized: 君のために、大幅割引しよう！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404610
@@ -9051,79 +9051,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404611
-    m_Localized: 知っての通り、ジョルジオは史上最強の漁り屋なのだ。
+    m_Localized: ご存知の通り、ジョルジオは史上最強の漁り屋だ。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404612
-    m_Localized: だったら、他の漁り屋に手を貸してやろうじゃないか。
+    m_Localized: 他の漁り屋の手助けをしてもいいと思ってね。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404613
-    m_Localized: これからは、ゴミ捨て場でジョルジオが手伝ってやるぞ。
+    m_Localized: 今はゴミ捨て場でサービスを提供している。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404614
-    m_Localized: 試してみるか？{0}クレジットで{1}晩、手伝ってやるぞ！
+    m_Localized: 試してみるかい？ {0}クレジットで、{1}晩手伝おう！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404615
-    m_Localized: '[受ける（{0}クレジット）]'
+    m_Localized: '[受け入れる（{0}クレジット）]'
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404616
-    m_Localized: よしきた！今夜、ゴミ捨て場で待っておるぞ。
+    m_Localized: いいね！ では今夜、ゴミ捨て場で会おう。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404617
-    m_Localized: ジョルジオがいれば、誰も怪我などせんぞ！
+    m_Localized: ジョルジオは決して怪我人を出さないぞ！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404618
-    m_Localized: 構わんよ、友よ。また今度な！
+    m_Localized: そうか、構わんよ。また今度な！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404619
-    m_Localized: 友よ！ジョルジオは新しい商売を始めるのだ！
+    m_Localized: 友よ！ ジョルジオが新ビジネスを始めたぞ！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404620
-    m_Localized: ジョルジオはいつもツイてるからな、その運を売ってやろうと思ったのだ！
+    m_Localized: ジョルジオは運がいいから、この運を売ってみようかとね。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404621
-    m_Localized: 見よ、リキッド・ラックだ！最初の一本はタダだぞ！
+    m_Localized: これぞ幸運の液体だ！ 1本目は無料！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404622
-    m_Localized: やあ、友よ！で、リキッド・ラックはどうだった？
+    m_Localized: やあ、友よ！ 幸運の液体はどうだったかい？
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404623
-    m_Localized: 最後のひと箱が残っておる。なくなる前に買っておくのだな！
+    m_Localized: 最後のセットを持ってきたぞ。買えるのは今だけだ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627569414144
-    m_Localized: Alter、なんか開けられるもの、ある？
+    m_Localized: コニチハ。開けられるもの、アリマス？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774272
-    m_Localized: 箱とか、カードキーとか？
+    m_Localized: 箱トカ、カードキートカ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774273
-    m_Localized: できるだけ集めといて。一週間後に買いに来るから。
+    m_Localized: いっぱいくれるとウレシ。1週間後、また来るネ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774274
-    m_Localized: Hallo、箱かカードキー、ある？
+    m_Localized: ドモ。箱かカードキー、アル？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774275
-    m_Localized: Alter、今ここで一個開けようぜ！
+    m_Localized: 開けるぞォッ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774276
-    m_Localized: 金！金！金！
+    m_Localized: レアコイ！ レアコイ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774277
@@ -9135,31 +9135,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774279
-    m_Localized: 友よ！ジョルジオから君に渡すものがあるぞ。
+    m_Localized: 友よ！ ジョルジオからプレゼントだ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774280
-    m_Localized: ジョルジオはゴミ捨て場で若い男を見つけたのだ。
+    m_Localized: ゴミ捨て場で、とある若者を見つけてね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774281
-    m_Localized: この手紙を君に届けてくれと頼まれてな。ジョルジオは読んでおらんぞ。……ほとんどな。
+    m_Localized: 君にこの手紙を渡すよう、頼まれたのだ。ジョルジオは読んでいないぞ。そんなに。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774282
-    m_Localized: またお会いしましたね。
+    m_Localized: どうもこんにちは。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774283
-    m_Localized: 警備見習いのセルピコが、下層世界で再び目撃されました。
+    m_Localized: 警備見習いセルピコが、再び下層世界で目撃されました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774284
-    m_Localized: 彼の懸賞金は{0}クレジットに引き上げられました。
+    m_Localized: 懸賞金は{0}クレジットに引き上げられています。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774285
-    m_Localized: 頼りにしていますよ。
+    m_Localized: よろしくお願いしますね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774286
@@ -9167,39 +9167,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774287
-    m_Localized: 証拠が公開されました。ステーション中の人が読んでいます。
+    m_Localized: 証拠が明るみに出ました。ステーションじゅうで読まれてますよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774288
-    m_Localized: 下っ端の何人かは起訴されました。でも、上の連中はおとがめなしです。
+    m_Localized: 下級警部の数人が告発されましたが、上層部は罪に問われませんでした。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774289
-    m_Localized: だから革命家に加わりました。体制が自分で膿を出さないなら、僕たちがやります。
+    m_Localized: だから革命家に入ったんです。どうにもならない現状を変えるために。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774290
-    m_Localized: いろいろと、ありがとうございました。
+    m_Localized: いろいろありがとうございました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774291
-    m_Localized: どうも、セルピコです。制服に戻りました。
+    m_Localized: セルピコです。制服姿に戻りました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774292
-    m_Localized: 紹介してもらった上官が、証拠をトップまで持っていってくれました。
+    m_Localized: 例の警部が、証拠を上層部に持ち込んでくださって……
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774293
-    m_Localized: あらゆる階級の警官が起訴されています。お偉いさんたちもです。
+    m_Localized: 上級も含めて、あらゆる階級の警部が告発されました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774294
-    m_Localized: それと、僕は新しくできた汚職対策チームに異動になりました。
+    m_Localized: 僕は、新しくできた汚職対策特別班に異動になったんです。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774295
-    m_Localized: ありがとうございました。警察はあなたに借りができましたね。
+    m_Localized: 警察を代表して、お礼を言わせてください。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774296
@@ -9207,191 +9207,191 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774297
-    m_Localized: 闇市場は、証拠にいい値段をつけてくれました。
+    m_Localized: 集めた証拠ですが、闇市場で一気に金になりました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774298
-    m_Localized: 家族を下層世界から出してやれるくらいの額でした。
+    m_Localized: これだけあれば、下層世界から家族を連れ出せます。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774299
-    m_Localized: 家族みんなで、ステーションを出ていきます。
+    m_Localized: ステーションに戻ってくるつもりはありません。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774300
-    m_Localized: 行く前に、渡したいものがあります。必要なほうを選んでください。
+    m_Localized: 出発前に、何かプレゼントしたくて。好きなものをもらってください。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774301
-    m_Localized: どうか、お元気で。
+    m_Localized: お元気で。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774302
-    m_Localized: さようなら。本当にありがとうございました。
+    m_Localized: ありがとうございました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774303
-    m_Localized: '[革命家]：革命家に渡す'
+    m_Localized: '[革命家]：証拠を革命家に渡す'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774304
-    m_Localized: 革命家……敵と手を組むってことですか？
+    m_Localized: 革命家……敵と手を組むんですか？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774305
-    m_Localized: でも、このステーションに届かせるには、それしかないのかもしれません。
+    m_Localized: いえ、ステーションに訴えるには、それしかないかもしれませんね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774306
-    m_Localized: わかりました。何とかして彼らに届けます。話を聞いてくれて、ありがとうございます。
+    m_Localized: わかりました、どうにかして届けます。考えてくださってありがとうございます。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774307
-    m_Localized: '[闇市場]：売って逃げる'
+    m_Localized: '[闇市場]：証拠を売り、ステーションを去る'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774308
-    m_Localized: 闇市場なら、これに高値をつけるでしょうね。
+    m_Localized: 闇市場なら、大金を払ってもらえるでしょうね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774309
-    m_Localized: 家族を下層世界から出してやれるくらいの額です。
+    m_Localized: 家族と一緒に下層世界から出られると思います。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774310
-    m_Localized: 正義じゃないけど、少なくとも家族は守れます。
+    m_Localized: 正しい選択でなくても、家族のことは守れますよね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774311
-    m_Localized: '[警察（評判{0}が必要）]：信頼できる上官に渡す'
+    m_Localized: '[警察（評判が{0}必要）]：証拠を信頼できるベテラン警部に渡す'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774312
-    m_Localized: その人を信頼してるんですね？ その人の名前があれば、本当に通るかもしれません。
+    m_Localized: その人ですか？ 味方にできれば、上手くいくかもしれませんね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774313
-    m_Localized: それが正しいやり方です。明日の朝、提出してきます。本当にありがとうございます。
+    m_Localized: 正しい戦い方だと思います。明日の朝、提出しますね。ではまた。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774314
-    m_Localized: どうも、セルピコです。食べ物を置いてくれて、ありがとうございました。
+    m_Localized: セルピコです。食料のこと、ありがとうございました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774315
-    m_Localized: 前回話してから、ずっと動いていました。逃げる前に持ち出した証拠を、全部調べたんです。
+    m_Localized: 前にお話ししてから、大変でしたよ。逃げる前に手に入れた証拠は調べ終わりました。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774316
-    m_Localized: もう全部まとめ終わりました。
+    m_Localized: もうまとめてあります。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774317
-    m_Localized: でも、これを持って警察に乗り込むわけにはいかないし、このステーションで他に誰を信じていいのかもわかりません。
+    m_Localized: ただ、警察に持ち込むわけにもいきませんし、誰を信用していいかわからないんです。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774318
-    m_Localized: そのカウンターの向こうなら、何でも耳に入るでしょう。
+    m_Localized: ここはカウンターの向こうから、いろいろ聞こえてきますよね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774319
-    m_Localized: だから聞きたいんです。この書類、誰に渡せばいいと思いますか？
+    m_Localized: そこでご相談です。この書類を誰に渡せばいいと思いますか？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774320
-    m_Localized: もう、ニュートリフルーツさんったら。わたしだよ、ルー！
+    m_Localized: ニュートリフルーツさん、わたしだよ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774321
-    m_Localized: あははは、まさか本当に信じちゃうなんて。
+    m_Localized: アハハハッ、まさか本当に騙されるなんて。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774322
-    m_Localized: あはは、やるじゃん。変装、すぐに見抜いたね。
+    m_Localized: アハハッ、やるね。わたしの変装、見抜いたんだ？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774323
-    m_Localized: 目ざといね、ニュートリフルーツさん。頭もいいし、かわいいし？ 気をつけて、好きになっちゃうかもよ。<i>*ウインク*</i>
+    m_Localized: 勘がいいんだね。頭がよくてかわいいなんて、あなたのこと好きになっちゃうかも。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968576
-    m_Localized: で、どう？<i>*くるっと回る*</i>
+    m_Localized: で、どう思う？ くるくる、パッ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968577
-    m_Localized: この制服、わたしに似合ってるでしょ？
+    m_Localized: この制服、似合ってるよね？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968578
-    m_Localized: 前の持ち主は、もう要らないみたいだし。<i>*クスクス*</i>
+    m_Localized: 前の持ち主は、もう着なくていいからさ。ふふっ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968579
-    m_Localized: わたしの「お客さん」、覚えてる？ やっと口を割ってくれたの。
+    m_Localized: 「お客さん」の話、覚えてる？ やっと心を開いてくれたの。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968580
-    m_Localized: 前からケリをつけたかった相手の居場所を、教えてくれたんだ。
+    m_Localized: わたしが恨んでた相手の居場所を教えてくれたんだよね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968581
-    m_Localized: それにさ、わたしを警察に通報したとき、懸賞金はしっかりもらったよね。
+    m_Localized: あなたはわたしのこと通報して、懸賞金を手に入れたわけだし……
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968582
-    m_Localized: だから、わたしにちょっと借りがあるってわけ。
+    m_Localized: 借りの1つや2つ、あると思うんだ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968583
-    m_Localized: このケリをつけるには、新しいおもちゃが要るの。で、それを用意するのはあなた。
+    m_Localized: この恨みは、新しいおもちゃを渡してくれないと消えないんじゃないかなあ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968584
-    m_Localized: '{0}クレジット分の武器と弾薬と薬。それでチャラにしてあげる。'
+    m_Localized: 武器、弾薬、薬を合計{0}クレジット分くれれば、帳消しにしてあげる。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968585
-    m_Localized: 一週間後にまた来るね。女の子を待たせちゃダメだよ、ニュートリフルーツさん。<i>*ウインク*</i>
+    m_Localized: 1週間後にまた来るね。女の子を待たせちゃだめだよ。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968586
-    m_Localized: コンコン、ニュートリフルーツさん！ 会いたかった？
+    m_Localized: コンコン、ニュートリフルーツさん！ さみしかった？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968587
-    m_Localized: 新しいおもちゃを取りに来たよ。武器と弾薬と薬、{0}クレジット分ね。
+    m_Localized: 新しいおもちゃを取りにきたよ。武器、弾薬、薬を合計{0}クレジット分ね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968588
-    m_Localized: 変なものをつかませようとしてもムダだよ。警察のスキャナー、全部借りてきたから。<i>*ウインク*</i>
+    m_Localized: 変なものを混ぜちゃだめだよ。警察のスキャナー、全部借りてきたから。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968589
-    m_Localized: 準備ができたら、カウンターに置いてね。
+    m_Localized: 準備ができたら、カウンターに置いて。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968590
-    m_Localized: '[これで全部だ]'
+    m_Localized: '[これで全部です。]'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968591
-    m_Localized: おっ、これ気に入った。
+    m_Localized: わあ、これいいね。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968592
-    m_Localized: 頼んだもの、全部そろったね。いい子だね、ニュートリフルーツさん！
+    m_Localized: ちゃんと全額分あるね。いい子いい子！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968593
-    m_Localized: これだけ？ まだ{0}クレジット足りないよ。
+    m_Localized: 終わり？ まだ{0}クレジット分足りないよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968594
-    m_Localized: じゃあ、残りは現金でもらうね。<i>*ウインク*</i>
+    m_Localized: じゃあ残りは現金で受け取るね。えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968595
-    m_Localized: それっぽっちも持ってないの？ じゃあ、レジのお金は全部もらうね。
+    m_Localized: それすら持ってないの？ なら有り金全部もらっちゃおっと。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968596
@@ -9399,59 +9399,59 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968597
-    m_Localized: わたしへの借りの半分にもならないじゃない、ニュートリフルーツさん。
+    m_Localized: これじゃあ借りの半分も返せないね、ニュートリフルーツさん。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968598
-    m_Localized: せっかく楽しく遊んでると思ったのになあ。
+    m_Localized: あなたと遊ぶの、楽しかったんだけどなあ。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968599
-    m_Localized: じゃあ、昔ながらのやり方でケリをつけるしかないね。
+    m_Localized: 昔ながらのやり方で清算しなきゃいけないかな。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968600
-    m_Localized: 最後のプレゼントだよ。今度のは本物。バイバ～イ！<i>*ウインク*</i>
+    m_Localized: はい、最後のプレゼント。今度は本物だよ。バイバイ！ えへっ！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236836507648
-    m_Localized: どうも。エレノアのこと、ご存じですよね？私は彼女の……おじです。
+    m_Localized: どうも。エレノアをご存知ですよね？ 私はあの子の……おじです。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256384
-    m_Localized: 彼女にちょっとした差し入れを用意しましてね。上層世界の最高級品ばかりです。
+    m_Localized: あの子への差し入れをご用意しておりまして。上層世界の最高級品を厳選しました。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256385
-    m_Localized: ですが、どうにも彼女が見つからなくて。
+    m_Localized: ですがなかなか見つからなくて。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256386
-    m_Localized: 今度彼女が来たら、これを渡してもらえますか？
+    m_Localized: 次にエレノアに会ったら、これを渡していただけませんか？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256387
-    m_Localized: 必ず彼女の手に渡してください。あなたじゃなく、彼女にです。
+    m_Localized: きちんと渡してくださいね。あなたの手から、あの子に。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256388
-    m_Localized: それと、誰かに聞かれても、私には会っていない。いいですね？
+    m_Localized: 誰かに聞かれても、私のことは話さないでください。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256389
-    m_Localized: ああ、それと警察には内緒で。家族の問題ですから。
+    m_Localized: 警察を巻き込むのもやめてくださいよ。家族の問題なので。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256390
-    m_Localized: どうも、店主さん。盗品の通報がありましたね？
+    m_Localized: こんにちは、店主さん。盗品に関する通報ですね？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256391
-    m_Localized: 盗んでなんかいない！ほら、領収書だ。
+    m_Localized: 私は盗んでません！ 領収書もあります。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256392
-    m_Localized: なら、なぜこれを盗難品として届け出た？
+    m_Localized: では、なぜそれを盗品として届け出たのですか？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256393
@@ -9459,55 +9459,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256394
-    m_Localized: 虚偽の盗難届は犯罪だ。署までご同行願います！
+    m_Localized: 虚偽の盗難届の提出は犯罪です。署までご同行願います！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256395
-    m_Localized: 動くな！その箱には盗難届が出ている。
+    m_Localized: 動くな！ その箱は盗難届が出ている。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256396
-    m_Localized: え？私のじゃないわ！見たこともない！
+    m_Localized: えっ？ 私のじゃないわ！ 見たこともないわよ！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256397
-    m_Localized: 母親が母親なら、娘も娘だな。一緒に来てもらう。
+    m_Localized: 所詮はあの女の娘か。ほら、ついてこい。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256398
-    m_Localized: お願い、誰かにはめられたの！店主さん、言ってよ！
+    m_Localized: 違う、誰かにはめられたの！ 店主さん、何か言ってよ！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256399
-    m_Localized: ねえ、これからどうするか考えてたの。
+    m_Localized: あのね、これからどうするか考えてたの。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256400
-    m_Localized: お母様は上層世界の誰かにはめられたのよ。間違いないわ。
+    m_Localized: お母様はきっと、上層世界の誰かに陥れられた。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256401
-    m_Localized: 私は上に行って聞き回れないけど、私立探偵ならできる。
+    m_Localized: 私があそこに行って聞き込みすることはできないけど、私立探偵ならできるはず。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256402
-    m_Localized: 腕のいい人だと{0}クレジットかかるの。
+    m_Localized: いい人は、{0}クレジットないと雇えない。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256403
-    m_Localized: だから、これからもゴミ捨て場で廃品漁りして、見つけたものをあなたに売るわ。
+    m_Localized: だからこれからもゴミ捨て場で廃品漁りをして、見つけたものをここで売るわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256404
-    m_Localized: ちゃんとした値段でお願いね？1クレジットでも、目標に近づくんだから。
+    m_Localized: 適正価格で買ってね？ 少しずつ、目標に近付くから。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256405
-    m_Localized: ありがとう！あと{0}クレジットよ。
+    m_Localized: ありがとう！ 必要なのはあと{0}クレジットね。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256406
-    m_Localized: ねえ、また来たわ。
+    m_Localized: また来たわよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256407
@@ -9515,195 +9515,195 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256408
-    m_Localized: これが今回ゴミ捨て場で見つけたもの。
+    m_Localized: 今回もゴミ捨て場で見つけたものを持ってきたわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256409
-    m_Localized: よし、これでお金は足りたと思う。
+    m_Localized: うん、これでクレジットは足りそうね。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256410
-    m_Localized: ありがとう。お母様をこんな目に遭わせたのが誰か、突き止めてみせる。
+    m_Localized: ありがとう。お母様をはめた奴を突き止めてやるわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256411
-    m_Localized: '<i>*おじを名乗った男のことを話す*</i>'
+    m_Localized: （エレノアのおじだと言っていた男について話す）
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256412
-    m_Localized: おじ？私におじなんていないわ。
+    m_Localized: おじ？ おじなんていないけど。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256413
-    m_Localized: 私に箱を置いていった？しかも盗難届が出てる箱を？
+    m_Localized: 私への箱を預かってたの？ それって、盗難届が出てた箱？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256414
-    m_Localized: 私を逮捕させたかったのね。お母様と同じように。
+    m_Localized: その人は私に捕まってほしかったのね。お母様のように。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256415
-    m_Localized: 私……少し考える時間が欲しい。
+    m_Localized: 少し……考える時間が欲しいわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256416
-    m_Localized: でも、あなたは教えてくれた。お願い、何か受け取って。家から持ってこられたのは、これだけなの。
+    m_Localized: 教えてくれてありがとう。これをもらって。家から持ってきたのは、これで全部よ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256417
-    m_Localized: 頭の整理がついたら、また来るわ。
+    m_Localized: 頭の整理ができたら、また来るわね。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256418
-    m_Localized: ねえ。探偵が何か見つけたの。
+    m_Localized: ねえ。探偵が何か見つけてきたの。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256419
-    m_Localized: データドライブよ。水耕農場にあるお母様の昔の研究室に隠してあったの。
+    m_Localized: 水耕栽培施設にあるお母様の研究所に、データドライブがあったらしくて。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256420
-    m_Localized: ロックされてるけど、パスワードはわかる。お母様はいつも私の誕生日を使ってたから。
+    m_Localized: ロックされてるんだけど、パスワードはわかるの。いつも私の誕生日だったから。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256421
-    m_Localized: もう待てない。ここで開けさせて。
+    m_Localized: もう待てないわ。ここで開けさせて。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256422
-    m_Localized: '<i>*画面を読む*</i>'
+    m_Localized: （エレノアは画面を読んでいる）
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256423
-    m_Localized: これって……遺伝子研究。ニュートリフルーツの。
+    m_Localized: ……遺伝子研究ね。ニュートリフルーツの。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256424
-    m_Localized: お母様、普通のニュートリフルーツにまた種をつけさせる方法を見つけてたのよ。
+    m_Localized: 普通のニュートリフルーツから、種を生産する方法を見つけたんだわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256425
-    m_Localized: このデータがあれば、そこそこのバイオハッカーなら誰でも改良できる。
+    m_Localized: まともなバイオハッカーなら、これで改良できるはず。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256426
-    m_Localized: もうpastel社から種を買わなくていい。これはpastel社にとって大打撃になる。
+    m_Localized: そしたらpastel社の種を買う必要はなくなる。会社としては大損害ね。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256427
-    m_Localized: だから、お母様は狙われたのね。
+    m_Localized: だから狙われたってわけ……
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256428
-    m_Localized: 横領の容疑はでっち上げだった。何もかも。
+    m_Localized: 横領罪も何もかも、やっぱりでっちあげだった。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256429
-    m_Localized: 全部、ステーションにいるpastel社の代表が仕組んだことだったのよ。
+    m_Localized: ステーションにいるpastel社の代表が全部仕組んだのよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256430
-    m_Localized: 私……どうするか、少し考えさせて。
+    m_Localized: ……どうすればいいか、考えなくちゃ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256431
-    m_Localized: 俺のこと、覚えてるか？
+    m_Localized: 俺が誰かわかるか？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256432
-    m_Localized: お前がエレノアとつるんでるのは知ってる。データドライブのこともな。
+    m_Localized: お前がエレノアと接触していることも、データドライブのことも知っているぞ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256433
-    m_Localized: あいつに返せと伝えろ。さもないと母親は死ぬ。
+    m_Localized: あれをこちらに渡すよう言え。さもなくば奴の母親を殺す。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256434
-    m_Localized: 渡せば母親は解放してやる。下層世界に追放されるが、命は助かる。
+    m_Localized: あいつが手放せば、母親を解放してやる。下層世界に追放されるが、命は助かるだろう。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256435
-    m_Localized: お前があいつに返させたら、{0}クレジットくれてやる。
+    m_Localized: 無事に説得できた暁には、お前に{0}クレジットを渡す。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256436
-    m_Localized: あまり待たせるなよ。
+    m_Localized: あまり時間をかけるなよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256437
-    m_Localized: '<i>*母親を解放するという申し出のことを話す*</i>'
+    m_Localized: （エレノアの母親を解放するという提案について伝える）
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256438
-    m_Localized: ドライブを返せば、お母様を解放してくれるの？
+    m_Localized: 私がドライブを返せば、解放してもらえるの？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256439
-    m_Localized: ここに追放されて……でも、生きていられる。
+    m_Localized: 追放されるだけで……命は助かる。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256440
-    m_Localized: でも公開したら、お母様は殺される。その代わり、もう誰もpastel社の種を必要としなくなる。
+    m_Localized: これを世に出せば、お母様は殺される。でも、pastel社の種は必要なくなる。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256441
-    m_Localized: どうしたらいいかわからない。あなたなら、どうする？
+    m_Localized: どうすればいいかわからないわ。あなたならどうする？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256442
-    m_Localized: '[ドライブを返して母親を救う]'
+    m_Localized: '[ドライブを渡し、母親を助ける]'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256443
-    m_Localized: '[下層世界の新聞にリークする]'
+    m_Localized: '[下層世界の新聞社にリークする]'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256444
-    m_Localized: そうよね。私にはもう、お母様しかいないもの。
+    m_Localized: そうね。私にはもうお母様だけなんだし。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256445
-    m_Localized: ドライブは渡すわ。ありがとう。
+    m_Localized: ドライブを渡しにいくわ。ありがとう。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256446
-    m_Localized: そうよね。これは私たちだけの問題じゃない。
+    m_Localized: そうね。社会に関わる問題なんだし。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256447
-    m_Localized: お母様だって、みんなに使ってほしいと思うはず。
+    m_Localized: お母様も、これを世に広めたがると思う。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256448
-    m_Localized: 今日、下層世界の新聞社に持っていく。
+    m_Localized: これから下層世界の新聞社に持っていくわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256449
-    m_Localized: ねえ！お母様が釈放されたの。
+    m_Localized: お母様が解放されたわ！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256450
-    m_Localized: 下層世界に追放されたけど、また一緒に暮らせるの。
+    m_Localized: 追放はされてしまったけど、また一緒にいられるようになったの。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256451
-    m_Localized: 今は二人でゴミ捨て場を漁ってるの。前みたいな暮らしじゃないけど、私たちの暮らしよ。
+    m_Localized: 今は2人でゴミ漁りしてるわ。前の生活とはかけ離れてるけど、これが今の生活。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256452
-    m_Localized: いろいろ、本当にありがとう。
+    m_Localized: 私のためにいろいろしてくれて、ありがとう。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256453
-    m_Localized: これ、あんなことになる直前に、お母様の誕生日用に買ったの。
+    m_Localized: 事件の前、お母様の誕生日プレゼントにこれを買っていたの。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256454
-    m_Localized: でも今のお母様には、もう必要ないものだから。
+    m_Localized: こういうものは、もういらないだろうから……
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256455
-    m_Localized: あなたにもらってほしいの。
+    m_Localized: あなたにもらってほしくて。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256456
@@ -9711,79 +9711,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256457
-    m_Localized: いつかまた会えるといいな。
+    m_Localized: また会えるといいわね。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256458
-    m_Localized: 元気でね。
+    m_Localized: 体に気をつけて。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256459
-    m_Localized: 改めて、ありがとう。何もかも。
+    m_Localized: 今まで本当にありがとう。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256460
-    m_Localized: ……私よ。
+    m_Localized: 私よ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256461
-    m_Localized: 新聞が出たその朝、お母様は殺されたわ。
+    m_Localized: 新聞が発行された朝に、お母様は殺されたわ。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256462
-    m_Localized: 革命家の仲間になったの。pastel社に報いを受けさせる手伝いをしてくれるし、会社の手からも守ってくれる。
+    m_Localized: 私は革命組織に入ったの。pastel社への報復を手伝ってくれるし、企業からかくまってくれるから。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256463
-    m_Localized: これ、お母様の誕生日に買ったの。もう意味なんてないけど。あなたにもらってほしい。
+    m_Localized: これ、お母様の誕生日プレゼントだったんだけど、もういらないしね。もらってちょうだい。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256464
-    m_Localized: さて、武器が要るの。何がある？
+    m_Localized: それで、武器が欲しいの。何かある？
     m_Metadata:
       m_Items: []
   - m_Id: 90598789824167936
-    m_Localized: やあ、お隣さん！話は聞きましたよ。
+    m_Localized: どうもこんにちは！ 聞きましたよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333760
-    m_Localized: これでこの店はあなたのものですね。おめでとうございます。ここでは大したことですよ！
+    m_Localized: 正式に店の所有者になったんですってね。ここでは素晴らしいことですよ！
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333761
-    m_Localized: 腕のいい商人だと証明されたので、新しいお話があるんです。
+    m_Localized: それだけ優秀な商人様に、ぜひ新しいものをご紹介したくて。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333762
-    m_Localized: ハイパーテックって、聞いたことありますか？
+    m_Localized: ハイパーテックはご存知でしょうか？
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333763
-    m_Localized: 信じられないほど便利な代物で、このステーションの産業ではとても作れないものです。
+    m_Localized: このステーションで生み出せるものを凌駕する、非常に便利な代物です。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333764
-    m_Localized: 上層世界でさえ、簡単には手に入らないんですよ。
+    m_Localized: 上層世界ですら、そう簡単には手に入りません。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333765
-    m_Localized: それを扱っている密輸屋を知っています。紹介もできますよ。もちろん、それなりの手数料はいただきますが。
+    m_Localized: それを扱う密輸業者を知っていまして。料金はお高くなりますが、紹介できますよ。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333766
-    m_Localized: ただ、言っておきますが、あの品を手に入れるには、どの段階でもかなりお金がかかりますよ。
+    m_Localized: ですが手に入れるまでの道のりはとても高くつくので、お気をつけくださいね。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333767
-    m_Localized: 準備ができたら、電話してください。
+    m_Localized: 踏ん切りがついたら、連絡してください。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333768
-    m_Localized: ジョー・ワイルドに言われて来た。手短にいこう。
+    m_Localized: ワイルドから聞きました。手短にお願いします。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333769
-    m_Localized: 今回手に入ったのはこれだけだ。値段の交渉はなしだぞ。
+    m_Localized: 今回手に入ったのはこちらです。交渉には応じませんよ。
     m_Metadata:
       m_Items: []
   - m_Id: 91072420257775616
@@ -10192,6 +10192,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94001378997616640
     m_Localized: '[{0}クレジットを渡す]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98640014674280448
+    m_Localized: '[全額支払う（{0}クレジット）]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256230121472
+    m_Localized: '[完全に断る]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481600
+    m_Localized: 惜しいことを。もうこの件には触れません。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481601
+    m_Localized: ランチャー用の{0}弾薬も欲しいです。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481602
+    m_Localized: '{0}%オフにしてくださるなら……'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481603
+    m_Localized: あなたのことを{0}に口添えしておきましょう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481604
+    m_Localized: 最高の{0}をください。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481605
+    m_Localized: 商品で支払うのはどうでしょうか？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481606
+    m_Localized: それで合ってますね。この中から{0}クレジット分まで、好きなだけもらってください。
     m_Metadata:
       m_Items: []
   references:

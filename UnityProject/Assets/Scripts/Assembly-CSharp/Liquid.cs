@@ -118,6 +118,16 @@ public class Liquid
 
 	public const string LIQUID_NOMORE = "nomore";
 
+	public const string LIQUID_CHAR = "char";
+
+	public const string LIQUID_SALTPETER = "saltpeter";
+
+	public const string LIQUID_CATALYTIC_CULTURE = "catalytic_culture";
+
+	public const string LIQUID_SULFUR = "sulfur";
+
+	public const string LIQUID_BLACK_POWDER = "black_powder";
+
 	public const string FILTER_SIZE_TAG = "FILTER_SIZE_TAG";
 
 	public static List<Liquid> Liquids = InitLiquid();
@@ -478,6 +488,49 @@ public class Liquid
 		liquid36.particleSize = 5;
 		liquid36.color = "d98cb3";
 		list.Add(liquid36);
+		Liquid liquid37 = new Liquid();
+		liquid37.displayName = LocHelper.GetLocalizedMechanicOrDefault("liquid_char", "Charcoal");
+		liquid37.SetIdentifier("char");
+		liquid37.baseMaxPurityFromMachine = 12;
+		liquid37.basePurifierRemoveAmount = 4000;
+		liquid37.particleSize = 30;
+		liquid37.color = "2b2b2b";
+		liquid37.colorMultiplier = 4;
+		list.Add(liquid37);
+		Liquid liquid38 = new Liquid();
+		liquid38.displayName = LocHelper.GetLocalizedMechanicOrDefault("liquid_saltpeter", "Saltpeter");
+		liquid38.SetIdentifier("saltpeter");
+		liquid38.baseMaxPurityFromMachine = 12;
+		liquid38.basePurifierRemoveAmount = 4000;
+		liquid38.particleSize = 5;
+		liquid38.color = "ffffff";
+		list.Add(liquid38);
+		Liquid liquid39 = new Liquid();
+		liquid39.displayName = LocHelper.GetLocalizedMechanicOrDefault("liquid_catalytic_culture", "Catalytic Culture");
+		liquid39.SetIdentifier("catalytic_culture");
+		liquid39.baseMaxPurityFromMachine = 12;
+		liquid39.basePurifierRemoveAmount = 4000;
+		liquid39.particleSize = 5;
+		liquid39.color = "c4b46a";
+		liquid39.colorMultiplier = 2;
+		list.Add(liquid39);
+		Liquid liquid40 = new Liquid();
+		liquid40.displayName = LocHelper.GetLocalizedMechanicOrDefault("liquid_sulfur", "Sulfur");
+		liquid40.SetIdentifier("sulfur");
+		liquid40.baseMaxPurityFromMachine = 12;
+		liquid40.basePurifierRemoveAmount = 4000;
+		liquid40.particleSize = 30;
+		liquid40.color = "e8d44d";
+		list.Add(liquid40);
+		Liquid liquid41 = new Liquid();
+		liquid41.displayName = LocHelper.GetLocalizedMechanicOrDefault("liquid_gunpowder", "Gunpowder");
+		liquid41.SetIdentifier("black_powder");
+		liquid41.baseMaxPurityFromMachine = 12;
+		liquid41.basePurifierRemoveAmount = 4000;
+		liquid41.particleSize = 30;
+		liquid41.color = "3a3a3a";
+		liquid41.colorMultiplier = 4;
+		list.Add(liquid41);
 		return list;
 	}
 
@@ -493,9 +546,9 @@ public class Liquid
 
 	public static string GetCurrentPartFromId(string identifier)
 	{
-		if (LiquidDict.ContainsKey(identifier))
+		if (LiquidDict.TryGetValue(identifier, out var value))
 		{
-			return LiquidDict[identifier].currentPart;
+			return value.currentPart;
 		}
 		Debug.LogError("Liquid with identifier " + identifier + " not found.");
 		return null;
@@ -503,9 +556,9 @@ public class Liquid
 
 	public static Liquid GetLiquidFromId(string identifier)
 	{
-		if (LiquidDict.ContainsKey(identifier))
+		if (LiquidDict.TryGetValue(identifier, out var value))
 		{
-			return LiquidDict[identifier];
+			return value;
 		}
 		Debug.LogError("Liquid with identifier " + identifier + " not found.");
 		return null;

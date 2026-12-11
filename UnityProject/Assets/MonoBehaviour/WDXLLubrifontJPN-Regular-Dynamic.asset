@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: WDXLLubrifontJPN-Regular-Dynamic
   m_EditorClassIdentifier:
   hashCode: -1016097873
-  material: {fileID: 2100000, guid: dde3b564bf5d13342b326201fda9dcf8, type: 2}
+  material: {fileID: 2100000, guid: de1e54c8db8484a43a0069eedea03d25, type: 2}
   materialHashCode: 907834159
   m_Version: 1.1.0
   m_SourceFontFileGUID: 2edff99ab42222a4c904bb449aef0a77
-  m_SourceFontFile: {fileID: 12800000, guid: fd2d517d07bc5dc47a3996a5ce9b9395, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: e476c4b2c673b15409dd989f1f8472eb, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -4604,7 +4604,7 @@ MonoBehaviour:
     m_GlyphIndex: 2402
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 4e1ac0870075a1c4eb2f70752b63f264, type: 3}
+  - {fileID: 2800000, guid: 1ec13485c64afa54a928d4a377a14868, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_ClearDynamicDataOnBuild: 0

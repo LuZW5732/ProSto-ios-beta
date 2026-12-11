@@ -2,6 +2,7 @@
 using System;
 public static class ModSteamGuard
 {
+    public const string HARMONY_ID = "dse.steamguard";
     public static int GuardedCount => 0;
     public static int BlockedCount => 0;
     public static void Install() => throw new PlatformNotSupportedException("Desktop runtime guards require the desktop mod loader.");
@@ -17,6 +18,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using HarmonyLib;
+using QFSW.QC;
 using Steamworks;
 using UnityEngine;
 
@@ -30,15 +32,15 @@ public static class ModSteamGuard
 
 	private static HarmonyMethod processPrefix;
 
-	private static HarmonyMethod openUrlPrefix;
-
-	private static MethodBase openUrlMethod;
-
 	private static readonly List<MethodBase> guarded = new List<MethodBase>();
 
 	private static readonly List<MethodBase> guardedProcess = new List<MethodBase>();
 
-	private static readonly ConcurrentQueue<(string modId, string call, bool process)> pending = new ConcurrentQueue<(string, string, bool)>();
+	private static HarmonyMethod consolePrefix;
+
+	private static readonly List<MethodBase> guardedConsole = new List<MethodBase>();
+
+	private static readonly ConcurrentQueue<(string modId, string call, ModGuardHit kind)> pending = new ConcurrentQueue<(string, string, ModGuardHit)>();
 
 	private static readonly HashSet<string> reported = new HashSet<string>();
 
@@ -46,7 +48,7 @@ public static class ModSteamGuard
 
 	private static int mainThreadId;
 
-	public static int GuardedCount => guarded.Count + guardedProcess.Count;
+	public static int GuardedCount => guarded.Count + guardedProcess.Count + guardedConsole.Count;
 
 	public static int BlockedCount => blockedCount;
 
@@ -84,24 +86,6 @@ public static class ModSteamGuard
 				}
 			}
 		}
-		openUrlPrefix = new HarmonyMethod(AccessTools.Method(typeof(ModSteamGuard), "PrefixOpenUrl"))
-		{
-			priority = 800
-		};
-		openUrlMethod = AccessTools.Method(typeof(Application), "OpenURL", new Type[1] { typeof(string) });
-		if (openUrlMethod != null)
-		{
-			try
-			{
-				harmony.Patch(openUrlMethod, openUrlPrefix);
-				guardedProcess.Add(openUrlMethod);
-			}
-			catch (Exception ex2)
-			{
-				Debug.LogWarning("[ModSteamGuard] Could not guard Application.OpenURL: " + ex2.Message);
-				openUrlMethod = null;
-			}
-		}
 		Assembly assembly = typeof(SteamUGC).Assembly;
 		string[] runtimeGuardedTypes = ModSteamRules.RuntimeGuardedTypes;
 		foreach (string text in runtimeGuardedTypes)
@@ -121,14 +105,37 @@ public static class ModSteamGuard
 						harmony.Patch(methodInfo2, prefix);
 						guarded.Add(methodInfo2);
 					}
-					catch (Exception ex3)
+					catch (Exception ex2)
 					{
-						Debug.LogWarning("[ModSteamGuard] Could not guard " + text + "." + methodInfo2.Name + ": " + ex3.Message);
+						Debug.LogWarning("[ModSteamGuard] Could not guard " + text + "." + methodInfo2.Name + ": " + ex2.Message);
 					}
 				}
 			}
 		}
-		UnityEngine.Debug.Log($"[ModSteamGuard] {guarded.Count} Steam method(s) and {guardedProcess.Count} Process.Start overload(s) guarded in {stopwatch.ElapsedMilliseconds} ms");
+		if (ModScanner.REFUSE_UNSCANNABLE_CAPABILITIES)
+		{
+			consolePrefix = new HarmonyMethod(AccessTools.Method(typeof(ModSteamGuard), "PrefixConsole"))
+			{
+				priority = 800
+			};
+			methods = typeof(QuantumConsoleProcessor).GetMethods(BindingFlags.DeclaredOnly | BindingFlags.Static | BindingFlags.Public);
+			foreach (MethodInfo methodInfo3 in methods)
+			{
+				if (!(methodInfo3.Name != "InvokeCommand"))
+				{
+					try
+					{
+						harmony.Patch(methodInfo3, consolePrefix);
+						guardedConsole.Add(methodInfo3);
+					}
+					catch (Exception ex3)
+					{
+						Debug.LogWarning("[ModSteamGuard] Could not guard the console's InvokeCommand: " + ex3.Message);
+					}
+				}
+			}
+		}
+		UnityEngine.Debug.Log($"[ModSteamGuard] {guarded.Count} Steam method(s), {guardedProcess.Count} Process.Start overload(s) and {guardedConsole.Count} console entry point(s) guarded in {stopwatch.ElapsedMilliseconds} ms");
 	}
 
 	public static void Verify()
@@ -137,7 +144,7 @@ public static class ModSteamGuard
 		{
 			return;
 		}
-		foreach (MethodBase item in guarded.Concat(guardedProcess))
+		foreach (MethodBase item in guarded.Concat(guardedProcess).Concat(guardedConsole))
 		{
 			Patches patchInfo = Harmony.GetPatchInfo(item);
 			if (patchInfo == null || !patchInfo.Prefixes.Any((Patch p) => p.owner == "dse.steamguard"))
@@ -145,7 +152,7 @@ public static class ModSteamGuard
 				Debug.LogError("[ModSteamGuard] The guard on " + item.DeclaringType?.Name + "." + item.Name + " was removed; reinstalling it.");
 				try
 				{
-					harmony.Patch(item, (item == openUrlMethod) ? openUrlPrefix : (guardedProcess.Contains(item) ? processPrefix : prefix));
+					harmony.Patch(item, guardedProcess.Contains(item) ? processPrefix : (guardedConsole.Contains(item) ? consolePrefix : prefix));
 				}
 				catch (Exception ex)
 				{
@@ -157,27 +164,27 @@ public static class ModSteamGuard
 
 	public static void Drain()
 	{
-		(string, string, bool) result;
+		(string, string, ModGuardHit) result;
 		while (pending.TryDequeue(out result))
 		{
 			Handle(result.Item1, result.Item2, result.Item3);
 		}
 	}
 
-	private static void Report(string modId, string call, bool process)
+	private static void Report(string modId, string call, ModGuardHit kind)
 	{
 		Interlocked.Increment(ref blockedCount);
 		if (Thread.CurrentThread.ManagedThreadId == mainThreadId)
 		{
-			Handle(modId, call, process);
+			Handle(modId, call, kind);
 		}
 		else
 		{
-			pending.Enqueue((modId, call, process));
+			pending.Enqueue((modId, call, kind));
 		}
 	}
 
-	private static void Handle(string modId, string call, bool process)
+	private static void Handle(string modId, string call, ModGuardHit kind)
 	{
 		if (!reported.Add((modId ?? "?") + "|" + call))
 		{
@@ -185,7 +192,7 @@ public static class ModSteamGuard
 		}
 		try
 		{
-			ModLoader.OnSteamGuardTripped(modId, call, process);
+			ModLoader.OnSteamGuardTripped(modId, call, kind);
 		}
 		catch (Exception arg)
 		{
@@ -208,30 +215,7 @@ public static class ModSteamGuard
 		catch
 		{
 		}
-		Report(modId, call, process: false);
-		return false;
-	}
-
-	private static bool PrefixOpenUrl(string url)
-	{
-		if (url != null && (url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
-		{
-			return true;
-		}
-		string text = null;
-		try
-		{
-			text = CallingMod();
-		}
-		catch
-		{
-		}
-		if (text == null)
-		{
-			return true;
-		}
-		string text2 = ((url == null) ? "null" : ((url.Length > 60) ? (url.Substring(0, 60) + "...") : url));
-		Report(text, "Application.OpenURL(\"" + text2 + "\")", process: true);
+		Report(modId, call, ModGuardHit.SteamAccount);
 		return false;
 	}
 
@@ -249,7 +233,25 @@ public static class ModSteamGuard
 		{
 			return true;
 		}
-		Report(text, "Process.Start", process: true);
+		Report(text, "Process.Start", ModGuardHit.ProcessStart);
+		return false;
+	}
+
+	private static bool PrefixConsole(MethodBase __originalMethod)
+	{
+		string text = null;
+		try
+		{
+			text = CallingMod();
+		}
+		catch
+		{
+		}
+		if (text == null)
+		{
+			return true;
+		}
+		Report(text, "QuantumConsoleProcessor.InvokeCommand", ModGuardHit.ConsoleCommand);
 		return false;
 	}
 
@@ -258,5 +260,4 @@ public static class ModSteamGuard
 		return ModLoader.CallingModId();
 	}
 }
-
 #endif

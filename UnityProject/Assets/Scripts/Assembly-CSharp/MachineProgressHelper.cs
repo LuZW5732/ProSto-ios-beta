@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class MachineProgressHelper
 {
@@ -40,6 +41,8 @@ public class MachineProgressHelper
 	public const string REQUIRED_ITEM_COUNT_PREFIX = "REQUIRED_ITEM_COUNT_";
 
 	public const string REQUIRED_ITEM_TYPE_COUNT_TAG = "REQUIRED_ITEM_TYPE_COUNT_TAG";
+
+	public const string REQUIRED_ITEM_IN_USES_PREFIX = "REQUIRED_ITEM_IN_USES_";
 
 	public const string PROGRESS_ITEM_REQUIRED_MACHINE_TAG_COUNT = "PROGRESS_ITEM_REQUIRED_MACHINE_TAG_COUNT";
 
@@ -308,49 +311,38 @@ public class MachineProgressHelper
 			{
 				string displayNameFromID = GeneralHelper.GetDisplayNameFromID(item.GetTagReadonly(tagName).GetString());
 				int num2 = item.GetTagReadonly(tagName2).GetInt();
-				builder.AddLine($"-{displayNameFromID} x{num2}", ignoreEmpty: true, RenderHandler.ColorPalette.Yellow);
+				if (item.IsTag("REQUIRED_ITEM_IN_USES_" + i))
+				{
+					builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_required_item_uses", "-{0}: {1} uses", displayNameFromID, num2), ignoreEmpty: true, RenderHandler.ColorPalette.Yellow);
+				}
+				else
+				{
+					builder.AddLine($"-{displayNameFromID} x{num2}", ignoreEmpty: true, RenderHandler.ColorPalette.Yellow);
+				}
 				continue;
 			}
 			break;
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MachineProgressHelper), "CreateMachineTooltip", new System.Type[] { typeof(RichTextBuilder), typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, null, new object[] { builder, item }, __portArguments =>
-    {
-        builder = (RichTextBuilder)__portArguments[0];
-        item = (GameItem)__portArguments[1];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (item.IsTag("PROGRESS_TYPE_MACHINE_TAG") && item.IsTag("PROGRESS_TYPE_DEFAULT_TOOLTIP"))
-        {
-            if (GetMachineState(item).Equals("STATE_WORKING"))
-            {
-                builder.AddLine(LocHelper.GetLocalizedMechanic("mech_status_working"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
-                int num = item.GetTagReadonly("MACHINE_PROGRESS_CURRENT_TAG").GetInt();
-                int num2 = item.GetTagReadonly("MACHINE_PROGRESS_TARGET_TAG").GetInt();
-                builder.AddProgressBar((float)num / (float)num2, 10, RenderHandler.ColorPalette.LightGreen, RenderHandler.ColorPalette.VeryDarkGreen, null, " ");
-                builder.AddLine("(" + num + "/" + (float)num2 + ")", ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
-            }
-            else
-            {
-                builder.AddLine(LocHelper.GetLocalizedMechanic("mech_desequencer_status_ready"), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-            }
-        }
-    }
-}
+	public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
+	{
+		if (item.IsTag("PROGRESS_TYPE_MACHINE_TAG") && item.IsTag("PROGRESS_TYPE_DEFAULT_TOOLTIP"))
+		{
+			if (GetMachineState(item).Equals("STATE_WORKING"))
+			{
+				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_status_working"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
+				int num = item.GetTagReadonly("MACHINE_PROGRESS_CURRENT_TAG").GetInt();
+				int num2 = item.GetTagReadonly("MACHINE_PROGRESS_TARGET_TAG").GetInt();
+				builder.AddProgressBar((float)num / (float)num2, 10, RenderHandler.ColorPalette.LightGreen, RenderHandler.ColorPalette.VeryDarkGreen, null, " ");
+				builder.AddLine("(" + num + "/" + (float)num2 + ")", ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
+			}
+			else
+			{
+				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_desequencer_status_ready"), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+			}
+		}
+	}
 
 	public static void SetAdditionalRequiredItems(GameItem sourceItem, List<(string itemID, int count)> requirements)
 	{
@@ -435,6 +427,72 @@ public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
 		});
 	}
 
+	public static void SetRequiredItemCountedInUses(GameItem sourceItem, string itemID)
+	{
+		if (sourceItem == null || string.IsNullOrEmpty(itemID))
+		{
+			return;
+		}
+		int num = sourceItem.ReadTagInt("REQUIRED_ITEM_TYPE_COUNT_TAG");
+		for (int i = 0; i < num; i++)
+		{
+			if (itemID.Equals(sourceItem.ReadTagString("REQUIRED_ITEM_ID_" + i)))
+			{
+				sourceItem.EnableTag("REQUIRED_ITEM_IN_USES_" + i);
+			}
+		}
+	}
+
+	public static bool IsRequiredItemCountedInUses(GameItem sourceItem, string itemID)
+	{
+		if (sourceItem == null || string.IsNullOrEmpty(itemID) || !sourceItem.IsTag("PROGRESS_ITEM_USE_ADDITIONAL_ITEMS"))
+		{
+			return false;
+		}
+		int num = sourceItem.ReadTagInt("REQUIRED_ITEM_TYPE_COUNT_TAG");
+		for (int i = 0; i < num; i++)
+		{
+			if (sourceItem.IsTag("REQUIRED_ITEM_IN_USES_" + i) && itemID.Equals(sourceItem.ReadTagString("REQUIRED_ITEM_ID_" + i)))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static int UsesOf(GameItem item, string requiredID)
+	{
+		if (item == null || requiredID == null || !requiredID.Equals(item.identifier))
+		{
+			return 0;
+		}
+		if (!item.IsTag("USE_COUNT_ITEM_TAG"))
+		{
+			return 0;
+		}
+		return Mathf.Max(0, item.ReadTagInt("CURRENT_USE_COUNT_INT"));
+	}
+
+	public static List<(string itemID, int count)> GetAdditionalRequiredItems(GameItem sourceItem)
+	{
+		List<(string, int)> list = new List<(string, int)>();
+		if (sourceItem == null || !sourceItem.IsTag("PROGRESS_ITEM_USE_ADDITIONAL_ITEMS"))
+		{
+			return list;
+		}
+		int num = sourceItem.ReadTagInt("REQUIRED_ITEM_TYPE_COUNT_TAG");
+		for (int i = 0; i < num; i++)
+		{
+			string text = sourceItem.ReadTagString("REQUIRED_ITEM_ID_" + i);
+			int num2 = sourceItem.ReadTagInt("REQUIRED_ITEM_COUNT_" + i);
+			if (!string.IsNullOrEmpty(text) && num2 > 0)
+			{
+				list.Add((text, num2));
+			}
+		}
+		return list;
+	}
+
 	public static bool CanStart(GameItem sourceItem, GameItem machine)
 	{
 		if (sourceItem == null || machine == null)
@@ -484,10 +542,28 @@ public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
 				dictionary2[identifier] = 0;
 			}
 			dictionary2[identifier]++;
+			MaterialCompactorHelper.Kind kind = MaterialCompactorHelper.KindOfCompacted(providedItem);
+			if (kind != null)
+			{
+				dictionary2.TryGetValue(kind.materialId, out var value);
+				dictionary2[kind.materialId] = value + MaterialCompactorHelper.GetCount(providedItem);
+			}
 		}
 		foreach (KeyValuePair<string, int> item in dictionary)
 		{
-			if (!dictionary2.ContainsKey(item.Key) || dictionary2[item.Key] < item.Value)
+			if (IsRequiredItemCountedInUses(sourceItem, item.Key))
+			{
+				int num3 = 0;
+				foreach (GameItem providedItem2 in providedItems)
+				{
+					num3 += UsesOf(providedItem2, item.Key);
+				}
+				if (num3 < item.Value)
+				{
+					return false;
+				}
+			}
+			else if (!dictionary2.ContainsKey(item.Key) || dictionary2[item.Key] < item.Value)
 			{
 				return false;
 			}
@@ -517,10 +593,22 @@ public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
 			while (num3 >= 0 && num2 > 0)
 			{
 				GameItem gameItem = inventory[num3];
-				if (gameItem.identifier == text && !list.Contains(gameItem))
+				int num4 = (sourceItem.IsTag("REQUIRED_ITEM_IN_USES_" + i) ? UsesOf(gameItem, text) : MaterialCompactorHelper.UnitsOf(gameItem, text));
+				if (num4 > 0)
 				{
-					list.Add(gameItem);
-					num2--;
+					foreach (GameItem item in list)
+					{
+						if (item == gameItem)
+						{
+							num4--;
+						}
+					}
+					while (num4 > 0 && num2 > 0)
+					{
+						list.Add(gameItem);
+						num2--;
+						num4--;
+					}
 				}
 				num3--;
 			}
@@ -534,9 +622,32 @@ public static void CreateMachineTooltip(RichTextBuilder builder, GameItem item)
 
 	public static void ConsumeRequiredAdditionalItems(GameItem sourceItem, List<GameItem> inventory)
 	{
+		HashSet<string> hashSet = new HashSet<string>();
+		foreach (var additionalRequiredItem in GetAdditionalRequiredItems(sourceItem))
+		{
+			hashSet.Add(additionalRequiredItem.itemID);
+		}
+		Dictionary<GameItem, int> dictionary = new Dictionary<GameItem, int>();
 		foreach (GameItem item in GetItemsToConsume(sourceItem, inventory))
 		{
-			item.Destroy();
+			if (IsRequiredItemCountedInUses(sourceItem, item.identifier))
+			{
+				dictionary.TryGetValue(item, out var value);
+				dictionary[item] = value + 1;
+			}
+			else if (MaterialCompactorHelper.KindOfCompacted(item) != null && !hashSet.Contains(item.identifier))
+			{
+				MaterialCompactorHelper.ConsumeUnit(item);
+			}
+			else
+			{
+				item.Destroy();
+			}
+		}
+		foreach (KeyValuePair<GameItem, int> item2 in dictionary)
+		{
+			UseCountHelper.Use(item2.Key, item2.Value);
+			AmmoPressHelper.RefreshComponentValue(item2.Key);
 		}
 	}
 }

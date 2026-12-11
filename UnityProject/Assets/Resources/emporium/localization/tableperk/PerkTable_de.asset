@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: b8081521f90d5004a96ecf7f776becff, type: 2}
+  m_SharedData: {fileID: 11400000, guid: f736edeec93846447882eef15a1b783f, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: Du bist dauerhaft unabhängig vom Stromnetz der Station und damit nicht mehr von Stromausfällen betroffen. Du beginnst mit einem aufrüstbaren Improvisierten Mikro-Atomreaktor, den du von Dr. Jackson erworben hast. Er versorgt den Laden mit Energie, muss aber regelmäßig repariert werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: Deine Ladenattraktivität ist um {0} gesunken.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: Geheimes Versteck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: Starte mit einer Mini-Schmugglerbox.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: Lieferantenbeziehungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: Starte mit allen von Joe Wilds Lieferanten bereits freigeschaltet, ohne dass du Gratisproben erhältst. Jede Bestellung dauert einen Tag weniger. Eine Bestellung für den Folgetag kommt nur am gleichen Tag, wenn sie erfolgt, bevor du die Rollladentür öffnest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: Willkürliche nächtliche Essstörung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: Hin und wieder isst du nachts einen zufälligen Gegenstand mit Kalorienwert. Du kannst deinen Appetit zügeln, indem du eine ZeroChew-Tablette nimmst.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: Spezialist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: Ermöglicht es dir, {0} Feld(er) für Startvorteile zusätzlich zu haben. Du startest mit dem Neonschild „Ausverkauft“. Bei Wilds Netzwerk kostet die erste Verbesserung, die du von anderen Berufen freischaltest, {1} % des normalen Preises. Die restlichen Verbesserungen dieses Berufs kosten den normalen Preis. Die erste Verbesserung des nächsten Berufs kostet {2} %, dann {3} % usw. Dem Gutachterausschuss beizutreten, kostet {4} % der normalen Gebühr, Lehrling und Tiefstniveau ausgenommen.
     m_Metadata:
       m_Items: []
   references:

@@ -397,7 +397,7 @@ public static class WildNetworkUI
 		{
 			bool flag = value.IsUnlocked();
 			bool flag2 = value.IsHavePrerequisite();
-			bool flag3 = false;
+			bool flag3 = !flag && NetworkUpgrade.IsLockedForRun(view.id);
 			int cost = value.GetCost();
 			bool flag4 = cost <= PlayerStore.Instance.playerCash + PlayerStore.Instance.wildFavor;
 			bool flag5 = ((value.IsReady() & flag2) && !flag3) & flag4;
@@ -494,9 +494,8 @@ public static class WildNetworkUI
 		string value2 = "";
 		Color color = WildNetworkStyle.INFO_WARNING;
 		bool flag4 = true;
-		if (false)
+		if (!flag2 && NetworkUpgrade.IsLockedForRun(value.id))
 		{
-			value2 = LocHelper.GetLocalizedUI("network_ui_demo_locked");
 			flag4 = false;
 		}
 		else if (value.isRepeatable & flag2)
@@ -509,6 +508,11 @@ public static class WildNetworkUI
 		{
 			value2 = LocHelper.GetLocalizedUI("network_ui_prerequisite", value.GetMissingPrerequisite());
 			flag4 = false;
+		}
+		else if (!flag2 && SpecialistHelper.GetPricePercent(value.id) > 100)
+		{
+			value2 = LocHelper.GetLocalizedUIOrDefault("network_ui_specialist_price", "{0}: your first upgrade from another profession costs {1}% of its normal price.", StartingPerkList.Specialist().GetLocalizedDisplayName(), SpecialistHelper.GetPricePercent(value.id));
+			color = WildNetworkStyle.INFO_COOLDOWN;
 		}
 		SetInfoLine(frame.infoMessage, value2, color);
 		frame.useButton.gameObject.SetActive(flag4);

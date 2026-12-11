@@ -46,7 +46,18 @@ public class StartingPerk
 	[ES3NonSerializable]
 	public Func<string> descriptionProvider;
 
-	private static readonly Dictionary<string, string> PendingEnglish = new Dictionary<string, string>();
+	private static readonly Dictionary<string, string> PendingEnglish = new Dictionary<string, string>
+	{
+		{ "perk_side_street_attractiveness_desc", "Your Store has {0} less Store Attractiveness." },
+		{ "perk_secret_stash_name", "Secret Stash" },
+		{ "perk_secret_stash_desc", "Start with a Mini Smuggler's Bay." },
+		{ "perk_supplier_connection_name", "Supplier Connection" },
+		{ "perk_supplier_connection_desc", "Start with every supplier from Joe Wild already unlocked, but you do not receive any free samples. Every order arrives 1 day sooner. A next day order only arrives the same day if it is placed before you open the Shutter Door." },
+		{ "perk_specialist_name", "Specialist" },
+		{ "perk_specialist_desc", "Allows you to have {0} additional starting perk slots. Start with an Out of Stock Neon Sign. In Wild's Network, the first upgrade you unlock from another profession's content costs {1}% of its normal price, and the rest of that profession's upgrades cost the normal price. The first upgrade of the next profession costs {2}%, then {3}%, and so on. Joining the Appraiser Board costs {4}% of the normal fee, except for the Apprentice and Rock Bottom." },
+		{ "perk_night_eating_name", "Indiscriminate Night Eating Disorder" },
+		{ "perk_night_eating_desc", "Occasionally, you will eat a random item that has a calorie value during the night. Taking a ZeroChew Tab helps curb your appetite." }
+	};
 
 	private static readonly object[] NoArgs = new object[0];
 
@@ -80,7 +91,11 @@ public class StartingPerk
 
 	private static readonly object[] ArgsRevolutionSympathizer = new object[1] { 25 };
 
+	private static readonly object[] ArgsSpecialist = new object[5] { 3, 200, 300, 400, 300 };
+
 	private static readonly object[] ArgsPrimeRealEstate = new object[1] { 75 };
+
+	private static readonly object[] ArgsSideStreet = new object[1] { 50 };
 
 	private static readonly object[] ArgsOsteoarthritis = new object[3] { 3, 5, 2 };
 
@@ -126,11 +141,16 @@ public class StartingPerk
 
 	private string GetDescriptionKey()
 	{
-		if (id == "agoraphobia")
+		string text = id;
+		if (!(text == "agoraphobia"))
 		{
-			return "perk_agoraphobia_rest_desc";
+			if (text == "side_street")
+			{
+				return "perk_side_street_attractiveness_desc";
+			}
+			return "perk_" + id + "_desc";
 		}
-		return "perk_" + id + "_desc";
+		return "perk_agoraphobia_rest_desc";
 	}
 
 	private static string GetPerkTableText(string key, object[] arguments)
@@ -189,12 +209,16 @@ public class StartingPerk
 			return ArgsAddiction;
 		case "colorful_character":
 			return ArgsColorfulCharacter;
+		case "specialist":
+			return ArgsSpecialist;
 		case "blabbermouth":
 			return ArgsIntimidating;
 		case "revolution_sympathizer":
 			return ArgsRevolutionSympathizer;
 		case "prime_real_estate":
 			return ArgsPrimeRealEstate;
+		case "side_street":
+			return ArgsSideStreet;
 		case "degenerative_osteoarthritis":
 			return ArgsOsteoarthritis;
 		case "known_snitch":
@@ -220,6 +244,11 @@ public class StartingPerk
 	}
 
 	private static bool IsFullOnlyPerkActive(string perkId)
+	{
+		return IsPerkActive(perkId);
+	}
+
+	private static bool IsFullOrDemoPerkActive(string perkId)
 	{
 		return IsPerkActive(perkId);
 	}
@@ -325,6 +354,26 @@ public class StartingPerk
 		return IsPerkActive("makeshift_reactor");
 	}
 
+	public static bool IsSecretStash()
+	{
+		return IsPerkActive("secret_stash");
+	}
+
+	public static bool IsSupplierConnection()
+	{
+		return IsPerkActive("supplier_connection");
+	}
+
+	public static bool IsNightEating()
+	{
+		return IsPerkActive("night_eating");
+	}
+
+	public static bool IsSpecialist()
+	{
+		return IsPerkActive("specialist");
+	}
+
 	public static bool IsAlert()
 	{
 		return IsPerkActive("alert");
@@ -412,7 +461,7 @@ public class StartingPerk
 
 	public static bool IsAgoraphobia()
 	{
-		return IsFullOrDemoPerkActive("agoraphobia");
+		return IsPerkActive("agoraphobia");
 	}
 
 	public static bool IsWelfareProgram()
@@ -437,7 +486,7 @@ public class StartingPerk
 
 	public static bool IsRevolutionSympathizer()
 	{
-		return IsFullOnlyPerkActive("revolution_sympathizer");
+		return IsPerkActive("revolution_sympathizer");
 	}
 
 	public static bool IsGamblingAddiction()
@@ -492,41 +541,36 @@ public class StartingPerk
 
 	public static bool IsVending()
 	{
-		return IsFullOnlyPerkActive("vending");
+		return IsPerkActive("vending");
 	}
 
 	public static bool IsShortSleeper()
 	{
-		return IsFullOnlyPerkActive("short_sleeper");
+		return IsPerkActive("short_sleeper");
 	}
 
 	public static bool IsWorkingPipes()
 	{
-		return IsFullOnlyPerkActive("working_pipes");
+		return IsPerkActive("working_pipes");
 	}
 
 	public static bool IsIlliterate()
 	{
-		return IsFullOnlyPerkActive("illiterate");
+		return IsPerkActive("illiterate");
 	}
 
 	public static bool IsPrimeRealEstate()
 	{
-		return IsFullOnlyPerkActive("prime_real_estate");
-	}
-
-	private static bool IsFullOrDemoPerkActive(string perkId)
-	{
-		return IsPerkActive(perkId);
+		return IsPerkActive("prime_real_estate");
 	}
 
 	public static bool IsDegenerativeOsteoarthritis()
 	{
-		return IsFullOrDemoPerkActive("degenerative_osteoarthritis");
+		return IsPerkActive("degenerative_osteoarthritis");
 	}
 
 	public static bool IsKnownSnitch()
 	{
-		return IsFullOrDemoPerkActive("known_snitch");
+		return IsPerkActive("known_snitch");
 	}
 }

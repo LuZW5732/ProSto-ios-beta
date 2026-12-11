@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: OfficeCodePro-Regular SDF Material
-  m_Shader: {fileID: 4800000, guid: 371f6198ec0e55942aa8f7904635a516, type: 3}
+  m_Shader: {fileID: 4800000, guid: 073dfc1ddfcf48e46bb75d0a9902d33b, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -33,7 +33,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
       _MainTex:
-        m_Texture: {fileID: 2800000, guid: 6cb32476739be2f4989ac6f5c747553c, type: 3}
+        m_Texture: {fileID: 2800000, guid: ca959f0a996c55e4087a10182ae4b207, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
       _OutlineTex:

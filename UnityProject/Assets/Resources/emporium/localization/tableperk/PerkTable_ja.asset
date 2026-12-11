@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: b8081521f90d5004a96ecf7f776becff, type: 2}
+  m_SharedData: {fileID: 11400000, guid: f736edeec93846447882eef15a1b783f, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: ステーションの電力網を完全に利用できなくなり、停電の影響を受けない。ジャックソン博士から買った、改良可能な即席のマイクロ原子炉を所持した状態で開始する。これで電力は供給されるが、定期的な修理が必要。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: 店の魅力度が{0}下がる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: 秘密の隠し場所
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: 密輸者のケース（小）がある状態で開始する。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: 仕入れ先のコネ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: ジョー・ワイルドの「仕入れ先」の項目が最初からすべてアンロックされるが、無料サンプルは受け取れない。注文した商品が必ず1日早く届く。シャッターを開ける前に注文した場合のみ、翌日配達の注文が当日中に届く。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: 無差別夜食症候群
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: 夜間にカロリーのあるランダムなアイテムを1つ食べてしまうことがある。ZeroChewタブレットを服用すると、食欲を抑えられる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: 専門家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: 開始時のパークスロットが{0}個追加される。ネオンサイン（売り切れ）がある状態で開始する。ワイルド・ネットワークで、別の専門分野のコンテンツから最初にアンロックされる改良の費用が通常価格の{1}%になる。その分野の残りの改良費用は通常価格のまま。次回以降の専門分野では、初回費用が{2}%、{3}%というように変動していく。鑑定委員会の加入費用は通常の{4}%になるが、「見習い」と「どん底」は例外。
     m_Metadata:
       m_Items: []
   references:

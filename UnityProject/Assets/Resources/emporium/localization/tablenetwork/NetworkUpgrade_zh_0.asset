@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -23,7 +23,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1077454618624
-    m_Localized: 王尔德会将你引荐给红魔鬼酿酒厂的销售代表，让你能立刻且持续地获得他们的啤酒供应。你将获得一张用于联系该供货商的名片。
+    m_Localized: 王尔德会将你引荐给红魔鬼酿酒厂的销售代表，让你从此拥有稳定的啤酒货源。你将获得这位供货商的名片。
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916352
@@ -63,11 +63,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916361
-    m_Localized: 上层区药商
+    m_Localized: 上层区药剂师
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916362
-    m_Localized: 王尔德会将你引荐给一位匿名上层区药商的库存管理员，让你能及时且稳定地获取合法但难以采购的药物。你将获得一张用于联系该供货商的名片。
+    m_Localized: 王尔德会将你引荐给一位匿名上层区药剂师的库存管理员，让你从此拥有稳定的药物货源，可以买到那些合法但很难买到的药物。你将获得一张用于联系该供货商的名片。
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916363
@@ -107,7 +107,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916372
-    m_Localized: 王尔德会将你引荐给他在治安部内部的线人。只要你每晚支付一笔费用，线人就会提前通知你任何常规的盘查。但线人无法对突击检查提供帮助。
+    m_Localized: 王尔德会将你引荐给他在治安部内部的线人。只要每晚支付一笔费用，线人就会提前通知你治安部的每一次常规盘查。但如果是突击盘查，他就帮不上忙了。
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916373
@@ -155,7 +155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916384
-    m_Localized: 你的电力将由外面某块太阳能板供应，反正原主人（多半）也不差这点电。每晚的电力服务现在免费。这块面板带不动电流转换器，所以它们仍需付费，但费用降低15%。停电不会再影响你的店铺和电流转换器。
+    m_Localized: 你的电力将由外面某块太阳能板供应，反正原主人（多半）也用不上它。每晚的电力服务现在免费。由于太阳能板的功率不足以带动电流转换器，转换器仍需单独计费，但费用降低15%。你的店铺和电流转换器不会再受到停电影响。
     m_Metadata:
       m_Items: []
   - m_Id: 5617922916385
@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110671
-    m_Localized: 王尔德将替你疏通关系，为你争取一张通常仅限下层区商人持有的枪械许可证，允许你合法交易低级违禁枪械和弹药。治安部声望达到{0}时许可证即会下发，若声望跌破0则会被吊销。获得霰弹枪后，治安部允许你保留它用于自卫。
+    m_Localized: 王尔德将替你疏通关系，为你争取一张通常仅限下层区商人持有的枪械许可证，允许你合法交易低级违禁枪械和弹药。治安部声望达到{0}后，许可证即会下发。若声望低于0，许可证将被吊销。获得霰弹枪后，治安部允许你保留它用于自卫。
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110672
@@ -275,7 +275,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110683
-    m_Localized: 王尔德会说服杰克逊博士接受你的一小笔投资，从而永久增加他的预算以及你拜访他时的可用库存。杰克逊博士将始终有模组在售。
+    m_Localized: 王尔德会说服杰克逊博士接受你的一小笔投资，从而永久增加他的预算和商品库存。杰克逊博士将始终有模组在售。
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110684
@@ -283,7 +283,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110685
-    m_Localized: 王尔德会说服杰克逊博士接受你的另一笔投资，从而永久增加他的预算以及你拜访他时的可用库存。杰克逊博士将始终有额外的模组在售。
+    m_Localized: 王尔德会说服杰克逊博士接受你的另一笔投资，从而永久增加他的预算和商品库存。杰克逊博士将始终有额外的模组在售。
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110686
@@ -371,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: 立即在店内安装一台自动贩卖机，让你能在夜间售卖商品。
+    m_Localized: 立即在店外安装一台自动售货机，让你能在夜间售卖商品。
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: 立即在店内安装一台自动售水机，让你能在夜间售水。
+    m_Localized: 立即在店外安装一台自动售水机，让你能在夜间售水。
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -391,7 +391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428608
-    m_Localized: 买下红魔鬼酿酒厂的一小部分股份。快递员给你的批发优惠会增加{0}%，每周四早上，你还会在柜台上收到{1}箱啤酒作为分红。
+    m_Localized: 买下红魔鬼酿酒厂的一小部分股份。送货员给你的批发优惠会增加{0}%，每周四早上，你还会在柜台上收到{1}箱啤酒作为分红。
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428609
@@ -399,7 +399,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428610
-    m_Localized: 买下GP采矿合作社的一小部分股份。快递员给你的批发折扣会增加{0}%，每周五早上，你还会在柜台上收到{1}份矿石作为分红。
+    m_Localized: 买下GP采矿合作社的一小部分股份。送货员给你的批发折扣会增加{0}%，每周五早上，你还会在柜台上收到{1}份矿石作为分红。
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428611
@@ -407,15 +407,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428612
-    m_Localized: 入股下层区化学家的生意，成为小股东。快递员给你的批发折扣会增加{0}%，每周六早上，你还会在柜台上收到{1}份街头级梦尘作为分红。
+    m_Localized: 入股下层区化学家的生意，成为小股东。送货员给你的批发折扣会增加{0}%，每周六早上，你还会在柜台上收到{1}瓶街头标准级梦尘作为分红。
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428613
-    m_Localized: 小股东：上层区药商
+    m_Localized: 小股东：上层区药剂师
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428614
-    m_Localized: 入股上层区药商的生意，成为小股东。快递员给你的批发折扣会增加{0}%，每周日早上，你还会在柜台上收到{1}支奥克西莫注射器作为分红。
+    m_Localized: 入股上层区药剂师的生意，成为小股东。送货员给你的批发折扣会增加{0}%，每周日早上，你还会在柜台上收到{1}支奥克西莫注射器作为分红。
     m_Metadata:
       m_Items: []
   - m_Id: 88049254111428615
@@ -427,39 +427,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592013217792
-    m_Localized: 超科技走私贩
+    m_Localized: 超科技走私商
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577920
-    m_Localized: 乔·王尔德会把你介绍给一个倒卖超科技物品的走私贩，那是远超空间站工业水平的技术。解锁“超科技走私贩”夜间服务。
+    m_Localized: 乔·王尔德为你引荐一位超科技走私商。对方经手的货，远超空间站现有的制造水平。解锁“超科技走私商”夜间服务。
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577921
-    m_Localized: 背书
+    m_Localized: 担保
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577922
-    m_Localized: 王尔德的背书 I
+    m_Localized: 王尔德的担保 I
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577923
-    m_Localized: 乔·王尔德亲自为你的店铺背书。来店顾客的预算增加{0}%。
+    m_Localized: 乔·王尔德亲自为你的店作保。上门顾客的预算增加{0}%。
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577924
-    m_Localized: 王尔德的背书 II
+    m_Localized: 王尔德的担保 II
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577925
-    m_Localized: 乔·王尔德向他最好的人脉大力推荐你的店铺。来店顾客的预算再增加{0}%。
+    m_Localized: 乔·王尔德向他最有分量的熟人力荐你的店。上门顾客的预算再增加{0}%。
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577926
-    m_Localized: 王尔德的背书 III
+    m_Localized: 王尔德的担保 III
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577927
-    m_Localized: 乔·王尔德用自己的名声为你的店铺担保。来店顾客的预算再增加{0}%。
+    m_Localized: 乔·王尔德拿自己的名声给你的店作保。上门顾客的预算再增加{0}%。
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577928
@@ -467,7 +467,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577929
-    m_Localized: 王尔德会给你派来更有经验的善后人。他们清理证据更快，你的犯罪嫌疑度每晚会降得更多。每晚的费用也会提高。
+    m_Localized: 王尔德给你派来了更老练的善后人。他们清理证据更快，你的犯罪嫌疑度每晚都会降得更多。每晚的服务费也会提高。
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577930
@@ -475,7 +475,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 93775592042577931
-    m_Localized: 王尔德把他最好的人手派到你的店里。目击者会忘事，证据会消失，你的犯罪嫌疑度每晚降得更快。每晚的费用也会提高。
+    m_Localized: 王尔德派了最得力的人来替你的店善后。目击者什么都不记得了，证据也不见了，你的犯罪嫌疑度每晚降得更快。每晚的服务费也会提高。
     m_Metadata:
       m_Items: []
   - m_Id: 95679291312619520
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: 王尔德的人为你接上了一整片屋顶的太阳能板。你的电流转换器运行费用现在总共降低{0}%。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: 弹药复装
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: 立即获得一套弹药复装入门套件。退休枪匠今后也会出售弹药复装用品。（解锁弹药复装内容。）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: 报废机器拆解I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: 立即获得一块废料客霓虹灯牌和一套废料客入门工具。一名退休废料客会在第二天到访，此后每周来一次，出售拆解工具。将废料客霓虹灯牌摆入展示柜，有机会吸引出售小型报废机器的拾荒客。（解锁报废机器相关内容。）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: 报废机器拆解II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: 废料客霓虹灯牌吸引来的拾荒客，现在也会出售中型报废机器了。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: 报废机器拆解III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: 废料客霓虹灯牌吸引来的拾荒客，现在也会出售大型报废机器了。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: 辨别假货
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: 立即获得辨别商品真伪所需的工具和指南。此后，卖家会上门出售可检查物品。（解锁外观检查内容。）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: 地下交易所准入资格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: 王尔德会替你向黑市作保。你将立即获得地下交易所的准入资格，并收到一份地下交易所清单。杰克逊博士也会开始出售暗灯。
     m_Metadata:
       m_Items: []
   references:

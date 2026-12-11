@@ -446,23 +446,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2899f3757ae8825e583bdddb3f1d7fe, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  frame2: {fileID: 21300000, guid: 5c556d0f036c5ac4c9b96ba03fb6ce39, type: 2}
-  dottedLine: {fileID: 21300000, guid: 76a786a79ac1adb4b90342c5ea0aab9c, type: 2}
-  tagRounded: {fileID: 21300000, guid: b1db7abb988ecb1459fc9eddf5c396f4, type: 2}
-  frameNotched: {fileID: 21300000, guid: 60066f810b11d4444a3b7990f1d74d46, type: 2}
-  arrows: {fileID: 21300000, guid: f63ea131b0a365e45b32bc2bf5da8684, type: 2}
-  infoDark: {fileID: 21300000, guid: e84926ceb5085064a80016fe3dbab06a, type: 2}
-  infoLight: {fileID: 21300000, guid: 7b8afbf27d5a84a4a920060b81d723bd, type: 2}
-  infoTan: {fileID: 21300000, guid: cabf0f7e22fba4446a40dc0f0ab7ad20, type: 2}
-  infoCream: {fileID: 21300000, guid: 1b67d77ae88ec0f448404a62d7b3da9e, type: 2}
-  infoRed: {fileID: 21300000, guid: baa9e1fa1d01a794a883ef6bc613def1, type: 2}
-  prevNormal: {fileID: 21300000, guid: 44ede6cb712455843b51202187202c66, type: 2}
-  prevHover: {fileID: 21300000, guid: 9e84d5688dd5cf343865a26e30cd2601, type: 2}
-  nextNormal: {fileID: 21300000, guid: 06a408d1464188f46b203aba71c16aae, type: 2}
-  nextHover: {fileID: 21300000, guid: 688992f2133ce7f47b2473634ba9f3ce, type: 2}
-  fontLubrifont: {fileID: 11400000, guid: 4dec85497a91e8c40b8313d871c9a7c0, type: 2}
-  fontNotoMedium: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  fontNotoRegular: {fileID: 11400000, guid: aea1ea52ab09d84479fb8dd5cf14efd5, type: 2}
+  frame2: {fileID: 21300000, guid: cf7bca04496425e49b3ad25b17d3869e, type: 2}
+  dottedLine: {fileID: 21300000, guid: 65af323953ebc134e8708cc4eb733ba0, type: 2}
+  tagRounded: {fileID: 21300000, guid: 8d42671eb15472b479bb875dd40b0be2, type: 2}
+  frameNotched: {fileID: 21300000, guid: 0937ac1ee26e3ad4aa38c40b0afa547c, type: 2}
+  arrows: {fileID: 21300000, guid: 03cffb8c0d4beaa4eb4ac1cd685331d3, type: 2}
+  infoDark: {fileID: 21300000, guid: 2f54c36922bd77f41929633f769c5337, type: 2}
+  infoLight: {fileID: 21300000, guid: 02976ccff0c03f148ac0b5b9c880d785, type: 2}
+  infoTan: {fileID: 21300000, guid: 428726fcfb1aefb40bd2d23f692036d5, type: 2}
+  infoCream: {fileID: 21300000, guid: 107983e8655e34a4c8be80f641704727, type: 2}
+  infoRed: {fileID: 21300000, guid: 7863cf39f014e1f4ca606bfd9f25b8e7, type: 2}
+  prevNormal: {fileID: 21300000, guid: cbc0d61e0d31f244fae58649c35ba9c3, type: 2}
+  prevHover: {fileID: 21300000, guid: 59429ca61a9311b429575e36cf658644, type: 2}
+  nextNormal: {fileID: 21300000, guid: e4c750afa22152840929a80aba8a4e0b, type: 2}
+  nextHover: {fileID: 21300000, guid: c3e18566e1f79974ba92a7e354fc3507, type: 2}
+  fontLubrifont: {fileID: 11400000, guid: 35d9afeca73db754cb32e8982f3aca19, type: 2}
+  fontNotoMedium: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  fontNotoRegular: {fileID: 11400000, guid: 1dc679ba1d106814ca74a791dbe9932e, type: 2}
   panel: {fileID: 224313026266067498}
   inner: {fileID: 224017697238300914}
   header: {fileID: 114060945828524476}
@@ -595,7 +595,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7b015b90e86ca8441b806802047369e8, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 74c5b1aec52511d4fb465874e2efb918, type: 2}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -711,7 +711,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: da8a1a077bdba814b9b5cde7946e476c, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 2a376b0094a9b3a409ee5df3c6ebaf4d, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -855,8 +855,8 @@ MonoBehaviour:
       m_Calls: []
   m_text:
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 4dec85497a91e8c40b8313d871c9a7c0, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5833bd872990f4642a10192b3bfc9205, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 35d9afeca73db754cb32e8982f3aca19, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 73a5ea0c768ed144a8906566124624a9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1566,8 +1566,8 @@ MonoBehaviour:
       m_Calls: []
   m_text:
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: d663ce0512d7c8f4bb12450427bf79a7, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 05eb1796ac9e99c47a96a7347d3fe1ff, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f23d288e9a199488e00b7928369ec0, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 14f661910be33084fb730a402ef6de39, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1745,7 +1745,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 548338d269a48e948ba613a70748ba79, type: 2}
+  m_Sprite: {fileID: 21300000, guid: a8f4645471413ba46a28029f44eba694, type: 2}
   m_Type: 2
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1803,7 +1803,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 60066f810b11d4444a3b7990f1d74d46, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 0937ac1ee26e3ad4aa38c40b0afa547c, type: 2}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1

@@ -34,6 +34,8 @@ public class MachineHelper
 
 	public const int MODULE_BAY_2_WIDTH = 7;
 
+	public const string CANCEL_ACTION_TAG = "MACHINE_CANCEL_ACTION_TAG";
+
 	public const string MANUAL_TAG = "MACHINE_MANUAL_TAG";
 
 	public const float MANUAL_TOOLTIP_WIDTH_MULT = 2f;
@@ -196,6 +198,42 @@ public class MachineHelper
 		}
 	}
 
+	public static bool HasCancelAction(GameItem item)
+	{
+		return item?.IsTag("MACHINE_CANCEL_ACTION_TAG") ?? false;
+	}
+
+	public static void SetupCancelAction(GameItem machine, Func<GameItem, bool> isWorking, Action<GameItem> onCancel, Func<string> confirmText = null)
+	{
+		machine.EnableTag("MACHINE_CANCEL_ACTION_TAG");
+		machine.onLoaded = (Action<GameItem>)Delegate.Combine(machine.onLoaded, (Action<GameItem>)((GameItem item) =>
+		{
+			item.EnableTag("MACHINE_CANCEL_ACTION_TAG");
+		}));
+		machine.mayActivateSlotItemFunc = (Func<GameItem, GameInventory, SlotMarker, bool>)Delegate.Combine(machine.mayActivateSlotItemFunc, (Func<GameItem, GameInventory, SlotMarker, bool>)((GameItem item, GameInventory _, SlotMarker _) => GeneralHelper.IsItemOwned(item)));
+		machine.canActivateSlotItemFunc = (Func<GameItem, GameInventory, SlotMarker, bool>)Delegate.Combine(machine.canActivateSlotItemFunc, (Func<GameItem, GameInventory, SlotMarker, bool>)((GameItem item, GameInventory _, SlotMarker _) => GeneralHelper.IsItemOwned(item) && isWorking(item)));
+		machine.onActivateSlotItemFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(machine.onActivateSlotItemFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem item, GameInventory _, SlotMarker _) =>
+		{
+			GenericConfirmationUIManager panel = GenericConfirmationUIManager.Instance;
+			if (!(panel == null) && isWorking(item))
+			{
+				panel.OpenPanel((confirmText != null) ? confirmText() : LocHelper.GetLocalizedMechanicOrDefault("mech_machine_cancel_confirm", "Are you sure you want to cancel?"), LocHelper.GetLocalizedMainMenu("yes"), LocHelper.GetLocalizedMainMenu("no"), () =>
+				{
+					panel.ClosePanel();
+					if (isWorking(item))
+					{
+						onCancel(item);
+						AudioManager.Instance.Play3("module_remove");
+						item.Validate();
+					}
+				}, () =>
+				{
+					panel.ClosePanel();
+				});
+			}
+		}));
+	}
+
 	public static GameItem GetLockedModuleBayMachine(GameItem dragged, GameItem hoveredItem, GameInventory hoveredInventory)
 	{
 		if (dragged == null)
@@ -276,24 +314,33 @@ public class MachineHelper
 
 	public static void LoadUpgrade(GameItem item)
 	{
-		if (item.IsTag("STANDARD_MACHINE_TAG"))
+		if (!item.IsTag("STANDARD_MACHINE_TAG"))
 		{
-			int num = item.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt();
-			Debug.Log("Loaded Module Bay Upgrade " + num);
-			switch (num)
-			{
-			case 0:
-				return;
-			case 1:
-				Debug.Log("Load upgrade stage 1");
-				GetModuleInv(item).SetShape("10000010000000000000000000001000001", 7);
-				break;
-			case 2:
-				GetModuleInv(item).SetShape("00000000000000000000000000000000000", 7);
-				break;
-			}
-			item.contentWindow.Validate();
+			return;
 		}
+		int num = item.GetTagReadonly("MODULE_UPGRADE_STAGE_INT").GetInt();
+		Debug.Log("Loaded Module Bay Upgrade " + num);
+		if (num == 0)
+		{
+			return;
+		}
+		GameGridInventory moduleInv = GetModuleInv(item);
+		if (moduleInv == null)
+		{
+			Debug.LogWarning($"[LoadUpgrade] {item.identifier} has module bay stage {num} but no module bay grid; the upgrade is not applied on this load");
+			return;
+		}
+		switch (num)
+		{
+		case 1:
+			Debug.Log("Load upgrade stage 1");
+			moduleInv.SetShape("10000010000000000000000000001000001", 7);
+			break;
+		case 2:
+			moduleInv.SetShape("00000000000000000000000000000000000", 7);
+			break;
+		}
+		item.contentWindow?.Validate();
 	}
 
 	public static bool IsMachineRechargable(GameItem gameItem)
@@ -314,64 +361,38 @@ public class MachineHelper
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MachineHelper), "SetupModuleBay", new System.Type[] { typeof(GameInventory), typeof(GameItem), typeof(Action), typeof(string[]) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static void SetupModuleBay(GameInventory moduleGrid, GameItem machine, Action onChanged = null, string[] allowedModuleTypes = null)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, null, new object[] { moduleGrid, machine, onChanged, allowedModuleTypes }, __portArguments =>
-    {
-        moduleGrid = (GameInventory)__portArguments[0];
-        machine = (GameItem)__portArguments[1];
-        onChanged = (Action)__portArguments[2];
-        allowedModuleTypes = (string[])__portArguments[3];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (allowedModuleTypes == null)
-        {
-            allowedModuleTypes = new string[1]
-            {
-                "MODULE_TYPE_UNIVERSAL"
-            };
-        }
-
-        ContainerHelper.AllowOnlyTaggedItemsOr(moduleGrid, allowedModuleTypes, ownedOnly: true);
-        GameInventory gameInventory = moduleGrid;
-        gameInventory.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameInventory.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            ModuleEffectHelper.OnAddedModuleToGrid(addedItem, machine, moduleGrid.childItems);
-            if (addedItem.IsTag("MODULE_TAG"))
-            {
-                ModuleHelper.ComputeModuleEffect(moduleGrid, addedItem, machine);
-                ModuleHelper.ApplyBasicModuleEffect(moduleGrid, addedItem, machine);
-            }
-
-            MachineryHelper.UpdatePowerUsageProcessTypeMachine(machine);
-            onChanged?.Invoke();
-        }));
-        GameInventory gameInventory2 = moduleGrid;
-        gameInventory2.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameInventory2.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem removedItem, GameInventory parentInventory, SlotMarker slot) =>
-        {
-            ModuleEffectHelper.OnRemovedModuleFromGrid(removedItem, machine, moduleGrid.childItems);
-            if (removedItem.IsTag("MODULE_TAG"))
-            {
-                ModuleHelper.ComputeModuleEffect(moduleGrid, removedItem, machine);
-                ModuleHelper.ApplyBasicModuleEffect(moduleGrid, removedItem, machine);
-            }
-
-            MachineryHelper.UpdatePowerUsageProcessTypeMachine(machine);
-            onChanged?.Invoke();
-        }));
-    }
-}
+	public static void SetupModuleBay(GameInventory moduleGrid, GameItem machine, Action onChanged = null, string[] allowedModuleTypes = null)
+	{
+		if (allowedModuleTypes == null)
+		{
+			allowedModuleTypes = new string[1] { "MODULE_TYPE_UNIVERSAL" };
+		}
+		ContainerHelper.AllowOnlyTaggedItemsOr(moduleGrid, allowedModuleTypes, ownedOnly: true);
+		GameInventory gameInventory = moduleGrid;
+		gameInventory.onSlotAddItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameInventory.onSlotAddItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem addedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			ModuleEffectHelper.OnAddedModuleToGrid(addedItem, machine, moduleGrid.childItems);
+			if (addedItem.IsTag("MODULE_TAG"))
+			{
+				ModuleHelper.ComputeModuleEffect(moduleGrid, addedItem, machine);
+				ModuleHelper.ApplyBasicModuleEffect(moduleGrid, addedItem, machine);
+			}
+			MachineryHelper.UpdatePowerUsageProcessTypeMachine(machine);
+			onChanged?.Invoke();
+		}));
+		GameInventory gameInventory2 = moduleGrid;
+		gameInventory2.onSlotRemoveItemEndFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameInventory2.onSlotRemoveItemEndFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem removedItem, GameInventory parentInventory, SlotMarker slot) =>
+		{
+			ModuleEffectHelper.OnRemovedModuleFromGrid(removedItem, machine, moduleGrid.childItems);
+			if (removedItem.IsTag("MODULE_TAG"))
+			{
+				ModuleHelper.ComputeModuleEffect(moduleGrid, removedItem, machine);
+				ModuleHelper.ApplyBasicModuleEffect(moduleGrid, removedItem, machine);
+			}
+			MachineryHelper.UpdatePowerUsageProcessTypeMachine(machine);
+			onChanged?.Invoke();
+		}));
+	}
 
 	public static void SetupManualSlot(GameSlotInventory manualSlot)
 	{

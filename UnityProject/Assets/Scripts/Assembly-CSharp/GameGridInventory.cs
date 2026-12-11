@@ -46,6 +46,12 @@ public class GameGridInventory : GameInventory, PixelElement
 
 	private Sprite solidSprite;
 
+	private GameItem slotSearchItem;
+
+	private bool slotSearchAdmitted;
+
+	private bool slotSearchReachedHooks;
+
 	public override List<GraphNodeStorage> children => new List<GraphNodeStorage>(items);
 
 	public override List<GameItem> childItems => new List<GameItem>(items);
@@ -656,9 +662,18 @@ public class GameGridInventory : GameInventory, PixelElement
 		{
 			tempState = item.modifiedState;
 		}
-		if (!MayHaveValidInventorySlot(item))
+		bool flag = slotSearchItem != null && slotSearchItem == item;
+		if (!flag || !slotSearchAdmitted)
 		{
-			return slotMarker;
+			bool flag2 = MayHaveValidInventorySlot(item);
+			if (flag)
+			{
+				slotSearchAdmitted = flag2;
+			}
+			if (!flag2)
+			{
+				return slotMarker;
+			}
 		}
 		if (float.IsFinite(itemGraphicsCenterPosition.x))
 		{
@@ -669,9 +684,14 @@ public class GameGridInventory : GameInventory, PixelElement
 		{
 			return slotMarker;
 		}
-		if (!items.All((GameItem o) => (item == o && requestedNum >= item.unitCount) || !tempShape.Intersects(o.modifiedShape)))
+		if (!items.All((GameItem o) => (item == o && requestedNum >= item.unitCount) || GameInventory.IsLeaving(o) || !tempShape.Intersects(o.modifiedShape)))
 		{
 			return slotMarker;
+		}
+		slotSearchReachedHooks = true;
+		if (flag)
+		{
+			slotSearchAdmitted = false;
 		}
 		if (!item.CheckIsStateValid(this, slotMarker, tempShape, tempState))
 		{
@@ -699,7 +719,7 @@ public class GameGridInventory : GameInventory, PixelElement
 			item = item,
 			inventory = this,
 			itemGridShape = item.modifiedShape,
-			index = childItems.IndexOf(item)
+			index = items.IndexOf(item)
 		};
 	}
 
@@ -710,112 +730,72 @@ public class GameGridInventory : GameInventory, PixelElement
 		return slotMarker;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameGridInventory), "UncheckedAccept", new System.Type[] { typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public override bool UncheckedAccept(GameItem item)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
+	public override bool UncheckedAccept(GameItem item)
+	{
+		if (item == null)
+		{
+			return false;
+		}
+		if (item.parentInventory != null)
+		{
+			return false;
+		}
+		if (items.Contains(item))
+		{
+			return false;
+		}
+		base.onSlotAddItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		items.Add(item);
+		item.AddParent(this);
+		if (item is PixelElement pixelElement)
+		{
+			pixelElement.SetRenderingParent(this);
+		}
+		item.onSlotAddItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		base.onSlotAddItemEndFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		base.onSlotAddItemLateFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		if (item.IsRootedInBackInv())
+		{
+			PlayerStore.Instance.OnWeightedAreaChanged();
+		}
+		item.ValidateShapeState();
+		return true;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook0, this, new object[] { item }, __portArguments =>
-    {
-        item = (GameItem)__portArguments[0];
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        if (item == null)
-        {
-            return false;
-        }
-
-        if (item.parentInventory != null)
-        {
-            return false;
-        }
-
-        if (items.Contains(item))
-        {
-            return false;
-        }
-
-        base.onSlotAddItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        items.Add(item);
-        item.AddParent(this);
-        if (item is PixelElement pixelElement)
-        {
-            pixelElement.SetRenderingParent(this);
-        }
-
-        item.onSlotAddItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        base.onSlotAddItemEndFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        base.onSlotAddItemLateFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        if (item.IsRootedInBackInv())
-        {
-            PlayerStore.Instance.OnWeightedAreaChanged();
-        }
-
-        item.ValidateShapeState();
-        return true;
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameGridInventory), "Expel", new System.Type[] { typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public override bool Expel(GameItem item)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook1, this, new object[] { item }, __portArguments =>
-    {
-        item = (GameItem)__portArguments[0];
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        if (item == null)
-        {
-            return false;
-        }
-
-        if (item.parentInventory != this)
-        {
-            return false;
-        }
-
-        if (!items.Contains(item))
-        {
-            return false;
-        }
-
-        item.onSlotRemoveItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        base.onSlotRemoveItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        bool flag = items.Remove(item);
-        if (!flag)
-        {
-            return false;
-        }
-
-        item.RemoveParent(this);
-        if (item is PixelElement pixelElement)
-        {
-            pixelElement.RemoveRenderingParent(this);
-        }
-
-        base.onSlotRemoveItemEndFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        base.onSlotRemoveItemLateFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
-        GameItem gameItem = GraphUtils.FindParentType<GameItem>(this);
-        gameItem?.ValidateShapeState();
-        gameItem?.Validate();
-        OverlayHandler.current.UpdateInventoryStateUI();
-        return flag;
-    }
-}
+	public override bool Expel(GameItem item)
+	{
+		if (item == null)
+		{
+			return false;
+		}
+		if (item.parentInventory != this)
+		{
+			return false;
+		}
+		if (!items.Contains(item))
+		{
+			return false;
+		}
+		item.onSlotRemoveItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		base.onSlotRemoveItemFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		bool flag = items.Remove(item);
+		if (!flag)
+		{
+			return false;
+		}
+		item.RemoveParent(this);
+		if (item is PixelElement pixelElement)
+		{
+			pixelElement.RemoveRenderingParent(this);
+		}
+		base.onSlotRemoveItemEndFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		base.onSlotRemoveItemLateFunc?.Invoke(item, this, GetIncompleteItemInventorySlot(item));
+		GameItem gameItem = GraphUtils.FindParentType<GameItem>(this);
+		gameItem?.ValidateShapeState();
+		gameItem?.Validate();
+		OverlayHandler.current.UpdateInventoryStateUI();
+		return flag;
+	}
 
 	public override bool MayHaveValidInventorySlot(GameItem item)
 	{
@@ -921,27 +901,60 @@ public override bool Expel(GameItem item)
 		GridShapeBuilder gridShapeBuilder = new GridShapeBuilder(item.modifiedShape);
 		int num2 = (keepOrientation ? 1 : 4);
 		int num3 = (keepOrientation ? 1 : 2);
-		for (int num4 = 0; num4 < num3; num4++)
+		GameItem outer = BeginSlotSearch(item);
+		try
 		{
-			for (int num5 = 0; num5 < num2; num5++)
+			for (int num4 = 0; num4 < num3; num4++)
 			{
-				for (int num6 = 0; num6 < inventoryShape.height; num6++)
+				for (int num5 = 0; num5 < num2; num5++)
 				{
-					for (int num7 = 0; num7 < inventoryShape.width; num7++)
+					for (int num6 = 0; num6 < inventoryShape.height; num6++)
 					{
-						int orientation = 4 - num5;
-						bool flipped = num4 != 0;
-						gridShapeBuilder.SetTransform(num7, num6, flipped, orientation);
-						slotMarker = TryInventorySlot(item, num, gridShapeBuilder);
-						if (slotMarker.numTransfer > 0)
+						for (int num7 = 0; num7 < inventoryShape.width; num7++)
 						{
-							return slotMarker;
+							int orientation = 4 - num5;
+							bool flipped = num4 != 0;
+							gridShapeBuilder.SetTransform(num7, num6, flipped, orientation);
+							slotMarker = TrySearchPosition(item, num, gridShapeBuilder);
+							if (slotMarker.numTransfer > 0)
+							{
+								return slotMarker;
+							}
 						}
 					}
 				}
 			}
 		}
+		finally
+		{
+			EndSlotSearch(outer);
+		}
 		return null;
+	}
+
+	private SlotMarker TrySearchPosition(GameItem item, int requestedNum, GridShape shape)
+	{
+		slotSearchReachedHooks = false;
+		SlotMarker result = TryInventorySlot(item, requestedNum, shape);
+		if (slotSearchReachedHooks)
+		{
+			slotSearchAdmitted = false;
+		}
+		return result;
+	}
+
+	private GameItem BeginSlotSearch(GameItem item)
+	{
+		GameItem result = slotSearchItem;
+		slotSearchItem = item;
+		slotSearchAdmitted = false;
+		return result;
+	}
+
+	private void EndSlotSearch(GameItem outer)
+	{
+		slotSearchItem = outer;
+		slotSearchAdmitted = false;
 	}
 
 	public SlotMarker TryFindOneValidInventorySlot_TopMiddle(GameItem item, bool keepOrientation = false)
@@ -1006,39 +1019,47 @@ public override bool Expel(GameItem item)
 		int num3 = (keepOrientation ? 1 : 2);
 		int num4 = (inventoryShape.width - item.shape.width) / 2;
 		int num5 = (inventoryShape.height - item.shape.height) / 2;
-		for (int num6 = 0; num6 < num3; num6++)
+		GameItem outer = BeginSlotSearch(item);
+		try
 		{
-			for (int num7 = 0; num7 < num2; num7++)
+			for (int num6 = 0; num6 < num3; num6++)
 			{
-				for (int num8 = 0; num8 <= num5; num8++)
+				for (int num7 = 0; num7 < num2; num7++)
 				{
-					for (int num9 = 0; num9 <= num4; num9++)
+					for (int num8 = 0; num8 <= num5; num8++)
 					{
-						int num10 = num4 - num9;
-						int num11 = num4 + num9;
-						int num12 = num5 - num8;
-						int num13 = num5 + num8;
-						if (num10 >= 0 && num12 >= 0)
+						for (int num9 = 0; num9 <= num4; num9++)
 						{
-							gridShapeBuilder.SetTransform(num10, num12, num6 != 0, 4 - num7);
-							slotMarker = TryInventorySlot(item, num, gridShapeBuilder);
-							if (slotMarker.numTransfer > 0)
+							int num10 = num4 - num9;
+							int num11 = num4 + num9;
+							int num12 = num5 - num8;
+							int num13 = num5 + num8;
+							if (num10 >= 0 && num12 >= 0)
 							{
-								return slotMarker;
+								gridShapeBuilder.SetTransform(num10, num12, num6 != 0, 4 - num7);
+								slotMarker = TrySearchPosition(item, num, gridShapeBuilder);
+								if (slotMarker.numTransfer > 0)
+								{
+									return slotMarker;
+								}
 							}
-						}
-						if (num11 < inventoryShape.width && num13 < inventoryShape.height && (num11 != num10 || num13 != num12))
-						{
-							gridShapeBuilder.SetTransform(num11, num13, num6 != 0, 4 - num7);
-							slotMarker = TryInventorySlot(item, num, gridShapeBuilder);
-							if (slotMarker.numTransfer > 0)
+							if (num11 < inventoryShape.width && num13 < inventoryShape.height && (num11 != num10 || num13 != num12))
 							{
-								return slotMarker;
+								gridShapeBuilder.SetTransform(num11, num13, num6 != 0, 4 - num7);
+								slotMarker = TrySearchPosition(item, num, gridShapeBuilder);
+								if (slotMarker.numTransfer > 0)
+								{
+									return slotMarker;
+								}
 							}
 						}
 					}
 				}
 			}
+		}
+		finally
+		{
+			EndSlotSearch(outer);
 		}
 		return null;
 	}

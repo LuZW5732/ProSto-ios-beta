@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -32,11 +33,25 @@ public static class ModSecurityDebug
 				return "Cannot scan: " + problem;
 			}
 		}
-		ModScanResult modScanResult = ModScanner.Scan(ModLoader.ListedAssemblyPaths(text, modManifest), ModLoader.PrerequisiteAssemblyNames(modManifest), text, loadedMod == null || loadedMod.Source == ModSource.Local);
+		ModScanResult modScanResult = ModScanner.ScanWithInactiveBuilds(ModLoader.ListedAssemblyPaths(text, modManifest), inactiveDllPaths: ModLoader.InactiveAssemblyPaths(text, modManifest), allowedReferences: ModLoader.PrerequisiteAssemblyNames(modManifest), folderPath: text, localFolder: loadedMod == null || loadedMod.Source == ModSource.Local);
 		StringBuilder stringBuilder = new StringBuilder();
 		stringBuilder.AppendLine(ModLoader.GetModLabel(modManifest) + " (" + text + ")");
 		stringBuilder.AppendLine("  author: \"" + modManifest.Author + "\"");
+		stringBuilder.AppendLine((modManifest.GameVersions.Count == 0) ? ("  game versions: none declared (the game is " + ModGameVersion.Current + ")") : ("  game versions: " + string.Join(", ", modManifest.GameVersions.Select(ModGameVersion.Describe))));
 		stringBuilder.AppendLine("  assemblies: " + string.Join(", ", modManifest.Assemblies));
+		if (modManifest.Builds.Count > 0)
+		{
+			bool flag = modManifest.ActiveBuild == null || modManifest.ActiveBuild.Assemblies.Count == 0;
+			stringBuilder.AppendLine("  version builds (the game is " + ModGameVersion.Current + "):");
+			stringBuilder.AppendLine("    default (<Assemblies>, the mod folder): " + (flag ? "LOADED, scanned" : "not loaded, checked for carried data only") + ": " + string.Join(", ", modManifest.DefaultAssemblies));
+			foreach (ModBuild build in modManifest.Builds)
+			{
+				bool flag2 = build == modManifest.ActiveBuild;
+				string text2 = ((build.Assemblies.Count == 0) ? (flag2 ? "ACTIVE, data files only" : "not active, data files only") : (flag2 ? "ACTIVE, LOADED, scanned" : "not active, not loaded, checked for carried data only"));
+				string text3 = ((build.Assemblies.Count > 0) ? string.Join(", ", build.Assemblies) : "the default DLLs");
+				stringBuilder.AppendLine("    from " + build.MinGameVersion + " (folder " + build.Folder + "): " + text2 + ": " + text3);
+			}
+		}
 		List<string> list = ModLoader.UnlistedAssemblyFiles(text, modManifest);
 		if (list.Count > 0)
 		{
@@ -64,11 +79,6 @@ public static class ModSecurityDebug
 				stringBuilder.AppendLine("    " + item);
 			}
 		}
-		List<string> list4 = modManifest.Capabilities.Where((string c) => ModTrustList.VerifiedOnlyCapabilities.Contains(c)).ToList();
-		if (list4.Count > 0)
-		{
-			stringBuilder.AppendLine("  VERIFICATION: declares " + string.Join(", ", list4) + ". From December 10, 2026 a Workshop mod with these loads only when the developers have verified it (trust list `verified`, by version hash or \"*\"); local folders are not affected. Ask for verification before publishing.");
-		}
 		if (modScanResult.HardFlags.Count > 0)
 		{
 			stringBuilder.AppendLine($"  HARD FLAGS ({modScanResult.HardFlags.Count}, enable would be refused):");
@@ -87,9 +97,9 @@ public static class ModSecurityDebug
 		}
 		ModFingerprint modFingerprint = ModFingerprint.Compute(text, modManifest);
 		stringBuilder.AppendLine("  fingerprint: " + modFingerprint.Combined);
-		foreach (var (text2, text3) in modFingerprint.Files)
+		foreach (var (text4, text5) in modFingerprint.Files)
 		{
-			stringBuilder.AppendLine("    " + text2 + ": " + text3);
+			stringBuilder.AppendLine("    " + text4 + ": " + text5);
 		}
 		ulong num = loadedMod?.WorkshopId ?? 0;
 		ulong ownerSteamId = ((num != 0L && ModWorkshop.TryGetOwner(num, out var ownerSteamId2)) ? ownerSteamId2 : 0);
@@ -275,8 +285,8 @@ public static class ModSecurityDebug
 		return "Refusal shown for '" + modId + "' (nothing approved).";
 	}
 
-	[Command("mod-preview-prompt", "Shows the capability confirmation for a sample mod; capabilities separated by spaces or commas (in quotes), all of them when omitted or \"\"; then the Workshop upload age in days (fractions allowed) and the number of ratings (no age: installed by hand). Activate approves nothing", Platform.AllPlatforms, MonoTargetType.Single)]
-	public static string PreviewPrompt(string capabilities = "", float uploadedDaysAgo = -1f, int ratings = 0)
+	[Command("mod-preview-prompt", "Shows the capability confirmation for a sample mod; capabilities separated by spaces or commas (in quotes), all of them when omitted or \"\"; then the Workshop upload age in days (fractions allowed) and the number of ratings (no age: installed by hand); then the uploader's account: private, unknown, or its age in days. Activate approves nothing", Platform.AllPlatforms, MonoTargetType.Single)]
+	public static string PreviewPrompt(string capabilities = "", float uploadedDaysAgo = -1f, int ratings = 0, string uploader = "")
 	{
 		Transform transform = PreviewCanvasRoot();
 		if (transform == null)
@@ -297,6 +307,41 @@ public static class ModSecurityDebug
 				createdUtc = DateTime.UtcNow.AddDays(0f - uploadedDaysAgo),
 				votesUp = (uint)Mathf.Max(0, ratings)
 			};
+		}
+		if (!string.IsNullOrWhiteSpace(uploader))
+		{
+			if (!preview.HasValue)
+			{
+				return "The uploader line only exists for a Workshop item: give the upload age and the ratings first.";
+			}
+			ModWorkshop.UploaderProfile? uploader2;
+			if (uploader == "private")
+			{
+				uploader2 = new ModWorkshop.UploaderProfile
+				{
+					isPrivate = true
+				};
+			}
+			else if (uploader == "unknown")
+			{
+				uploader2 = null;
+			}
+			else
+			{
+				if (!float.TryParse(uploader, NumberStyles.Float, CultureInfo.InvariantCulture, out var result) || !(result >= 0f))
+				{
+					return "Uploader: private, unknown, or the account's age in days.";
+				}
+				uploader2 = new ModWorkshop.UploaderProfile
+				{
+					createdUtc = DateTime.UtcNow.Date.AddDays(0f - result)
+				};
+			}
+			if (!ModEnablePromptUI.ShowUploaderPreview(transform, "Sample Mod", list, preview.Value, uploader2))
+			{
+				return "Not shown: no CustomUIManager in this scene.";
+			}
+			return "Confirmation shown (preview: Activate approves nothing).";
 		}
 		if (!ModEnablePromptUI.Show(transform, "Sample Mod", list, 0uL, null, preview))
 		{

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: _Dilate
-  m_Shader: {fileID: 4800000, guid: fc8c33d310595ae49b4acbd62bf07f3c, type: 3}
+  m_Shader: {fileID: 4800000, guid: 725ef7b641d0d0b4698119fb6181949b, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4

@@ -17,6 +17,7 @@ public class ShipSystemDirectory : ItemDirectory
 		Add("smuggler_bay", () => SmugglerBay());
 		Add("smuggler_bay_mod", () => SmugglerBayMod());
 		Add("hypertech_bay", () => HyperTechBay());
+		Add("dumping_ground_stash", () => HiddenStash());
 	}
 
 	private GameItem MakeshiftStorageBay()
@@ -77,8 +78,8 @@ public class ShipSystemDirectory : ItemDirectory
 		GameInventory item2 = tuple.Item2;
 		GameItem gameItem = Empty().SetContentWindow(item).SetSpriteAndShape("Items/items_ship", "storage_bay_gun");
 		gameItem.unitValue = 400L;
-		List<string> allowedTags = new List<string> { "FIREARM", "GUN_MOD", "AMMUNITION" };
-		List<string> allowedId = new List<string> { "gun_part", "printer_plastic", "screwdriver", "tazer", "stun_gun" };
+		List<string> allowedTags = new List<string> { "FIREARM", "GUN_MOD", "AMMUNITION", "GUN_FRAME_TAG", "SECURITY_SUPPLY", "RELOAD_COMPONENT_TAG", "PRECISION_TOOL_TAG" };
+		List<string> allowedId = new List<string> { "gun_part", "printer_plastic", "filament_spool", "screwdriver", "tazer", "stun_gun" };
 		ContainerHelper.InitContainerItem(item2, gameItem, allowedTags, allowedId);
 		gameItem.name = LocHelper.GetLocalizedItem("item_storage_bay_gun_name");
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_storage_bay_gun_desc");
@@ -269,6 +270,21 @@ public class ShipSystemDirectory : ItemDirectory
 		}));
 		gameItem.EnableTag("SYSTEM_TAG");
 		gameItem.EnableTag("SYSTEM_TAG_UTILITY");
+		return gameItem;
+	}
+
+	private GameItem HiddenStash()
+	{
+		(PixelWindow, GameInventory) tuple = DirectoryUtils.CreateInventoryWindow(8, 8);
+		PixelWindow item = tuple.Item1;
+		GameInventory item2 = tuple.Item2;
+		GameItem gameItem = Empty().SetContentWindow(item).SetSpriteAndShape("Items/items_ship", "dumping_ground_stash");
+		gameItem.unitValue = 0L;
+		ContainerHelper.InitSmugglerBay(item2, gameItem);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_dumping_ground_stash_name", "Hidden Stash");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_dumping_ground_stash_desc", "A forgotten compartment someone buried under the junk of the Dumping Ground a long time ago. It can be used to safely store items.");
+		gameItem.SetGameItemType("STORAGE");
+		HiddenStashHelper.InitStash(gameItem, item, item2);
 		return gameItem;
 	}
 

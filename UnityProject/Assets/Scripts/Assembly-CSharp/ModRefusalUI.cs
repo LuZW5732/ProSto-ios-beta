@@ -71,7 +71,7 @@ public static class ModRefusalUI
 		{
 			stringBuilder.AppendLine($"Trust list: {check.Verdict}");
 		}
-		stringBuilder.AppendLine($"Scanner version: {4}");
+		stringBuilder.AppendLine($"Scanner version: {5}");
 		stringBuilder.AppendLine();
 		stringBuilder.AppendLine("Reason:");
 		stringBuilder.AppendLine(check.Refusal ?? "-");

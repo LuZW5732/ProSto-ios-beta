@@ -2,6 +2,16 @@ public class GunsItemDirectory : ItemDirectory
 {
 	public const string ANTIQUE_FIREARM_TAG = "ANTIQUE_FIREARM_TAG";
 
+	public const string STINGER_SMG_FRAME_ID = "stinger_smg_frame";
+
+	public const string DECKER_SMG_FRAME_ID = "decker_smg_frame";
+
+	public const string DOUBLE_BARREL_SHOTGUN_ID = "double_barrel_shotgun";
+
+	public const string DECKER_SMG_ID = "decker_smg";
+
+	public const string STINGER_SMG_ID = "stinger_smg";
+
 	protected override void InitDirectory()
 	{
 		Add("printed_gun", () => PrintedGun());
@@ -10,6 +20,9 @@ public class GunsItemDirectory : ItemDirectory
 		Add("glock_receiver", () => CreateGlockReceiver());
 		Add("smg", () => CreateSMG());
 		Add("shotgun", () => CreateShotgun());
+		Add("double_barrel_shotgun", () => CreateDoubleBarrelShotgun());
+		Add("decker_smg", () => CreateDeckerSmg());
+		Add("stinger_smg", () => CreateStingerSmg());
 		Add("revolver", () => CreateRevolver());
 		Add("stun_gun", () => CreateStunGun());
 		Add("small_pistol_ammo", () => SmallPistolRound());
@@ -18,10 +31,19 @@ public class GunsItemDirectory : ItemDirectory
 		Add("heavy_pistol_ammo", () => HeavyPistolRound());
 		Add("heavy_pistol_ammo_p", () => HeavyPistolRoundPenetration());
 		Add("heavy_pistol_ammo_nl", () => HeavyPistolRoundNonLethal());
+		Add("shotgun_ammo", () => ShotgunShell());
+		Add("shotgun_ammo_p", () => ShotgunShellPenetration());
+		Add("shotgun_ammo_nl", () => ShotgunShellNonLethal());
+		Add("grenade_ammo", () => LauncherGrenade());
+		Add("grenade_ammo_p", () => LauncherGrenadePenetration());
+		Add("grenade_ammo_nl", () => LauncherGrenadeNonLethal());
+		Add("grenade_ammo_s", () => LauncherGrenadeAirburst());
 		Add("lou_etched_round", () => LouOperativeHelper.InitEtchedRound(HeavyPistolRound()));
 		Add("tazer", () => Tazer());
 		Add("handmade_pistol_frame", () => CreateHandmadePistolFrame());
 		Add("heavy_handmade_pistol_frame", () => CreateHeavyHandmadePistolFrame());
+		Add("stinger_smg_frame", () => CreateStingerSmgFrame());
+		Add("decker_smg_frame", () => CreateDeckerSmgFrame());
 	}
 
 	private GameItem CreateHandmadePistolFrame()
@@ -41,6 +63,26 @@ public class GunsItemDirectory : ItemDirectory
 		gameItem.EnableManufacturer("spacer");
 		gameItem.SetValue(100L);
 		GunFrameHelper.InitFrame(gameItem, "heavy_handmade_pistol", 2);
+		return gameItem;
+	}
+
+	private GameItem CreateStingerSmgFrame()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_antique", "handmade_light_smg_frame");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_stinger_smg_frame_name", "Stinger SMG Frame");
+		gameItem.EnableManufacturer("spacer");
+		gameItem.SetValue(110L);
+		GunFrameHelper.InitFrame(gameItem, "stinger_smg", 2);
+		return gameItem;
+	}
+
+	private GameItem CreateDeckerSmgFrame()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_antique", "handmade_heavy_smg_frame");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_decker_smg_frame_name", "Decker Heavy SMG Frame");
+		gameItem.EnableManufacturer("spacer");
+		gameItem.SetValue(130L);
+		GunFrameHelper.InitFrame(gameItem, "decker_smg", 3);
 		return gameItem;
 	}
 
@@ -258,6 +300,112 @@ public class GunsItemDirectory : ItemDirectory
 		return gameItem;
 	}
 
+	private GameItem CreateDoubleBarrelShotgun()
+	{
+		(PixelWindow, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory) tuple = GunModHelper.CreateGunModWindow();
+		PixelWindow item = tuple.Item1;
+		GameSlotInventory item2 = tuple.Item2;
+		GameSlotInventory item3 = tuple.Item3;
+		GameSlotInventory item4 = tuple.Item4;
+		GameSlotInventory item5 = tuple.Item5;
+		GameSlotInventory item6 = tuple.Item6;
+		GameSlotInventory item7 = tuple.Item7;
+		GameSlotInventory item8 = tuple.Item8;
+		GameSlotInventory item9 = tuple.Item9;
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_antique", "double_barrel").SetContentWindow(item);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_double_barrel_shotgun_name", "Double Barrel Shotgun");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_double_barrel_shotgun_flavor", "A trusty double barrel. Its simplicity makes it timeless. A favorite of every shopkeeper in the Lower Levels.");
+		gameItem.EnableManufacturer("spacer");
+		gameItem.SetGameItemType("WEAPON");
+		gameItem.SetGameItemType("FIREARM");
+		gameItem.SetGameItemType("LOWTECH");
+		gameItem.SetValue(100L);
+		ContrabandHelper.InitContrabandItem(gameItem, 2);
+		AudioHelper.InitHeavyGun(gameItem);
+		GunHelper.InitGun(gameItem, 28, 35, 60, 0, 0, 20, 12, 85);
+		GunModHelper.EnableStockSlot(item2);
+		GunModHelper.EnableRailSlot(item3);
+		GunModHelper.EnableBarrelSlot(item6);
+		GunModHelper.EnableMagazineSlot(item4);
+		GunModHelper.EnableUnderbarrelSlot(item5);
+		GunModHelper.EnableSpecialSlot(item7);
+		GunModHelper.EnableSpecialSlot(item8);
+		GunModHelper.EnableSpecialSlot(item9);
+		AudioHelper.InitUMP(gameItem);
+		GunHelper.SetEquipmentCondition(gameItem, ItemFeatureList.EquipmentCondition.Good);
+		return gameItem;
+	}
+
+	private GameItem CreateDeckerSmg()
+	{
+		(PixelWindow, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory) tuple = GunModHelper.CreateGunModWindow();
+		PixelWindow item = tuple.Item1;
+		GameSlotInventory item2 = tuple.Item2;
+		GameSlotInventory item3 = tuple.Item3;
+		GameSlotInventory item4 = tuple.Item4;
+		GameSlotInventory item5 = tuple.Item5;
+		GameSlotInventory item6 = tuple.Item6;
+		GameSlotInventory item7 = tuple.Item7;
+		GameSlotInventory item8 = tuple.Item8;
+		GameSlotInventory item9 = tuple.Item9;
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_antique", "handmade_heavy_smg").SetContentWindow(item);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_decker_smg_name", "Decker Heavy SMG");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_decker_smg_desc", "A respectable SMG chambered in 10mm. It is very similar to the Peacemaker Heavy SMG, with slightly lower performance, but it is a cheaper, lighter and more compact choice.");
+		gameItem.EnableManufacturer("spacer");
+		gameItem.unitValue = 200L;
+		ContrabandHelper.InitContrabandItem(gameItem, 3);
+		AudioHelper.InitHeavyGun(gameItem);
+		gameItem.SetGameItemType("WEAPON");
+		gameItem.SetGameItemType("FIREARM");
+		gameItem.SetGameItemType("LOWTECH");
+		GunHelper.InitGun(gameItem, 60, 40, 40, 18, 50, 45, 10, 70);
+		GunModHelper.EnableStockSlot(item2);
+		GunModHelper.EnableRailSlot(item3);
+		GunModHelper.EnableBarrelSlot(item6);
+		GunModHelper.EnableMagazineSlot(item4, "smg_reload");
+		GunModHelper.EnableUnderbarrelSlot(item5);
+		GunModHelper.EnableSpecialSlot(item7);
+		GunModHelper.EnableSpecialSlot(item8);
+		GunModHelper.EnableSpecialSlot(item9);
+		GunHelper.SetEquipmentCondition(gameItem, ItemFeatureList.EquipmentCondition.Good);
+		return gameItem;
+	}
+
+	private GameItem CreateStingerSmg()
+	{
+		(PixelWindow, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory, GameSlotInventory) tuple = GunModHelper.CreateGunModWindow();
+		PixelWindow item = tuple.Item1;
+		GameSlotInventory item2 = tuple.Item2;
+		GameSlotInventory item3 = tuple.Item3;
+		GameSlotInventory item4 = tuple.Item4;
+		GameSlotInventory item5 = tuple.Item5;
+		GameSlotInventory item6 = tuple.Item6;
+		GameSlotInventory item7 = tuple.Item7;
+		GameSlotInventory item8 = tuple.Item8;
+		GameSlotInventory item9 = tuple.Item9;
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_antique", "handmade_light_smg").SetContentWindow(item);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_stinger_smg_name", "Stinger SMG");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_stinger_smg_desc", "A budget SMG chambered in .22 SR with a very high rate of fire. It is a weapon of choice for spray and pray, but it has limited penetration against armored opponents. Its reliability issues make potential buyers think twice before choosing it.");
+		gameItem.EnableManufacturer("spacer");
+		gameItem.unitValue = 170L;
+		ContrabandHelper.InitContrabandItem(gameItem, 2);
+		AudioHelper.InitGun(gameItem);
+		gameItem.SetGameItemType("WEAPON");
+		gameItem.SetGameItemType("FIREARM");
+		gameItem.SetGameItemType("LOWTECH");
+		GunHelper.InitGun(gameItem, 30, 32, 36, 55, 48, 35, 22, 75);
+		GunModHelper.EnableStockSlot(item2);
+		GunModHelper.EnableRailSlot(item3);
+		GunModHelper.EnableBarrelSlot(item6);
+		GunModHelper.EnableMagazineSlot(item4, "smg_reload");
+		GunModHelper.EnableUnderbarrelSlot(item5);
+		GunModHelper.EnableSpecialSlot(item7);
+		GunModHelper.EnableSpecialSlot(item8);
+		GunModHelper.EnableSpecialSlot(item9);
+		GunHelper.SetEquipmentCondition(gameItem, ItemFeatureList.EquipmentCondition.Good);
+		return gameItem;
+	}
+
 	private GameItem CreateStunGun()
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_weapons_ranged_energy", "stun_gun");
@@ -404,6 +552,83 @@ public class GunsItemDirectory : ItemDirectory
 		{
 			state.Enable().SetString("NON_LETHAL_AMMO");
 		});
+		return gameItem;
+	}
+
+	private GameItem CreateAmmunition(string sprite, int value, int caliber, string ammoType, int contrabandLevel)
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_sec", sprite);
+		gameItem.EnableManufacturer("spacer");
+		gameItem.SetValue(value);
+		if (contrabandLevel > 0)
+		{
+			ContrabandHelper.InitContrabandItem(gameItem, contrabandLevel);
+		}
+		gameItem.SetGameItemType("AMMUNITION");
+		gameItem.ModifyTag("GUN_CALIBER_TAG", (TagState state) =>
+		{
+			state.Enable().SetInt(caliber);
+		});
+		gameItem.ModifyTag("AMMO_TYPE_TAG", (TagState state) =>
+		{
+			state.Enable().SetString(ammoType);
+		});
+		return gameItem;
+	}
+
+	private GameItem ShotgunShell()
+	{
+		GameItem gameItem = CreateAmmunition("shotgun_ammo", 40, 12, "NORMAL_AMMO", 1);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_name", "12 Gauge Ammunition");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_flavor", "A handful of 12 gauge shells. Loaded with buckshot, it is devastating at close range.");
+		return gameItem;
+	}
+
+	private GameItem ShotgunShellPenetration()
+	{
+		GameItem gameItem = CreateAmmunition("shotgun_ammo_p", 46, 12, "ARMOR_PIERCING_AMMO", 2);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_p_name", "12 Gauge Ammunition (AP)");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_p_flavor", "A handful of 12 gauge Armor-Piercing shells. Each one fires a cluster of steel flechettes, capable of piercing body armor.");
+		return gameItem;
+	}
+
+	private GameItem ShotgunShellNonLethal()
+	{
+		GameItem gameItem = CreateAmmunition("shotgun_ammo_nl", 34, 12, "NON_LETHAL_AMMO", 0);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_nl_name", "12 Gauge Ammunition (Non-Lethal)");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_shotgun_ammo_nl_flavor", "A handful of 12 gauge Non-Lethal shells. Loaded with rubber shot, it is designed to incapacitate.");
+		return gameItem;
+	}
+
+	private GameItem LauncherGrenade()
+	{
+		GameItem gameItem = CreateAmmunition("grenade_ammo", 80, 25, "NORMAL_AMMO", 2);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_name", "25mm Grenade");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_flavor", "A 25mm high-explosive grenade for a launcher. It clears a room, and most of what was in it.");
+		return gameItem;
+	}
+
+	private GameItem LauncherGrenadePenetration()
+	{
+		GameItem gameItem = CreateAmmunition("grenade_ammo_p", 100, 25, "ARMOR_PIERCING_AMMO", 3);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_p_name", "25mm Grenade (AP)");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_p_flavor", "A 25mm Armor-Piercing grenade for a launcher. Its shaped charge is capable of piercing heavy armor.");
+		return gameItem;
+	}
+
+	private GameItem LauncherGrenadeNonLethal()
+	{
+		GameItem gameItem = CreateAmmunition("grenade_ammo_nl", 60, 25, "NON_LETHAL_AMMO", 1);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_nl_name", "25mm Grenade (Less-Than-Lethal)");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_nl_flavor", "This was classed as non-lethal until Officer Jenkins shot a protester in the head with it. Damn it, Jenkins!");
+		return gameItem;
+	}
+
+	private GameItem LauncherGrenadeAirburst()
+	{
+		GameItem gameItem = CreateAmmunition("grenade_ammo_s", 120, 25, "AIRBURST_AMMO", 3);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_s_name", "25mm Grenade (High Explosive Airburst)");
+		gameItem.flavorText = LocHelper.GetLocalizedOrDefault("Item", "item_grenade_ammo_s_flavor", "A 25mm programmable anti-personnel airburst grenade. Its sensor suite tracks the target and detonates at the optimal point of flight, bursting above anyone hunkered down behind hard cover.");
 		return gameItem;
 	}
 

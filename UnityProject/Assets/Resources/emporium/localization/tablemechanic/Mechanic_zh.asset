@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 75fe73244cb2cec429f1af586063db8d, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 97b99d7b62877af4fa74679586d042b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -127,7 +127,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193096504361019
-    m_Localized: 储藏
+    m_Localized: 仓库
     m_Metadata:
       m_Items: []
   - m_Id: 193096504361020
@@ -391,7 +391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 252552609054753
-    m_Localized: 识别卡
+    m_Localized: 钥匙卡
     m_Metadata:
       m_Items: []
   - m_Id: 252552609054754
@@ -779,7 +779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 337141981560832
-    m_Localized: 双击以打开
+    m_Localized: 双击打开
     m_Metadata:
       m_Items: []
   - m_Id: 337141981560833
@@ -1039,7 +1039,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 591808804208658
-    m_Localized: ' 你感觉没什么明显效果'
+    m_Localized: 你感觉没什么变化
     m_Metadata:
       m_Items: []
   - m_Id: 591808804208659
@@ -1087,7 +1087,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 591808804208670
-    m_Localized: 非法走私（管制识别卡）
+    m_Localized: 非法走私（管制钥匙卡）
     m_Metadata:
       m_Items: []
   - m_Id: 591808804208671
@@ -1295,7 +1295,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 916830341087236
-    m_Localized: 你目前尚未投保。你的保险已中断{0}天。
+    m_Localized: 你目前没有保险保障。保险已中断{0}天。
     m_Metadata:
       m_Items: []
   - m_Id: 916830341087237
@@ -1523,7 +1523,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365791
-    m_Localized: 针对空间站技术人员的例行舱外活动训练演习已顺利完成，未对空间站的日常活动造成干扰。据报道，下层区的一名男子错把进行舱外活动的人员当成了外星人而当场休克，目前正在接受治疗。
+    m_Localized: 针对空间站技术人员的例行舱外活动训练演习已顺利完成，未对空间站的日常活动造成干扰。据报道，下层区的一名男子错把进行舱外活动的人员当成了外星人，因惊吓过度正在接受治疗。
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365792
@@ -1595,7 +1595,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365809
-    m_Localized: 治安部宣布，中央水处理厂的例行维护将按计划进行。管道受到的影响预计会很有限。
+    m_Localized: 治安部宣布，中央水处理厂的例行维护将按计划进行。预计对管道运行的影响有限。
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365810
@@ -1607,7 +1607,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365812
-    m_Localized: 我们一支勇敢的采矿队已顺利完成富冰小行星“贝拉41-A”的勘探任务并返回。预计优质水的供应量将随之增加，水价也会下降。
+    m_Localized: 我们一支勇敢的采冰队已顺利完成富冰小行星“贝拉41-A”的勘探任务并返回。预计优质水的供应量将随之增加，水价也会下降。
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365813
@@ -1639,7 +1639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365820
-    m_Localized: 材料盈余
+    m_Localized: 材料过剩
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365821
@@ -1651,7 +1651,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365823
-    m_Localized: 各类新建设项目正在整个下层区如雨后春笋般涌现。建筑材料和熟练劳工可能会面临短缺。
+    m_Localized: 下层区各处不断涌现新的建设项目。建筑材料和熟练工人可能会面临短缺。
     m_Metadata:
       m_Items: []
   - m_Id: 951840645365824
@@ -2699,7 +2699,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 43763292053487616
-    m_Localized: 治安部传来消息，今天可能会有改造体来你的店里。
+    m_Localized: 治安部传来消息，今天很可能会有改造体来你的店里。
     m_Metadata:
       m_Items: []
   - m_Id: 45243084816826371
@@ -2783,7 +2783,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193096504360966
-    m_Localized: 输入
+    m_Localized: 原料
     m_Metadata:
       m_Items: []
   - m_Id: 193096504360967
@@ -2811,7 +2811,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 193096504360973
-    m_Localized: 输出
+    m_Localized: 产出
     m_Metadata:
       m_Items: []
   - m_Id: 193096504360974
@@ -3883,7 +3883,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1281055945179148
-    m_Localized: 上层区总医院
+    m_Localized: 上层区综合医院
     m_Metadata:
       m_Items: []
   - m_Id: 1281055945179149
@@ -5075,7 +5075,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81430452699447340
-    m_Localized: 切换机器开关即可更改此设置。
+    m_Localized: 选择机器菜单中的“切换”，即可更改此设置。
     m_Metadata:
       m_Items: []
   - m_Id: 81430452699447341
@@ -5299,7 +5299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81734078647025664
-    m_Localized: 运气救了你！治安员没发现你的非法物品。
+    m_Localized: 运气真好！治安员没发现你的非法物品。
     m_Metadata:
       m_Items: []
   - m_Id: 81734078647025665
@@ -5307,11 +5307,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81734078647025666
-    m_Localized: 运气帮了忙，这个图案变得对你有利了！
+    m_Localized: 运气帮了忙，图案变得对你更有利了！
     m_Metadata:
       m_Items: []
   - m_Id: 81734078647025667
-    m_Localized: 倒霉了，这个图案变得对你不利了。
+    m_Localized: 倒霉了，图案变得对你更不利了。
     m_Metadata:
       m_Items: []
   - m_Id: 81734078647025668
@@ -5359,7 +5359,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 81449902995718144
-    m_Localized: 买家发现，从你的自动贩卖机买到的商品中有{0}件标签与实物不符。他们已通知治安部。
+    m_Localized: 买家发现，从你的自动售货机买到的商品中有{0}件标签与实物不符。他们已通知治安部。
     m_Metadata:
       m_Items: []
   - m_Id: 82272727931338752
@@ -5443,7 +5443,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 82272727960698886
-    m_Localized: 补充相当于库存上限{0}%的货物
+    m_Localized: +{0}%库存上限的货物
     m_Metadata:
       m_Items: []
   - m_Id: 82891237053218816
@@ -5635,7 +5635,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86869480580104192
-    m_Localized: 顾客发现你为市场委托交付的货里有{0}件标签不实。
+    m_Localized: 顾客发现，你按市场委托交付的商品里，有{0}件的实际品质低于标签所示。
     m_Metadata:
       m_Items: []
   - m_Id: 86973051770290176
@@ -5651,11 +5651,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650306
-    m_Localized: 效率：1kJ需要{0}信用点
+    m_Localized: 效率：每千焦耗费{0}信用点
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650307
-    m_Localized: 已连接：{0}（{1}kJ）
+    m_Localized: 已连接：{0}（耗能{1}千焦）
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650308
@@ -5667,15 +5667,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825984
-    m_Localized: '- 将几株梦帽菇搅拌成梦帽菇糊'
+    m_Localized: '- 搅拌几株梦帽菇，制成梦帽菇糊'
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825985
-    m_Localized: "- 加入相当于梦帽菇糊体积5倍的酒精\n- 将混合物加热至40-50°C，制成梦帽菇萃取液"
+    m_Localized: "- 加入酒精，用量为梦帽菇糊体积的5倍\n- 将混合物加热至40-50°C，制成梦帽菇萃取液"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825986
-    m_Localized: "- 用韧棉织物过滤，然后放入蒸发器\n- （必需）确保所有水和酒精均已蒸发"
+    m_Localized: "- 用韧棉织物过滤，再用蒸发器处理\n- （必需）确保水和酒精均已蒸发"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825987
@@ -5683,11 +5683,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825988
-    m_Localized: "- 加入与梦帽菇萃取液等量的还原剂\n- 再加入其四分之一量的脂合剂\n- 将混合物加热至45-55°C，制成奥克莫吸"
+    m_Localized: "- 加入与梦帽菇萃取液等体积的还原剂\n- 加入脂合剂，用量为萃取液体积的四分之一\n- 将混合物加热至45-55°C，制成奥克莫吸"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825989
-    m_Localized: 警告：梦帽菇萃取液超过60°C会变质
+    m_Localized: 警告：梦帽菇萃取液超过60°C就会降解
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825990
@@ -5695,11 +5695,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825991
-    m_Localized: "- 再次过滤，并蒸发掉脂合剂\n- 在化学制剂成型机中选择“奥克莫吸注射器”"
+    m_Localized: "- 再次过滤，并蒸发掉脂合剂\n- 在化学制剂成型机中选择奥克莫吸注射器"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825992
-    m_Localized: 你的店铺遭到了恶意破坏。有人在店门口写了一个大大的“肉”字……用的是血！？
+    m_Localized: 你的店面遭人破坏。有人在店门前写了个大大的“肉”字……而且居然是用血写的？！
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825993
@@ -5707,19 +5707,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825994
-    m_Localized: 我很有耐心。只要你踏出店门一步，我就在外面等着。
+    m_Localized: 我有的是耐心。只要你一踏出店门，我就在外头等着你。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825995
-    m_Localized: 你早晚得出来。
+    m_Localized: 你迟早得出来。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825996
-    m_Localized: 你得带上一把枪，不然{0}会杀了你。
+    m_Localized: 你得带上枪，否则{0}会杀了你。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825997
-    m_Localized: 你感到有什么东西在暗中盯着你，让人心里发毛。还好你带了枪。
+    m_Localized: 你总觉得有人在盯着你，心里直发毛。还好带了枪。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825998
@@ -5727,75 +5727,75 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825999
-    m_Localized: 昨晚，索耶的伙计们去“拜访”了{0}。他再也没法卖谁的鲜肉了。
+    m_Localized: 昨晚，索耶的人去“拜访”了{0}。从今往后，谁的鲜肉他都卖不成了。
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510826000
-    m_Localized: 卢说过别碰她的玩具。她又在你的柜台上留下了一份小礼物，而这一次是真的。爆炸摧毁了店铺，你也没能幸免。
+    m_Localized: 卢说过，别碰她的玩具。她又在柜台上给你留了份小礼物。这一次是真的。爆炸摧毁了店铺，也夺走了你的性命。
     m_Metadata:
       m_Items: []
   - m_Id: 87729210584252416
-    m_Localized: 液体好运的效果过去了。
+    m_Localized: 好运水的效果消失了。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413656555520
-    m_Localized: 给塞尔皮科的食物应该够了。
+    m_Localized: 给塞尔皮科准备的食物应该够了。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498560
-    m_Localized: 你在垃圾场给塞尔皮科留了{0}千卡的食物（{1}/{2}千卡）。
+    m_Localized: 你今晚在垃圾倾倒场给塞尔皮科留下了{0}千卡的食物（累计{1}/{2}千卡）。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498561
-    m_Localized: 我是塞尔皮科。我逃跑的时候中了枪，现在躲在垃圾场。一个好心的拾荒客帮我包扎了伤口，还答应替我把这封信带给你。
+    m_Localized: 我是塞尔皮科。我逃出来的时候中了枪，现在躲在垃圾倾倒场。一个好心的拾荒者给我包扎了伤口，还答应帮我把这封信送到你手上。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498562
-    m_Localized: 走之前我顺手带走了一些罪证。我需要点时间把东西整理好，可没吃的我撑不下去。
+    m_Localized: 我逃出来前，带走了一些对他们不利的证据。我得花点时间把这些东西理一理，可是没有吃的，我怕自己撑不下去。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498563
-    m_Localized: 我想求你帮个大忙。你能在垃圾场放{0}千卡的食物吗？直接放在地上就行，等没人的时候我再去拿。
+    m_Localized: 有件事得求你帮忙。能送些吃的到垃圾倾倒场吗？一共得有{0}千卡。直接放在地上就好，等没人的时候我会去拿。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498564
-    m_Localized: 我恐怕撑不过{0}天。
+    m_Localized: 我怕自己最多也就能撑{0}天了。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498565
-    m_Localized: 治安部警员陈尸垃圾场
+    m_Localized: 垃圾倾倒场发现治安部警员遗体
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498566
-    m_Localized: 因涉嫌腐败而接受调查的实习警员塞尔皮科被发现死于垃圾场。治安部目前未透露更多细节。
+    m_Localized: 垃圾倾倒场发现了实习警员塞尔皮科的遗体。他生前因涉嫌腐败正在接受调查。治安部暂未透露更多细节。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498567
-    m_Localized: 治安部腐败内幕曝光
+    m_Localized: 治安部腐败问题曝光
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498568
-    m_Localized: 揭露空间站治安部内部腐败的文件已在全站公开。数名基层警员现已被提起刑事诉讼，但没有任何高层官员为此承担后果。
+    m_Localized: 揭露空间站治安部内部腐败的文件已在全站公开。目前已有数名基层警员受到刑事指控，高层警官却无一人被追责。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498569
-    m_Localized: 腐败指控波及治安部高层
+    m_Localized: 治安部高层也遭腐败指控
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498570
-    m_Localized: 提交给一名高级长官的证据，已让治安部各级警员被提起刑事诉讼。一支新的反腐专案组也已成立。
+    m_Localized: 一名高级警官收到相关证据后，治安部各级均有警员受到刑事指控。目前已成立反腐专案组。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498571
-    m_Localized: 你没能还清欠卢的债，于是她用自己的方式算了这笔账：在你的柜台上留了一份小礼物，而这一次是真的。爆炸摧毁了店铺，你也没能幸免。
+    m_Localized: 你还不起欠卢的债，她就用自己的办法结了账。她在柜台上给你留了份小礼物。这一次是真的。爆炸摧毁了店铺，也夺走了你的性命。
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498572
-    m_Localized: 来访的高级海军上将遇刺身亡！
+    m_Localized: 海军高级将领来访期间遇刺身亡！
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498573
-    m_Localized: 昨晚，一名来访的共和国海军上将及其护卫在船坞附近遭枪杀。据目击者称，枪手是一名身穿偷来的治安部制服的金发女子，她径直走到上将一行人面前才开枪。现场警员击中了她数枪，但她还是逃走了，至今下落不明。
+    m_Localized: 昨夜，共和国一名来访的海军将领及其随行护卫在停泊区附近遭枪杀。目击者称，枪手是一名金发女子，身穿偷来的治安部制服，径直走到将领一行人跟前才开枪。现场警员数次开枪击中该女子，但她仍成功逃脱，至今下落不明。
     m_Metadata:
       m_Items: []
   - m_Id: 88101797344624640
@@ -5807,7 +5807,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88101797344624642
-    m_Localized: 你的店铺昨晚遭到了恶意破坏。店门口被人用喷漆写了两个大字：“张伟”。
+    m_Localized: 你的店铺昨晚遭到了恶意破坏。店门口被人用喷漆写了两个大字：“约翰·史密斯”。
     m_Metadata:
       m_Items: []
   - m_Id: 88101797344624643
@@ -5827,15 +5827,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88314022676185088
-    m_Localized: 每{0}天补充1次使用次数
+    m_Localized: 每{0}天补充1次用量
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350912
-    m_Localized: 下次补充：{0}天后
+    m_Localized: 距下次补充还有{0}天
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350913
-    m_Localized: 下次补充：明天
+    m_Localized: 明天补充1次用量
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350914
@@ -5843,91 +5843,91 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350915
-    m_Localized: 黑市为埃莉诺的数据盘付了你{0}信用点。
+    m_Localized: 埃莉诺交还了数据盘，黑市付给你{0}信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350916
-    m_Localized: 帕斯泰尔营养果的秘密遭到泄露！
+    m_Localized: 帕斯泰尔营养果的秘密曝光！
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350917
-    m_Localized: 一篇研究论文已经发表，揭示了如何让普通营养果重新结籽。全空间站的生物黑客已经开始种植这一新品种，种子价格随之暴跌。同一天早上，因挪用公款入狱的空间站最大水培农场前负责人被发现死在牢房中。帕斯泰尔公司拒绝置评。
+    m_Localized: 一篇最新发表的研究论文揭示了让普通营养果重新结籽的方法。空间站各地的生物黑客已开始种植这一新品种，种子价格随之暴跌。同日清晨，此前因挪用公款罪入狱的空间站最大水培农场前负责人被发现死于牢房内。帕斯泰尔对此拒绝置评。
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350918
-    m_Localized: 标签页{0}
+    m_Localized: 第{0}页
     m_Metadata:
       m_Items: []
   - m_Id: 88314022705545216
-    m_Localized: 储物标签页：{0}/{1}
+    m_Localized: 储藏页数：{0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 88617575454130176
-    m_Localized: 超科技走私贩
+    m_Localized: 超科技走私商
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490304
-    m_Localized: 还没有预设。激活它来设置吧。
+    m_Localized: 尚无编组。激活设备即可创建。
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490305
-    m_Localized: '{0}：{1}（{2}件物品）'
+    m_Localized: '{0}：{1}（{2}项）'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490306
-    m_Localized: '{0}：{1}（1件物品）'
+    m_Localized: '{0}：{1}（1项）'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490307
-    m_Localized: 无按键
+    m_Localized: 未设快捷键
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490308
-    m_Localized: 输出：每周期{0} kJ，无限
+    m_Localized: 输出：每周期{0}千焦，可持续供电
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490309
-    m_Localized: 升级：电子元件（超科技），每个+{0} kJ输出（已使用{1}个）
+    m_Localized: 升级：电子元件（超科技），每个+{0}千焦输出（已用{1}个）
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490310
-    m_Localized: 已连接：{0}（{1}kJ）
+    m_Localized: 已连接：{0}（耗能{1}千焦）
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490311
-    m_Localized: 机器耗电在输出范围内
+    m_Localized: 供电正常，机器耗能未超出额定输出
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490312
-    m_Localized: 机器耗电超出输出：无法供电
+    m_Localized: 机器耗能超出额定输出，无法供电
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490313
-    m_Localized: 充能：{0}/{1}
+    m_Localized: 充能进度：{0}/{1}
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490314
-    m_Localized: 已储存加速：{0}次
+    m_Localized: 已储存的加速次数：{0}
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490315
-    m_Localized: 充能速度：每周期{0}（等级{1}），从能量电池汲取{0} kJ
+    m_Localized: 充能速度：每周期{0}点（等级{1}），消耗能量电池{0}千焦
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490316
-    m_Localized: 对它使用一个高级涡轮增压器，可永久提高充能速度和耗电量。
+    m_Localized: 对它使用高级涡轮增压器，可永久提高充能速度，同时也会永久增加耗能。
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684608
-    m_Localized: 充能：{0}
+    m_Localized: 剩余使用次数：{0}
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684609
-    m_Localized: 冷却：还剩{0}天
+    m_Localized: 冷却：剩余{0}天
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684610
-    m_Localized: 冷却：还剩1天
+    m_Localized: 冷却：剩余1天
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684611
@@ -5935,7 +5935,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684612
-    m_Localized: 对它使用电子元件（超科技）可增加1次充能。
+    m_Localized: 对其使用电子元件（超科技），可增加1次使用次数。
     m_Metadata:
       m_Items: []
   - m_Id: 88695150750777344
@@ -6328,6 +6328,510 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 93331566923399168
     m_Localized: 小营养果。这么快就把我的储物柜弄丢了？真马虎。再给你一个，规矩不变：价值{0}信用点的货，关店时放在你的前柜台上，{1}个晚上。不会有第三个。么么。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96623541547274240
+    m_Localized: 年久失修的水培系统
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800383934464
+    m_Localized: 取消
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849024
+    m_Localized: 确定要取消吗？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849025
+    m_Localized: 确定要取消吗？本次打印已消耗的材料不会退还。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849026
+    m_Localized: 升级点数：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849027
+    m_Localized: 将任意一个节点升满，即可解锁与其相连的节点。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849028
+    m_Localized: 完好度{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849029
+    m_Localized: 每升一级，每晚损失的完好度减少{0}点。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849030
+    m_Localized: 充电{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849031
+    m_Localized: 每晚为相邻电池和机器额外补充{0}能量。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849032
+    m_Localized: 用垃圾修复
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849033
+    m_Localized: 每升一级，使用垃圾修复反应堆时，完好度上限的损失就会减少{0}点。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849034
+    m_Localized: 每次用垃圾修复时，完好度上限降低{0}点
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849035
+    m_Localized: 工业供电
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849036
+    m_Localized: 充能器和能量阵列的充电速度提升{0}%。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849037
+    m_Localized: 发电{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849038
+    m_Localized: 每升一级，每晚的储电增量提高{0}kJ。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849039
+    m_Localized: 储电量：{0}/{1}kJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849040
+    m_Localized: 每晚储电增量：{0}kJ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849041
+    m_Localized: 电流转换器消耗了反应堆储存的{0}kJ电能。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800451043328
+    m_Localized: 昨晚是最后一晚保护期，盗贼没有来光顾。保护期现已结束。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043189678080
+    m_Localized: 一次性电池：无法充电
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038208
+    m_Localized: 回收能力：每晚{0}件物品
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038209
+    m_Localized: 产量加成：{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038210
+    m_Localized: 回收的物品（昨夜）：{0}件
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038211
+    m_Localized: 模组
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038212
+    m_Localized: 改写模组特性1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038213
+    m_Localized: 改写模组特性2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038214
+    m_Localized: 特性1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038215
+    m_Localized: 特性2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038216
+    m_Localized: 无
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038217
+    m_Localized: 可用次数：{0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038218
+    m_Localized: 可用次数：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038219
+    m_Localized: 每晚增加的可用次数：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038220
+    m_Localized: 对其使用模组编程器，每晚补充的可用次数将永久增加1次，但功耗也会提高。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038221
+    m_Localized: 热度降幅：物品每有一条格边与再包装机相接，热度降低{0}%，每件物品每晚最多降低{1}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038222
+    m_Localized: 热度降幅（{0}）：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038223
+    m_Localized: 污泥压粒机：每去除1mL有机废物，可制成{0}kcal的污泥饲料粒
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038224
+    m_Localized: 压制的饲料粒（昨夜）：{0}kcal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038225
+    m_Localized: '{0}：{1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038226
+    m_Localized: 激活即可取出一份。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038227
+    m_Localized: 携带此物品在垃圾倾倒场拾荒时，每次搜索成功都有{0}%的概率额外获得一份{1}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038228
+    m_Localized: 弹头
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038229
+    m_Localized: 火药
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038230
+    m_Localized: 弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038231
+    m_Localized: 底火
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038232
+    m_Localized: 正在复装：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038233
+    m_Localized: 作业速度（{0}）：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038234
+    m_Localized: 可制成：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038235
+    m_Localized: 每次可打印{0}至{1}个，具体数量取决于金属锭的纯度。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038236
+    m_Localized: 安保用品
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038237
+    m_Localized: 可代替{0}放入机器或对物品使用，每次消耗一份。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038238
+    m_Localized: 25毫米
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038239
+    m_Localized: 清洗输入
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038240
+    m_Localized: 清洗输出
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038241
+    m_Localized: 正在清洗：{0}（{1}%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038242
+    m_Localized: 清洗后可得：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038243
+    m_Localized: 清洗产量：每{1}个旧弹壳可得{0}个弹壳
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038244
+    m_Localized: 对其使用{0}即可添加一份。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038245
+    m_Localized: 可代替{0}放入机器，每次消耗一份。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038246
+    m_Localized: 小型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038247
+    m_Localized: 中型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038248
+    m_Localized: 大型
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038249
+    m_Localized: 一颗螺丝
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038250
+    m_Localized: 一把已锁定的刷卡锁
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232512
+    m_Localized: 一颗螺丝和一把已锁定的刷卡锁
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232513
+    m_Localized: 钥匙卡
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232514
+    m_Localized: 机器内部被一块检修盖板封住了。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232515
+    m_Localized: 这块盖板封住了暗格，里面藏着物品。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232516
+    m_Localized: 这块盖板封住了机器内部。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232517
+    m_Localized: 双击撬下盖板。边框会留在原处。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232518
+    m_Localized: 盖板由{0}固定。请先解除固定。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232519
+    m_Localized: 这颗螺丝会固定所有相邻物品，使其无法移动或激活。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232520
+    m_Localized: 用{0}拆下。有小概率获得螺丝。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232521
+    m_Localized: 线缆会为沿途接触到的所有物品供电。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232522
+    m_Localized: 用{0}剪断。有一定概率获得线缆。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232523
+    m_Localized: 剪断带电回路中的线缆会触发防拆装置，除非这一剪能让装置断电。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232524
+    m_Localized: 焊接固定的金属板。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232525
+    m_Localized: 用{0}拆下。可获得废金属。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232526
+    m_Localized: 加固填充块。无法拆除。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232527
+    m_Localized: 已锁定。相邻物品无法移动或激活。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232528
+    m_Localized: 在此刷一下{0}即可开锁。卡片会被消耗。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232529
+    m_Localized: 已解锁。相邻物品可自由移动。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232530
+    m_Localized: 已固定。相邻物品无法移动。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232531
+    m_Localized: 已松开。相邻物品可自由移动。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232532
+    m_Localized: 电磁式，通电时固定。断电即可松开。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232533
+    m_Localized: 弹簧式，断电时固定。通电即可松开。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232534
+    m_Localized: 已撤防。完全安全。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232535
+    m_Localized: 已设防。触碰这条回路上的任何部件，都会毁掉整条回路。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232536
+    m_Localized: 已离线。当前未通电，恢复供电后会重新设防。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232537
+    m_Localized: 装置由外接的电池供电。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232538
+    m_Localized: 用{0}取出。若装置仍在通电且已设防，取出时就会触发。取出已失效的装置可获得一个电子元件。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232539
+    m_Localized: 由{0}块电池供电，取下一块后仍然带电。剪线时，只有让装置与所有电源断开才安全。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232540
+    m_Localized: 还可像等离子切割机一样切开报废机器的金属板，并能撬开检修盖板。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232541
+    m_Localized: 还可剪断报废机器里的线缆。剪断一根时，与它相连的所有线缆也会一并断开。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232542
+    m_Localized: 切换后，每次只剪断一根线缆。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232543
+    m_Localized: 还可像剪线钳一样剪断报废机器里的线缆，每次一根。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232544
+    m_Localized: 切换后，可一次剪断所有相连的线缆。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232545
+    m_Localized: 拆解能力：每晚{0}个零件
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232546
+    m_Localized: 材料产量：{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413667246080
+    m_Localized: 当前配方：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411904
+    m_Localized: 尚未选用配方
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411905
+    m_Localized: 已存配方：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411906
+    m_Localized: 储物格卡住了，打不开。用{0}修理：{1}/{2}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411907
+    m_Localized: 你发现了一个隐蔽储物格！
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411908
+    m_Localized: -{0}：{1}次
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411909
+    m_Localized: 你在睡梦中吃掉了{0}。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411910
+    m_Localized: 尚未存入权限
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411911
+    m_Localized: 已存权限：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411912
+    m_Localized: '{0}：{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411913
+    m_Localized: 处理完成后移至解序器的输出槽
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411914
+    m_Localized: 处理完成后留在解序器的输入槽
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411915
+    m_Localized: 使用“切换”可更改设置。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411916
+    m_Localized: 木炭
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411917
+    m_Localized: 硝石
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411918
+    m_Localized: 催化菌种
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411919
+    m_Localized: 硫磺
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411920
+    m_Localized: 火药
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411921
+    m_Localized: 纯度过低（低于{0}%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441984
+    m_Localized: '<b>拆毁</b>{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441985
+    m_Localized: 留在里面的东西都会被毁掉。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441986
+    m_Localized: 这台报废机器还有一处没打开。现在拆毁的话，留在里面的东西也会一起被毁掉。确定要这么做吗？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441987
+    m_Localized: 这台报废机器里还有价值约{0}信用点的物品。一旦拆毁机器，这些物品也会被毁掉。确定要这么做吗？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441988
+    m_Localized: 可用{0}拆毁这台机器，回收一些废料。留在里面的东西都会被毁掉。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441989
+    m_Localized: 还可像螺丝刀一样，拆下报废机器上的螺丝，取出防拆装置。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441990
+    m_Localized: 所需火药：{0}次
     m_Metadata:
       m_Items: []
   references:

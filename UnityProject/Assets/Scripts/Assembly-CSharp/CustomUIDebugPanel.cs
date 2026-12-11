@@ -19,6 +19,8 @@ public static class CustomUIDebugPanel
 
 		public bool developerOnly;
 
+		public string source;
+
 		public string search = "";
 
 		public readonly List<(Entry entry, CustomUIElement element)> buttons = new List<(Entry, CustomUIElement)>();
@@ -79,7 +81,7 @@ public static class CustomUIDebugPanel
 
 	public const string CATEGORY_STORY_DAYS = "Story Days";
 
-	private static readonly string[] CATEGORIES = new string[14]
+	private static readonly List<string> CATEGORIES = new List<string>
 	{
 		"Store", "Command", "Spawn", "Special", "Modding", "Scene", "Kits", "Items", "Customers", "Butcher",
 		"Lou", "Eleanor", "Serpico", "Story Days"
@@ -118,7 +120,13 @@ public static class CustomUIDebugPanel
 		developerOnly = true
 	};
 
-	private static readonly PanelDef[] PANELS = new PanelDef[4] { MAIN_PANEL, MODDING_PANEL, MARKETING_PANEL, STORY_PANEL };
+	private static readonly List<PanelDef> PANELS = new List<PanelDef> { MAIN_PANEL, MODDING_PANEL, MARKETING_PANEL, STORY_PANEL };
+
+	private const string MOD_WINDOW_ID_PREFIX = "debug_panel:";
+
+	public const int MAX_PANEL_CATEGORIES = 6;
+
+	private static readonly Dictionary<string, string> categoryLabels = new Dictionary<string, string>();
 
 	private const float COLUMN_WIDTH = 190f;
 
@@ -205,7 +213,11 @@ public static class CustomUIDebugPanel
 		{
 			category = (DevTools.IsFullEnabled ? "Scene" : "Special");
 		}
-		if (Array.IndexOf(CATEGORIES, category) < 0)
+		if (!CATEGORIES.Contains(category) && !string.IsNullOrEmpty(source) && CATEGORIES.Contains(ModCategoryId(source, category)))
+		{
+			category = ModCategoryId(source, category);
+		}
+		if (!CATEGORIES.Contains(category))
 		{
 			Debug.LogWarning("[CustomUI] Debug panel: unknown category '" + category + "' for '" + name + "', using Special");
 			category = "Special";
@@ -232,11 +244,166 @@ public static class CustomUIDebugPanel
 			return 0;
 		}
 		int num = entries.RemoveAll((Entry e) => e.source == source);
-		if (num > 0)
+		List<PanelDef> list = PANELS.FindAll((PanelDef p) => p.source == source);
+		foreach (PanelDef item in list)
+		{
+			RemovePanelCore(item, null);
+		}
+		if (num > 0 || list.Count > 0)
 		{
 			RebuildIfOpen();
 		}
 		return num;
+	}
+
+	private static string ModCategoryId(string source, string category)
+	{
+		return source + ":" + category;
+	}
+
+	private static string ModWindowId(string source, string id)
+	{
+		return "debug_panel:" + source + ":" + id;
+	}
+
+	private static string CategoryLabel(string category)
+	{
+		if (!categoryLabels.TryGetValue(category, out var value))
+		{
+			return category;
+		}
+		return value;
+	}
+
+	public static bool AddPanel(string id, string title, string[] categories, string source, bool searchable = true)
+	{
+		if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(id))
+		{
+			Debug.LogError("[CustomUI] Debug panel: AddPanel needs a source (the mod id) and a panel id");
+			return false;
+		}
+		string windowId = ModWindowId(source, id);
+		PanelDef panelDef = PANELS.Find((PanelDef p) => p.id == windowId);
+		List<string> list = new List<string>();
+		string[] array = categories ?? new string[0];
+		for (int num = 0; num < array.Length; num++)
+		{
+			string text = (array[num] ?? "").Trim();
+			if (text.Length == 0 || list.Contains(text))
+			{
+				continue;
+			}
+			string text2 = ModCategoryId(source, text);
+			bool flag = text == "Marketing" || (CATEGORIES.Contains(text) && !categoryLabels.ContainsKey(text));
+			bool flag2 = CATEGORIES.Contains(text2) && (panelDef == null || Array.IndexOf(panelDef.categories, text2) < 0);
+			if (flag | flag2)
+			{
+				Debug.LogWarning("[CustomUI] Debug panel '" + id + "' of '" + source + "': category '" + text + "' is " + (flag ? "a built-in column" : "already a column of another panel of this mod") + ", skipped");
+			}
+			else
+			{
+				if (list.Count >= 6)
+				{
+					Debug.LogWarning($"[CustomUI] Debug panel '{id}' of '{source}': more than {6} categories, '{text}' and the rest are skipped");
+					break;
+				}
+				list.Add(text);
+			}
+		}
+		if (list.Count == 0)
+		{
+			Debug.LogError("[CustomUI] Debug panel '" + id + "' of '" + source + "': no usable category, panel not registered");
+			return false;
+		}
+		PanelDef panelDef2 = new PanelDef
+		{
+			id = windowId,
+			title = (string.IsNullOrEmpty(title) ? id : title),
+			categories = list.ConvertAll((string n) => ModCategoryId(source, n)).ToArray(),
+			searchable = searchable,
+			source = source
+		};
+		bool flag3 = false;
+		if (panelDef != null)
+		{
+			CustomUIWindow customUIWindow = ((CustomUIManager.Instance != null) ? CustomUIManager.Instance.GetWindow(panelDef.id) : null);
+			flag3 = customUIWindow != null && customUIWindow.IsAlive && customUIWindow.IsVisible;
+			panelDef2.search = panelDef.search;
+			RemovePanelCore(panelDef, panelDef2.categories);
+		}
+		PANELS.Add(panelDef2);
+		for (int num2 = 0; num2 < list.Count; num2++)
+		{
+			if (!CATEGORIES.Contains(panelDef2.categories[num2]))
+			{
+				CATEGORIES.Add(panelDef2.categories[num2]);
+			}
+			categoryLabels[panelDef2.categories[num2]] = list[num2];
+		}
+		RebuildIfOpen();
+		if (flag3)
+		{
+			Open(panelDef2);
+		}
+		return true;
+	}
+
+	public static bool RemovePanel(string id, string source)
+	{
+		if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(id))
+		{
+			return false;
+		}
+		PanelDef panelDef = PANELS.Find((PanelDef p) => p.source == source && p.id == ModWindowId(source, id));
+		if (panelDef == null)
+		{
+			return false;
+		}
+		RemovePanelCore(panelDef, null);
+		RebuildIfOpen();
+		return true;
+	}
+
+	public static bool OpenPanel(string id, string source)
+	{
+		if (!DevTools.IsEnabled)
+		{
+			return false;
+		}
+		if (string.IsNullOrEmpty(source) || string.IsNullOrEmpty(id) || CustomUIManager.Instance == null)
+		{
+			return false;
+		}
+		PanelDef panelDef = PANELS.Find((PanelDef p) => p.source == source && p.id == ModWindowId(source, id));
+		if (panelDef == null)
+		{
+			return false;
+		}
+		OpenSubPanel(panelDef);
+		return true;
+	}
+
+	private static void RemovePanelCore(PanelDef panel, string[] keepCategories)
+	{
+		if (panel == null || panel.source == null)
+		{
+			return;
+		}
+		if (CustomUIManager.Instance != null)
+		{
+			CustomUIManager.Instance.CloseWindow(panel.id);
+		}
+		string[] categories = panel.categories;
+		foreach (string category in categories)
+		{
+			if (keepCategories == null || Array.IndexOf(keepCategories, category) < 0)
+			{
+				CATEGORIES.Remove(category);
+				categoryLabels.Remove(category);
+				entries.RemoveAll((Entry e) => e.category == category);
+			}
+		}
+		PANELS.Remove(panel);
 	}
 
 	private static void RebuildIfOpen()
@@ -245,8 +412,8 @@ public static class CustomUIDebugPanel
 		{
 			return;
 		}
-		PanelDef[] pANELS = PANELS;
-		foreach (PanelDef panelDef in pANELS)
+		PanelDef[] array = PANELS.ToArray();
+		foreach (PanelDef panelDef in array)
 		{
 			CustomUIWindow window = CustomUIManager.Instance.GetWindow(panelDef.id);
 			if (window != null && window.IsAlive)
@@ -308,12 +475,40 @@ public static class CustomUIDebugPanel
 		{
 			PlayerStore.Instance.storeClientManager.AddNextClient(StoreClientListGun.CreateULBuyer());
 		});
+		Add("Command", "Queue Faction Gun Order (Black Market)", () =>
+		{
+			QueueFactionGunOrder("FACTION_BLACK_MARKET");
+		});
+		Add("Command", "Queue Faction Gun Order (Revolution)", () =>
+		{
+			QueueFactionGunOrder("FACTION_REVOLUTION");
+		});
+		Add("Command", "Queue Faction Gun Order (Security)", () =>
+		{
+			QueueFactionGunOrder("FACTION_SECURITY");
+		});
+		Add("Command", "Queue Goods Gun Order (Basic)", () =>
+		{
+			QueueItemRewardGunOrder(1);
+		});
+		Add("Command", "Queue Goods Gun Order (Mid)", () =>
+		{
+			QueueItemRewardGunOrder(2);
+		});
+		Add("Command", "Queue Goods Gun Order (High)", () =>
+		{
+			QueueItemRewardGunOrder(3);
+		});
+		Add("Command", "Find Hidden Stash", FindHiddenStash);
 		Add("Spawn", "Open Debug Spawner", OpenDebugSpawner, tall: true);
 		Add("Spawn", "Spawn Aquaculture Kit", DebugPanel.SpawnAquacultureKit);
 		Add("Spawn", "Spawn Hydroponic Kit", DebugPanel.SpawnHydroponicKit);
 		Add("Spawn", "Spawn Plant DNA Kit", DebugPanel.SpawnPlantDnaKit);
 		Add("Spawn", "Spawn Gun Kit", DebugPanel.SpawnGunKit);
+		Add("Spawn", "Spawn Chemistry Kit", DebugPanel.SpawnChemistryKit);
 		Add("Spawn", "Spawn Rat Ranching Kit", DebugPanel.SpawnRatKit);
+		Add("Spawn", "Spawn Reload Kit", DebugPanel.SpawnReloadKit);
+		Add("Spawn", "Spawn Junker Kit", DebugPanel.SpawnJunkerKit);
 		Add("Special", "Open Sprite Viewer", CustomUIDebugWindows.OpenSpriteDictViewer);
 		Add("Special", "Open Customer Viewer", CustomUIDebugWindows.OpenCustomerDictViewer, tall: true);
 		Add("Special", "Afterhour Events", CustomUIAfterhourEventsPanel.Toggle);
@@ -329,20 +524,14 @@ public static class CustomUIDebugPanel
 			BackToMain(MODDING_PANEL);
 		});
 		Add("Modding", "Paper Editor", PaperEditor.ToggleWindow, tall: true);
+		Add("Modding", "Gun Mod Editor", GunModEditor.Toggle, tall: true);
 		Add("Modding", "Reload Mod Books", () =>
 		{
 			int num2 = PaperBookRegistry.ReloadAll();
 			UnityEngine.Debug.Log($"[PaperUI] Reload: {num2} book(s) changed");
 		});
 		Add("Modding", "Close Paper Books", PaperBookRegistry.CloseAll);
-		Add("Modding", "Open Mods Folder", () =>
-		{
-			if (!System.IO.Directory.Exists(ModLoader.ModsPath))
-			{
-				System.IO.Directory.CreateDirectory(ModLoader.ModsPath);
-			}
-			Application.OpenURL("file:///" + Path.GetFullPath(ModLoader.ModsPath).Replace('\\', '/'));
-		});
+		Add("Modding", "Open Mods Folder", OpenModsFolder);
 		Add("Modding", "Sprite Viewer", CustomUIDebugWindows.OpenSpriteDictViewer);
 		Add("Modding", "Paper Sprite Picker", () =>
 		{
@@ -730,6 +919,55 @@ public static class CustomUIDebugPanel
 		}
 	}
 
+	private static void FindHiddenStash()
+	{
+		if (HiddenStashHelper.Discover())
+		{
+			UnityEngine.Debug.Log("[Debug] Hidden Stash found (chance per Scavenge action right now: " + HiddenStashHelper.GetDiscoveryChance() + "%)");
+		}
+		else
+		{
+			UnityEngine.Debug.Log("[Debug] Hidden Stash not given: already found this run, or the ground has no room to move the loot off its corner");
+		}
+	}
+
+	private static void QueueItemRewardGunOrder(int tier)
+	{
+		GunOrderData order = GunOrderData.AsItemReward(StoreClientListGun.GetRandomOrderWithoutService(tier));
+		StoreClient storeClient = tier switch
+		{
+			2 => StoreClientListGun.CreateMercGunBuyer(order), 
+			1 => StoreClientListGun.CreateLLGunBuyer(order), 
+			_ => StoreClientListGun.CreateULBuyer(order), 
+		};
+		PlayerStore.Instance.storeClientManager.AddNextClient(storeClient);
+		UnityEngine.Debug.Log("[Debug] Queued a tier " + tier + " gun order paid in goods");
+	}
+
+	private static void QueueFactionGunOrder(string factionId)
+	{
+		if (!StoreReputation.IsFactionValid(factionId))
+		{
+			UnityEngine.Debug.Log("[Debug] This save has no '" + factionId + "' reputation, no faction gun order queued");
+			return;
+		}
+		int randomInt = RNG.GetRandomInt(1, 3);
+		GunOrderData order = randomInt switch
+		{
+			2 => StoreClientListGun.GetRandomMidOrder(), 
+			1 => StoreClientListGun.GetRandomBasicOrder(), 
+			_ => StoreClientListGun.GetRandomHighOrder(), 
+		};
+		string identifier = randomInt switch
+		{
+			2 => "merc_gun_buyer", 
+			1 => "ll_gun_buyer", 
+			_ => "ul_gun_buyer", 
+		};
+		PlayerStore.Instance.storeClientManager.AddNextClient(StoreClientListGun.CreateFactionGunBuyer(identifier, order, factionId));
+		UnityEngine.Debug.Log("[Debug] Queued a tier " + randomInt + " gun order from " + StoreReputation.GetFactionNameByID(factionId));
+	}
+
 	private static void DebugBuyoutEnding()
 	{
 		PlayerStore instance = PlayerStore.Instance;
@@ -778,13 +1016,13 @@ public static class CustomUIDebugPanel
 
 	private static void HideDebugWindows()
 	{
-		if (!(CustomUIManager.Instance == null))
+		if (CustomUIManager.Instance == null)
 		{
-			PanelDef[] pANELS = PANELS;
-			foreach (PanelDef panelDef in pANELS)
-			{
-				CustomUIManager.Instance.GetWindow(panelDef.id)?.Hide();
-			}
+			return;
+		}
+		foreach (PanelDef pANEL in PANELS)
+		{
+			CustomUIManager.Instance.GetWindow(pANEL.id)?.Hide();
 		}
 	}
 
@@ -928,7 +1166,7 @@ public static class CustomUIDebugPanel
 	private static void BuildCategoryColumn(CustomUIBuilder builder, PanelDef panel, string category)
 	{
 		builder.BeginColumn();
-		builder.AddLabel("<b>" + category + "</b>");
+		builder.AddLabel("<b>" + CategoryLabel(category) + "</b>");
 		builder.Last?.SetPreferredSize(190f, 20f);
 		if (builder.Last != null && builder.Last.text != null)
 		{
@@ -937,32 +1175,47 @@ public static class CustomUIDebugPanel
 		builder.BeginScroll(480f);
 		ConfigureScroll(builder.CurrentContainer);
 		int num = 0;
+		if (panel == MAIN_PANEL && category == "Special")
+		{
+			foreach (PanelDef pANEL in PANELS)
+			{
+				if (pANEL.source != null)
+				{
+					PanelDef target = pANEL;
+					AddEntryButton(builder, panel, new Entry
+					{
+						category = category,
+						name = pANEL.title,
+						action = () =>
+						{
+							OpenSubPanel(target);
+						},
+						tall = true,
+						source = pANEL.source
+					});
+					num++;
+				}
+			}
+		}
+		if (panel.source != null && category == panel.categories[0])
+		{
+			AddEntryButton(builder, panel, new Entry
+			{
+				category = category,
+				name = "Back to Debug Panel",
+				action = () =>
+				{
+					BackToMain(panel);
+				}
+			});
+			num++;
+		}
 		foreach (Entry entry in entries)
 		{
 			if (!(entry.category != category))
 			{
 				num++;
-				Entry captured = entry;
-				builder.AddButton(entry.name, () =>
-				{
-					Run(captured);
-				});
-				StyleButton(builder.Last, entry.tall);
-				panel.buttons.Add((entry, builder.Last));
-				string text = entry.info;
-				if (!string.IsNullOrEmpty(entry.info))
-				{
-					AddInfoBadge(builder.Last);
-				}
-				if (!string.IsNullOrEmpty(entry.source))
-				{
-					string text2 = "Added by mod '" + entry.source + "'";
-					text = (string.IsNullOrEmpty(text) ? text2 : (text + "\n\n" + text2));
-				}
-				if (!string.IsNullOrEmpty(text))
-				{
-					builder.WithTooltip(text);
-				}
+				AddEntryButton(builder, panel, entry);
 			}
 		}
 		if (num == 0)
@@ -971,6 +1224,30 @@ public static class CustomUIDebugPanel
 		}
 		builder.End();
 		builder.End();
+	}
+
+	private static void AddEntryButton(CustomUIBuilder builder, PanelDef panel, Entry entry)
+	{
+		builder.AddButton(entry.name, () =>
+		{
+			Run(entry);
+		});
+		StyleButton(builder.Last, entry.tall);
+		panel.buttons.Add((entry, builder.Last));
+		string text = entry.info;
+		if (!string.IsNullOrEmpty(entry.info))
+		{
+			AddInfoBadge(builder.Last);
+		}
+		if (!string.IsNullOrEmpty(entry.source))
+		{
+			string text2 = "Added by mod '" + entry.source + "'";
+			text = (string.IsNullOrEmpty(text) ? text2 : (text + "\n\n" + text2));
+		}
+		if (!string.IsNullOrEmpty(text))
+		{
+			builder.WithTooltip(text);
+		}
 	}
 
 	private static void BuildSearchBar(CustomUIBuilder builder, PanelDef panel)
@@ -1179,5 +1456,15 @@ public static class CustomUIDebugPanel
 				gameObject.SetActive(!gameObject.activeSelf);
 			}
 		}
+	}
+
+	[ModRestricted("process-start", "opens a folder with the shell")]
+	private static void OpenModsFolder()
+	{
+		if (!System.IO.Directory.Exists(ModLoader.ModsPath))
+		{
+			System.IO.Directory.CreateDirectory(ModLoader.ModsPath);
+		}
+		Application.OpenURL("file:///" + Path.GetFullPath(ModLoader.ModsPath).Replace('\\', '/'));
 	}
 }

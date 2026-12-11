@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 0f73c9b3c9862ca48930eda417854e69, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 30135f2c296ab7249bcd5af18823f286, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -779,7 +779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 186991818453073920
-    m_Localized: Contrabandista de Hypertech
+    m_Localized: Contrabandista de hipertecnología
     m_Metadata:
       m_Items: []
   - m_Id: 189734698179411968

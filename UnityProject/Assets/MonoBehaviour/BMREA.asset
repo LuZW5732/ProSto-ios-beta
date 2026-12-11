@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BMREA
   m_EditorClassIdentifier:
   hashCode: 81124761
-  material: {fileID: 2100000, guid: 17007a45f4af55b49a2d59cc20af5593, type: 2}
+  material: {fileID: 2100000, guid: c7d5d75906c672242bc6c7550287648c, type: 2}
   materialHashCode: 1884407961
   m_Version: 1.1.0
   m_SourceFontFileGUID: be668e97c8db7bd458407ab2c2ee5bc3
@@ -1678,7 +1678,7 @@ MonoBehaviour:
     m_GlyphIndex: 89
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 1eade6d0f93b88047a8c3bfef4cdca7d, type: 3}
+  - {fileID: 2800000, guid: 6881b0cf86edda94787eb6bd7fb1739d, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

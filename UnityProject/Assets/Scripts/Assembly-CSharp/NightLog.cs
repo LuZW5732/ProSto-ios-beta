@@ -70,6 +70,11 @@ public class NightLog
 		PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanic("mech_nightlog_agoraphobia_ready"), "5c6f46");
 	}
 
+	public static void NightEating(string itemName)
+	{
+		PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanicOrDefault("mech_nightlog_night_eating", "You ate in your sleep: {0}.", itemName), "cc7755");
+	}
+
 	public static void AfterhourDebuff()
 	{
 		PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanic("mech_nightlog_afterhour_debuff"), "9c3738");
@@ -140,6 +145,11 @@ public class NightLog
 
 	public static void BurglaryGrace(int nightsLeft)
 	{
+		if (nightsLeft <= 0)
+		{
+			PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanicOrDefault("mech_nightlog_burglary_grace_over", "Burglars left your new shop alone one last time: the grace period is over."), "cc7755");
+			return;
+		}
 		PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanic("mech_nightlog_burglary_grace", nightsLeft));
 	}
 

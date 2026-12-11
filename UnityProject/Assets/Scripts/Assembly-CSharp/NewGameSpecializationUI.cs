@@ -279,13 +279,8 @@ public static class NewGameSpecializationUI
 			num += 39f;
 		}
 		string text = "";
-		Color color = NewGameStyle.WARNING;
-		if (!startingScenario.IsAvailableInBuild())
-		{
-			text = LocHelper.GetLocalizedMainMenu("main_demo_notice");
-			color = NewGameStyle.WARNING_DANGER;
-		}
-		else if (NewGameData.Instance != null && NewGameData.Instance.isShowcase && startingScenario.startType != NewGameData.StartType.APPRENTICE)
+		Color wARNING = NewGameStyle.WARNING;
+		if (NewGameData.Instance != null && NewGameData.Instance.isShowcase && startingScenario.startType != NewGameData.StartType.APPRENTICE)
 		{
 			text = LocHelper.GetLocalizedNewGame("wip");
 		}
@@ -294,7 +289,7 @@ public static class NewGameSpecializationUI
 			text = LocHelper.GetLocalizedMainMenu("new_intro_unavailable");
 		}
 		frame.warning.text = text;
-		frame.warning.color = color;
+		frame.warning.color = wARNING;
 		frame.continueButton.interactable = startingScenario.CanStart();
 		NewGameUIElements.RefreshContinueLook(frame, continueHovered);
 	}

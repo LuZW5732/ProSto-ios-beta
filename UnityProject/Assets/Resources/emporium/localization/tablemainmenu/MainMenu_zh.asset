@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 8595c3b31db4e4b4197c997175a5415c, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 618b4cc99f37771428a3549d5c4292b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1422978999697408
-    m_Localized: 游戏性
+    m_Localized: 游戏
     m_Metadata:
       m_Items: []
   - m_Id: 1423044611194880
@@ -203,7 +203,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 101041931161485312
-    m_Localized: 可用特性：
+    m_Localized: 可选特性：
     m_Metadata:
       m_Items: []
   - m_Id: 101042014783324160
@@ -828,6 +828,258 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 191873762932342788
     m_Localized: 翻转物品（备用键）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166419857408
+    m_Localized: 测试版分支
+    m_Metadata:
+      m_Items: []
+  - m_Id: 197172166486966272
+    m_Localized: 你当前使用的是测试版分支。部分文本可能尚未翻译，已有的译文也可能尚未定稿。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784916688896
+    m_Localized: 本店规矩
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631936
+    m_Localized: 自定义模式
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631937
+    m_Localized: 自行设定难度
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631938
+    m_Localized: 本局难度：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631939
+    m_Localized: 已更改的设置：{0}项
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631940
+    m_Localized: 成就已禁用
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631941
+    m_Localized: 自定义难度
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631942
+    m_Localized: 起始预设：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631943
+    m_Localized: 导入
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631944
+    m_Localized: 导出
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631945
+    m_Localized: 设置已复制到剪贴板。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631946
+    m_Localized: 已从剪贴板导入设置。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631947
+    m_Localized: 交易
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631948
+    m_Localized: 租金与服务
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631949
+    m_Localized: 房产
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631950
+    m_Localized: 声望与恩惠
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631951
+    m_Localized: 治安
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631952
+    m_Localized: 辅助
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631953
+    m_Localized: 零售加价（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631954
+    m_Localized: 供货商加价（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631955
+    m_Localized: 退休商人加价（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631956
+    m_Localized: 清仓折扣（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631957
+    m_Localized: 违禁品加价（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631958
+    m_Localized: 杰克逊博士加价（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631959
+    m_Localized: 王尔德的人脉网络升级价格（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631960
+    m_Localized: 初始租金
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631961
+    m_Localized: 开局时每周要交的租金。部分专精的初始周租会在此基础上增加固定金额。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631962
+    m_Localized: 每次租金涨幅（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631963
+    m_Localized: 开局自带租金宽限
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631964
+    m_Localized: 可以缓交一次租金，等到下次交租时一并付清。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631965
+    m_Localized: 夜间服务费（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631966
+    m_Localized: 经营许可证费用
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631967
+    m_Localized: 发证官员索贿金额（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631968
+    m_Localized: 店铺购置价格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631969
+    m_Localized: 店铺从第几天开始涨价
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631970
+    m_Localized: 店铺每日涨价金额
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631971
+    m_Localized: 店铺最高售价
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631972
+    m_Localized: 抵押贷款年利率（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631973
+    m_Localized: 高利贷者提供的店铺抵押贷款按这个年利率计息。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631974
+    m_Localized: 抵押贷款期限（周）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631975
+    m_Localized: 抵押贷款首付比例（%）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631976
+    m_Localized: 首付按店铺售价的这个比例计算。你手里的信用点达到首付金额的两倍时，高利贷者就会向你提供抵押贷款。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631977
+    m_Localized: 声望获取量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631978
+    m_Localized: 声望损失量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631979
+    m_Localized: 鉴定委员会晋级进度增加量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631980
+    m_Localized: 鉴定委员会晋级进度损失量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631981
+    m_Localized: 王尔德恩惠获取量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631982
+    m_Localized: 调整交易或向王尔德支付服务费时获得的恩惠数量。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631983
+    m_Localized: 交易可获得王尔德的恩惠
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631984
+    m_Localized: 犯罪嫌疑度增加量（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631985
+    m_Localized: 调查速度（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631986
+    m_Localized: 贿赂盘查员的费用（倍率）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631987
+    m_Localized: 每击毙一名改造体，总数减少的点数
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631988
+    m_Localized: 每有一名改造体活着离店，总数增加的点数
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631989
+    m_Localized: 改造体到访前一晚发出警告
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631990
+    m_Localized: 改造体数量达到100时结束游戏
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631991
+    m_Localized: 王尔德的救济
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631992
+    m_Localized: 如果你的资产持续缩水，王尔德会帮你渡过难关，但只会帮这一次。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631993
+    m_Localized: 乔·王尔德上门提醒
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631994
+    m_Localized: 提示何时在展示柜摆货
+    m_Metadata:
+      m_Items: []
+  - m_Id: 203801784958631995
+    m_Localized: 显示新闻事件剩余天数
     m_Metadata:
       m_Items: []
   references:

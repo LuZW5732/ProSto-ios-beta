@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Notebook Material
-  m_Shader: {fileID: 4800000, guid: 2918966c86d4d564fa379bd653236b32, type: 3}
+  m_Shader: {fileID: 4800000, guid: 5875e4791639b9f4a93ea1aabefd8328, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -25,7 +25,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
       _MainTex:
-        m_Texture: {fileID: 2800000, guid: 4722fa1c2abd5224ba2cb0f12be0f18c, type: 3}
+        m_Texture: {fileID: 2800000, guid: e8f9cb02cee7b2b4d812487c290ae061, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: {}

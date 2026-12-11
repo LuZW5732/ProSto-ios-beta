@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ptBR
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData: []

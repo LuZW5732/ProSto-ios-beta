@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: e74d80136420ae64d8590b92c6911c88, type: 2}
+  m_SharedData: {fileID: 11400000, guid: ac121f03284da0a419188fe07a946f16, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -187,11 +187,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736849
-    m_Localized: 赛纳普斯？你以为我上瘾了？
+    m_Localized: 赛纳普斯？你以为我有药瘾？
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736850
-    m_Localized: 就算有，我也买不起这玩意儿。
+    m_Localized: 就算真有瘾，这么贵的药我也买不起。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736851
@@ -207,7 +207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736854
-    m_Localized: 征用处批准了出售一些……盈余物资。
+    m_Localized: 征用处批准了出售一些……富余物资。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736855
@@ -255,7 +255,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736866
-    m_Localized: 要是查获了麻醉品，我就依法没收了啊。
+    m_Localized: 我查获了一些麻醉品，现予以没收。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736867
@@ -291,7 +291,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737056
-    m_Localized: 嘿，我是经营净水生意的。
+    m_Localized: 嘿，我是做净水生意的。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737057
@@ -311,7 +311,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737061
-    m_Localized: 我急需现金，所以如果你全买下，我就降价。
+    m_Localized: 我急着用钱，你要是全部买下，我就给你降价。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737064
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931147
-    m_Localized: 我指的是枪支、弹药、护甲、毒药、物资箱和通行卡。
+    m_Localized: 我指的是枪支、弹药、护甲、毒药、物资箱和钥匙卡。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931148
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931154
-    m_Localized: 记住，我们要的是枪支、弹药、护甲、毒药、物资箱和通行卡。
+    m_Localized: 记住，我们要的是武器、弹药、护甲、毒药、物资箱和钥匙卡。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931155
@@ -487,7 +487,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931277
-    m_Localized: 我想买点基础水，品质更好的也行。
+    m_Localized: 我要的起码得是基础水。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931279
@@ -711,7 +711,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319772
-    m_Localized: 我的资金有限，按预算拿食物给我就行。
+    m_Localized: 我预算有限，能买得起什么就买什么。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319773
@@ -743,7 +743,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319819
-    m_Localized: 一批假冒香烟刚在那边卸了货。
+    m_Localized: 那边刚卸了一批假烟。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319820
@@ -759,23 +759,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319823
-    m_Localized: 使用手册作为参考。
+    m_Localized: 你可以对照手册检查。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319824
-    m_Localized: 如果你发现任何破绽，你可以与顾客对质。
+    m_Localized: 如果你发现任何破绽，可以与顾客当面对质。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319825
-    m_Localized: 哪怕只有一个破绽就足够了。
+    m_Localized: 哪怕只有一处破绽就足够了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319826
-    m_Localized: 一旦拆穿成功，他们会降低价格。
+    m_Localized: 一旦拆穿成功，他们就会降低价格。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319827
-    m_Localized: 如果诬陷别人，你将会失去声望。
+    m_Localized: 如果冤枉了人，你的声望会下降。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319828
@@ -799,7 +799,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319833
-    m_Localized: 你<b>不允许</b>打扫店面。
+    m_Localized: 你<b>不准</b>自己打扫门前的区域。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319834
@@ -847,7 +847,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319845
-    m_Localized: ……再然后，我们就会在早晨留给你一些回报。
+    m_Localized: ……第二天早上，我们会给你留点东西作为回报。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319846
@@ -875,7 +875,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319852
-    m_Localized: 这是清单。其中一些项目每隔几天就会改变。
+    m_Localized: 清单在这儿。上面有些东西每隔几天就会换。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319853
@@ -887,7 +887,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319855
-    m_Localized: 再然后，我们就会在早晨留给你一些回报。
+    m_Localized: 第二天早上，我们会给你留点东西作为回报。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319856
@@ -923,11 +923,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319864
-    m_Localized: 这也是我开设<i>保险服务</i>的原因！
+    m_Localized: 所以我才推出了<i>保险服务</i>！
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319865
-    m_Localized: ——专为像你这样的做小本生意的老板服务！
+    m_Localized: ——专为像你这样的小店老板服务！
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319866
@@ -935,7 +935,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319867
-    m_Localized: ——发生盗窃时，为你所有的商品提供保险！
+    m_Localized: ——店里的商品要是被偷了，都能获得理赔！
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319868
@@ -1031,7 +1031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319901
-    m_Localized: 祝愿你一切安全。
+    m_Localized: 祝你今天平安无事。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319902
@@ -1043,7 +1043,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319904
-    m_Localized: 我对你有新的指示。
+    m_Localized: 我有新的指示要交代。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319905
@@ -1063,7 +1063,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319909
-    m_Localized: 祝你一切安全。
+    m_Localized: 祝你今天平安无事。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319910
@@ -1171,7 +1171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319939
-    m_Localized: 真遗憾，我还以为你是块可造之材。
+    m_Localized: 真遗憾，我看得出你是块可造之材。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319940
@@ -1271,7 +1271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319964
-    m_Localized: 所以，我希望种类能多样一点。
+    m_Localized: 我想多买几种东西，如果你这儿有的话。
     m_Metadata:
       m_Items: []
   - m_Id: 420216476319965
@@ -1307,7 +1307,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514064
-    m_Localized: '<u>我的大多数机器都是彻夜工作的。</u>'
+    m_Localized: '<u>我的大多数机器都在夜间运行。</u>'
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514065
@@ -1407,11 +1407,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514089
-    m_Localized: 还有，请在交易违禁品时，留意你的交易对象。
+    m_Localized: 还有，交易违禁品时，请留意你的交易对象。
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514090
-    m_Localized: 有些人会比其他人更口无遮拦。
+    m_Localized: 有些人比别人更管不住嘴。
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514091
@@ -1431,7 +1431,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514095
-    m_Localized: 在那之后的一周便开始强制执行。
+    m_Localized: 再过一周，这项规定就会开始强制执行。
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514096
@@ -1523,7 +1523,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291421
-    m_Localized: 再过{0}天，矿工们就会带着冰水回来。明白我的意思吧？
+    m_Localized: 而在{0}天后，矿工们就会带着采冰得来的水回来。你懂我的意思吗？
     m_Metadata:
       m_Items: []
   - m_Id: 517302697902094
@@ -1603,7 +1603,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096385
-    m_Localized: 祝你有愉快的一天。
+    m_Localized: 祝你今天一切顺利。
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096386
@@ -1631,7 +1631,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096403
-    m_Localized: 还有别的事吗？
+    m_Localized: 还有别的吗？
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096404
@@ -1655,7 +1655,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096409
-    m_Localized: 看来你已经准备就绪了。
+    m_Localized: 看来你已经准备好了。
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096410
@@ -1663,7 +1663,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096411
-    m_Localized: '*他从夹克口袋里掏出几张便签，放在了柜台上。*'
+    m_Localized: '*他从夹克口袋里掏出几张笔记，放在了柜台上。*'
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096412
@@ -1939,7 +1939,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290851
-    m_Localized: 如果你全部买下，我可以降价给你。
+    m_Localized: 你要是全买了，我就给你便宜点。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290852
@@ -1987,7 +1987,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290864
-    m_Localized: 某个人的垃圾废品往往是另一个人的无价之宝，不是吗？
+    m_Localized: 别人眼里的垃圾，咱们眼里的宝贝，是吧？
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290865
@@ -2027,7 +2027,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290874
-    m_Localized: 帮我清空库存，我就给你降价。
+    m_Localized: 帮我清空库存，我就给你算便宜点。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290875
@@ -2035,7 +2035,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290876
-    m_Localized: 如果你有意全部买下，我就给你降价。
+    m_Localized: 如果你有意全部买下，我就给你便宜点。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290888
@@ -2043,7 +2043,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290889
-    m_Localized: 全盘收下，我保证不会让你吃亏。
+    m_Localized: 你要是全都要，我给你算便宜点。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290921
@@ -2075,7 +2075,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290931
-    m_Localized: ——给下层区本分的老百姓提供贷款。
+    m_Localized: ——给下层区的本分老百姓提供贷款。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290932
@@ -2375,7 +2375,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736876
-    m_Localized: 绝了。对于没见过世面的井底之蛙而言，大概还算凑合吧。
+    m_Localized: 真是开眼了。要是没见过像样的店铺，大概还会觉得这儿挺好吧。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736877
@@ -2387,7 +2387,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736879
-    m_Localized: 他们以挪用公款的罪名监禁了我的母亲，而她可是经营着全空间站最大的水培农场的人。
+    m_Localized: 他们以挪用公款的罪名监禁了我的母亲，而她经营的可是全空间站最大的水培农场。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736880
@@ -2395,7 +2395,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736881
-    m_Localized: 赶紧的，有吃的没？最好挑点新鲜的，种类多样一点就更好了。
+    m_Localized: 那么，你这里有什么吃的吗？最好是新鲜的，种类多样一点就更好了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736882
@@ -2439,7 +2439,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736892
-    m_Localized: 我的资金开始见底了。
+    m_Localized: 我手头的钱开始不够用了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736893
@@ -2479,11 +2479,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736904
-    m_Localized: 我将永远被困在这里，而母亲只能牢底坐穿。
+    m_Localized: 我这辈子都得困在这里，妈妈也只能把牢底坐穿了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736905
-    m_Localized: 我简直不敢相信我会沦落到提出这种要求，
+    m_Localized: 我简直不敢相信自己会开这个口，
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736906
@@ -2559,7 +2559,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736966
-    m_Localized: 这个破破烂烂的老旧空间站就由我来维护。
+    m_Localized: 我负责维护这座锈迹斑斑的老旧空间站。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736967
@@ -2591,7 +2591,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736974
-    m_Localized: 刚在下面的辅助生命维持系统搞定了几轮重大检修。
+    m_Localized: 刚在下面给辅助生命维持系统做了几项大修。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736975
@@ -2611,7 +2611,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736979
-    m_Localized: 外有上层区索求无度，内有企业财团步步紧逼，
+    m_Localized: 上层区的要求没完没了，企业财团又不断施压，
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736980
@@ -2787,7 +2787,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216472125469
-    m_Localized: '{0}吸着真叫一个顺滑啊。'
+    m_Localized: 那{0}用着真舒服啊。
     m_Metadata:
       m_Items: []
   - m_Id: 420216472125470
@@ -2967,7 +2967,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096983
-    m_Localized: 他们在入侵共和国其他地方之前，正在拿我们做研究呢。
+    m_Localized: 他们正拿我们做研究，之后还要入侵共和国其他地方呢。
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096984
@@ -3011,7 +3011,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291279
-    m_Localized: 你好，我偶然发现了一些有价值的信息，
+    m_Localized: 嘿，我偶然发现了一些有价值的信息，
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291280
@@ -3251,7 +3251,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290832
-    m_Localized: 不过我只会以低于市价{0}%的折扣价购买，
+    m_Localized: 不过收购价得比市价低{0}%，
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290833
@@ -3271,7 +3271,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290837
-    m_Localized: 以及识别卡。
+    m_Localized: 以及钥匙卡。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290838
@@ -3367,7 +3367,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17116081978916865
-    m_Localized: 听说那些植入物里的AI失控了，并且成功接管了宿主。
+    m_Localized: 听说那些植入物里的AI失控了，还接管了宿主。
     m_Metadata:
       m_Items: []
   - m_Id: 17116081978916866
@@ -3379,7 +3379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17116081978916869
-    m_Localized: 治安部现在强制要求每位店主，一旦发现改造体，就地格杀。
+    m_Localized: 治安部现在要求所有店主，一旦发现改造体，必须就地格杀。
     m_Metadata:
       m_Items: []
   - m_Id: 17116081991499776
@@ -3387,11 +3387,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17116081991499777
-    m_Localized: 只有百分之百确定对方是改造体，才可以开枪。
+    m_Localized: 只有确定对方是改造体时，你才能开枪。
     m_Metadata:
       m_Items: []
   - m_Id: 17116081991499778
-    m_Localized: 别试图呼叫治安部，那些改造体不知道怎么搞到了他们通讯网络的权限。
+    m_Localized: 别试图呼叫治安部，那些改造体不知道怎么搞到了治安部通信网络的访问权限。
     m_Metadata:
       m_Items: []
   - m_Id: 17116081991499779
@@ -3563,7 +3563,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245608
-    m_Localized: 为一位很快就会用到它们的自愿参与者所购置。
+    m_Localized: 为一名即将需要使用这些东西的自愿参与者购置。
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245609
@@ -3627,7 +3627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245624
-    m_Localized: 供给本单位即将启动的新一轮制造作业。
+    m_Localized: 我接下来有一轮制造作业，需要用到这些。
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245625
@@ -3647,7 +3647,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245629
-    m_Localized: 复制设计蓝图需要用到此需求目标。
+    m_Localized: 复制该设计需要用到它。
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245630
@@ -3795,7 +3795,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17116081978916868
-    m_Localized: 给，我为你弄到了这个。放心吧，文件手续我已经打点妥当了。
+    m_Localized: 给，我给你弄来了这个。放心吧，手续我已经办妥了。
     m_Metadata:
       m_Items: []
   - m_Id: 18267056043245638
@@ -3839,7 +3839,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 29757499893399556
-    m_Localized: 把它们放进展示柜，再查看顾客群体界面，看看可能会有哪些顾客上门。务必在打开卷帘门前布置好展示柜。
+    m_Localized: 把它们放进展示柜，再查看顾客群体界面，看看可能会吸引到哪些顾客上门。务必在打开卷帘门之前布置好展示柜。
     m_Metadata:
       m_Items: []
   - m_Id: 29829888404668416
@@ -3863,7 +3863,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 30060411785887747
-    m_Localized: 或者直接把店铺全款买下来——如果你钱够多的话。
+    m_Localized: 或者，如果钱够的话，也可以直接把店铺全款买下来。
     m_Metadata:
       m_Items: []
   - m_Id: 30060411785887748
@@ -4031,7 +4031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36236928920371214
-    m_Localized: 这里坏消息传得很快，等着关门大吉吧。
+    m_Localized: 这地方坏名声传得快，以后就没几个回头客了。
     m_Metadata:
       m_Items: []
   - m_Id: 36236928920371215
@@ -4039,7 +4039,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 36236928920371216
-    m_Localized: 我是个本分守己的顾客，把那些无稽之谈留给别人吧。
+    m_Localized: 我是个本分守己的顾客，你那套把戏留着对付别人吧。
     m_Metadata:
       m_Items: []
   - m_Id: 36236928920371217
@@ -4195,7 +4195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 45694327867621386
-    m_Localized: 开门之后再添加的任何东西，要等到第二天才会有效果。
+    m_Localized: 开门之后再放进去的东西，要等到第二天才会有效果。
     m_Metadata:
       m_Items: []
   - m_Id: 47469966220115968
@@ -4287,7 +4287,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736900
-    m_Localized: 我的资金耗尽了，
+    m_Localized: 我已经没有钱了，
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736903
@@ -4387,7 +4387,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931291
-    m_Localized: 我还有{0}信用点可以花。
+    m_Localized: 我手头还有{0}信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931292
@@ -4731,7 +4731,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736949
-    m_Localized: 我们悬赏300信用点征集线索。
+    m_Localized: 我们悬赏300信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463736950
@@ -4883,7 +4883,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737025
-    m_Localized: 再说，我也买不起新的。
+    m_Localized: 再说了，我也没这条件。
     m_Metadata:
       m_Items: []
   - m_Id: 420216463737026
@@ -5223,7 +5223,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931225
-    m_Localized: 能护我周全的东西里，哪件最便宜？
+    m_Localized: 能用来防身的东西，哪件最便宜？
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931226
@@ -5303,7 +5303,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931245
-    m_Localized: 药片、烟还是酒，我都不在乎。
+    m_Localized: 药片、烟还是酒，什么都行。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931246
@@ -5343,7 +5343,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931297
-    m_Localized: 你好，我想采购一些食物，为下一次探险补给。
+    m_Localized: 你好，我想为下一次探险采购一些食物补给。
     m_Metadata:
       m_Items: []
   - m_Id: 420216467931298
@@ -5743,7 +5743,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216472125523
-    m_Localized: '<i>*一名神色疲惫的拾荒者走近店铺。*</i>'
+    m_Localized: '<i>*一名神色疲惫的拾荒客走近店铺。*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 420216472125524
@@ -6815,7 +6815,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514172
-    m_Localized: 最近下层区的帮派和有组织犯罪越来越多了。
+    m_Localized: 最近下层区的帮派和犯罪团伙越来越多了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514173
@@ -6867,11 +6867,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514186
-    m_Localized: 那些拾荒者还在为了几件破烂互相推搡，
+    m_Localized: 那些拾荒客还在废弃区里
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514187
-    m_Localized: 挤在废弃区里争来抢去。
+    m_Localized: 为了几件破烂互相推搡。
     m_Metadata:
       m_Items: []
   - m_Id: 420216480514188
@@ -7011,7 +7011,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096970
-    m_Localized: 我走运中了那次彩票，之后就搬到了上层区。
+    m_Localized: 我当时运气好，中了彩票，之后就搬到了上层区。
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096971
@@ -7019,7 +7019,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096972
-    m_Localized: 准确说正好是在第二次革命结束之后。
+    m_Localized: 准确说，就在第二次革命刚结束的时候。
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096973
@@ -7035,7 +7035,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096976
-    m_Localized: 大多数人认为这是商用肉猪的肉。
+    m_Localized: 大多数人觉得这是养猪场里的猪肉。
     m_Metadata:
       m_Items: []
   - m_Id: 420216493096977
@@ -7431,7 +7431,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291354
-    m_Localized: 再过{0}天，一家大型营养果农场就要开始采收了。
+    m_Localized: 再过{0}天，有家大农场就要开始收获营养果了。
     m_Metadata:
       m_Items: []
   - m_Id: 420216497291355
@@ -7911,7 +7911,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096581
-    m_Localized: 有什么轻武器能让我带回去装裱起来或摆着展示吗？你懂的。
+    m_Localized: 您这里有枪卖吗？我想带回家，呃，挂在墙上当装饰。
     m_Metadata:
       m_Items: []
   - m_Id: 517302702096582
@@ -7963,7 +7963,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290703
-    m_Localized: 我需要识别卡、药品和近战武器。
+    m_Localized: 我需要钥匙卡、药品和近战武器。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290704
@@ -7971,7 +7971,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290705
-    m_Localized: 我需要为一票大活准备装备。
+    m_Localized: 我要准备些装备，去干一桩大活。
     m_Metadata:
       m_Items: []
   - m_Id: 517302706290706
@@ -8259,11 +8259,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 517302710485047
-    m_Localized: 一旦中得头奖，奖金足以让你一辈子住在上层区。
+    m_Localized: 只要中了头奖，奖金就够你在上层区过一辈子了。
     m_Metadata:
       m_Items: []
   - m_Id: 517302710485048
-    m_Localized: 此外还有金额较小的奖项。
+    m_Localized: 此外还有一些小奖。
     m_Metadata:
       m_Items: []
   - m_Id: 517302710485049
@@ -8667,7 +8667,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 85295897701564425
-    m_Localized: 等等，有近战武器吗？我还能出{0}。
+    m_Localized: 等等，有近战武器吗？我能出{0}。
     m_Metadata:
       m_Items: []
   - m_Id: 85295897701564426
@@ -8715,67 +8715,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88850639862153216
-    m_Localized: 能帮我改改这把{0}吗？想让它更好使。你装上去的零件，我照价付钱。
+    m_Localized: 能帮我改改这把{0}吗？我想让它更好用点。装了哪些配件，我照价付钱。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513344
-    m_Localized: 这标签是骗人的。我按实际的算。
+    m_Localized: 这标签是骗人的。东西实际值多少，我就按多少算。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513345
-    m_Localized: 嘿，我来弄点补给。
+    m_Localized: 老板，我得买点物资。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513346
-    m_Localized: 我们马上就要有大动作了。
+    m_Localized: 我们很快就要展开一场行动。
     m_Metadata:
       m_Items: []
   - m_Id: 88850639891513347
-    m_Localized: 你这儿有武器和药吗？
+    m_Localized: 武器和药，你这儿有吗？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935436865536
-    m_Localized: 就是你！是你举报的我！
+    m_Localized: 是你！就是你举报的我！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254144
-    m_Localized: 治安部关了我两天，才发现抓错人了。
+    m_Localized: 治安部关了我两天，才弄明白他们抓错了人。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254145
-    m_Localized: 我都跟你说了抓错人了，你还是举报了我！
+    m_Localized: 我明明跟你说过，他们要找的人不是我，你还是把我举报了！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254146
-    m_Localized: 我就是想来买点杂货。
+    m_Localized: 我就想来买点吃的。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254147
-    m_Localized: 那么，这次总该卖我点吃的了吧？
+    m_Localized: 那这回你肯卖吃的给我了吗？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254148
-    m_Localized: 又抓我？！凭什么？！
+    m_Localized: 又来？！凭什么？！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254149
-    m_Localized: 早啊！新刷的漆喜欢吗？
+    m_Localized: 早啊！我给你的店搞了个新涂装，喜欢吗？
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254150
-    m_Localized: 这就是你无缘无故举报我的下场。
+    m_Localized: 谁让你平白无故举报我的，活该。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254151
-    m_Localized: 慢慢打扫吧，玩得开心！
+    m_Localized: 慢慢擦吧！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254152
-    m_Localized: 喂，你们认识我啊。抓错人了！
+    m_Localized: 哎，你们都认识我了。你们抓错人了！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254153
-    m_Localized: 你因恶意破坏被捕了。
+    m_Localized: 你因故意损坏财物被捕了。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254154
@@ -8783,7 +8783,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254155
-    m_Localized: 我保证，以后还能一直给你带便宜的吃的。
+    m_Localized: 我还能接着给你送便宜吃的，我保证！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254156
@@ -8791,27 +8791,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254157
-    m_Localized: 还是上次那个价，要的话就拿去。
+    m_Localized: 你要是还想收，咱们照上回的规矩来。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254158
-    m_Localized: 等等，求你了！
+    m_Localized: 等等！求你了！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254159
-    m_Localized: 放我一马吧！配方一完成，我就分享给你！
+    m_Localized: 放我一马吧！等药研制出来，我就把配方给你！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254160
-    m_Localized: 谢谢。说不定你刚刚救下了很多会因奥克西莫过量而死的人。
+    m_Localized: 谢谢你。你今天的举手之劳，日后也许能救下很多原本会因奥克西莫过量而送命的人。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254161
-    m_Localized: 嘿，又是我。
+    m_Localized: 你好，又是我。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254162
-    m_Localized: 我的研究快完成了，就是还缺些化学用品。
+    m_Localized: 研究就快完成了，我还缺些化学用品。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254163
@@ -8819,15 +8819,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254164
-    m_Localized: 帮帮我，我就把配方分享给你。
+    m_Localized: 你要是肯帮忙，我就把配方给你。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254165
-    m_Localized: 你现在手上有吗？没有的话，我一周后再来。
+    m_Localized: 你现在手头有吗？没有也没关系，我可以过一周再来。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254166
-    m_Localized: 你给得越多，我就能越快完成。
+    m_Localized: 你给的越多，我就能越早把药研制出来。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254167
@@ -8835,63 +8835,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254168
-    m_Localized: 等做完了，我马上回来。
+    m_Localized: 药一研制出来，我就回来找你。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254169
-    m_Localized: 嘿，我做出来了！
+    m_Localized: 药做出来了！
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254170
-    m_Localized: 谢谢你帮我，也谢谢你没举报我。
+    m_Localized: 谢谢你帮了我，也谢谢你当初没举报我。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254171
-    m_Localized: 我现在要想办法离开空间站，把研究成果公之于众。
+    m_Localized: 接下来，我会想办法离开空间站，把研究成果公之于众。
     m_Metadata:
       m_Items: []
   - m_Id: 89343935445254172
-    m_Localized: 配方给你。
+    m_Localized: 给，这是配方。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047478210560
-    m_Localized: 你确定要这么做吗，朋友？
+    m_Localized: 朋友，你真想这么做？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736512
-    m_Localized: 这么新鲜的肉可不好找。总得有人为它付出代价。
+    m_Localized: 这么新鲜的肉可不好弄。总得有人买单。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736513
-    m_Localized: 我送肉来，你负责卖。谁也不用问肉是打哪儿来的。
+    m_Localized: 我送肉，你卖肉。谁也用不着问这肉是哪儿来的。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736514
-    m_Localized: 没人关得住我多久。等我出来，就回来找你的肉。
+    m_Localized: 谁也关不了我多久。等我出来，就来取你的肉。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736515
-    m_Localized: 靠！这家伙块头也太大了！快多叫点人来！
+    m_Localized: 该死！这家伙个头真大！快叫人来支援！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736516
-    m_Localized: 又见面了。我带新鲜的肉回来了。
+    m_Localized: 又见面了。我又给你带了点肉，新鲜着呢。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736517
-    m_Localized: 嘿，听说你跟{0}有点过节。
+    m_Localized: 嘿，听说{0}找上你了。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736518
-    m_Localized: 那家伙也一直在给我的伙计们找麻烦。
+    m_Localized: 那家伙最近也没少找我的人麻烦。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736519
-    m_Localized: 不如你出{0}信用点，我们帮你把这个麻烦解决掉？
+    m_Localized: 你出{0}信用点，我们替你把这麻烦解决了，怎么样？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736520
-    m_Localized: 你准备好了，随时可以在<b>夜间服务</b>终端付款。
+    m_Localized: 你什么时候想好了，就去<b>夜间服务</b>终端付款。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736521
@@ -8899,11 +8899,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736522
-    m_Localized: 我早就跟革命军没多大关系了。
+    m_Localized: 我现在已经不怎么跟革命军来往了。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736523
-    m_Localized: 你要是放我走，我就在革命军的年轻人面前替你美言几句。
+    m_Localized: 你要是放我一马，我会在革命军那帮年轻人面前替你说几句好话。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736524
@@ -8911,15 +8911,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736525
-    m_Localized: 等一下，别这样。
+    m_Localized: 等等，别这么干。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736526
-    m_Localized: 你不举报我的话，我可以一直给你送治安部的装备。
+    m_Localized: 只要你不举报我，我就能接着给你送治安部的装备。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736527
-    m_Localized: 我敢打包票，你肯定能找到愿意出高价的买家。
+    m_Localized: 你肯定有门路，能找个肯出大价钱的买家。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736528
@@ -8927,7 +8927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736529
-    m_Localized: 我弄到了一些治安部的“剩余”装备。
+    m_Localized: 我弄了些治安部“多出来”的装备。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736530
@@ -8935,35 +8935,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736531
-    m_Localized: 不过，工具应该也管用。
+    m_Localized: 唔，我看工具也能派上用场。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736532
-    m_Localized: 比如等离子切割机，或者螺丝刀？
+    m_Localized: 比如等离子切割机，或者一把螺丝刀？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736533
-    m_Localized: 早啊，小懒虫！
+    m_Localized: 早呀，小懒虫！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736534
-    m_Localized: 趁你睡觉的时候，我在你的东西里藏了个小礼物哦。
+    m_Localized: 趁你睡着，我在你那堆东西里藏了个小礼物。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736535
-    m_Localized: 午夜一到，它就会“砰”的一声哦。滴答，滴答！
+    m_Localized: 一到午夜就会“砰”的一声哦。滴答，滴答！
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736536
-    m_Localized: 最好在睡觉前找到它哦，小营养果。<i>眨眼</i>
+    m_Localized: 小营养果，睡觉前可得把它找出来哦。<i>眨眼</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736537
-    m_Localized: 嘿，小营养果，喜欢我留给你的那颗“炸弹”吗？
+    m_Localized: 嗨，小营养果，我给你留的那颗“炸弹”，还喜欢吗？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736538
-    m_Localized: 你真该看看自己当时那张脸！<i>咯咯笑</i>
+    m_Localized: 真该让你看看自己当时那表情！<i>轻笑</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736539
@@ -8971,11 +8971,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736540
-    m_Localized: 能帮我看一会儿我的玩具箱吗？
+    m_Localized: 我的玩具箱，能帮我保管一会儿吗？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736541
-    m_Localized: 里面的东西你最好一样都别碰，不然的话……<i>眨眼</i>
+    m_Localized: 里面的东西可别碰哦，不然嘛……<i>眨眼</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736542
@@ -8987,63 +8987,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736544
-    m_Localized: 我的东西我这就拿走啦。
+    m_Localized: 我的东西，我这就拿回去啦。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736545
-    m_Localized: 有人偷偷看过我箱子里面了吧？
+    m_Localized: 有人偷偷往我箱子里瞄了一眼，是不是呀？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736546
-    m_Localized: 哎呀，别一副做贼心虚的样子嘛，你这颗调皮的小营养果。
+    m_Localized: 哎呀，小营养果这么淘气，怎么还心虚起来啦？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736547
-    m_Localized: 女孩子嘛，总可以有点小爱好的。
+    m_Localized: 女孩子有点自己的小爱好，怎么啦？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736548
-    m_Localized: 下次说不定我会教你怎么玩它们哦。回头见！<i>眨眼</i>
+    m_Localized: 说不定下次，我会让你见识见识这些玩具怎么玩。咱们很快就会再见的哦！<i>眨眼</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736549
-    m_Localized: 你连偷看一眼都没有？
+    m_Localized: 你连一眼都没偷看？
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736550
-    m_Localized: 真是颗乖巧的小营养果。真想一口把你吃掉。
+    m_Localized: 真乖呀，小营养果。乖得我都想一口把你吃掉了。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736551
-    m_Localized: 回头见！
+    m_Localized: 咱们很快就会再见的。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736552
-    m_Localized: 嗯？少了点东西。
+    m_Localized: 嗯？好像少了什么。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736553
-    m_Localized: 我跟你说过，别碰我的玩具，小营养果。
+    m_Localized: 小营养果，我说过别碰我的玩具吧。
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736554
-    m_Localized: 不听话的小营养果，可是要受罚的哦。<i>眨眼</i>
+    m_Localized: 不听话的小营养果，是要受罚的哦。<i>眨眼</i>
     m_Metadata:
       m_Items: []
   - m_Id: 89676047532736555
-    m_Localized: 再送你一份小礼物。这次可是真的哦。拜拜！
+    m_Localized: 再送你个小礼物。这次是真的哦。拜拜！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422362210304
-    m_Localized: 你好啊，朋友！今天你走运了！
+    m_Localized: 你好啊，朋友！今天你可走运了！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404608
-    m_Localized: 乔治奥刚换了个新背包，旧的就得出手啦。
+    m_Localized: 乔治奥换了个崭新的背包，旧的这个就得出手啦。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404609
-    m_Localized: 给你打个大折扣！
+    m_Localized: 给你个大优惠，别人可没这价！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404610
@@ -9051,19 +9051,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404611
-    m_Localized: 你也知道，乔治奥可是史上最伟大的拾荒客。
+    m_Localized: 你也知道，论拾荒，古往今来谁比得过乔治奥？
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404612
-    m_Localized: 那何不帮帮其他拾荒客呢？
+    m_Localized: 那何不也帮帮别的拾荒者呢？
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404613
-    m_Localized: 现在乔治奥可以去垃圾场帮你一把。
+    m_Localized: 从现在起，去垃圾倾倒场拾荒，可以找乔治奥搭把手啦！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404614
-    m_Localized: 想试试吗？{0}信用点，帮你{1}个晚上！
+    m_Localized: 想试试吗？只要{0}信用点，乔治奥就帮你{1}晚！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404615
@@ -9071,43 +9071,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404616
-    m_Localized: 太好了！今晚乔治奥在垃圾场等你。
+    m_Localized: 太好了！今晚乔治奥在垃圾倾倒场等你。
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404617
-    m_Localized: 有乔治奥在，谁也不会受伤！
+    m_Localized: 有乔治奥在，保准没人受伤！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404618
-    m_Localized: 没关系，朋友。下次再说吧！
+    m_Localized: 没事，朋友。下次再说！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404619
-    m_Localized: 朋友！乔治奥要做新生意啦！
+    m_Localized: 朋友！乔治奥又做起新买卖啦！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404620
-    m_Localized: 乔治奥的运气一向好，那干嘛不卖点运气呢？
+    m_Localized: 乔治奥总是走好运，何不拿点好运出来卖呢？
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404621
-    m_Localized: 瞧好了，液体好运！第一瓶免费！
+    m_Localized: 瞧好了，这就是好运水！头一瓶白送！
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404622
-    m_Localized: 你好啊，朋友！怎么样，液体好运不错吧？
+    m_Localized: 你好啊，朋友！上回那瓶好运水，你觉得怎么样？
     m_Metadata:
       m_Items: []
   - m_Id: 89710422366404623
-    m_Localized: 乔治奥还剩最后一批，卖完就没啦！
+    m_Localized: 乔治奥就剩这最后一批了，要买可得趁早！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627569414144
-    m_Localized: Alter，你这儿有能开的东西吗？
+    m_Localized: Alter，你这儿有什么能开的吗？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774272
-    m_Localized: 箱子啊，钥匙卡啊，这种？
+    m_Localized: 比如，物资箱？钥匙卡？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774273
@@ -9115,15 +9115,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774274
-    m_Localized: Hallo，箱子或者钥匙卡，有吗？
+    m_Localized: Hallo，物资箱或者钥匙卡，你弄到了吗？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774275
-    m_Localized: Alter，咱们现在就开一个！
+    m_Localized: Alter，来，咱们现在就开一个！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774276
-    m_Localized: 金！金！金！
+    m_Localized: 出货！出货！出货！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774277
@@ -9131,35 +9131,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774278
-    m_Localized: Scheiße!
+    m_Localized: Scheiße！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774279
-    m_Localized: 朋友！乔治奥有东西要给你。
+    m_Localized: 朋友！乔治奥给你带了样东西。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774280
-    m_Localized: 乔治奥在垃圾场碰到了一个年轻人。
+    m_Localized: 乔治奥在垃圾倾倒场碰见了个小伙子。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774281
-    m_Localized: 他托乔治奥把这封信交给你。乔治奥没偷看。嗯，没怎么看。
+    m_Localized: 他托乔治奥把这封信捎给你。乔治奥可没偷看……好吧，就看了一点点。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774282
-    m_Localized: 公民，又见面了。
+    m_Localized: 又见面了，公民。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774283
-    m_Localized: 有人看到实习警员塞尔皮科又在下层区出现了。
+    m_Localized: 有人在下层区再次发现了实习警员塞尔皮科的行踪。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774284
-    m_Localized: 他的悬赏金已经提高到{0}信用点了。
+    m_Localized: 举报他的赏金已经提高到{0}信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774285
-    m_Localized: 我们就指望你了。
+    m_Localized: 我们等你的消息。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774286
@@ -9167,39 +9167,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774287
-    m_Localized: 证据已经公开了，整个空间站都看到了。
+    m_Localized: 证据公开了，整个空间站的人都看过了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774288
-    m_Localized: 几个底层警员被起诉了。上面那些人倒是全身而退。
+    m_Localized: 几个基层警员正面临指控，上面那帮人倒是全都没事。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774289
-    m_Localized: 所以我加入了革命军。体制自己不肯清理门户，那就由我们来。
+    m_Localized: 所以我加入了革命军。既然他们不肯自己清理门户，那就由我们来。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774290
-    m_Localized: 谢谢你做的一切。
+    m_Localized: 这一路多亏有你。谢谢。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774291
-    m_Localized: 嘿，是我，塞尔皮科。我又穿回制服了。
+    m_Localized: 嘿，是我，塞尔皮科。我又穿上这身制服了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774292
-    m_Localized: 你推荐的那位长官把证据一路递到了最高层。
+    m_Localized: 你推荐的那位警官，把证据一路递到了最高层。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774293
-    m_Localized: 各级警员都被起诉了，连高层也没跑掉。
+    m_Localized: 这回各个级别都有警员受到指控，连高层也不例外。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774294
-    m_Localized: 我还被调到了新成立的反腐专案组。
+    m_Localized: 我也调进新成立的反腐专案组了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774295
-    m_Localized: 谢谢你。治安部欠你一个人情。
+    m_Localized: 谢谢。治安部欠你一个人情。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774296
@@ -9207,123 +9207,123 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774297
-    m_Localized: 黑市为那些证据出了个好价钱。
+    m_Localized: 黑市花了大价钱买下那些证据。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774298
-    m_Localized: 够让我家人离开下层区了。
+    m_Localized: 够我带家里人离开下层区了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774299
-    m_Localized: 我们要永远离开空间站了。
+    m_Localized: 我们一家要离开空间站，再也不回来了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774300
-    m_Localized: 走之前，我想送你点东西。你需要哪个就拿哪个。
+    m_Localized: 走之前，我想送你点东西。你看哪份用得上，就拿哪份。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774301
-    m_Localized: 保重。
+    m_Localized: 你自己多保重。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774302
-    m_Localized: 再见了，谢谢你。
+    m_Localized: 再见了。谢谢你。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774303
-    m_Localized: '[革命军]：交给革命军'
+    m_Localized: '[革命军]：把证据交给革命军'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774304
-    m_Localized: 革命军……要跟敌人合作吗？
+    m_Localized: 革命军……要我跟敌人合作？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774305
-    m_Localized: 不过，也许只有这样，才能让这个空间站醒过来。
+    m_Localized: 可是，或许只有这样，才能让这座空间站醒过来。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774306
-    m_Localized: 好，我会想办法交到他们手上。谢谢你听我说完。
+    m_Localized: 好。我会想办法把证据交给他们。谢谢你听我把话说完。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774307
-    m_Localized: '[黑市]：卖掉它，远走高飞'
+    m_Localized: '[黑市]：卖掉证据，逃离空间站'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774308
-    m_Localized: 黑市肯定会为这个出大价钱。
+    m_Localized: 这份证据，黑市肯定愿意出高价。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774309
-    m_Localized: 够让我家人离开下层区。
+    m_Localized: 够我带家里人离开下层区了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774310
-    m_Localized: 这算不上正义，但至少我能护住家人。
+    m_Localized: 这么做是讨不回公道，可至少能保我家里人平安。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774311
-    m_Localized: '[治安部（需要{0}声望）]：交给一位信得过的高级长官'
+    m_Localized: '[治安部（需要{0}声望）]：把证据交给一位信得过的高级警官'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774312
-    m_Localized: 你信得过这个人？有这人的名字撑腰，这事说不定真能成。
+    m_Localized: 你信得过那位警官？有他出面撑腰，这案子说不定真能办下去。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774313
-    m_Localized: 这才是正路。我明天一早就交上去。真的谢谢你。
+    m_Localized: 就该这么办。我明早就把证据交上去。真的，谢谢你。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774314
-    m_Localized: 嘿，是我，塞尔皮科。谢谢你留给我的吃的。
+    m_Localized: 嘿，是我，塞尔皮科。谢谢你给我留了吃的。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774315
-    m_Localized: 上次聊完之后我一直没闲着，把走之前带出来的证据全都过了一遍。
+    m_Localized: 上次见面以后，我一直没闲着。逃出来时带走的证据，我全都仔细看过了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774316
-    m_Localized: 现在全都整理好了。
+    m_Localized: 现在都整理成一份材料了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774317
-    m_Localized: 可我不能就这么拿着它走进治安部，这空间站上我也不知道还能信谁。
+    m_Localized: 可我总不能拿着它直接进治安部吧。站里还有谁能信，我也没底。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774318
-    m_Localized: 你在柜台后面什么消息都听得到。
+    m_Localized: 你守着这个柜台，站里什么消息都能传到你耳朵里。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774319
-    m_Localized: 所以我想问你：这份文件，我该交给谁？
+    m_Localized: 所以我想问问你，这份材料我该交给谁？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774320
-    m_Localized: 傻乎乎的小营养果，是我啦，卢！
+    m_Localized: 傻乎乎的小营养果，是我呀，卢！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774321
-    m_Localized: 哈哈哈，你居然真信了。
+    m_Localized: 哈哈哈，你居然真信了！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774322
-    m_Localized: 哈哈，不错嘛，一眼就看穿了我的伪装。
+    m_Localized: 哈哈，有两下子嘛。一眼就看穿了我的伪装。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627598774323
-    m_Localized: 眼神真尖啊，小营养果。又聪明又可爱？小心哦，我可能会喜欢上你的。<i>*眨眼*</i>
+    m_Localized: 眼睛真尖呀，小营养果。又聪明又可爱？小心我喜欢上你哦。<i>*眨眼*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968576
-    m_Localized: 怎么样？<i>*转个圈*</i>
+    m_Localized: 怎么样，好看吗？<i>*转了个圈*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968577
-    m_Localized: 这身制服挺适合我的吧？
+    m_Localized: 我穿这身制服，很好看吧？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968578
-    m_Localized: 反正它原来的主人也用不着了。<i>*咯咯笑*</i>
+    m_Localized: 反正原来穿它的人，再也用不着了。<i>*轻笑*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968579
@@ -9331,87 +9331,87 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968580
-    m_Localized: 他告诉了我一个人的下落，我跟那人有笔账要算。
+    m_Localized: 他告诉我上哪儿能找到一个人。我跟那人有笔账要算。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968581
-    m_Localized: 话说回来，你向治安部举报我的时候，可是把我的赏金揣进了自己兜里，
+    m_Localized: 说起来，当初你向治安部举报了我，还把抓我的那笔赏金揣进了自己兜里……
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968582
-    m_Localized: 所以嘛，你欠我一两个人情。
+    m_Localized: 你说，你是不是欠我一两个人情呀？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968583
-    m_Localized: 要算这笔账，我得添点新玩具，而你就负责给我弄来。
+    m_Localized: 要算这笔账，我还缺几件新玩具。就由你来给我备齐啦。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968584
-    m_Localized: 价值{0}信用点的武器、弹药和药品，咱们就两清了。
+    m_Localized: 给我弄些武器、弹药和药品来吧，凑够{0}信用点，咱们就两清了。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968585
-    m_Localized: 我一周后回来。别让女孩子等太久哦，小营养果。<i>*眨眼*</i>
+    m_Localized: 一周后我来拿。小营养果，可别让女孩子等哦。<i>*眨眼*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968586
-    m_Localized: 咚咚，小营养果！想我了没？
+    m_Localized: 咚咚！小营养果，想我了没？
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968587
-    m_Localized: 我来拿我的新玩具啦。武器、弹药和药品，价值{0}信用点。
+    m_Localized: 我来拿我的新玩具啦。武器、弹药、药品，加起来要值{0}信用点哦。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968588
-    m_Localized: 可别想拿假货糊弄我。治安部的扫描仪，我全借来了。<i>*眨眼*</i>
+    m_Localized: 可别想拿假货次品糊弄我哦。治安部的扫描仪，我可是全都借来了。<i>*眨眼*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968589
-    m_Localized: 准备好了就放到柜台上吧。
+    m_Localized: 备好了就放柜台上。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968590
-    m_Localized: '[我只有这些了]'
+    m_Localized: '[我就这么多了]'
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968591
-    m_Localized: 哦~这个我喜欢。
+    m_Localized: 哟，这把我喜欢。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968592
-    m_Localized: 我要的东西都齐了。真乖，小营养果！
+    m_Localized: 我要的都齐了。小营养果真乖！
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968593
-    m_Localized: 就这些？你还差{0}信用点呢。
+    m_Localized: 就这些？还差{0}信用点呢。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968594
-    m_Localized: 那剩下的我就收现金咯。<i>*眨眼*</i>
+    m_Localized: 那剩下的，我就收现金啦。<i>*眨眼*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968595
-    m_Localized: 连这点都没有？那你收银机里的钱我就全拿走了。
+    m_Localized: 连这点钱都没有？那收银机里的钱就全归我啦。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968596
-    m_Localized: 好啦，跟你玩得挺开心的。说不定哪天还会再见哦。
+    m_Localized: 好啦，跟你玩得真开心。说不定哪天咱们还能再见呢。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968597
-    m_Localized: 这连你欠我的一半都不到，小营养果。
+    m_Localized: 小营养果，你欠我的，这可连一半都不到哦。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968598
-    m_Localized: 我还以为咱们玩得正开心呢。
+    m_Localized: 亏我还以为，咱俩一直玩得挺开心的呢。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968599
-    m_Localized: 看来这笔账，只能用老办法算了。
+    m_Localized: 看来这笔账，还得用老办法算。
     m_Metadata:
       m_Items: []
   - m_Id: 90055627602968600
-    m_Localized: 送你最后一份礼物。这次可是真的哦。拜拜！<i>*眨眼*</i>
+    m_Localized: 最后再送你个小礼物。这次是真的哦。拜拜！<i>*眨眼*</i>
     m_Metadata:
       m_Items: []
   - m_Id: 90295236836507648
@@ -9419,39 +9419,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256384
-    m_Localized: 我们给她准备了一份小小的心意。全是上层区最好的东西。
+    m_Localized: 我们给她备了点东西，装了这么一箱。都是上层区最好的货。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256385
-    m_Localized: 可我怎么也找不到她。
+    m_Localized: 可我怎么也找不着她。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256386
-    m_Localized: 下次她来的时候，你能把这个交给她吗？
+    m_Localized: 下回她来，你能帮我把这箱东西交给她吗？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256387
-    m_Localized: 一定要交到她手上。不是你，是她。
+    m_Localized: 一定得亲手交给她。不是给你的。是给她的。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256388
-    m_Localized: 要是有人问起，你从没见过我。
+    m_Localized: 要是有人问起，你就说没见过我。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256389
-    m_Localized: 哦，还有，别让治安部插手。这是家务事。
+    m_Localized: 哦，对了，别把治安部扯进来。这是家事。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256390
-    m_Localized: 你好，店主。你举报了一件赃物？
+    m_Localized: 店主，你好。是你报的案，说这儿有件赃物？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256391
-    m_Localized: 这不是我偷的！收据在这儿。
+    m_Localized: 这东西可不是我偷的！收据在这儿。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256392
-    m_Localized: 那你为什么报案说这东西被偷了？
+    m_Localized: 那你为什么自己报案，说这东西被偷了？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256393
@@ -9459,151 +9459,151 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256394
-    m_Localized: 谎报盗窃可是犯罪。老老实实跟我们走一趟！
+    m_Localized: 谎报失窃可是犯法的。跟我们走！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256395
-    m_Localized: 不许动！这个箱子被报了失窃。
+    m_Localized: 别动！有人报案，说这箱子被偷了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256396
-    m_Localized: 什么？这不是我的！我从没见过它！
+    m_Localized: 什么？这箱子不是我的！我以前见都没见过！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256397
-    m_Localized: 有其母必有其女。跟我们走一趟。
+    m_Localized: 真是有其母必有其女。跟我们走。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256398
-    m_Localized: 求你们了，是有人陷害我！店主，你快跟他们说啊！
+    m_Localized: 求你们听我说，我是被人栽赃的！店主，你快跟他们说啊！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256399
-    m_Localized: 嘿，我一直在想接下来该怎么办。
+    m_Localized: 哎，我这几天一直在想，接下来该怎么办。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256400
-    m_Localized: 我敢肯定，是上层区有人陷害了我母亲。
+    m_Localized: 我敢肯定，是上层区的人栽赃了我妈。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256401
-    m_Localized: 我没法上去打听，但私家侦探可以。
+    m_Localized: 我上不去，没法自己打听，可我能请个私家侦探去。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256402
-    m_Localized: 找个靠谱的要{0}信用点。
+    m_Localized: 请个靠得住的，得花{0}信用点。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256403
-    m_Localized: 所以我会继续去垃圾场拾荒，把找到的东西卖给你。
+    m_Localized: 我打算接着去垃圾倾倒场拾荒，捡到的东西就拿来卖给你。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256404
-    m_Localized: 给个公道价，好吗？每一个信用点都能让我离目标更近一步。
+    m_Localized: 给我个公道价，好吗？我现在能多攒一点是一点。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256405
-    m_Localized: 谢谢你！只差{0}信用点了。
+    m_Localized: 谢谢！还差{0}信用点就凑齐了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256406
-    m_Localized: 嘿，又是我。
+    m_Localized: 嗨，我又来了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256407
-    m_Localized: 再攒{0}信用点，我就能雇侦探了。
+    m_Localized: 再攒{0}信用点，我就请得起那个侦探了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256408
-    m_Localized: 这是我这次在垃圾场找到的东西。
+    m_Localized: 你看，这些都是我这回在垃圾倾倒场捡的。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256409
-    m_Localized: 好了，我想钱应该够了。
+    m_Localized: 好了，这下钱应该凑够了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256410
-    m_Localized: 谢谢你。我一定要查出是谁害了我母亲。
+    m_Localized: 谢谢你。这下我一定要查清楚，到底是谁害了我妈。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256411
-    m_Localized: '<i>*告诉她那个自称是她叔叔的男人的事*</i>'
+    m_Localized: '<i>*向她讲起那个自称是她叔叔的男人*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256412
-    m_Localized: 我叔叔？我根本没有叔叔。
+    m_Localized: 我叔叔？可我根本就没有叔叔啊。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256413
-    m_Localized: 他给我留了个箱子？还是被报了失窃的？
+    m_Localized: 他给我留了个箱子？而且还有人报案说那箱子被偷了？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256414
-    m_Localized: 他们想让我被抓。就像我母亲一样。
+    m_Localized: 他们想让我也被抓起来，就跟我妈一样。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256415
-    m_Localized: 我……我需要点时间好好想想。
+    m_Localized: 我……我得花点时间，好好想想这件事。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256416
-    m_Localized: 但你提醒了我。请收下点东西吧，这是我从家里带出来的最后一点东西了。
+    m_Localized: 多亏你提醒我。你挑一样吧，好吗？我从家里带出来的，就剩这些了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256417
-    m_Localized: 等我理清头绪了再来。
+    m_Localized: 等我缓过神来，再来找你。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256418
-    m_Localized: 嘿。侦探查到了一些东西。
+    m_Localized: 嘿，侦探查到点东西了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256419
-    m_Localized: 一个数据盘，藏在我母亲以前在水培农场的实验室里。
+    m_Localized: 是个数据盘，藏在我妈以前那间实验室里，就在水培农场。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256420
-    m_Localized: 有密码锁着，但我知道密码。妈妈总是用我的生日。
+    m_Localized: 设了密码，不过我知道。我妈设密码总爱用我的生日。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256421
-    m_Localized: 我等不及了。就在这儿打开吧。
+    m_Localized: 我等不及了，就在你这儿打开看看吧。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256422
-    m_Localized: '<i>*看着屏幕*</i>'
+    m_Localized: '<i>*默读屏幕上的文字*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256423
-    m_Localized: 这是……基因研究。关于营养果的。
+    m_Localized: 这是……基因研究。研究的是营养果。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256424
-    m_Localized: 她找到了让普通营养果重新结籽的方法。
+    m_Localized: 我妈找到了让普通营养果重新结籽的办法。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256425
-    m_Localized: 有了这些数据，随便哪个像样的生物黑客都能改造它。
+    m_Localized: 有了这些数据，稍微有点本事的生物黑客都能改它的基因。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256426
-    m_Localized: 再也不用从帕斯泰尔买种子了。这会让帕斯泰尔损失惨重。
+    m_Localized: 以后谁都不用找帕斯泰尔买种子了。这对他们的生意恐怕是个重创。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256427
-    m_Localized: 所以他们才对她下手。
+    m_Localized: 怪不得他们要对我妈下手。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256428
-    m_Localized: 挪用公款的指控是捏造的。全都是。
+    m_Localized: 说她挪用公款……全是编的。没一句是真的。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256429
-    m_Localized: 是帕斯泰尔公司驻空间站的代表一手策划的。
+    m_Localized: 整件事都是帕斯泰尔派驻空间站的企业代表一手策划的。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256430
-    m_Localized: 我……我需要点时间想想该怎么办。
+    m_Localized: 我……我得想想，接下来该怎么办。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256431
@@ -9611,95 +9611,95 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256432
-    m_Localized: 我们知道你一直跟埃莉诺有来往。也知道数据盘的事。
+    m_Localized: 我们知道你跟埃莉诺有来往。那个数据盘的事，我们也知道。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256433
-    m_Localized: 告诉她把东西还给我们，不然她母亲就没命了。
+    m_Localized: 告诉她，把数据盘还给我们，不然她妈就得死。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256434
-    m_Localized: 只要她交出来，我们就放了她母亲。人会被流放到下层区，但能保住命。
+    m_Localized: 她要是肯交，我们就放了她妈。人会被流放到下层区，但命能保住。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256435
-    m_Localized: 要是你能让她还回来，少不了你{0}信用点的好处。
+    m_Localized: 你要能劝她把盘还回来，就有{0}信用点拿。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256436
-    m_Localized: 别磨蹭太久。
+    m_Localized: 别拖太久。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256437
-    m_Localized: '<i>*告诉她对方提出放了她母亲的条件*</i>'
+    m_Localized: '<i>*告诉她，只要她交还数据盘，对方就放了她母亲*</i>'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256438
-    m_Localized: 只要我把数据盘还回去，他们就会放了她？
+    m_Localized: 我只要把数据盘还回去，他们就放了我妈？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256439
-    m_Localized: 被流放到这下面……但还活着。
+    m_Localized: 她会被流放到下层区……但至少还能活着。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256440
-    m_Localized: 可要是我把它公开，他们就会杀了她。但那样的话，再也没人需要帕斯泰尔的种子了。
+    m_Localized: 可要是我把研究公开，他们就会杀了我妈。但以后谁都不用再买帕斯泰尔的种子了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256441
-    m_Localized: 我不知道该怎么办。换作是你，你会怎么做？
+    m_Localized: 我不知道该怎么办。换作是你，你会怎么选？
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256442
-    m_Localized: '[把数据盘还回去，救她母亲]'
+    m_Localized: '[交还数据盘，救她母亲]'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256443
-    m_Localized: '[把它泄露给下层区的报纸]'
+    m_Localized: '[把研究资料透露给下层区的报社]'
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256444
-    m_Localized: 你说得对。她是我唯一的亲人了。
+    m_Localized: 你说得对。我就剩我妈这一个亲人了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256445
-    m_Localized: 我会把它交给他们。谢谢你。
+    m_Localized: 我会把数据盘还给他们。谢谢你。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256446
-    m_Localized: 你说得对。这件事比我们都重要。
+    m_Localized: 你说得对。这事关系到的，远不止我们母女俩。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256447
-    m_Localized: 妈妈也会希望大家都能用上它。
+    m_Localized: 我妈一定也希望所有人都能享受到她的研究成果。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256448
-    m_Localized: 我今天就把它送去下层区的报社。
+    m_Localized: 我今天就把资料送到下层区的报社去。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256449
-    m_Localized: 嘿！我妈妈自由了。
+    m_Localized: 告诉你个好消息，我妈放出来了！
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256450
-    m_Localized: 她被流放到了下层区，但我们又在一起了。
+    m_Localized: 他们把我妈流放到了下层区，不过，我们又能在一起了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256451
-    m_Localized: 现在我们一起在垃圾场拾荒。虽然比不上从前的日子，但这是我们自己的生活。
+    m_Localized: 现在我和我妈一起去垃圾倾倒场拾荒。日子跟从前不一样了，可这是我们俩自己的日子。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256452
-    m_Localized: 谢谢你为我做的一切。
+    m_Localized: 谢谢你为我做了这么多。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256453
-    m_Localized: 这是出事前不久，我给妈妈买的生日礼物。
+    m_Localized: 出事前不久，我给我妈买了这个，本来想等她过生日时送给她。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256454
-    m_Localized: 她现在已经用不上这种东西了。
+    m_Localized: 她现在也用不上这种东西了。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256455
@@ -9707,7 +9707,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256456
-    m_Localized: 要是没有你，我大概撑不到今天。
+    m_Localized: 要不是有你，我恐怕撑不到今天。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256457
@@ -9715,63 +9715,63 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256458
-    m_Localized: 照顾好自己。
+    m_Localized: 你多保重。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256459
-    m_Localized: 再次谢谢你，谢谢你的一切。
+    m_Localized: 再跟你说声谢谢。这一路，多亏有你。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256460
-    m_Localized: 嘿，是我。
+    m_Localized: 嗨，是我。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256461
-    m_Localized: 报纸登出来的那天早上，他们杀了我妈妈。
+    m_Localized: 消息见报那天早上，他们杀了我妈。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256462
-    m_Localized: 我加入了革命军。他们会帮我让帕斯泰尔付出代价，也能让我躲开公司的魔爪。
+    m_Localized: 我加入革命军了。有他们帮忙，我就能找帕斯泰尔算这笔账，公司的人也动不了我。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256463
-    m_Localized: 这是我给妈妈买的生日礼物。现在大概也无所谓了。送给你吧。
+    m_Localized: 这是我给我妈买的生日礼物。现在……也送不成了。我想把它送给你。
     m_Metadata:
       m_Items: []
   - m_Id: 90295236874256464
-    m_Localized: 好了，我需要一件武器。你这儿有什么？
+    m_Localized: 现在我得弄把武器。你这儿有什么？
     m_Metadata:
       m_Items: []
   - m_Id: 90598789824167936
-    m_Localized: 嘿，邻居！我听说了。
+    m_Localized: 邻居！好消息我都听说了。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333760
-    m_Localized: 这地方现在归你了。恭喜！在下面这儿，这可不是件小事！
+    m_Localized: 这家店现在归你了。恭喜啊，在咱们下层区能有家自己的店可不容易！
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333761
-    m_Localized: 既然你已经证明了自己是个能干的商人，我这儿有点新东西给你。
+    m_Localized: 你这做买卖的本事，我算是见识了。我这儿有条新门路。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333762
-    m_Localized: 你听说过超科技吗？
+    m_Localized: 听说过超科技吗？
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333763
-    m_Localized: 非常好用的东西，远远超出这个空间站的工业能造出来的任何玩意儿。
+    m_Localized: 都是能派上大用场的好东西。咱们空间站的厂子可造不出这等货色。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333764
-    m_Localized: 就连上层区都很难弄到手。
+    m_Localized: 连上层区的人想弄到手都不容易。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333765
-    m_Localized: 我认识一个专门倒腾这玩意儿的走私贩。我可以把你介绍过去，当然，费用可不便宜。
+    m_Localized: 我认识个专做这门生意的走私商，可以给你牵个线。当然，介绍费可不便宜。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333766
-    m_Localized: 不过我得提醒你：要弄到这些东西，每一步都贵得很。
+    m_Localized: 不过丑话说在前头，想弄到这些东西，哪一步都得花大钱。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333767
@@ -9779,11 +9779,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333768
-    m_Localized: 乔·王尔德让我来的。咱们速战速决。
+    m_Localized: 乔·王尔德叫我来的。搞快点吧。
     m_Metadata:
       m_Items: []
   - m_Id: 90598789849333769
-    m_Localized: 这次我能弄到的就这些。价钱没得商量。
+    m_Localized: 这回就弄到这些。一口价。
     m_Metadata:
       m_Items: []
   - m_Id: 91072420257775616
@@ -10192,6 +10192,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94001378997616640
     m_Localized: '[给她{0}信用点]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98640014674280448
+    m_Localized: '[一次性还清贷款（{0}信用点）]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256230121472
+    m_Localized: '[明确拒绝，不再考虑]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481600
+    m_Localized: 吃亏的可是你。我以后不会再提这件事了。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481601
+    m_Localized: 榴弹发射器用的{0}弹药，我也要。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481602
+    m_Localized: 你要是肯给我便宜{0}%，
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481603
+    m_Localized: 我回去一定让{0}的人都知道，你有多关照我们。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481604
+    m_Localized: 拿你最好的{0}来。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481605
+    m_Localized: 这把枪，我拿货抵钱，行吗？
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481606
+    m_Localized: 就是这把。我的货你随便挑，总价别超过{0}信用点就行。
     m_Metadata:
       m_Items: []
   references:

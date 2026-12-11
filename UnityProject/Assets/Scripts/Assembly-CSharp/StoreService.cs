@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 public class StoreService
 {
@@ -215,7 +216,49 @@ public class StoreService
 		GetJanitorialService().cost += rules.startJanitorialCostBonus;
 		GetInsuranceService().cost += rules.startInsuranceCostBonus;
 		PlayerStore.Instance.retailMarkup = rules.retailMarkup;
+		PlayerStore.Instance.contrabandMarkupLow = PlayerStore.ScaleContrabandMarkup(35);
+		PlayerStore.Instance.contrabandMarkupMid = PlayerStore.ScaleContrabandMarkup(70);
+		PlayerStore.Instance.contrabandMarkupHigh = PlayerStore.ScaleContrabandMarkup(100);
+		PlayerStore.Instance.contrabandMarkupCritial = PlayerStore.ScaleContrabandMarkup(150);
 		NetworkUpgrade.GetUpgradeById("LANDLORD_GRACE").state = ((!rules.landlordGraceOwnedAtStart) ? 1 : 2);
+		foreach (StoreService item in PlayerStore.Instance.storeService)
+		{
+			item.ApplyServiceCostMultiplier();
+		}
+	}
+
+	private static bool IsScaledByServiceCostMultiplier(string id)
+	{
+		switch (id)
+		{
+		default:
+			return id == "WILD_FIXER";
+		case "POWER_SERVICE":
+		case "INSURANCE_SERVICE":
+		case "JANITORIAL_SERVICE":
+		case "SEC_INFORMANT":
+		case "BUY_REFERAL":
+		case "SELL_REFERAL":
+		case "CRIMINEL_NETWORK":
+			return true;
+		}
+	}
+
+	private void ApplyServiceCostMultiplier()
+	{
+		float serviceCostMultiplier = Difficulty.Rules.serviceCostMultiplier;
+		if (!Mathf.Approximately(serviceCostMultiplier, 1f) && IsScaledByServiceCostMultiplier(id))
+		{
+			int fixedFee = StoreServiceSheet.GetFixedFee(id);
+			if (fixedFee >= 0)
+			{
+				cost = fixedFee;
+			}
+			if (cost > 0)
+			{
+				cost = Mathf.Max(1, Mathf.RoundToInt((float)cost * serviceCostMultiplier));
+			}
+		}
 	}
 
 	public void UpdateCost()
@@ -321,6 +364,7 @@ public class StoreService
 				cost = RNG.MultiplyAndRound(cost, 1.5);
 			}
 		}
+		ApplyServiceCostMultiplier();
 	}
 
 	public bool IsOnCooldown()

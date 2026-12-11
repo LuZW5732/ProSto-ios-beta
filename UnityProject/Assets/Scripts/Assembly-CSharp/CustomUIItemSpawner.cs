@@ -629,6 +629,25 @@ public static class CustomUIItemSpawner
 		}
 	}
 
+	private static GraphNodeStorage SpawnTarget()
+	{
+		EmporiumEntry instance = EmporiumEntry.Instance;
+		AfterhourLocation afterhourLocation = ((MapUIManager.Instance != null) ? MapUIManager.Instance.Current : null);
+		if (afterhourLocation == null)
+		{
+			return instance.invElement;
+		}
+		if (afterhourLocation.UsesAfterhourBag && instance.afterhourInventory != null)
+		{
+			return instance.afterhourInventory;
+		}
+		if (afterhourLocation.ShowsStoreCounters && instance.backInvinvElement != null)
+		{
+			return instance.backInvinvElement;
+		}
+		return instance.invElement;
+	}
+
 	private static void Spawn(string identifier)
 	{
 		if (EmporiumEntry.Instance == null || EmporiumEntry.Instance.invElement == null)
@@ -644,7 +663,7 @@ public static class CustomUIItemSpawner
 			{
 				gameItem.SetAmount(10);
 			}
-			GraphUtils.EmporiumTryAdd(gameItem);
+			GraphUtils.EmporiumTryAdd(SpawnTarget(), gameItem);
 			Debug.Log("[CustomUI] Spawned '" + identifier + "' x" + ((!flag) ? 1 : 10));
 			AddRecent(identifier);
 			if (group == "Recent" && cellsByIdentifier.TryGetValue(identifier, out var value) && value.root != null)

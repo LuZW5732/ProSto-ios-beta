@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: de
-  m_SharedData: {fileID: 11400000, guid: 93fe472e9fd181141974a1f58c3bef9e, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1bb2d4094dd10154b865b6dc08052399, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -791,7 +791,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619548
-    m_Localized: Ein Buch, in dem du alle Notizen aufbewahren kannst, die der Mentor dir gegeben hat. Praktisch!
+    m_Localized: Ein Buch, in dem du alle Notizen aufbewahren kannst, die der Mentor dir gegeben hat. Wie praktisch!
     m_Metadata:
       m_Items: []
   - m_Id: 140582832619549
@@ -3691,11 +3691,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87133274678018048
-    m_Localized: Stromwandler
+    m_Localized: Stromrichter
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: Zapft den Strom direkt aus dem Netz der Unterdecks ab und versorgt damit jede Maschine statt einer Batterie. Damit Strom fließt, musst du den nächtlichen Service „Stromwandler“ bezahlen.
+    m_Localized: Bezieht den Strom direkt aus dem Netz der Unterdecks, um ein beliebiges Gerät anzutreiben. Du musst den Nachtservice „Stromrichter“ bezahlen, um Strom zu erhalten.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
@@ -3707,7 +3707,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: Das hat Lou versteckt. Laut Timer geht es um Mitternacht hoch. Du solltest es besser entschärfen.
+    m_Localized: Lous kleines Geschenk. Laut Timer wird die Bombe um Mitternacht explodieren. Du solltest sie lieber entschärfen.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
@@ -3715,19 +3715,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: Das ist die Bombe, die Lou versteckt hat, aber anscheinend steckt gar kein Sprengstoff drin.
+    m_Localized: Das ist die Bombe, die Lou hier platziert hat, aber offenbar hat sie gar keine Sprengladung.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: Alter Befehl der Republik
+    m_Localized: Alte Befehle der Republik
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: Ein vergilbtes, brüchiges Blatt, das offenbar unzählige Male gefaltet und wieder auseinandergefaltet wurde. Ein schriftlicher Befehl an Lou, Jahre alt. Oben ist noch ein verblasstes Siegel der Republik zu erkennen.
+    m_Localized: Ein vergilbtes, brüchiges Papier, das aussieht, als wäre es immer wieder zusammen- und auseinandergefaltet worden. Es enthält schriftliche Befehle für Lou, die schon Jahre alt sind. Oben prangt noch ein verblichenes Siegel der Republik.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "GEMEINSAMES KOMMANDO FÜR SPEZIALOPERATIONEN DER REPUBLIK, VORRANGIGER BEFEHL\nAN: Lou, Leiterin des Notfalleinsatzteams\n\nHören Sie auf, Zeit zu schinden, und führen Sie diesen Befehl sofort aus. Leiten Sie mit Ihrem Team die Selbstzerstörungssequenz des Forschungsschiffs Ikarus ein. Legen Sie alle Rettungskapseln lahm und lassen Sie keinen Überlebenden der Ikarus mit Ihrem Team entkommen. Tun Sie es, oder ich bringe Sie vor das Kriegsgericht.\n\n(Die Unterschrift ist bis zur Unleserlichkeit verblasst.)"
+    m_Localized: "GEMEINSAME SONDEREINSATZLEITUNG DER REPUBLIK, EILBEFEHL\nAN: Notfalleinsatzteamleitung Lou\n\nHören Sie auf, Zeit zu schinden, und führen Sie unverzüglich diesen Befehl aus. Starten Sie mit Ihrem Team die Selbstzerstörungssequenz auf dem Forschungsschiff Icarus. Deaktivieren Sie alle Fluchtkapseln und verhindern Sie, dass Überlebende gemeinsam mit Ihrem Team entkommen können. Leisten Sie diesem Befehl Folge, sonst stelle ich Sie vors Kriegsgericht.\n\n(Die Unterschrift ist zu verblichen und lässt sich nicht mehr entziffern.)"
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
@@ -3735,15 +3735,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: Sieht aus wie ein umfunktionierter Asservatenschrank der Security. Besser nichts darin anfassen.
+    m_Localized: Sieht aus wie eine ungemodelte Asservatenkiste der Security. Lieber nichts darin anfassen.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
-    m_Localized: Flüssiges Glück
+    m_Localized: Flüssigglück
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: Steigert dein Glück 3 Tage lang, garantiert zu 100 %! Georgios Ehrenwort! Schmeckt nach Dreckwasser.
+    m_Localized: Erhöht dein Glück 3 Tage lang um 100 %! Georgios Garantie! Schmeckt wie Dreckwasser.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
@@ -3783,15 +3783,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: SYNC (selbstnachfüllendes Neuroaktiv-Parfüm)
+    m_Localized: SYNC (Selbst auffüllendes Neuroaktiv-Parfüm)
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: Verbessert den Handelsbonus mit dem aktuellen Kunden um 15 %. Du kannst immer nur je ein Parfüm verwenden. Füllt sich von selbst wieder auf.
+    m_Localized: Verbessert den Handelsbonus mit dem aktuellen Kunden um 15 %. Du kannst immer nur je ein Parfüm verwenden. Füllt sich von selbst nach.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: Die Premium-Edition des SYNC-Parfüms. Ein versiegelter Behälter im Deckel synthetisiert langsam eine neue Dosis, sodass die Flasche nie ganz leer wird.
+    m_Localized: Die Premium-Ausgabe des SYNC-Parfüms. Ein versiegeltes Reservoir in der Kappe synthetisiert langsam eine neue Dosis, sodass die Flasche nie ganz leer wird.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
@@ -3799,15 +3799,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: Auf einer Lagerbox fügt es zwei Lagerreiter hinzu, auf einer erweiterten Lagerbox einen.
+    m_Localized: Mit diesem Set kannst du eine Lagerbox um zwei Lagerreiter beziehungsweise eine Erweiterte Lagerbox um einen Reiter erweitern.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: Lagerkoordinator
+    m_Localized: Lager-Koordinator
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: Ordne Behälter und Geräte Presets zu. Gib jedem Preset ein Tastenkürzel, um sie schnell zu öffnen.
+    m_Localized: Weise Behälter und Geräte Voreinstellungen zu. Verknüpfe jede Voreinstellung mit einer Schnelltaste, um sie schnell öffnen zu können.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
@@ -3815,19 +3815,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: Die Speerspitze der Elektronik. Niemand auf der Station kann so etwas herstellen.
+    m_Localized: Hochmoderne Elektronik. Auf der Station gibt es niemanden, der dies herstellen könnte.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: Dient zum Aufrüsten oder Aufladen bestimmter Hypertech-Gegenstände.
+    m_Localized: Zum Verbessern oder Aufladen gewisser Hypertech-Gegenstände.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: Hypertech-Leistungszelle
+    m_Localized: Hypertech-Energiezelle
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: Eine experimentelle Zelle ohne gespeicherte Ladung. Sie versorgt jedes Gerät, dessen Verbrauch innerhalb ihrer Nennleistung bleibt, unbegrenzt mit Strom. Geräte, die mehr verbrauchen, bekommen nichts.
+    m_Localized: Eine experimentelle Zelle ohne vorhandene Ladung. Sie treibt ein beliebiges Gerät an, dessen Stromverbrauch innerhalb der Ausgangsleistung der Zelle bleibt. Geräte, die mehr als diese Leistung verbrauchen, erhalten nichts.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
@@ -3835,7 +3835,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: Ein Turbobooster, der mit einer Energiezelle betrieben wird. Er lädt sich in jedem Zyklus auf und speichert überschüssige Ladung. Ist er geladen, schließt er den aktuellen Zyklus eines Geräts sofort ab.
+    m_Localized: Ein Turbobooster, der von einer Energiezelle versorgt wird. Er lädt jeden Zyklus auf und speichert überschüssige Ladung. Sobald die Zelle geladen ist, wird der aktuelle Zyklus des Geräts sofort abgeschlossen.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
@@ -3843,11 +3843,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
-    m_Localized: Geistesreprogrammierer
+    m_Localized: Psycho-Kalibrierer
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: Kann bestimmte Vorteile entfernen und hinzufügen. Verbrauche Elektronikteile (Hypertech), um es aufzuladen. Nach jeder Nutzung braucht das Gerät Zeit zum Zurücksetzen.
+    m_Localized: Kann gewisse Vorteile entfernen und hinzufügen. Wird mithilfe von Elektronikteilen (Hypertech) aufgeladen. Das Gerät muss sich nach jeder Anwendung wieder zeitintensiv zurücksetzen.
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: Leer, offen, wartend. Fülle es und lass es beim Schließen auf dem vorderen Tresen stehen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: 'Neonschild: Ausverkauft'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: Kann so konfiguriert werden, dass gewisse Kunden ferngehalten werden. Muss sich im Schaufenster befinden, bevor die Rollladentür geöffnet wird. Einige einzigartige Kunden ignorieren dieses Schild.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 'Versorgt den Laden mit Energie, wenn er mehr als {0} Stabilität hat. Verliert jede Nacht an Stabilität und explodiert bei 0. Metallschrott stellt {1} Stabilität wieder her. Schrott stellt {2} Stabilität wieder her, reduziert aber die maximale Stabilität um {3}. Alle gewöhnlichen Elektronikteile gewähren 1 Verbesserungspunkt: Aktiviere den Reaktor, um ihn auszugeben. Generiert jede Nacht gespeicherte Ladung, die zuerst deine Stromrichter versorgt. Wenn eine Energiezelle im Reaktor verbaut wird, erhöht sich seine Ladekapazität.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: Recyclomat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: Arbeitet nachts und zerlegt Gegenstände, die in sein Eingabefach gelegt werden, in Basismaterial.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: 'Anleitung: Recyclomat'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[Modulwirkung]: \nEffizienz: Energieverbrauch\nLeistung: pro Nacht recycelte Gegenstände\nQualität: Materialgewinn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: Bruchglas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: Zerbrochenes, sortiertes Glas, das erneut eingeschmolzen werden kann.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: 3D-Druckmaterial zum Drucken von Glasflaschen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: 3D-Druckerchip ({0}x leere Bierflasche)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: 3D-Druckerchip ({0}x Weinflasche)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: Modulprogrammierer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: Ein Werkzeug, das die Merkmale eines Moduls umformatiert. Pro Schreibvorgang wird ein Merkmal mit einem zufälligen anderen überschrieben. Lädt sich mit der Zeit wieder auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: Hypertech-Modulprogrammierer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: Ein Modulprogrammierer, der unbegrenzt Ladungen speichern kann. Er erhält jede Nacht eine Ladung von seiner Energiezelle. Pro Schreibvorgang wird ein Merkmal eines Moduls mit einem zufälligen anderen überschrieben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: Neuverpacker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: Reduziert über Nacht das Risiko benachbarter Diebesware.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: Ein industrielles Verpackungsgerät, das oft zum Umetikettieren und Neuverpacken gestohlener Gegenstände verwendet wird.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: Kloakenbrühenpresse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: Benutze sie mit einem Wasserreiniger, um die Presse zu installieren. Der Reiniger presst dann den aus dem Wasser entfernten organischen Abfall zu Kloakenbrühenpellets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: Schrottverdichter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: Benutze ihn mit {0} oder {1}, um das Material zu einem Block (max. {2}) zu pressen. Benutze ihn mit einem Block, um ihn mit dem im Inneren gelagerten Block zu verbinden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: Teile-Sortierer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: Benutze ihn mit {0} oder {1}, um die Materialien auf ein Tablett oder eine Box (max. {2}) zu sortieren. Benutze ihn mit einem Tablett oder einer Box, um ihn mit der im Inneren gelagerten zu verbinden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: Kabelspuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: Benutze ihn mit {0} oder {1}, um das Material auf einer Spule (max. {2}) aufzuwickeln. Benutze ihn mit einer Spule, um sie mit der im Inneren zu verbinden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: Kompakter Metallschrott
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: Metallschrott, der zu einem Block gepresst wurde.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: Tablett mit Elektronikteilen (gewöhnlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: Gewöhnliche Elektronikteile, die auf ein Tablett sortiert wurden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: Kabelspule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: Ein Stromkabel, das auf eine Spule aufgewickelt ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: Wiederladepresse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: Stellt Munition aus Geschossen, Hülsen, Schießpulver und Zündkapseln her. Reinigt auch benutzte Hülsen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: Schießpulver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: Treibstoff für die Wiederladepresse, die für jedes Kaliber funktioniert. Die Benutzung größerer Kaliber verbraucht mehr pro Handvoll.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: Zündkapseln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: Universal-Zündkapseln für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung, für jedes beliebige Kaliber.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: 0.22-SR-Messinghülsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: Leere Hülsen des Kalibers 0.22-SR für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: 10-mm-Messinghülsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: Leere Hülsen des Kalibers 10 mm für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: 0.22-SR-Geschosse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: 0.22-SR-Geschosse (panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: Panzerbrechende Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: 0.22-SR-Geschosse (nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: Nicht tödliche Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: 10-mm-Geschosse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: 10-mm-Geschosse (panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: Panzerbrechende Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: 10-mm-Geschosse (nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: Nicht tödliche Geschosse für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: 3D-Druckerchip ({0}x 0.22-SR-Geschosse, nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: 3D-Druckerchip ({0}x 10-mm-Geschosse, nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: 3D-Druckerchip ({0}x 0.22-SR-Geschosse)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: 3D-Druckerchip ({0}x 10-mm-Geschosse)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: 3D-Druckerchip (0.22-SR-Geschosse, panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: 3D-Druckerchip (10-mm-Geschosse, panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: 3D-Druckerchip ({0}x 0.22-SR-Messinghülsen)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: 3D-Druckerchip ({0}x 10-mm-Messinghülsen)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: 12er-Kaliber-Munition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: Eine Handvoll 12er-Kaliber-Munition. Mit Schrotmunition ist sie über kurze Distanz verheerend.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: 12er-Kaliber-Munition (panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: Eine Handvoll panzerbrechende 12er-Kaliber-Munition. Mit jedem Schuss werden mehrere Stahl-Flechettes abgefeuert, die Körperpanzerung durchdringen können.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: 12er-Kaliber-Munition (nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: Eine Handvoll nicht tödliche 12er-Kaliber-Munition. Mit Gummispitze dient die Munition dazu, Gegner kampfunfähig zu machen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: 25-mm-Granate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: Eine hochexplosive 25-mm-Granate für einen Granatwerfer. Hinterher ist nichts mehr wie vorher.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: 25-mm-Granate (panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: Eine panzerbrechende 25-mm-Granate für einen Granatwerfer. Die Granate kann schwere Körperpanzerung durchbohren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: 25 -mm-Granate (weniger tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: Die war als „nicht tödlich“ eingestuft, bis Officer Jenkins einen Demonstranten damit in den Kopf geschossen hat. Verdammt, Jenkins!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: 12er-Kaliber-Hülsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: Leere 12er-Kaliber-Hülsen für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: 12er-Kaliber-Geschosse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: Schrotmunition für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: 12er-Kaliber-Geschosse (Flechettes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: Panzerbrechende Flechettes für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: 12er-Kaliber-Geschosse (nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: Munition mit Gummispitze für die Wiederladepresse. Eine Handvoll ergibt eine Nutzung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: 3D-Druckerchip ({0}x 12er-Kaliber-Geschosse, nicht tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: 3D-Druckerchip ({0}x 12er-Kaliber-Geschosse)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: 3D-Druckerchip (12er-Kaliber-Flechettes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: 3D-Druckerchip ({0}x 12er-Kaliber-Hülsen)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: Präzisionswerkzeuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: Fügt mit ihnen im Inventar {0} % zur Erfolgschance hinzu, Feuerwaffen mit Waffenteilen instand zu setzen. Können auch mit einer Feuerwaffe benutzt werden, um sie zu demontieren, ohne die Materialien zu verlieren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: Fortgeschrittene Präzisionswerkzeuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: Fügt mit ihnen im Inventar {0} % zur Erfolgschance hinzu, Feuerwaffen mit Waffenteilen instand zu setzen. Können auch mit einer Feuerwaffe benutzt werden, um sie zu demontieren, ohne die Materialien zu verlieren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: Benutzte 0.22-SR-Hülsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: Benutzte 0.22-SR-Hülsen. Vor der Benutzung müssen sie in der Wiederladepresse gesäubert werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: Benutzte 10-mm-Hülsen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: Benutzte 10-mm-Hülsen. Vor der Benutzung müssen sie in der Wiederladepresse gesäubert werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: Kompakter Müll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: Müll, der zu einem Block gepresst wurde.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: Kiste mit Schrauben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: Metallschrauben, die in eine Kiste sortiert wurden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: Filamentspule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: Ein Filament für den 3D-Druck, das auf eine Spule aufgewickelt ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: Maschinenschrott ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: Eine kleine kaputte Maschine. Öffne sie und entnimm vorsichtig die Teile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: Eine mittelgroße kaputte Maschine. Da gibt es mehr zu entnehmen, und mehr, was sie schützt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: Eine große kaputte Maschine. Darin befinden sich zwei stromführende Stromkreise. Entnimm die Teile vorsichtig.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: Durchzugleser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: 'Neonschild: Schrotthändler'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: Wenn du diesen Neonschriftzug in dein Schaufenster stellst, lockt er Recycler an, die Maschinenschrott verkaufen möchten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: Demontiermaschine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: Arbeitet nachts und demontiert Maschinenschrott. Kann Keycard-Schlösser und Mechaniken zum Manipulationsschutz sicher deaktivieren sowie feststeckende Module extrahieren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: 'Anleitung: Demontiermaschine'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[Modulwirkung]: \nEffizienz: Energieverbrauch\nLeistung: Pro Nacht demontierte Teile\nQualität: Gewinn an Basismaterialien"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: Chemiehandbuch für Fortgeschrittene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: Ein praktisches Handbuch, das fortgeschrittene Chemie-Rezepte enthält.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: Programmierbarer 3D-Druckerchip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: Ein leerer 3D-Druckerchip mit Speicher. Benutze ihn mit einem anderen 3D-Druckerchip, um dessen Rezept zu scannen, und aktiviere dann diesen Chip, um ein Rezept auszuwählen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: Verborgenes Versteck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: Ein vergessener Behälter, den jemand vor langer Zeit unter dem Müll auf der Müllhalde vergraben hat. Dort können Gegenstände sicher aufbewahrt werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: 3D-Druckerchip ({0}x Zündkapseln)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: Pipette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: Eine sehr präzise Pipette. Wenn sie leer ist, kann sie auf 0,1 ml oder 0,05 ml eingestellt werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Express-Vorderhandgriff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: Variables Zielfernrohr (1–8-fache Vergrößerung)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: Kompaktes Zielfernrohr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: HIVEMIND-AR-Reflexvisier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: Ein Reflexvisier, das erweiterte Realität (AR) nutzt und über einen verschlüsselten Uplink verfügt. Es tauscht Zieldaten mit allen HIVEMIND-Einheiten in Reichweite aus und blendet sie auf dem Visier in Echtzeit ein. Ziele in Deckung werden markiert, wenn eine andere Einheit Sichtkontakt hat. Taktische Einsatzkräfte nutzen das Visier zusammen mit HIVEMIND-fähigen Angriffsbots und Flugdrohnen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: Ein variables Zielfernrohr mit geringer 1–8-facher Vergrößerung. Sichtlinien zur Station übersteigen selten ein paar hundert Meter, weshalb keine leistungsfähigeren Zielfernrohre benutzt werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: Doppelläufige Schrotflinte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: Eine zuverlässige doppelläufige Waffe. Ihre Einfachheit macht sie zeitlos. Ein Favorit von allen Ladenbesitzern auf den Unterdecks.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: Doppelläufiger Schaft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: Doppelläufiger Pistolengriff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Schwere „Decker“-MP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: Gehackte leere Keycard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: Eine diskret modifizierte Keycard, die einmalige Authentifizierungscodes anderer Einweg-Keycards scannen und zwischenspeichern kann.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: 25-mm-Granate (hochexplosive Luftdetonation)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: Eine programmierbare Antipersonengranate mit Luftdetonation, Kaliber 25 mm. Die Sensoren verfolgen das Ziel und lösen die Detonation zum optimalen Zeitpunkt des Flugs aus. Sie erfolgt oberhalb von allen, die sich hinter fester Deckung befinden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: „Stinger“-MP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: 3D-Druckerchip ({0}x doppelläufiger Schaft)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: 3D-Druckerchip ({0}x doppelläufiger Pistolengriff)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: 3D-Printerchip ({0}x Express-Vorderhandgriff)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: 3D-Druckerchip ({0}x kompaktes Zielfernrohr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: 3D-Druckerchip ({0}x montierbarer erweiterter Lauf)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: 3D-Druckerchip ({0}x variables Zielfernrohr, 1–8-Fache)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: 3D-Druckerchip ({0}x HIVEMIND-AR-Reflexvisier)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: 3D-Druckerchip (Doppelläufige Schrotflinte)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: 'Gehäuse: „Stinger“-MP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: 'Gehäuse: Schwere „Decker“-MP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: '3D-Druckerchip (Gehäuse: „Stinger“-MP)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: '3D-Druckerchip (Gehäuse: Schwere „Decker“-MP)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: 25-mm-Kartusche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: Eine leere Kartusche des Kalibers 25 mm für die Wiederladepresse. Ergibt eine Granate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: 25-mm-Geschosse (weniger tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: Eine weniger tödliche Granate für die Wiederladepresse. Verbraucht {0} Ladungen Schießpulver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: 25-mm-Geschosse (hochexplosiv)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: Eine hochexplosive Granate für die Wiederladepresse. Verbraucht {0} Ladungen Schießpulver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: 25-mm-Geschosse (panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: Eine panzerbrechende Granate für die Wiederladepresse. Verbraucht {0} Ladungen Schießpulver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: 25-mm-Geschosse (hochexplosive Luftdetonation)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: Eine programmierbare Granate mit Luftdetonation für die Wiederladepresse. Verbraucht {0} Ladungen Schießpulver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: 3D-Druckerchip (25-mm-Kartuschen)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: 3D-Druckerchip (25-mm-Geschosse, weniger tödlich)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: 3D-Druckerchip (25-mm-Geschosse, hochexplosiv)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: 3D-Druckerchip (25-mm-Geschosse, panzerbrechend)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: 3D-Druckerchip (25-mm-Geschosse, hochexplosiv mit Luftdetonation)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: Flasche Schwefel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: Reines gelbes Schwefelpulver. Brennt mit blauer Flamme.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: Flasche mit Katalysatorkultur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: Für manche Reaktionen ist sie nötig. Bei der Reaktion wird sie nicht verbraucht. Hitze, Chlor und UV können sie neutralisieren.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: Flasche Salpeter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: Als reglementierte Chemikalie eingestuft, weil er eine Hauptzutat von Schießpulver ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: Schraube (Satz)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: Zugangsdeckel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: Kabel (Satz)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: Gehäuseplatte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: Verstärkte Platte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: Manipulationsschutz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: Dieses Gerät zerlegt Gegenstände in Basismaterialien und gibt einen Teil dessen zurück, woraus sie bestanden. Platziere darin Müll, Glasscherben, leere Flaschen, Munition oder 3D-Druck-Gegenstände. Von kleinen Gegenständen kann es mehrere benötigen, um ein Material herzustellen. Erfordert eine Energiequelle mit ausreichend Energie. Der Vorgang erfolgt über Nacht. Das Gerät kann durch Module verbessert werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: Arbeitet nachts, wenn Strom und Maschinenschrott bereitgestellt werden. Er demontiert die Maschinen in der Eingabe Teil um Teil, ohne den Mechanismus zum Manipulationsschutz auszulösen. Er umgeht automatisch Keycard-Schlösser und extrahiert feststeckende Module.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: Eine preiswerte MP für 0.22-SR-Munition mit einer sehr hohen Feuergeschwindigkeit. Die Waffe eignet sich am besten für den Ansatz „Schießen und hoffen“, kann aber gepanzerte Gegner nur bedingt durchbohren. Aufgrund von Problemen mit der Zuverlässigkeit überlegen potenzielle Käufer zweimal, ob sie sich wirklich für sie entscheiden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: Eine respektable MP für 10 -mm-Munition. Sie ähnelt der schweren „Peacemaker“-MP, hat aber eine etwas geringere Leistung. Dafür ist sie preiswerter, leichter und kompakter.
     m_Metadata:
       m_Items: []
   references:

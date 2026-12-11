@@ -97,6 +97,14 @@ public class StartingPerkList
 
 	public const string MAKESHIFT_REACTOR = "makeshift_reactor";
 
+	public const string SECRET_STASH = "secret_stash";
+
+	public const string SUPPLIER_CONNECTION = "supplier_connection";
+
+	public const string NIGHT_EATING = "night_eating";
+
+	public const string SPECIALIST = "specialist";
+
 	public const string SHORT_SLEEPER = "short_sleeper";
 
 	public const string WORKING_PIPES = "working_pipes";
@@ -133,6 +141,8 @@ public class StartingPerkList
 
 	public const int COLORFUL_CHARACTER_VALUE = 3;
 
+	public const int SPECIALIST_SLOTS = 3;
+
 	public const int BLABBERMOUTH_VALUE = 50;
 
 	public const int BLACKMAIL_VALUE = -30;
@@ -140,6 +150,8 @@ public class StartingPerkList
 	public const int REVOLUTION_SYMPATHIZER_VALUE = 25;
 
 	public const int PRIME_REAL_ESTATE_VALUE = 75;
+
+	public const int SIDE_STREET_ATTRACTIVENESS_PENALTY = 50;
 
 	public const int KNOWN_SNITCH_REP_PENALTY = -10;
 
@@ -186,6 +198,22 @@ public class StartingPerkList
 	public const int AWFUL_NEGOTIATOR_PRICE_PENALTY = 5;
 
 	public const int AGORAPHOBIA_REST_NIGHTS = 2;
+
+	public const int NIGHT_EATING_BURN_KCAL = 200;
+
+	public const int NIGHT_EATING_START_KCAL = 200;
+
+	public const int NIGHT_EATING_MAX_KCAL = 2000;
+
+	public const int NIGHT_EATING_CHANCE_PER_STEP = 20;
+
+	public const int NIGHT_EATING_CHANCE_STEP_KCAL = 200;
+
+	public const int NIGHT_EATING_MAX_DEFICIT_KCAL = 1000;
+
+	public const string NIGHT_EATING_ZEROCHEW_ID = "zerochew";
+
+	public const int NIGHT_EATING_ZEROCHEW_KCAL = 600;
 
 	[ES3NonSerializable]
 	public static List<StartingPerk> Perks;
@@ -234,7 +262,11 @@ public class StartingPerkList
 			AwfulNegotiator(),
 			BannedCommissary(),
 			Hoarder(),
-			MakeshiftReactor()
+			MakeshiftReactor(),
+			SecretStash(),
+			SupplierConnection(),
+			NightEating(),
+			Specialist()
 		};
 		Perks.Add(ShortSleeper());
 		Perks.Add(WorkingPipes());
@@ -353,7 +385,11 @@ public class StartingPerkList
 			AwfulNegotiator(),
 			BannedCommissary(),
 			Hoarder(),
-			MakeshiftReactor()
+			MakeshiftReactor(),
+			SecretStash(),
+			SupplierConnection(),
+			NightEating(),
+			Specialist()
 		};
 	}
 
@@ -645,6 +681,49 @@ public class StartingPerkList
 		};
 	}
 
+	public static StartingPerk SecretStash()
+	{
+		return new StartingPerk
+		{
+			id = "secret_stash",
+			cost = 1,
+			type = StartingPerk.StartingPerkType.POSITIVE
+		};
+	}
+
+	public static StartingPerk SupplierConnection()
+	{
+		return new StartingPerk
+		{
+			id = "supplier_connection",
+			cost = 2,
+			type = StartingPerk.StartingPerkType.POSITIVE
+		};
+	}
+
+	public static StartingPerk NightEating()
+	{
+		return new StartingPerk
+		{
+			id = "night_eating",
+			cost = -1,
+			type = StartingPerk.StartingPerkType.NEGATIVE,
+			mindEditable = true
+		};
+	}
+
+	public static StartingPerk Specialist()
+	{
+		return new StartingPerk
+		{
+			id = "specialist",
+			cost = 0,
+			maxSlot = 3,
+			type = StartingPerk.StartingPerkType.NEUTRAL,
+			incompatiblePerks = new List<string> { "working_pipes" }
+		};
+	}
+
 	public static StartingPerk Hoarder()
 	{
 		return new StartingPerk
@@ -833,7 +912,8 @@ public class StartingPerkList
 		{
 			id = "working_pipes",
 			cost = 2,
-			type = StartingPerk.StartingPerkType.POSITIVE
+			type = StartingPerk.StartingPerkType.POSITIVE,
+			incompatiblePerks = new List<string> { "specialist" }
 		};
 	}
 

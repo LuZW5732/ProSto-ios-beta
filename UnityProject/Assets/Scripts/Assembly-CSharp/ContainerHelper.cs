@@ -137,6 +137,12 @@ public class ContainerHelper
 		return false;
 	}
 
+	[Obsolete("Backpacks refuse machines again: always false.")]
+	public static bool IsMachineForBackpack(GameItem addedItem, GameItem parentItem)
+	{
+		return false;
+	}
+
 	public static void InitContainerItem(GameInventory itemInventory, GameItem item, List<string> allowedTags = null, List<string> allowedId = null)
 	{
 		item.EnableTag("IMPORTANT_TAG");

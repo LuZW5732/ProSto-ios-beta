@@ -160,45 +160,25 @@ public class ModuleHelper
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ModuleHelper), "CreateModuleTooltip", new System.Type[] { typeof(RichTextBuilder), typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static void CreateModuleTooltip(RichTextBuilder builder, GameItem item)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, null, new object[] { builder, item }, __portArguments =>
-    {
-        builder = (RichTextBuilder)__portArguments[0];
-        item = (GameItem)__portArguments[1];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (item.IsTag("MODULE_TAG"))
-        {
-            builder.AddLine(LocHelper.GetLocalizedMechanic("mech_module_effect_header"), ignoreEmpty: true, RenderHandler.ColorPalette.Cyan);
-            AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_performance"), item.GetTagReadonly("BONUS_PERCENTAGE_PERFORMANCE_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_PERFORMANCE_INT").GetInt());
-            AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_efficiency"), item.GetTagReadonly("BONUS_PERCENTAGE_EFFICIENCY_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_EFFICIENCY_INT").GetInt());
-            AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_quality"), item.GetTagReadonly("BONUS_PERCENTAGE_QUALITY_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_QUALITY_INT").GetInt());
-            if (item.IsTag("ADDITIONAL_EFFECT_STRING"))
-            {
-                builder.AddLine(LocHelper.BulletLines(item.GetTagReadonly("ADDITIONAL_EFFECT_STRING").GetString()), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-            }
-
-            if (item.IsTag("MODULE_STUCK_TAG"))
-            {
-                builder.AddLine(LocHelper.GetLocalizedMechanic("mech_module_stuck"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed);
-            }
-
-            ModuleEffectHelper.CreateModuleEffectTooltip(builder, item);
-        }
-    }
-}
+	public static void CreateModuleTooltip(RichTextBuilder builder, GameItem item)
+	{
+		if (item.IsTag("MODULE_TAG"))
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanic("mech_module_effect_header"), ignoreEmpty: true, RenderHandler.ColorPalette.Cyan);
+			AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_performance"), item.GetTagReadonly("BONUS_PERCENTAGE_PERFORMANCE_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_PERFORMANCE_INT").GetInt());
+			AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_efficiency"), item.GetTagReadonly("BONUS_PERCENTAGE_EFFICIENCY_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_EFFICIENCY_INT").GetInt());
+			AddModuleStatLine(builder, LocHelper.GetLocalizedMechanic("mech_module_stat_quality"), item.GetTagReadonly("BONUS_PERCENTAGE_QUALITY_INT").GetInt(), item.GetTagReadonly("TEMP_PERCENTAGE_QUALITY_INT").GetInt());
+			if (item.IsTag("ADDITIONAL_EFFECT_STRING"))
+			{
+				builder.AddLine(LocHelper.BulletLines(item.GetTagReadonly("ADDITIONAL_EFFECT_STRING").GetString()), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+			}
+			if (item.IsTag("MODULE_STUCK_TAG"))
+			{
+				builder.AddLine(LocHelper.GetLocalizedMechanic("mech_module_stuck"), ignoreEmpty: true, RenderHandler.ColorPalette.LightRed);
+			}
+			ModuleEffectHelper.CreateModuleEffectTooltip(builder, item);
+		}
+	}
 
 	public static void ComputeModuleEffect(GameInventory invModule, GameItem item, GameItem system)
 	{
@@ -218,58 +198,39 @@ public static void CreateModuleTooltip(RichTextBuilder builder, GameItem item)
 		return num;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ModuleHelper), "ComputeModuleEffect", new System.Type[] { typeof(List<GameItem>), typeof(GameItem) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public static void ComputeModuleEffect(List<GameItem> activeModules, GameItem system)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook1, null, new object[] { activeModules, system }, __portArguments =>
-    {
-        activeModules = (List<GameItem>)__portArguments[0];
-        system = (GameItem)__portArguments[1];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        int totalBonusPercentagePerformance = 0;
-        int totalBonusPercentageEfficiency = 0;
-        int totalBonusPercentageQuality = 0;
-        bool isBenefitFromModule = false;
-        foreach (GameItem activeModule in activeModules)
-        {
-            if (activeModule.IsTag("MODULE_TAG") || activeModule.IsGameItemType("NODE"))
-            {
-                totalBonusPercentagePerformance += activeModule.GetTagReadonly("TEMP_PERCENTAGE_PERFORMANCE_INT").GetInt();
-                totalBonusPercentageEfficiency += activeModule.GetTagReadonly("TEMP_PERCENTAGE_EFFICIENCY_INT").GetInt();
-                totalBonusPercentageQuality += activeModule.GetTagReadonly("TEMP_PERCENTAGE_QUALITY_INT").GetInt();
-                isBenefitFromModule = true;
-            }
-        }
-
-        system.ModifyTag("IS_RECEIVING_BONUS_FROM_MODULE_BOOL", (TagState state) =>
-        {
-            state.SetBool(isBenefitFromModule);
-        });
-        system.ModifyTag("TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT", (TagState state) =>
-        {
-            state.SetInt(totalBonusPercentagePerformance);
-        });
-        system.ModifyTag("TOTAL_PERCENTAGE_POWER_BONUS_INT", (TagState state) =>
-        {
-            state.SetInt(totalBonusPercentageEfficiency);
-        });
-        system.ModifyTag("TOTAL_PERCENTAGE_QUALITY_BONUS_INT", (TagState state) =>
-        {
-            state.SetInt(totalBonusPercentageQuality);
-        });
-    }
-}
+	public static void ComputeModuleEffect(List<GameItem> activeModules, GameItem system)
+	{
+		int totalBonusPercentagePerformance = 0;
+		int totalBonusPercentageEfficiency = 0;
+		int totalBonusPercentageQuality = 0;
+		bool isBenefitFromModule = false;
+		foreach (GameItem activeModule in activeModules)
+		{
+			if (activeModule.IsTag("MODULE_TAG") || activeModule.IsGameItemType("NODE"))
+			{
+				totalBonusPercentagePerformance += activeModule.GetTagReadonly("TEMP_PERCENTAGE_PERFORMANCE_INT").GetInt();
+				totalBonusPercentageEfficiency += activeModule.GetTagReadonly("TEMP_PERCENTAGE_EFFICIENCY_INT").GetInt();
+				totalBonusPercentageQuality += activeModule.GetTagReadonly("TEMP_PERCENTAGE_QUALITY_INT").GetInt();
+				isBenefitFromModule = true;
+			}
+		}
+		system.ModifyTag("IS_RECEIVING_BONUS_FROM_MODULE_BOOL", (TagState state) =>
+		{
+			state.SetBool(isBenefitFromModule);
+		});
+		system.ModifyTag("TOTAL_PERCENTAGE_PERFORMANCE_BONUS_INT", (TagState state) =>
+		{
+			state.SetInt(totalBonusPercentagePerformance);
+		});
+		system.ModifyTag("TOTAL_PERCENTAGE_POWER_BONUS_INT", (TagState state) =>
+		{
+			state.SetInt(totalBonusPercentageEfficiency);
+		});
+		system.ModifyTag("TOTAL_PERCENTAGE_QUALITY_BONUS_INT", (TagState state) =>
+		{
+			state.SetInt(totalBonusPercentageQuality);
+		});
+	}
 
 	public static void ApplyBasicModuleEffect(GameInventory invModule, GameItem item, GameItem system)
 	{
@@ -697,6 +658,14 @@ public static void ComputeModuleEffect(List<GameItem> activeModules, GameItem sy
 			return true;
 		}
 		if (ReactorHelper.CanUpgrade(target))
+		{
+			return true;
+		}
+		if (RepackagerHelper.CanUpgradeEfficiency(target))
+		{
+			return true;
+		}
+		if (AmmoPressHelper.CanUpgradeEfficiency(target))
 		{
 			return true;
 		}

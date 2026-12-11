@@ -13,9 +13,27 @@ public class ChemFinisherRecipe
 
 	public string activeIngredientId;
 
+	public Func<double, int> usesFromPurity;
+
+	public int minimumPurity;
+
 	public const int NOMORE_INJECTOR_VOLUME = 4000;
 
 	public static List<ChemFinisherRecipe> chemFinisherRecipes = InitRecipes();
+
+	public const int GUNPOWDER_PRESS_VOLUME = 50000;
+
+	public const int GUNPOWDER_USES_LAB_PURE = 60;
+
+	public const int GUNPOWDER_USES_PHARMA = 45;
+
+	public const int GUNPOWDER_USES_NEAR_PHARMA = 35;
+
+	public const int GUNPOWDER_USES_STREET = 25;
+
+	public const int GUNPOWDER_USES_CUT = 15;
+
+	public const int GUNPOWDER_USES_BELOW_CUT = 10;
 
 	public static List<ChemFinisherRecipe> InitRecipes()
 	{
@@ -83,7 +101,68 @@ public class ChemFinisherRecipe
 			activeIngredientId = "nomore"
 		};
 		list.Add(item7);
+		ChemFinisherRecipe item8 = new ChemFinisherRecipe
+		{
+			identifier = "gun_powder",
+			displayName = LocHelper.GetLocalizedOrDefault("Item", "item_gun_powder_name", "Gunpowder"),
+			requiredVolume = 50000,
+			isRequireDry = true,
+			activeIngredientId = "black_powder",
+			usesFromPurity = GetGunpowderUses,
+			minimumPurity = 45
+		};
+		list.Add(item8);
 		return list;
+	}
+
+	public static int GetGunpowderUses(double purity)
+	{
+		if (purity >= 99.0)
+		{
+			return 60;
+		}
+		if (purity >= 90.0)
+		{
+			return 45;
+		}
+		if (purity >= 80.0)
+		{
+			return 35;
+		}
+		if (purity >= 60.0)
+		{
+			return 25;
+		}
+		if (purity >= 45.0)
+		{
+			return 15;
+		}
+		return 10;
+	}
+
+	public double GetPressPurity(GameItem container, int lossPercent)
+	{
+		int totalVolume = WaterHelper.GetTotalVolume(container);
+		if (totalVolume <= 0)
+		{
+			return 0.0;
+		}
+		int num = container.ReadTagInt(Liquid.GetCurrentPartFromId(activeIngredientId));
+		return 100.0 * (double)num / (double)totalVolume * (double)(100 - Math.Max(0, Math.Min(100, lossPercent))) / 100.0;
+	}
+
+	public double GetMixPurity(GameItem container)
+	{
+		return GetPressPurity(container, 0);
+	}
+
+	public bool IsMixPureEnough(GameItem container)
+	{
+		if (minimumPurity > 0)
+		{
+			return GetMixPurity(container) >= (double)minimumPurity;
+		}
+		return true;
 	}
 
 	public bool CanOutput(GameItem container)

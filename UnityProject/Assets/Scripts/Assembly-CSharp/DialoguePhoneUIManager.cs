@@ -194,73 +194,37 @@ public class DialoguePhoneUIManager : MonoBehaviour
 		return currentDialog;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(DialoguePhoneUIManager), "UpdateDialogHistory", new System.Type[] { typeof(string) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void UpdateDialogHistory(string text)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void UpdateDialogHistory(string text)
+	{
+		PlayerStore.Instance.dialogHistory.Enqueue(DialogUIManager.RemoveTag(text));
+		if (PlayerStore.Instance.dialogHistory.Count > 100)
+		{
+			PlayerStore.Instance.dialogHistory.Dequeue();
+		}
+		if (RecorderUIManager.Instance != null)
+		{
+			RecorderUIManager.Instance.RefreshUI();
+		}
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, this, new object[] { text }, __portArguments =>
-    {
-        text = (string)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        PlayerStore.Instance.dialogHistory.Enqueue(DialogUIManager.RemoveTag(text));
-        if (PlayerStore.Instance.dialogHistory.Count > 100)
-        {
-            PlayerStore.Instance.dialogHistory.Dequeue();
-        }
-
-        if (RecorderUIManager.Instance != null)
-        {
-            RecorderUIManager.Instance.RefreshUI();
-        }
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(DialoguePhoneUIManager), "StartDialogue", new System.Type[] { typeof(Dialogue) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void StartDialogue(Dialogue dialogue)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook1, this, new object[] { dialogue }, __portArguments =>
-    {
-        dialogue = (Dialogue)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        conversationEpoch++;
-        currentDialog = dialogue;
-        ClearPendingAdvance();
-        if (TutorialUIManager.Instance != null)
-        {
-            TutorialUIManager.Instance.ShowAdvanceDialogHintIfArmed();
-        }
-
-        if (currentDialog.title.Equals("PLAYER"))
-        {
-            DisplayerPlayerText(currentDialog);
-        }
-        else
-        {
-            DisplayClientText(currentDialog);
-        }
-    }
-}
+	public void StartDialogue(Dialogue dialogue)
+	{
+		conversationEpoch++;
+		currentDialog = dialogue;
+		ClearPendingAdvance();
+		if (TutorialUIManager.Instance != null)
+		{
+			TutorialUIManager.Instance.ShowAdvanceDialogHintIfArmed();
+		}
+		if (currentDialog.title.Equals("PLAYER"))
+		{
+			DisplayerPlayerText(currentDialog);
+		}
+		else
+		{
+			DisplayClientText(currentDialog);
+		}
+	}
 
 	public void OnCurrentTextDisplayed()
 	{
@@ -398,7 +362,11 @@ public void StartDialogue(Dialogue dialogue)
 
 	public void DisplayChoice()
 	{
-		for (int i = 0; i < currentDialog.choices.Count; i++)
+		if (currentDialog.choices.Count > dialogChoiceBubbles.Count)
+		{
+			UnityEngine.Debug.LogError("[Dialogue] " + currentDialog.choices.Count + " choices on a line, only " + dialogChoiceBubbles.Count + " choice bubbles in the scene: the last ones are not shown");
+		}
+		for (int i = 0; i < currentDialog.choices.Count && i < dialogChoiceBubbles.Count; i++)
 		{
 			dialogChoiceBubbles[i].gameObject.SetActive(value: true);
 			LocGenderHelper.ResolveDialogueLine(currentDialog.choices[i].Item2, LocGenderHelper.LocGender.Neutral);

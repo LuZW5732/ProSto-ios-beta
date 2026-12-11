@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: MaShanZheng-Regular SDF
   m_EditorClassIdentifier:
   hashCode: -722032864
-  material: {fileID: 2100000, guid: 3c83e782dfb154e40835c0d208b26a23, type: 2}
+  material: {fileID: 2100000, guid: 728de642bda4a2144a061e754c72d65d, type: 2}
   materialHashCode: 828777728
   m_Version: 1.1.0
   m_SourceFontFileGUID: a736b40fbf322ea43bac5db3ac7ee9c4
-  m_SourceFontFile: {fileID: 12800000, guid: ad43a4bc6a297714c923164942e8a7cd, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: 2e30d8df07810f74eb10419b29435bc7, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -2191,7 +2191,7 @@ MonoBehaviour:
     m_GlyphIndex: 1664
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 54ca63406200b3d4fbf2884dc51683e0, type: 3}
+  - {fileID: 2800000, guid: d5fbcda72ffebc645bd6c951c393be4f, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_ClearDynamicDataOnBuild: 0

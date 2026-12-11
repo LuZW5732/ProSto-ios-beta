@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: d2871279070a02c4cad0d83341acf88b, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 0d1866db44390d84c84c102c44dbd61b, type: 2}
   m_Metadata:
     m_Items:
     - rid: 6171895735871340620
@@ -581,7 +581,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401864
-    m_Localized: " Contraband includes any item that is considered illegal by the Republic. The possession or sale of Contraband carries a high risk... and a higher profit margin.\n There are 4 tiers of Contraband:\nLow Level (+{0}% Profit Margin): While technically illegal, they are generally ignored by Security unless they are out to get you.\n Mid Level (+{1}% Profit Margin): If found during Inspection, this item will be seized.\n High Level (+{2}% Profit Margin): If found during Inspection, this item will be seized and you will receive a fine.\n Critical Level (+{3}% Profit Margin): If found during Inspection, the Store will be shut down permanently and you will be immediately arrested.\nAdditionally, you will lose Reputation with Security if any Contraband is found."
+    m_Localized: " Contraband includes any item that is considered illegal by the Republic. The possession or sale of Contraband carries a high risk... and a higher profit margin.\n There are 4 tiers of Contraband:\nLow Level (+{0}% Profit Margin): While technically illegal, they are generally ignored by Security unless they are out to get you.\n Mid Level (+{1}% Profit Margin): If found during Inspection, this item will be seized.\n High Level (+{2}% Profit Margin): If found during Inspection, this item will be seized and you will receive a fine.\n Critical Level (+{3}% Profit Margin): If found during Inspection, the Store will be shut down permanently and you will be immediately arrested.\n Additionally, you will lose Reputation with Security if any Contraband is found."
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401865
@@ -597,7 +597,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401868
-    m_Localized: " Station Security will conduct random inspections for Contraband. Your Reputation with Security will affect the severity of your punishment when Contraband is found. Events can affect how often the Store is inspected.\n\nAdditionally, different Officers will conduct inspections differently. Some may be open to a bribe; others may not search every container."
+    m_Localized: " Station Security will conduct random inspections for Contraband. Your Reputation with Security will affect the severity of your punishment when Contraband is found. Events can affect how often the Store is inspected.\n\n Additionally, different Officers will conduct inspections differently. Some may be open to a bribe; others may not search every container."
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401869
@@ -617,7 +617,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401873
-    m_Localized: " Certain events will effect the market price of items, temporarily causing them to rise, or fall. The Newspaper will list most ongoing events.\nSome insiders can sell you tips for events before they happen."
+    m_Localized: " Certain events will effect the market price of items, temporarily causing them to rise, or fall. The Newspaper will list most ongoing events.\n Some insiders can sell you tips for events before they happen."
     m_Metadata:
       m_Items: []
   - m_Id: 97530854897401874
@@ -1169,7 +1169,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97595595292459008
-    m_Localized: Can be unpack to obtain various essential chemicals
+    m_Localized: Can be unpacked to obtain various essential chemicals
     m_Metadata:
       m_Items: []
   - m_Id: 97595998973247488
@@ -1177,7 +1177,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97596026353664000
-    m_Localized: Use it on liquid container or chemical product to see their composition
+    m_Localized: Use it on a liquid container or a chemical product to see its composition
     m_Metadata:
       m_Items: []
   - m_Id: 97596200966733824
@@ -1201,7 +1201,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97597248573849600
-    m_Localized: Work overnight to remove certain liquid such as water and alcohol. Use normal modules
+    m_Localized: Works overnight to remove certain liquids such as water and alcohol. Uses normal modules
     m_Metadata:
       m_Items: []
   - m_Id: 97597267469189120
@@ -1213,7 +1213,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97597525024620544
-    m_Localized: Unlike other machines, most of the machine related to chemistry can only be upgraded with the special Chemical Equipment Module.
+    m_Localized: Unlike other machines, most of the machines related to chemistry can only be upgraded with the special Chemical Equipment Module.
     m_Metadata:
       m_Items: []
   - m_Id: 97597821708713984
@@ -1225,7 +1225,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97598541489029120
-    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Dream Cap\n- Blend the ingredient to get Dream Cap Mush"
+    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Dream Caps\n- Blend the ingredients to get Dream Cap Mush"
     m_Metadata:
       m_Items: []
   - m_Id: 97598561487470592
@@ -1233,7 +1233,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97598580814823424
-    m_Localized: "- Take the container from the previous step\n- Insert it into the Heating Plate\n- Add solvent (Alcohol) equal to 3-6 time the volume of Dream Cap Mush\n- Heat the mixure to 40-60C to turn Dream Cap Mush into Dream Cap Extract"
+    m_Localized: "- Take the container from the previous step\n- Insert it into the Heating Plate\n- Add solvent (Alcohol) equal to 3-6 times the volume of Dream Cap Mush\n- Heat the mixture to 40-60C to turn Dream Cap Mush into Dream Cap Extract"
     m_Metadata:
       m_Items: []
   - m_Id: 97598598804193280
@@ -1245,7 +1245,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97598636930416640
-    m_Localized: "- (Optional) Filter the solution from the previous step with a Kotton Fabric as filter to remove large sized contaminants\n- Insert the container into the Evaporator\n- Make sure the Evaporator is powered with a Energy Cell\n- Wait until the next day for the Evaporator to work"
+    m_Localized: "- (Optional) Filter the solution from the previous step with a Kotton Fabric as filter to remove large sized contaminants\n- Insert the container into the Evaporator\n- Make sure the Evaporator is powered with an Energy Cell\n- Wait until the next day for the Evaporator to work"
     m_Metadata:
       m_Items: []
   - m_Id: 97598650855505920
@@ -1265,7 +1265,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602024158052352
-    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Coffee Beans\n- Blend the ingredient to get Coffee Beans Mush"
+    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Coffee Beans\n- Blend the ingredients to get Coffee Bean Mush"
     m_Metadata:
       m_Items: []
   - m_Id: 97602038418685952
@@ -1273,11 +1273,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602053216190464
-    m_Localized: "- Take the container from the previous step\n- Insert it into the Heating Plate\n- (Optional but Recommended) Add solvent (Alcohol) equal to 3-6 time the volume of Coffee Bean Mush\n- Heat the mixture to a minimum of 80C"
+    m_Localized: "- Take the container from the previous step\n- Insert it into the Heating Plate\n- (Optional but Recommended) Add solvent (Alcohol) equal to 3-6 times the volume of Coffee Bean Mush\n- Heat the mixture to a minimum of 80C"
     m_Metadata:
       m_Items: []
   - m_Id: 97602068449902592
-    m_Localized: 'Note: Caffeine is very heat resistance'
+    m_Localized: 'Note: Caffeine is very heat resistant'
     m_Metadata:
       m_Items: []
   - m_Id: 97602088817442816
@@ -1285,7 +1285,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97602105129091072
-    m_Localized: "- (Optional) Filter the solution from the previous step with a Kotton Fabric as filter to remove large sized contaminants\n- Insert the container into the Evaporator\n- Make sure the Evaporator is powered with a Energy Cell\n- Wait until the next day for the Evaporator to work"
+    m_Localized: "- (Optional) Filter the solution from the previous step with a Kotton Fabric as filter to remove large sized contaminants\n- Insert the container into the Evaporator\n- Make sure the Evaporator is powered with an Energy Cell\n- Wait until the next day for the Evaporator to work"
     m_Metadata:
       m_Items: []
   - m_Id: 97602117913329664
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: Prove that you own the game to this mod's online service
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: '{0} declares capabilities mods can no longer use:\n{1}\n\nThe mod author needs to update it. Details are in the console (mod-scan).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: Uses capabilities the next game update refuses ({0}). The mod author needs to update it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: Keep running code in the background, even after the game switches the mod off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: Move and resize the game window on your monitors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: it tried to run developer console commands from its own code, which mods are never allowed to do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: Pinned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: Pinned items are not sold. Unpin it to offer it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: No retired merchant visits your store yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 'Visits: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: General scavenger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: Barter customers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: Inspectable item seller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 'Visits: at random'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: Food buyers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: Weapon buyers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: Household goods buyers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 'Retired Merchants:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 'Buyers:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 'Sellers:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 'Special:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: Bulk food scavenger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: Water sellers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: Material sellers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: Medical sellers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: Checking the mod uploader's Steam account...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: The mod uploader's Steam profile is private.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: Mod uploader's Steam account created on {0} ({1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: The mod uploader's Steam account could not be checked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 'Inspectable Items:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: An item that is not allowed is no longer brought by any random seller. A seller who only sells that item stops visiting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 'Stock page: {0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: '{0} offer: {1}% off for reputation'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: Discount given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: Reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: +{0} rep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: Give {0}% Discount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: Charge Full Price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 'Paid in goods: {0}% of the reward'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: Reward in goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: Choose your reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: Dismiss the customer when you are done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: Reward left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: Selected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: Take Items ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: External
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: Internal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: Cache
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: Advanced Chemistry Guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: Charcoal Recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Meal Caps, Dream Caps or Nutrifruits\n- Blend the ingredients"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: 'Step 2: Evaporation'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "- (Optional) For Nutrifruits only: add Acidic Solution equal to the volume of Protein, then filter the solution with a Water Filter to remove large sized contaminants\n- Insert the container into the Evaporator\n- Make sure the Evaporator is powered with an Energy Cell\n- Wait until the next day for the Evaporator to work"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: 'Step 3: Charring'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "- (REQUIRED) The container must be completely dry\n- Insert it into an upgraded Heating Plate\n- Heat the container to 130-150C to turn Plant Matter and Starch into Charcoal"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 'WARNING: CHARCOAL WILL BURN ABOVE 150°C'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: Saltpeter Recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: Premade Saltpeter with impurities, can be found in Restricted Chemical Supplies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "- Attach a liquid container to the Blender\n- Add a few Animal Feces\n- Blend the ingredients to get Organic Waste"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: 'Step 2: Cultivation'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "- Add Catalytic Culture (Found in Common Chemical Supplies) equal to 1/20 the volume of Organic Waste\n- Add Mineral equal to 1/40 the volume of Organic Waste (Hydroponic Nutrient Tablet)\n- Keep the container at 20-40C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 'WARNING: HEAT ABOVE 70°C, CHLORINE AND UV WILL DESTROY THE CATALYTIC CULTURE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "- Add water, then filter the solution with a Water Filter to remove large sized contaminants\n- Heat the solution to 100C to destroy the Catalytic Culture\n- Insert the container into the Evaporator and wait until the next day for the Evaporator to work"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: Gunpowder Recipe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "- Prepare Saltpeter and Charcoal (see the previous pages)\n- Sulfur can be found in Common Chemical Supplies"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: 'Step 2: Mixing'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "- Add Saltpeter, Charcoal and Sulfur to a container in a 75/15/10 ratio\n- For one batch: 37.5 ml Saltpeter, 7.5 ml Charcoal and 5 ml Sulfur\n- The ingredients will combine into Gunpowder"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 'Note: Do not filter the mixture, Charcoal and Sulfur would be removed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: 'Step 3: Packaging'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "- (REQUIRED) Make sure the mixture is dry, then insert the container into the Chem Finisher\n- Select Gunpowder as the recipe\n- Press the \"Output\" button\n- Each press uses 50 ml of the mixture"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: 'Step 4: Yield'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "- Higher purity will yield additional usable Gunpowder\n- The Chem Finisher will not accept Gunpowder below 45% purity"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: 'Recipes in Memory: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: Scan All Owned Chips
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: Active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: Unknown recipe ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}: your first upgrade from another profession costs {1}% of its normal price.'
     m_Metadata:
       m_Items: []
   references:

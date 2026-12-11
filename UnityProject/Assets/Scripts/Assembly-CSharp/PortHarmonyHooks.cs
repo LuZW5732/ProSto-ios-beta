@@ -326,7 +326,7 @@ internal static class PortHarmonyHooks
                 case HarmonyPatchType.Postfix: stage = Stage.Postfix; break;
                 case HarmonyPatchType.Finalizer: stage = Stage.Finalizer; break;
                 case HarmonyPatchType.Transpiler: stage = Stage.Transpiler; break;
-                case HarmonyPatchType.ReversePatch:
+                case HarmonyPatchType.ReversePatch: stage = Stage.ReversePatch; break;
                 case HarmonyPatchType.InnerPrefix:
                 case HarmonyPatchType.InnerPostfix: return;
                 default: throw new ArgumentOutOfRangeException(nameof(type));
@@ -463,12 +463,13 @@ internal static class PortHarmonyHooks
         if (!scope.Registering.Add(ownerId)) return null;
         var owner = scope.Key(ownerId);
         var pending = new List<(MethodBase Target, Stage Stage, HookCallback Callback)>();
+        var reverseBodies = new Dictionary<MethodBase, Func<object, object[], object>>();
         var targets = new HashSet<MethodBase>();
         try
         {
             foreach (var type in types)
-                CollectPatch(scope.Assembly, owner, instance, type, allowUnannotatedType, pending, targets);
-            RegisterCallbacks(owner, pending);
+                CollectPatch(scope.Assembly, owner, instance, type, allowUnannotatedType, pending, reverseBodies, targets);
+            RegisterCallbacks(owner, pending, reverseBodies);
             scope.Owners.Add(ownerId);
             PortInterpretedMods.Trace($"Harmony {ownerId}: registered {pending.Count} callbacks");
             return targets.Select(target => target as MethodInfo).ToList();
@@ -480,16 +481,20 @@ internal static class PortHarmonyHooks
     }
 
     private static void CollectPatch(Assembly caller, string owner, Harmony instance, Type patchType, bool allowUnannotatedType,
-        List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration, HashSet<MethodBase> targets)
+        List<(MethodBase Target, Stage Stage, HookCallback Callback)> registration,
+        Dictionary<MethodBase, Func<object, object[], object>> reverseBodies, HashSet<MethodBase> targets)
     {
         var classPatches = patchType.GetCustomAttributes<HarmonyPatch>(false).ToArray();
         var methods = patchType.GetMethods(DeclaredMembers);
         bool patchAll = patchType.IsDefined(typeof(HarmonyPatchAll), false);
+        var classReverseAttr = patchType.GetCustomAttribute<HarmonyReversePatch>(false);
+        bool classReversePatch = classReverseAttr != null;
         bool classAnnotated = classPatches.Length != 0 || patchAll ||
             patchType.IsDefined(typeof(HarmonyPatchCategory), false) ||
-            patchType.IsDefined(typeof(HarmonyReversePatch), false);
+            classReversePatch;
         if (!allowUnannotatedType && !classAnnotated &&
-            !methods.Any(method => method.IsDefined(typeof(HarmonyPatch), false))) return;
+            !methods.Any(method => method.IsDefined(typeof(HarmonyPatch), false) ||
+                method.IsDefined(typeof(HarmonyReversePatch), false))) return;
 
         var cleanup = FindPatchMethod(methods, "Cleanup", typeof(HarmonyCleanup));
         if (cleanup == null)
@@ -521,9 +526,6 @@ internal static class PortHarmonyHooks
 
         void CollectClassCallbacks()
         {
-            if (patchType.IsDefined(typeof(HarmonyReversePatch), false) ||
-                methods.Any(method => method.IsDefined(typeof(HarmonyReversePatch), false)))
-                throw new NotSupportedException("The static Harmony backend does not support reverse patches: " + patchType.FullName);
             if (methods.Any(method => method.Name == "ILManipulator"))
                 throw new NotSupportedException("Unsupported Harmony convention: " + patchType.FullName + ".ILManipulator");
 
@@ -544,9 +546,46 @@ internal static class PortHarmonyHooks
             foreach (var method in methods)
             {
                 var patches = method.GetCustomAttributes<HarmonyPatch>(false).ToArray();
+                var methodReverseAttr = method.GetCustomAttribute<HarmonyReversePatch>(false);
+                if (methodReverseAttr != null || (classReversePatch && IsReversePatchStub(method)))
+                {
+                    var targetInfo = patches.Length == 0 ? classTarget : HarmonyMethod.Merge(new[] { classTarget }
+                        .Concat(patches.Select(patch => patch.info)).ToList());
+                    var originals = patches.Length == 0
+                        ? sharedTargets ?? (sharedTargets = ResolveTargets(patchType, targetInfo, methods, patchAll))
+                        : ResolveTargets(patchType, targetInfo, methods, patchAll);
+                    if (originals.Length != 1)
+                        throw new NotSupportedException("HarmonyReversePatch stub " + method.DeclaringType + "." + method.Name +
+                            " must resolve to exactly 1 target method (found " + originals.Length + ").");
+                    var target = originals[0];
+                    ValidateTarget(target, caller);
+                    if (!method.IsStatic || method.ContainsGenericParameters)
+                        throw new NotSupportedException("HarmonyReversePatch stub must be a closed static method: " + method);
+                    if (!method.IsDefined(typeof(StaticHookTargetAttribute), false))
+                        throw new NotSupportedException("HarmonyReversePatch stub was not woven: " + method.DeclaringType + "." + method.Name);
+                    var reverseType = methodReverseAttr?.info.reversePatchType ??
+                        classReverseAttr?.info.reversePatchType ?? HarmonyReversePatchType.Original;
+                    var reverseTranspiler = FindReversePatchTranspiler(methods, method, classReversePatch);
+                    var reverseBody = BuildReversePatchBody(target, method, reverseType, reverseTranspiler);
+                    targets.Add(method);
+                    var existingReverse = StaticModHooks.GetPatchSnapshot(method).Where(patch => patch.Owner == owner).ToArray();
+                    if (!existingReverse.Any(patch => patch.Stage == Stage.ReversePatch && patch.Method == method))
+                    {
+                        var callback = new HookCallback(method,
+                            method.GetCustomAttribute<HarmonyPriority>(false)?.info.priority ?? priority,
+                            instance.Id,
+                            method.GetCustomAttribute<HarmonyBefore>(false)?.info.before ?? before,
+                            method.GetCustomAttribute<HarmonyAfter>(false)?.info.after ?? after,
+                            method.GetCustomAttribute<HarmonyDebug>(false)?.info.debug ?? debug);
+                        registration.Add((method, Stage.ReversePatch, callback));
+                        reverseBodies[method] = reverseBody;
+                    }
+                    continue;
+                }
                 if (!classAnnotated && !allowUnannotatedType && patches.Length == 0) continue;
                 foreach (var stage in CallbackStages(method))
                 {
+                    if (classReversePatch && stage == Stage.Transpiler) continue;
                     var targetInfo = patches.Length == 0 ? classTarget : HarmonyMethod.Merge(new[] { classTarget }
                         .Concat(patches.Select(patch => patch.info)).ToList());
                     var originals = patches.Length == 0
@@ -576,6 +615,114 @@ internal static class PortHarmonyHooks
                         registration.Add((group.Key, entry.Stage, entry.Callback));
             }
         }
+    }
+
+    private static bool IsReversePatchStub(MethodInfo method) =>
+        method.IsStatic && !method.IsConstructor &&
+        !method.Name.StartsWith("<", StringComparison.Ordinal) &&
+        !CallbackStages(method).Any() &&
+        method.Name != "Prepare" && method.Name != "Cleanup" &&
+        method.Name != "TargetMethod" && method.Name != "TargetMethods" &&
+        method.Name != "ILManipulator" &&
+        !method.IsDefined(typeof(HarmonyPrepare), false) &&
+        !method.IsDefined(typeof(HarmonyCleanup), false) &&
+        !method.IsDefined(typeof(HarmonyTargetMethod), false) &&
+        !method.IsDefined(typeof(HarmonyTargetMethods), false);
+
+    private static MethodInfo FindReversePatchTranspiler(MethodInfo[] methods, MethodInfo stub, bool classReversePatch)
+    {
+        var prefix = "<" + stub.Name + ">";
+        var localTranspiler = methods.FirstOrDefault(method =>
+            method.IsStatic &&
+            method.Name.StartsWith(prefix, StringComparison.Ordinal) &&
+            method.Name.IndexOf("g__Transpiler", StringComparison.Ordinal) >= 0);
+        if (localTranspiler != null) return localTranspiler;
+        return classReversePatch ? FindPatchMethod(methods, "Transpiler", typeof(HarmonyTranspiler)) : null;
+    }
+
+    private static Func<object, object[], object> BuildReversePatchBody(MethodBase target, MethodInfo stub,
+        HarmonyReversePatchType reverseType, MethodInfo reverseTranspiler)
+    {
+        if (reverseTranspiler != null)
+        {
+            StaticModHooks.EnsureTranspilerTarget(target);
+            var transpilers = new List<MethodInfo>();
+            if (reverseType == HarmonyReversePatchType.Snapshot)
+            {
+                var existing = StaticModHooks.GetPatchSnapshot(target)
+                    .Where(patch => patch.Stage == Stage.Transpiler)
+                    .OrderByDescending(patch => patch.Priority)
+                    .ThenBy(patch => patch.Sequence)
+                    .ToList();
+                while (existing.Count != 0)
+                {
+                    int next = existing.FindIndex(patch => !existing.Any(other => other.OwnerId != patch.OwnerId &&
+                        (other.Before.Contains(patch.OwnerId) || patch.After.Contains(other.OwnerId))));
+                    if (next < 0) next = 0;
+                    transpilers.Add(existing[next].Method);
+                    existing.RemoveAt(next);
+                }
+            }
+            transpilers.Add(reverseTranspiler);
+            compilingTranspilers = true;
+            try { return PortTranspilerEngine.Compile(target, transpilers, stub); }
+            finally { compilingTranspilers = false; }
+        }
+
+        bool isInstance = !target.IsStatic;
+        int offset = isInstance ? 1 : 0;
+        var stubParams = stub.GetParameters();
+        var targetParams = target.GetParameters();
+        if (stubParams.Length != targetParams.Length + offset)
+            throw new NotSupportedException("HarmonyReversePatch stub " + stub.DeclaringType + "." + stub.Name +
+                " parameter count (" + stubParams.Length + ") does not match target " +
+                target.DeclaringType + "." + target.Name + " (" + (targetParams.Length + offset) + ").");
+        bool returnsValue = stub.ReturnType != typeof(void);
+        int targetSlot = reverseType == HarmonyReversePatchType.Original
+            ? (target.GetCustomAttribute<StaticHookTargetAttribute>(false)?.SlotId ?? -1)
+            : -1;
+
+        return (_, args) =>
+        {
+            object targetInstance = isInstance ? args[0] : null;
+            object[] targetArgs;
+            if (isInstance)
+            {
+                targetArgs = new object[targetParams.Length];
+                if (targetParams.Length > 0)
+                    Array.Copy(args, 1, targetArgs, 0, targetParams.Length);
+            }
+            else
+            {
+                targetArgs = args ?? Array.Empty<object>();
+            }
+
+            object returnValue;
+            try
+            {
+                if (targetSlot >= 0)
+                {
+                    int previous = StaticModHooks.BeginBypassSlot(targetSlot);
+                    try { returnValue = target.Invoke(targetInstance, targetArgs); }
+                    finally { StaticModHooks.EndBypassSlot(previous); }
+                }
+                else
+                {
+                    returnValue = target.Invoke(targetInstance, targetArgs);
+                }
+            }
+            catch (TargetInvocationException ex) when (ex.InnerException != null)
+            {
+                ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+                throw;
+            }
+            finally
+            {
+                if (isInstance && targetParams.Length > 0)
+                    Array.Copy(targetArgs, 0, args, 1, targetParams.Length);
+            }
+            return returnsValue ? returnValue : null;
+        };
     }
 
     private static IEnumerable<Stage> CallbackStages(MethodInfo method)
@@ -776,7 +923,7 @@ internal static class PortHarmonyHooks
 
     private static void ValidateState(IEnumerable<(Stage Stage, MethodInfo Method)> callbacks)
     {
-        foreach (var group in callbacks.Where(callback => callback.Stage != Stage.Transpiler)
+        foreach (var group in callbacks.Where(callback => callback.Stage != Stage.Transpiler && callback.Stage != Stage.ReversePatch)
             .GroupBy(callback => callback.Method.DeclaringType))
         {
             var state = group.Select(callback => (callback.Stage,
@@ -792,7 +939,8 @@ internal static class PortHarmonyHooks
     }
 
     private static void RegisterCallbacks(string owner,
-        List<(MethodBase Target, Stage Stage, HookCallback Callback)> pending)
+        List<(MethodBase Target, Stage Stage, HookCallback Callback)> pending,
+        Dictionary<MethodBase, Func<object, object[], object>> reverseBodies = null)
     {
         EnsureCanMutate();
         var bodies = new Dictionary<MethodBase, Func<object, object[], object>>();
@@ -803,6 +951,11 @@ internal static class PortHarmonyHooks
             var existing = StaticModHooks.GetPatchSnapshot(group.Key);
             ValidateState(existing.Where(patch => patch.Owner == owner).Select(patch => (patch.Stage, patch.Method))
                 .Concat(group.Select(entry => (entry.Stage, entry.Callback.Method))));
+            if (reverseBodies != null && reverseBodies.TryGetValue(group.Key, out var reverseBody))
+            {
+                bodies.Add(group.Key, reverseBody);
+                continue;
+            }
             var added = group.Where(entry => entry.Stage == Stage.Transpiler).ToArray();
             if (added.Length != 0)
                 bodies.Add(group.Key, CompileBody(group.Key, existing.Concat(added.Select((entry, index) =>
@@ -820,7 +973,8 @@ internal static class PortHarmonyHooks
                         entry.Stage == Stage.Prefix ? entry.Callback : null,
                         entry.Stage == Stage.Postfix ? entry.Callback : null,
                         entry.Stage == Stage.Finalizer ? entry.Callback : null,
-                        entry.Stage == Stage.Transpiler ? entry.Callback : null));
+                        entry.Stage == Stage.Transpiler ? entry.Callback : null,
+                        entry.Stage == Stage.ReversePatch ? entry.Callback : null));
                 foreach (var body in bodies) StaticModHooks.SetTranspiledBody(body.Key, body.Value);
             }
             catch
@@ -941,7 +1095,8 @@ internal static class PortHarmonyHooks
             typeof(IEnumerable<CodeInstruction>).IsAssignableFrom(type) &&
             (type.IsAssignableFrom(typeof(List<CodeInstruction>)) || type == typeof(CodeInstruction[]));
 
-        internal static Func<object, object[], object> Compile(MethodBase target, IEnumerable<MethodInfo> transpilers)
+        internal static Func<object, object[], object> Compile(MethodBase target, IEnumerable<MethodInfo> transpilers,
+            MethodInfo reverseStub = null)
         {
             try
             {
@@ -968,7 +1123,7 @@ internal static class PortHarmonyHooks
                     instructions = RunTranspiler(callback, target, generator, instructions);
                 var declared = instructions.Select(code => code?.operand).OfType<Emit.LocalBuilder>()
                     .Concat(PortIlInspectionShim.GetDeclaredLocals(generator));
-                return EmitBody(target, locals, instructions, declared, callbacks);
+                return EmitBody(target, locals, instructions, declared, callbacks, reverseStub);
             }
             catch (Exception error)
             {
@@ -1439,13 +1594,14 @@ internal static class PortHarmonyHooks
         }
 
         private static Func<object, object[], object> EmitBody(MethodBase target, (Type Type, bool Pinned)[] locals,
-            List<CodeInstruction> codes, IEnumerable<Emit.LocalBuilder> declaredLocals, MethodInfo[] callbacks)
+            List<CodeInstruction> codes, IEnumerable<Emit.LocalBuilder> declaredLocals, MethodInfo[] callbacks,
+            MethodInfo reverseStub = null)
         {
             if (target.ContainsGenericParameters || target.DeclaringType.ContainsGenericParameters)
                 throw new NotSupportedException("Transpiling an open generic method is unsupported.");
             if (codes.Count == 0 || codes.Any(code => code == null))
                 throw new InvalidOperationException("The transpiler returned an empty or null instruction.");
-            var result = (target as MethodInfo)?.ReturnType ?? typeof(void);
+            var result = reverseStub != null ? reverseStub.ReturnType : ((target as MethodInfo)?.ReturnType ?? typeof(void));
             if (result.IsByRef || result.IsPointer)
                 throw new NotSupportedException("The boxed hook dispatcher cannot return " + result);
 
@@ -1458,24 +1614,57 @@ internal static class PortHarmonyHooks
                     DseCecil.TypeAttributes.Abstract | DseCecil.TypeAttributes.Sealed, module.TypeSystem.Object);
                 module.Types.Add(holder);
                 var method = AddStaticMethod(holder, "Invoke", module.ImportReference(result));
-                if (!target.IsStatic)
+                ParameterInfo[] parameters;
+                bool hasReceiver;
+                if (reverseStub != null)
                 {
-                    var receiver = module.ImportReference(target.DeclaringType);
-                    method.Parameters.Add(new ParameterDefinition(target.DeclaringType.IsValueType
-                        ? new ByReferenceType(receiver) : receiver));
+                    hasReceiver = false;
+                    parameters = reverseStub.GetParameters();
+                    var targetParams = target.GetParameters();
+                    int offset = target.IsStatic ? 0 : 1;
+                    for (int i = 0; i < parameters.Length; i++)
+                    {
+                        var stubParam = parameters[i];
+                        var paramType = stubParam.ParameterType;
+                        if (i == 0 && !target.IsStatic && !target.DeclaringType.IsValueType &&
+                            !paramType.IsByRef && paramType.IsAssignableFrom(target.DeclaringType))
+                            paramType = target.DeclaringType;
+                        else if (i >= offset && i - offset < targetParams.Length)
+                        {
+                            var targetParamType = targetParams[i - offset].ParameterType;
+                            if (!paramType.IsByRef && !targetParamType.IsByRef && !targetParamType.IsValueType &&
+                                paramType.IsAssignableFrom(targetParamType))
+                                paramType = targetParamType;
+                        }
+                        method.Parameters.Add(new ParameterDefinition(stubParam.Name,
+                            (DseCecil.ParameterAttributes)stubParam.Attributes, module.ImportReference(paramType)));
+                    }
                 }
-                var parameters = target.GetParameters();
-                foreach (var parameter in parameters)
-                    method.Parameters.Add(new ParameterDefinition(parameter.Name, (DseCecil.ParameterAttributes)parameter.Attributes,
-                        module.ImportReference(parameter.ParameterType)));
+                else
+                {
+                    hasReceiver = !target.IsStatic;
+                    if (hasReceiver)
+                    {
+                        var receiver = module.ImportReference(target.DeclaringType);
+                        method.Parameters.Add(new ParameterDefinition(target.DeclaringType.IsValueType
+                            ? new ByReferenceType(receiver) : receiver));
+                    }
+                    parameters = target.GetParameters();
+                    foreach (var parameter in parameters)
+                        method.Parameters.Add(new ParameterDefinition(parameter.Name, (DseCecil.ParameterAttributes)parameter.Attributes,
+                            module.ImportReference(parameter.ParameterType)));
+                }
                 WriteBody(method, locals, codes, declaredLocals);
-                var bridge = EmitBoxedInvoker(holder, method, target, parameters);
+                var bridge = EmitBoxedInvoker(holder, method, target, parameters, hasReceiver);
                 AddVisibilityAttributes(assembly);
                 using (var stream = new MemoryStream())
                 {
                     assembly.Write(stream);
                     stream.Position = 0;
-                    var loaded = LoadImage(stream, target.Module.Assembly, callbacks.Select(callback => callback.Module.Assembly));
+                    var dependencies = reverseStub == null
+                        ? callbacks.Select(callback => callback.Module.Assembly)
+                        : callbacks.Select(callback => callback.Module.Assembly).Append(reverseStub.Module.Assembly);
+                    var loaded = LoadImage(stream, target.Module.Assembly, dependencies);
                     var invoker = loaded.GetType(holder.Name, throwOnError: true).GetMethod(bridge.Name, DeclaredMembers);
                     return (Func<object, object[], object>)invoker.CreateDelegate(typeof(Func<object, object[], object>));
                 }
@@ -1626,7 +1815,7 @@ internal static class PortHarmonyHooks
         }
 
         private static MethodDefinition EmitBoxedInvoker(TypeDefinition holder, MethodDefinition method,
-            MethodBase target, ParameterInfo[] parameters)
+            MethodBase target, ParameterInfo[] parameters, bool hasReceiver)
         {
             var module = holder.Module;
             var bridge = AddStaticMethod(holder, "InvokeBoxed", module.TypeSystem.Object);
@@ -1636,6 +1825,7 @@ internal static class PortHarmonyHooks
             var il = bridge.Body.GetILProcessor();
             var byrefs = new Cil.VariableDefinition[parameters.Length];
             bool writeBack = false;
+            int paramOffset = hasReceiver ? 1 : 0;
             for (int i = 0; i < parameters.Length; i++)
             {
                 var parameter = parameters[i];
@@ -1650,7 +1840,7 @@ internal static class PortHarmonyHooks
             }
             var start = il.Create(Cil.OpCodes.Nop);
             il.Append(start);
-            if (!target.IsStatic)
+            if (hasReceiver)
             {
                 il.Emit(Cil.OpCodes.Ldarg_0);
                 var receiver = module.ImportReference(target.DeclaringType);
@@ -1658,7 +1848,7 @@ internal static class PortHarmonyHooks
             }
             for (int i = 0; i < parameters.Length; i++)
             {
-                if (byrefs[i] == null) ReadArgument(i, module.ImportReference(parameters[i].ParameterType));
+                if (byrefs[i] == null) ReadArgument(i, method.Parameters[i + paramOffset].ParameterType);
                 else il.Emit(Cil.OpCodes.Ldloca, byrefs[i]);
             }
             il.Emit(Cil.OpCodes.Call, method);

@@ -50,6 +50,10 @@ public static class ShowcaseHelper
 
 	private static readonly Dictionary<string, string> pendingSupplierPicks = new Dictionary<string, string>();
 
+	public const string SIGN_RUINED_MACHINE = "sign_ruined_machine";
+
+	public const int SIGN_RUINED_MACHINE_CHANCE = 45;
+
 	private static readonly string[] AUG_DISGUISE_TYPES = new string[2] { "MATERIAL", "MEDICAL" };
 
 	public static void InitShowcaseSpecialItem(GameItem item, string type)
@@ -202,6 +206,14 @@ public static class ShowcaseHelper
 				return "*";
 			}
 		}
+		if (clientId == "scavAppraisalRandom" && AppraisalRankHelper.GetDaysMissed() > 0)
+		{
+			return "*";
+		}
+		if (clientId == "rm_scav" && GetRuinedMachineSignDaysMissed() > 0)
+		{
+			return "*";
+		}
 		return "";
 	}
 
@@ -218,6 +230,24 @@ public static class ShowcaseHelper
 	public static void ClearPendingSupplierPicks()
 	{
 		pendingSupplierPicks.Clear();
+	}
+
+	public static int GetRuinedMachineSignDaysMissed()
+	{
+		return (PlayerStore.Instance?.storeClientManager?.junkerSignDaysMissed).GetValueOrDefault();
+	}
+
+	public static int GetRuinedMachineSignChance()
+	{
+		return Mathf.Min(100, 45 * (2 + GetRuinedMachineSignDaysMissed()) / 2);
+	}
+
+	public static void OnRuinedMachineSignRolled(List<(string, int, string)> prediction, HashSet<string> spawnedIds)
+	{
+		if (PlayerStore.Instance?.storeClientManager != null && prediction.Exists(((string, int, string) entry) => entry.Item1 == "rm_scav"))
+		{
+			PlayerStore.Instance.storeClientManager.junkerSignDaysMissed = ((!spawnedIds.Contains("rm_scav")) ? (GetRuinedMachineSignDaysMissed() + 1) : 0);
+		}
 	}
 
 	public static List<(string, int, string)> GetDisplayCasePrediction()
@@ -250,7 +280,7 @@ public static class ShowcaseHelper
 		}
 		if (IsShowcaseContainItemById("sign_ruined_machine"))
 		{
-			list.Add(("machine_scrapper", 75, "sign_ruined_machine"));
+			list.Add(("rm_scav", GetRuinedMachineSignChance(), "sign_ruined_machine"));
 		}
 		if (IsShowcaseContainItemById("sign_medical"))
 		{

@@ -7,6 +7,18 @@ public class SaveManager
 {
 	private static readonly HashSet<string> FACTORY_FLAVOR_TEXT_WINS = new HashSet<string> { "kitchen_knife" };
 
+	private static readonly Dictionary<string, (string atlas, string sprite)> RETIRED_ITEM_SPRITES = new Dictionary<string, (string, string)>
+	{
+		{
+			"rds",
+			("Items/items_mod", "rds_item")
+		},
+		{
+			"rds_makeshift",
+			("Items/items_mod", "rds_makeshift_item")
+		}
+	};
+
 	private static long currentUUID = 0L;
 
 	private static Dictionary<GameItem, long> itemHeap;
@@ -16,6 +28,15 @@ public class SaveManager
 	public static string saveJson = null;
 
 	public static bool IsDecoding { get; private set; }
+
+	private static bool IsRetiredItemSprite(SaveItemNode savedItem)
+	{
+		if (savedItem.identifier != null && RETIRED_ITEM_SPRITES.TryGetValue(savedItem.identifier, out (string, string) value) && value.Item1 == savedItem.spriteAtlasPath)
+		{
+			return value.Item2 == savedItem.spritePath;
+		}
+		return false;
+	}
 
 	private static void InitHeap()
 	{
@@ -179,8 +200,12 @@ public class SaveManager
 			gameItem2.lateUnitValue = savedItem.lateUnitValue;
 			gameItem2.backupUnitValue = savedItem.backupUnitValue;
 			gameItem2.itemTypes = savedItem.itemTypes.ToList();
-			gameItem2.SetSprite(savedItem.spriteAtlasPath, savedItem.spritePath);
+			if (!IsRetiredItemSprite(savedItem))
+			{
+				gameItem2.SetSprite(savedItem.spriteAtlasPath, savedItem.spritePath);
+			}
 			StorageExpansionHelper.RestoreTabs(gameItem2);
+			GutterflowPressHelper.RestorePanel(gameItem2);
 			itemHeap.Add(gameItem2, savedItem.uuid);
 			itemDict.Add(savedItem.uuid, gameItem2);
 			savedItem.tempLink = gameItem2;
@@ -237,8 +262,47 @@ public class SaveManager
 					|| !inventory.UncheckedAccept(item))
 					throw new System.IO.InvalidDataException($"Could not restore {savedItem2.identifier}, child {childId}, inventory {inventoryNode}.");
 			}
+			RestoreShapeOrigin(savedItem2);
 		}
 		return gameItem;
+	}
+
+	private static void RestoreShapeOrigin(SaveItemNode savedItem)
+	{
+		try
+		{
+			GameItem tempLink = savedItem.tempLink;
+			if (tempLink == null || savedItem.itemModifiedShape == null)
+			{
+				return;
+			}
+			bool flag = false;
+			foreach (long childItem in savedItem.childItems)
+			{
+				if (itemDict.TryGetValue(childItem, out var value) && value.MayParentShapeModifier())
+				{
+					flag = true;
+					break;
+				}
+			}
+			if (flag)
+			{
+				(GridShape, int, int, TagSystem) tuple = tempLink.ComputeModifiedShapeState(null, null, null, null, null);
+				int item = tuple.Item2;
+				int item2 = tuple.Item3;
+				if (item != 0 || item2 != 0)
+				{
+					tempLink.modifiedShape = savedItem.itemModifiedShape.Build();
+					tempLink.modifiedXOrigin = item;
+					tempLink.modifiedYOrigin = item2;
+					tempLink.ValidateShapeState();
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			Debug.LogWarning("Warning, shape origin restore failure, Item: " + savedItem.identifier + "(" + savedItem.uuid + "): " + ex.Message);
+		}
 	}
 
 	public static bool HasSave()

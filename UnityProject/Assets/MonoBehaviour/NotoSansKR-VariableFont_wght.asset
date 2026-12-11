@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: NotoSansKR-VariableFont_wght
   m_EditorClassIdentifier:
   hashCode: -1695851737
-  material: {fileID: 2100000, guid: 3b9795aa651888d4ea45ea53a78834f1, type: 2}
+  material: {fileID: 2100000, guid: 3125a03514f784741aee3d178abebedf, type: 2}
   materialHashCode: -1263802457
   m_Version: 1.1.0
   m_SourceFontFileGUID: 6725f26d9a0411a449cfd0cbaaf5fda2
-  m_SourceFontFile: {fileID: 12800000, guid: abd021627440acc43930353bf3227dcf, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: b67705ddda006f24e831786bebcc9712, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -1910,7 +1910,7 @@ MonoBehaviour:
     m_GlyphIndex: 17307
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 32761b0538aec854ebd5afe1058b094f, type: 3}
+  - {fileID: 2800000, guid: 3348519e5a92f9444a7fc203871792a3, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_ClearDynamicDataOnBuild: 0

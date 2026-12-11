@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: YujiBoku-Regular SDF
   m_EditorClassIdentifier:
   hashCode: -732436646
-  material: {fileID: 2100000, guid: 6f82feb975660314687f48a8b6300f4e, type: 2}
+  material: {fileID: 2100000, guid: 264d63e93be105c428c757e7654e3a11, type: 2}
   materialHashCode: -1961689542
   m_Version: 1.1.0
   m_SourceFontFileGUID: 63e57437e903dff4184232e0e10ab8b1
-  m_SourceFontFile: {fileID: 12800000, guid: 9807b7b618ff04c48b3799f1d342d6d6, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: 15d23d1b3c6db3d4386db82eecbc1b31, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -44,7 +44,7 @@ MonoBehaviour:
   m_GlyphTable: []
   m_CharacterTable: []
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 564917a3668246647bdfb9b040b23f89, type: 3}
+  - {fileID: 2800000, guid: b35eb3802b95def43abe4a430b9f93d9, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

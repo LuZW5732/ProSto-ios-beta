@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: ef5e742d7be785d4a95e7fbda87e1d96, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1724076a7921f6444ba2fc169eff44b3, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -167,19 +167,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110656
-    m_Localized: Showcase Expansion I
+    m_Localized: Display Case Expansion I
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110657
-    m_Localized: Your showcase will be expanded to allow more items to be displayed. {0} more customers will be visiting to buy items from the Display Case per day.
+    m_Localized: Your Display Case will be expanded to allow more items to be displayed. {0} more customers will be visiting to buy items from the Display Case per day.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110658
-    m_Localized: Showcase Expansion II
+    m_Localized: Display Case Expansion II
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110659
-    m_Localized: Your showcase will be expanded even more. {0} additional customers will be visiting to buy item from the Display Case per day.
+    m_Localized: Your Display Case will be expanded even more. {0} additional customers will be visiting to buy items from the Display Case per day.
     m_Metadata:
       m_Items: []
   - m_Id: 5617927110660
@@ -371,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238022
-    m_Localized: A vending machine will be immediately installed in the store. Allowing goods to be sold during the night.
+    m_Localized: A vending machine will be immediately installed outside the store. Allowing goods to be sold during the night.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238023
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238024
-    m_Localized: A vending fountain will be immediately installed in the store. Allowing water to be sold during the night.
+    m_Localized: A vending fountain will be immediately installed outside the store. Allowing water to be sold during the night.
     m_Metadata:
       m_Items: []
   - m_Id: 86607919089238025
@@ -492,6 +492,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 95679291337785346
     m_Localized: Wild's crew taps a whole rooftop of panels for you. Your Current Converters now cost {0}% less to run in total.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057609670656
+    m_Localized: Ammo Reloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836480
+    m_Localized: Immediately receive an Ammo Reloading Starter Kit. The retired gunsmith now stocks ammo reloading supplies. (Unlocks Ammo Reloading Content.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836481
+    m_Localized: Ruined Machine Scrapping I
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836482
+    m_Localized: Immediately receive a Junker Neon Sign and a Junker Starter Kit. A retired junker will visit you the next day and, subsequently, once a week, selling salvage tools. When placed in the Display Case, the Junker Neon Sign can attract Scavengers who sell small Ruined Machines. (Unlocks Ruined Machine Content.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836483
+    m_Localized: Ruined Machine Scrapping II
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836484
+    m_Localized: The Scavengers your Junker Neon Sign attracts now also sell medium Ruined Machines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836485
+    m_Localized: Ruined Machine Scrapping III
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108095057634836486
+    m_Localized: The Scavengers your Junker Neon Sign attracts now also sell large Ruined Machines.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285184
+    m_Localized: Counterfeit Spotting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285185
+    m_Localized: Immediately receive the tools and guides you need to tell genuine goods from counterfeits. Sellers will start bringing inspectable items to the Store. (Unlocks Visual Inspection Content.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285186
+    m_Localized: Underground Exchange Access
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108824302296285187
+    m_Localized: Wild will vouch for you with the Black Market. Immediately gain access to the Underground Exchange and receive an Underground Exchange Directive. Dr. Jackson will start stocking the Black Lamp.
     m_Metadata:
       m_Items: []
   references:

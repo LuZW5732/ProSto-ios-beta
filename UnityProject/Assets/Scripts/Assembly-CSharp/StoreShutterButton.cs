@@ -154,7 +154,7 @@ public class StoreShutterButton : TooltipInterface, IClickable, IPointerEnterHan
 				PlayerStore.Instance.AddDirectSellingItemToTable(IntelHelper.CreateMentorNoteInspection(), isOwend: true);
 				PlayerStore.Instance.isContrabandIntroduced = true;
 			}
-			if (StoreStation.Instance.dayCounter == 11 && !StartingPerk.IsBannedCommissary())
+			if (StoreStation.Instance.dayCounter == 11 && !StartingPerk.IsBannedCommissary() && !SpecialistHelper.IsInspectionBought())
 			{
 				PlayerStore.Instance.AddDirectSellingItemToTable(IntelHelper.CreateMentorNoteStamp(), isOwend: true);
 				PlayerStore.Instance.AddDirectSellingItemToTable(IntelHelper.CreateMentorNoteCommissary(), isOwend: true);
@@ -171,7 +171,10 @@ public class StoreShutterButton : TooltipInterface, IClickable, IPointerEnterHan
 			_ = 14;
 			if (StoreStation.Instance.dayCounter == 25)
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("injector_guide", isOwend: true);
+				if (!SpecialistHelper.IsInspectionBought())
+				{
+					PlayerStore.Instance.AddDirectSellingItemToTable("injector_guide", isOwend: true);
+				}
 				PlayerStore.Instance.isInjectorIntroduced = true;
 			}
 		}

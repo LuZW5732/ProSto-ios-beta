@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Xml;
+using System.Xml.Linq;
 using Steamworks;
 using UnityEngine;
+using UnityEngine.Networking;
 
 public static class ModWorkshop
 {
@@ -21,6 +25,13 @@ public static class ModWorkshop
 	private class OwnerStore
 	{
 		public List<string> entries = new List<string>();
+	}
+
+	internal struct UploaderProfile
+	{
+		public bool isPrivate;
+
+		public DateTime? createdUtc;
 	}
 
 	public const uint MAIN_APP_ID = 4348910u;
@@ -57,6 +68,16 @@ public static class ModWorkshop
 
 	private static bool ownersDirty;
 
+	private const int UPLOADER_PROFILE_TIMEOUT_SECONDS = 5;
+
+	private const float UPLOADER_PROFILE_RETRY_SECONDS = 60f;
+
+	private static readonly Dictionary<ulong, UploaderProfile> uploaderProfiles = new Dictionary<ulong, UploaderProfile>();
+
+	private static readonly HashSet<ulong> uploaderProfilesPending = new HashSet<ulong>();
+
+	private static readonly Dictionary<ulong, float> uploaderProfileFailures = new Dictionary<ulong, float>();
+
 	public static int PendingDownloads => pendingDownloads.Count;
 
 	public static bool IsAvailable => SteamManager.Initialized;
@@ -66,6 +87,8 @@ public static class ModWorkshop
 	public static event Action OnDownloadsChanged;
 
 	public static event Action OnDetailsUpdated;
+
+	internal static event Action OnUploaderProfileUpdated;
 
 	public static string ItemPageUrl(ulong publishedFileId)
 	{
@@ -272,6 +295,103 @@ public static class ModWorkshop
 		return owners.TryGetValue(publishedFileId, out ownerSteamId);
 	}
 
+	internal static bool TryGetUploaderProfile(ulong ownerSteamId, out UploaderProfile profile)
+	{
+		return uploaderProfiles.TryGetValue(ownerSteamId, out profile);
+	}
+
+	internal static bool IsUploaderProfilePending(ulong ownerSteamId)
+	{
+		return uploaderProfilesPending.Contains(ownerSteamId);
+	}
+
+	internal static void RequestUploaderProfile(ulong ownerSteamId)
+	{
+		if (!IsAvailable || ownerSteamId == 0L || uploaderProfiles.ContainsKey(ownerSteamId) || uploaderProfilesPending.Contains(ownerSteamId) || (uploaderProfileFailures.TryGetValue(ownerSteamId, out var value) && Time.realtimeSinceStartup - value < 60f))
+		{
+			return;
+		}
+		UnityWebRequest request = UnityWebRequest.Get($"https://steamcommunity.com/profiles/{ownerSteamId}/?xml=1&l=english");
+		request.timeout = 5;
+		uploaderProfilesPending.Add(ownerSteamId);
+		request.SendWebRequest().completed += (AsyncOperation _) =>
+		{
+			uploaderProfilesPending.Remove(ownerSteamId);
+			string text = ((request.result != UnityWebRequest.Result.Success) ? request.error : null);
+			UploaderProfile profile = default;
+			if (text == null && !ParseUploaderProfile(request.downloadHandler.text, out profile))
+			{
+				text = "not a profile document";
+			}
+			request.Dispose();
+			if (text == null)
+			{
+				uploaderProfiles[ownerSteamId] = profile;
+				uploaderProfileFailures.Remove(ownerSteamId);
+			}
+			else
+			{
+				uploaderProfileFailures[ownerSteamId] = Time.realtimeSinceStartup;
+				UnityEngine.Debug.Log($"[ModWorkshop] Could not read the profile of uploader {ownerSteamId}: {text}");
+			}
+			OnUploaderProfileUpdated?.Invoke();
+		};
+	}
+
+	internal static bool ParseUploaderProfile(string xml, out UploaderProfile profile)
+	{
+		profile = default;
+		if (string.IsNullOrEmpty(xml))
+		{
+			return false;
+		}
+		try
+		{
+			XmlReaderSettings settings = new XmlReaderSettings
+			{
+				DtdProcessing = DtdProcessing.Prohibit,
+				XmlResolver = null
+			};
+			XElement root;
+			using (XmlReader reader = XmlReader.Create(new StringReader(xml), settings))
+			{
+				root = XDocument.Load(reader).Root;
+			}
+			if (root == null || root.Name.LocalName != "profile")
+			{
+				return false;
+			}
+			string text = root.Element("privacyState")?.Value?.Trim();
+			if (string.IsNullOrEmpty(text) && root.Element("steamID64") == null)
+			{
+				return false;
+			}
+			if (!string.Equals(text, "public", StringComparison.OrdinalIgnoreCase))
+			{
+				profile.isPrivate = true;
+				return true;
+			}
+			string text2 = root.Element("memberSince")?.Value?.Trim();
+			if (DateTime.TryParseExact(text2, "MMMM d, yyyy", CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var result))
+			{
+				profile.createdUtc = result;
+			}
+			else if (DateTime.TryParseExact(text2 + ", " + DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture), "MMMM d, yyyy", CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out result))
+			{
+				if (result > DateTime.UtcNow.AddDays(2.0))
+				{
+					result = result.AddYears(-1);
+				}
+				profile.createdUtc = result;
+			}
+			return true;
+		}
+		catch (Exception)
+		{
+			return false;
+		}
+	}
+
 	private static void SendNextDetailsBatch()
 	{
 		if (detailsInFlight != null || detailsBatches.Count == 0)
@@ -370,6 +490,7 @@ public static class ModWorkshop
 		OpenUrl("https://steamcommunity.com/app/4348910/workshop/");
 	}
 
+	[ModRestricted("process-start", "opens a web page with the shell or the Steam overlay")]
 	private static void OpenUrl(string url)
 	{
 		if (SteamManager.Initialized && SteamUtils.IsOverlayEnabled())

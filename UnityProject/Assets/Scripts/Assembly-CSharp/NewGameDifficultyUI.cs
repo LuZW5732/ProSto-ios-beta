@@ -123,6 +123,7 @@ public static class NewGameDifficultyUI
 		{
 			NewGameData.Instance.skipIntro = true;
 		}
+		CustomDifficulty.LoadMenuState();
 		difficulties = Difficulty.GetAll();
 		selected = difficulties.FindIndex((Difficulty d) => d.id == Difficulty.ResolveId(NewGameData.Instance.difficultyId, NewGameData.Instance.hardMode));
 		if (selected < 0)
@@ -133,6 +134,7 @@ public static class NewGameDifficultyUI
 		BuildPlates();
 		LayoutOptions();
 		RefreshOptions();
+		RefreshContinueLabel();
 		frame.continueButton.interactable = Selected != null;
 		NewGameUIElements.RefreshContinueLook(frame, continueHovered);
 		window.Show();
@@ -316,6 +318,17 @@ public static class NewGameDifficultyUI
 			NewGameData.Instance.difficultyId = difficulties[result].id;
 			NewGameData.Instance.hardMode = difficulties[result].IsAtLeast("hard");
 			RefreshPlates();
+			RefreshContinueLabel();
+		}
+	}
+
+	private static void RefreshContinueLabel()
+	{
+		if (!(frame == null) && !(frame.continueLabel == null))
+		{
+			Difficulty difficulty = Selected;
+			bool flag = difficulty != null && difficulty.id == "custom";
+			frame.continueLabel.text = (flag ? LocHelper.GetLocalizedMainMenu("new_continue") : LocHelper.GetLocalizedMainMenu("new_start_game"));
 		}
 	}
 
@@ -421,10 +434,23 @@ public static class NewGameDifficultyUI
 	private static void OnStartClicked()
 	{
 		Difficulty difficulty = Selected;
-		if (difficulty != null && !(MainMenuUIController.Instance == null))
+		if (difficulty == null || MainMenuUIController.Instance == null)
 		{
-			NewGameData.Instance.difficultyId = difficulty.id;
-			NewGameData.Instance.hardMode = difficulty.IsAtLeast("hard");
+			return;
+		}
+		NewGameData.Instance.difficultyId = difficulty.id;
+		NewGameData.Instance.hardMode = difficulty.IsAtLeast("hard");
+		if (difficulty.id == "custom")
+		{
+			NewGameUIElements.PlayClick();
+			CloseWithoutReturning();
+			if (!NewGameCustomDifficultyUI.Open())
+			{
+				Open();
+			}
+		}
+		else
+		{
 			startingGame = true;
 			Close();
 			MainMenuUIController.Instance.OnPerkFinishedClick();

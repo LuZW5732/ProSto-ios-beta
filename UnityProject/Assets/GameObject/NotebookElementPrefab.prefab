@@ -71,8 +71,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: -Weights 0.05 KG
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 715bfc6f6a283dd489a740961b1a5a42, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 778abebededb5a940b008676f2ee687b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 864a1f388eee100408ae863ecc7d8177, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 514af290cd6fb264296153507d3ecde4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

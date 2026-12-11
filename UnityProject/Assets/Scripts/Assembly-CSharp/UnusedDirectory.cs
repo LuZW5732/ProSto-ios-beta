@@ -67,11 +67,6 @@ public class UnusedDirectory : ItemDirectory
 		Add("test_water2", () => TestWater2());
 		Add("test_water3", () => TestWater3());
 		Add("heavy_handmade_pistol_s", () => CreateHeavyHandmadePistolSuppressed());
-		Add("armor_titan10", () => ArmorTitan10());
-		Add("armor_titan10l", () => ArmorTitan10L());
-		Add("armor_titan10h", () => ArmorTitan10H());
-		Add("armor_titan10s", () => ArmorTitan10S());
-		Add("armor_titan9", () => ArmorTitan9());
 	}
 
 	private GameItem EquippableBack()
@@ -1165,66 +1160,6 @@ public class UnusedDirectory : ItemDirectory
 		});
 		gameItem.SetValue(225L);
 		ContrabandHelper.InitContrabandItem(gameItem, 2);
-		return gameItem;
-	}
-
-	private GameItem ArmorTitan10()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_armor", "titan_armor");
-		gameItem.name = "Titanite Serie X Armor Plate";
-		gameItem.shortDescription = "The latest version of the Republic's standard body armor. While it provides less protection, more importantly it's more durable and much cheaper to produce.";
-		gameItem.EnableManufacturer("republic");
-		ArmorHelper.InitArmorItem(gameItem, 100, 15, 0, 0, 0, -5, -5);
-		AudioHelper.InitArmour(gameItem);
-		gameItem.unitValue = 50L;
-		return gameItem;
-	}
-
-	private GameItem ArmorTitan10L()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_armor", "titan_armor10l");
-		gameItem.name = "Titanite Serie X (L) Armor Plate";
-		gameItem.shortDescription = "Lightweight variant of the Serie X armor. Issued to security forces and troops stationned in low-risks area. Prefered by Republic's Long Range Reconnaissance Patrol units. It is designed to be lightweight and flexible.";
-		gameItem.EnableManufacturer("republic");
-		gameItem.SetGameItemType("ARMOR");
-		AudioHelper.InitArmour(gameItem);
-		gameItem.unitValue = 150L;
-		return gameItem;
-	}
-
-	private GameItem ArmorTitan10H()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_armor", "titan_armor10h");
-		gameItem.name = "Titanite Serie X (H) Armor Plate";
-		gameItem.shortDescription = "Heavy variant of the Serie X armor. Designed to be robust and durable, able to withstand the rigors of prolonged combat while providing superior protection. It can be heavy and cumbersome to wear for extended periods.";
-		gameItem.EnableManufacturer("republic");
-		ArmorHelper.InitArmorItem(gameItem, 150, 20, 5, 3, 0, -6, -8);
-		AudioHelper.InitArmour(gameItem);
-		gameItem.unitValue = 90L;
-		return gameItem;
-	}
-
-	private GameItem ArmorTitan10S()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_armor", "titan_armor10s");
-		gameItem.name = "Titanite Serie X (S) Armor Plate";
-		gameItem.shortDescription = "Rare variant of the Serie X armor. Issued sparingly to Republic's special forces. This variant offer better protection and durability without sacrificing mobility but made it too expensive to ever mass produce. This armor is devoid of any Republic marking on it.";
-		gameItem.EnableManufacturer("republic");
-		ArmorHelper.InitArmorItem(gameItem, 125, 18, 5, 1, 0, -2, -3);
-		AudioHelper.InitArmour(gameItem);
-		gameItem.unitValue = 120L;
-		return gameItem;
-	}
-
-	private GameItem ArmorTitan9()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_armor", "titan_armor9");
-		gameItem.name = "Titanite Serie IX Armor Plate";
-		gameItem.shortDescription = "An older serie Titanite armour. Provide more protection than the new serie X but is less durable. Prefered by the Republic's veteran troops over it's newer counterpart";
-		gameItem.EnableManufacturer("republic");
-		ArmorHelper.InitArmorItem(gameItem, 65, 30, 0, 3, 0, -6, -6);
-		AudioHelper.InitArmour(gameItem);
-		gameItem.unitValue = 100L;
 		return gameItem;
 	}
 

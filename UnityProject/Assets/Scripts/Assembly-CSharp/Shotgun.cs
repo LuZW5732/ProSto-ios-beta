@@ -115,10 +115,19 @@ public class Shotgun : TooltipInterface, IHoldClickable, IClickable
 
 	public static void OnGunPermitIRevoked()
 	{
-		if (PlayerStore.Instance.isShootingUnlocked)
+		if (PlayerStore.Instance.isShootingUnlocked && !IsAugThreatActive())
 		{
 			LockShotgun();
 		}
+	}
+
+	public static bool IsAugThreatActive()
+	{
+		if (PlayerStore.Instance.isAugIntroduced)
+		{
+			return !PlayerStore.Instance.isAugEnded;
+		}
+		return false;
 	}
 
 	public static void OnGunPermitIGranted()
@@ -138,7 +147,7 @@ public class Shotgun : TooltipInterface, IHoldClickable, IClickable
 
 	public static void ReturnIfLostWithPermit()
 	{
-		if (PermitHelper.IsGunPermitI())
+		if (PermitHelper.IsGunPermitI() || IsAugThreatActive())
 		{
 			ReturnIfLost();
 		}
@@ -146,7 +155,7 @@ public class Shotgun : TooltipInterface, IHoldClickable, IClickable
 
 	public static bool WouldPermitRevocationTakeGun()
 	{
-		if (PlayerStore.Instance.isShootingUnlocked && PermitHelper.IsGunPermitI())
+		if (PlayerStore.Instance.isShootingUnlocked && !IsAugThreatActive() && PermitHelper.IsGunPermitI())
 		{
 			return StoreReputation.GetSecReputation() < 0;
 		}

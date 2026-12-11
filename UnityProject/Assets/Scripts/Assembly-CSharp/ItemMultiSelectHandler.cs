@@ -31,9 +31,9 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 
 	private Vector3 pressPosition;
 
-	private PixelWindow bandWindow;
+	private readonly List<GameInventory> bandInventories = new List<GameInventory>();
 
-	private GameInventory bandInventory;
+	private readonly Dictionary<GameItemElement, (Vector2 point, bool visible)> bandVisibility = new Dictionary<GameItemElement, (Vector2, bool)>();
 
 	private readonly List<GameItemElement> selectedItems = new List<GameItemElement>();
 
@@ -59,7 +59,13 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 
 	private readonly List<TreeNodeRender> precisePreviewNodes = new List<TreeNodeRender>();
 
-	public override List<KeyCode> keyListeners => new KeyCode[1] { key }.ToList();
+	private int formationTurns;
+
+	public override List<KeyCode> keyListeners => new KeyCode[3] { key, rotateCWKey, rotateCCWKey }.ToList();
+
+	public KeyCode rotateCWKey => KeyBindHelper.Get("rotate_cw");
+
+	public KeyCode rotateCCWKey => KeyBindHelper.Get("rotate_ccw");
 
 	public bool HasSelection => state != State.Idle;
 
@@ -93,6 +99,18 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 
 	protected override void OnEventPress(ISet<KeyCode> keysPressed)
 	{
+		if (state == State.GroupDragging && (keysPressed.Contains(rotateCWKey) || keysPressed.Contains(rotateCCWKey)))
+		{
+			PruneSelection();
+			if (state == State.GroupDragging && keysPressed.Contains(rotateCWKey))
+			{
+				TurnFormation(clockwise: true);
+			}
+			if (state == State.GroupDragging && keysPressed.Contains(rotateCCWKey))
+			{
+				TurnFormation(clockwise: false);
+			}
+		}
 		if (!keysPressed.Contains(key) || ItemPinHelper.BlocksClicks)
 		{
 			return;
@@ -124,8 +142,6 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		if (state == State.Idle && !StoreUIManager.Instance.hoveringStoreUI && !UIDragHandler.isDraggingAnyUI && RenderHandler.RaycastElement<GameItemElement>(mousePosition) == null && !IsPointerOverDragSurface(mousePosition))
 		{
 			pressPosition = mousePosition;
-			bandInventory = RenderHandler.RaycastFindParentElement<GameInventory>(mousePosition);
-			bandWindow = RenderHandler.RaycastFindParentElement<PixelWindow>(mousePosition);
 			state = State.PendingBand;
 		}
 	}
@@ -138,8 +154,6 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			switch (state)
 			{
 			case State.PendingBand:
-				bandWindow = null;
-				bandInventory = null;
 				state = State.Idle;
 				break;
 			case State.Banding:
@@ -164,6 +178,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		if (state == State.PendingBand && (mousePosition - pressPosition).magnitude >= dragThreshold && !StoreUIManager.Instance.hoveringStoreUI && !UIDragHandler.isDraggingAnyUI)
 		{
 			state = State.Banding;
+			bandVisibility.Clear();
 			InputActionManager.current.ResetAfter(this);
 		}
 		if (state == State.Banding)
@@ -173,6 +188,32 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		if (state == State.PendingGroupDrag && (mousePosition - pressPosition).magnitude >= dragThreshold)
 		{
 			StartGroupDrag();
+		}
+	}
+
+	protected override void OnEventMouseScroll(Vector2 scrollDelta)
+	{
+		if (state != State.GroupDragging)
+		{
+			return;
+		}
+		PruneSelection();
+		if (state != State.GroupDragging)
+		{
+			return;
+		}
+		if (ItemMouseDragHandler.current != null && Input.GetKey(ItemMouseDragHandler.current.scrollIgnoreKey))
+		{
+			if (hoverInventory is GameGridScrollableInventory gameGridScrollableInventory)
+			{
+				gameGridScrollableInventory.Scroll(scrollDelta);
+			}
+			return;
+		}
+		int num = (int)(scrollDelta.x + scrollDelta.y);
+		if (num != 0)
+		{
+			TurnFormation(num < 0);
 		}
 	}
 
@@ -216,8 +257,8 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		ClearSelection();
 		HideBand();
 		ClearDropTarget();
-		bandWindow = null;
-		bandInventory = null;
+		bandInventories.Clear();
+		bandVisibility.Clear();
 		pressPosition = Vector3.zero;
 		state = State.Idle;
 	}
@@ -471,47 +512,171 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		return false;
 	}
 
+	private static bool IsGrid(GameInventory inventory)
+	{
+		if (!(inventory is GameGridInventory))
+		{
+			return inventory is GameGridScrollableInventory;
+		}
+		return true;
+	}
+
+	private static bool IsBandSource(GameInventory inventory)
+	{
+		if (!IsGrid(inventory))
+		{
+			return inventory is GameSlotInventory;
+		}
+		return true;
+	}
+
+	private void CollectBandInventories()
+	{
+		bandInventories.Clear();
+		Queue<GraphNodeStorage> queue = new Queue<GraphNodeStorage>();
+		foreach (PixelWindow visibleWindow in WindowsHandler.current.visibleWindows)
+		{
+			if (visibleWindow == null)
+			{
+				continue;
+			}
+			queue.Enqueue(visibleWindow);
+			while (queue.Count > 0)
+			{
+				GraphNodeStorage graphNodeStorage2 = queue.Dequeue();
+				if (graphNodeStorage2 == null || graphNodeStorage2 is GameItem)
+				{
+					continue;
+				}
+				if (graphNodeStorage2 is GameInventory gameInventory)
+				{
+					if (IsBandSource(gameInventory) && !bandInventories.Contains(gameInventory))
+					{
+						bandInventories.Add(gameInventory);
+					}
+					if (!(gameInventory is GameSlotInventory))
+					{
+						continue;
+					}
+				}
+				foreach (GraphNodeStorage child in graphNodeStorage2.children)
+				{
+					queue.Enqueue(child);
+				}
+			}
+		}
+	}
+
+	private bool IsSweptPartVisible(GameItemElement element, Vector2 sweptCenter)
+	{
+		if (bandVisibility.TryGetValue(element, out (Vector2, bool) value) && (value.Item2 || value.Item1 == sweptCenter))
+		{
+			return value.Item2;
+		}
+		bool flag = RenderHandler.RaycastElement<GameItem>(sweptCenter) == element;
+		bandVisibility[element] = (sweptCenter, flag);
+		return flag;
+	}
+
+	private GameInventory FindFirstGridTouched(Rect bandRect, Vector2 mousePosition)
+	{
+		GameInventory result = null;
+		float num = float.MaxValue;
+		Vector2 vector = pressPosition;
+		foreach (PixelWindow visibleWindow in WindowsHandler.current.visibleWindows)
+		{
+			if (visibleWindow == null)
+			{
+				continue;
+			}
+			foreach (GameInventory item in GraphUtils.FindChildrenType<GameInventory>(visibleWindow))
+			{
+				if (!IsGrid(item) || !(item is PixelElement pixelElement) || pixelElement.handler == null || !pixelElement.handler.gameObject.activeInHierarchy)
+				{
+					continue;
+				}
+				Rect elementWorldRect = GetElementWorldRect(pixelElement);
+				if (elementWorldRect.width <= 0f || elementWorldRect.height <= 0f)
+				{
+					continue;
+				}
+				float num2 = Mathf.Max(bandRect.xMin, elementWorldRect.xMin);
+				float num3 = Mathf.Max(bandRect.yMin, elementWorldRect.yMin);
+				float num4 = Mathf.Min(bandRect.xMax, elementWorldRect.xMax);
+				float num5 = Mathf.Min(bandRect.yMax, elementWorldRect.yMax);
+				if (num4 <= num2 || num5 <= num3)
+				{
+					continue;
+				}
+				float num6 = Mathf.Min(1f, (num4 - num2) / 2f);
+				float num7 = Mathf.Min(1f, (num5 - num3) / 2f);
+				Rect rect = Rect.MinMaxRect(num2 + num6, num3 + num7, num4 - num6, num5 - num7);
+				if (IsGridOnTopAt(item, ClampToRect(vector, rect)) || IsGridOnTopAt(item, ClampToRect(mousePosition, rect)) || IsGridOnTopAt(item, rect.center))
+				{
+					float sqrMagnitude = (ClampToRect(vector, elementWorldRect) - vector).sqrMagnitude;
+					if (sqrMagnitude < num)
+					{
+						result = item;
+						num = sqrMagnitude;
+					}
+				}
+			}
+		}
+		return result;
+	}
+
+	private static Vector2 ClampToRect(Vector2 point, Rect rect)
+	{
+		return new Vector2(Mathf.Clamp(point.x, rect.xMin, rect.xMax), Mathf.Clamp(point.y, rect.yMin, rect.yMax));
+	}
+
+	private static bool IsGridOnTopAt(GameInventory grid, Vector2 screenPosition)
+	{
+		return RenderHandler.RaycastFindParentElement<GameInventory>(screenPosition) == grid;
+	}
+
 	private List<GameItemElement> ComputeBandItems(Rect bandRect)
 	{
 		List<GameItemElement> list = new List<GameItemElement>();
-		List<GameItem> list2 = new List<GameItem>();
-		bool flag = false;
-		GraphNodeStorage graphNodeStorage = bandWindow;
-		if (graphNodeStorage != null)
+		CollectBandInventories();
+		HashSet<GameItem> containersOfCaught = null;
+		foreach (GameInventory bandInventory in bandInventories)
 		{
-			list2.AddRange(GraphUtils.FindChildrenType<GameItem>(graphNodeStorage));
-		}
-		else if (bandInventory != null)
-		{
-			list2.AddRange(bandInventory.childItems);
-		}
-		else
-		{
-			flag = true;
-			foreach (PixelWindow visibleWindow in WindowsHandler.current.visibleWindows)
+			if (!(bandInventory is PixelElement pixelElement) || pixelElement.handler == null || !pixelElement.handler.gameObject.activeInHierarchy)
 			{
-				if (visibleWindow != null)
-				{
-					list2.AddRange(GraphUtils.FindChildrenType<GameItem>(visibleWindow));
-				}
+				continue;
 			}
-		}
-		foreach (GameItem item in list2)
-		{
-			if (item is GameItemElement gameItemElement && !gameItemElement.IsDestroyed() && gameItemElement.parentInventory != null && !gameItemElement.isDebugMenu && gameItemElement.MayRemove() && gameItemElement.MaxNumRemove() >= 1 && !ItemPinHelper.IsPinned(gameItemElement) && !(gameItemElement.handler == null) && gameItemElement.handler.gameObject.activeInHierarchy)
+			Rect elementWorldRect = GetElementWorldRect(pixelElement);
+			bool flag = elementWorldRect.width > 0f && elementWorldRect.height > 0f;
+			if (flag && (bandRect.xMin >= elementWorldRect.xMax || bandRect.xMax <= elementWorldRect.xMin || bandRect.yMin >= elementWorldRect.yMax || bandRect.yMax <= elementWorldRect.yMin))
 			{
-				Rect clipRect = default;
-				bool hasClip = false;
-				if (gameItemElement.parentInventory is PixelElement element)
-				{
-					clipRect = GetElementWorldRect(element);
-					hasClip = clipRect.width > 0f && clipRect.height > 0f;
-				}
-				if (BandOverlapsItemShape(gameItemElement, bandRect, clipRect, hasClip, out var sweptCenter) && !list.Contains(gameItemElement) && (!flag || RenderHandler.RaycastElement<GameItem>(sweptCenter) == item))
+				continue;
+			}
+			bool flag2 = false;
+			foreach (GameItem childItem in bandInventory.childItems)
+			{
+				if (childItem is GameItemElement gameItemElement && !gameItemElement.IsDestroyed() && gameItemElement.parentInventory != null && !gameItemElement.isDebugMenu && gameItemElement.MayRemove() && gameItemElement.MaxNumRemove() >= 1 && !ItemPinHelper.IsPinned(gameItemElement) && !(gameItemElement.handler == null) && gameItemElement.handler.gameObject.activeInHierarchy && BandOverlapsItemShape(gameItemElement, bandRect, elementWorldRect, flag, out var sweptCenter) && IsSweptPartVisible(gameItemElement, sweptCenter))
 				{
 					list.Add(gameItemElement);
+					flag2 = true;
 				}
 			}
+			if (!flag2)
+			{
+				continue;
+			}
+			if (containersOfCaught == null)
+			{
+				containersOfCaught = new HashSet<GameItem>();
+			}
+			foreach (GameItem item in GraphUtils.FindParentsType(bandInventory, null, (GameItem _) => true))
+			{
+				containersOfCaught.Add(item);
+			}
+		}
+		if (containersOfCaught != null)
+		{
+			list.RemoveAll((GameItemElement caught) => containersOfCaught.Contains(caught));
 		}
 		return list;
 	}
@@ -519,8 +684,8 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 	private void FinalizeBand()
 	{
 		HideBand();
-		bandWindow = null;
-		bandInventory = null;
+		bandInventories.Clear();
+		bandVisibility.Clear();
 		if (selectedItems.Count == 0)
 		{
 			ClearSelection();
@@ -575,6 +740,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		selectedItems.Clear();
 		dragOffsets.Clear();
 		selectedHomes.Clear();
+		formationTurns = 0;
 	}
 
 	private void StartGroupDrag()
@@ -587,6 +753,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			return;
 		}
 		dragOffsets.Clear();
+		formationTurns = 0;
 		Vector2 vector = RenderHandler.current.overlayRoot.rectTransform.InverseTransformPoint(Input.mousePosition);
 		foreach (GameItemElement selectedItem in selectedItems)
 		{
@@ -619,6 +786,67 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		}
 	}
 
+	private void TurnFormation(bool clockwise)
+	{
+		GameInventory commonHomeInventory = GetCommonHomeInventory();
+		if (commonHomeInventory == null || !commonHomeInventory.SupportsGroupPlacement)
+		{
+			return;
+		}
+		foreach (GameItemElement selectedItem in selectedItems)
+		{
+			if (!selectedItem.IsDestroyed())
+			{
+				if (clockwise)
+				{
+					selectedItem.RotCW();
+				}
+				else
+				{
+					selectedItem.RotCCW();
+				}
+				if (dragOffsets.TryGetValue(selectedItem, out var value))
+				{
+					dragOffsets[selectedItem] = (clockwise ? new Vector2(value.y, 0f - value.x) : new Vector2(0f - value.y, value.x));
+				}
+			}
+		}
+		formationTurns = (formationTurns + ((!clockwise) ? 1 : 3)) % 4;
+	}
+
+	private GridShapeBuilder TurnedShape(GameItemElement element)
+	{
+		GridShapeBuilder gridShapeBuilder = new GridShapeBuilder(element.modifiedShape);
+		for (int i = 0; i < formationTurns; i++)
+		{
+			gridShapeBuilder.SetTransform(gridShapeBuilder.minY, -gridShapeBuilder.maxX, gridShapeBuilder.flipped, gridShapeBuilder.orientation + 1);
+		}
+		return gridShapeBuilder;
+	}
+
+	private GridShape FormationShape(GameItemElement element, int deltaX, int deltaY)
+	{
+		if (formationTurns == 0)
+		{
+			return TranslatedShape(element, deltaX, deltaY);
+		}
+		GridShapeBuilder gridShapeBuilder = TurnedShape(element);
+		return gridShapeBuilder.SetPosition(gridShapeBuilder.minX + deltaX, gridShapeBuilder.minY + deltaY).Build();
+	}
+
+	private bool IsFormationPlacement(GameInventory inventory, GameInventory homeInventory)
+	{
+		if (homeInventory == null)
+		{
+			return false;
+		}
+		if (inventory != homeInventory && !IsPreciseModifierHeld())
+		{
+			return formationTurns != 0;
+		}
+		return true;
+	}
+
 	private void UpdateDropTarget()
 	{
 		Vector3 mousePosition = Input.mousePosition;
@@ -633,7 +861,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			inventory = RenderHandler.RaycastFindParentElement<GameInventory>(mousePosition);
 		}
 		GameInventory commonHomeInventory = GetCommonHomeInventory();
-		bool flag = item == null && inventory != null && inventory.SupportsGroupPlacement && commonHomeInventory != null && (inventory == commonHomeInventory || IsPreciseModifierHeld());
+		bool flag = item == null && inventory != null && inventory.SupportsGroupPlacement && IsFormationPlacement(inventory, commonHomeInventory);
 		if (item == hoverItem && inventory == hoverInventory && flag == precisePlacementActive)
 		{
 			if (flag)
@@ -721,13 +949,28 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		{
 			return false;
 		}
+		if (formationTurns != 0 && !inventory.MayHaveValidInventorySlot(gameItemElement))
+		{
+			return false;
+		}
 		SlotMarker slotMarker = inventory.TryInventorySlot(gameItemElement, gameItemElement.unitCount, gameItemElement.GetFakeRotatorCenteredPosition(), gameItemElement.tempShape, gameItemElement.modifiedState);
 		if (slotMarker?.itemGridShape == null)
 		{
 			return false;
 		}
-		deltaX = slotMarker.itemGridShape.minX - gameItemElement.modifiedShape.minX;
-		deltaY = slotMarker.itemGridShape.minY - gameItemElement.modifiedShape.minY;
+		GridShape gridShape2;
+		if (formationTurns != 0)
+		{
+			GridShape gridShape = TurnedShape(gameItemElement);
+			gridShape2 = gridShape;
+		}
+		else
+		{
+			gridShape2 = gameItemElement.modifiedShape;
+		}
+		GridShape gridShape3 = gridShape2;
+		deltaX = slotMarker.itemGridShape.minX - gridShape3.minX;
+		deltaY = slotMarker.itemGridShape.minY - gridShape3.minY;
 		return true;
 	}
 
@@ -776,7 +1019,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			{
 				return false;
 			}
-			if (!inventory.CheckShapePlacement(selectedItem, TranslatedShape(selectedItem, deltaX, deltaY), ignoredItems))
+			if (!inventory.CheckShapePlacement(selectedItem, FormationShape(selectedItem, deltaX, deltaY), ignoredItems))
 			{
 				return false;
 			}
@@ -797,7 +1040,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			SlotMarker slotMarker = new SlotMarker();
 			slotMarker.item = selectedItem;
 			slotMarker.inventory = inventory;
-			slotMarker.itemGridShape = TranslatedShape(selectedItem, deltaX, deltaY);
+			slotMarker.itemGridShape = FormationShape(selectedItem, deltaX, deltaY);
 			List<TreeNodeRender> list = inventory.HighlightSlot(slotMarker, color, doReplace: true);
 			if (list != null)
 			{
@@ -821,19 +1064,27 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 	private void CommitPrecisePlacement(GameInventory inventory, int deltaX, int deltaY)
 	{
 		List<GameItemElement> list = new List<GameItemElement>(selectedItems);
+		Dictionary<GameItemElement, GridShape> dictionary = new Dictionary<GameItemElement, GridShape>();
 		foreach (GameItemElement item in list)
 		{
 			if (!item.IsDestroyed())
 			{
-				item.parentInventory?.Expel(item);
+				dictionary[item] = FormationShape(item, deltaX, deltaY);
 			}
 		}
 		foreach (GameItemElement item2 in list)
 		{
 			if (!item2.IsDestroyed())
 			{
-				item2.modifiedShape = new GridShapeBuilder(item2.modifiedShape).SetTransform(TranslatedShape(item2, deltaX, deltaY));
-				inventory.UncheckedAccept(item2);
+				item2.parentInventory?.Expel(item2);
+			}
+		}
+		foreach (GameItemElement item3 in list)
+		{
+			if (!item3.IsDestroyed() && dictionary.TryGetValue(item3, out var value))
+			{
+				item3.modifiedShape = new GridShapeBuilder(item3.modifiedShape).SetTransform(value);
+				inventory.UncheckedAccept(item3);
 			}
 		}
 	}
@@ -888,7 +1139,7 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 		if (gameItem == null && targetInventory != null && targetInventory.SupportsGroupPlacement && !flag)
 		{
 			GameInventory commonHomeInventory = GetCommonHomeInventory();
-			if (commonHomeInventory != null && (commonHomeInventory == targetInventory || IsPreciseModifierHeld()))
+			if (IsFormationPlacement(targetInventory, commonHomeInventory))
 			{
 				if (TryGetPreciseDelta(targetInventory, out var deltaX, out var deltaY) && IsFormationValid(targetInventory, deltaX, deltaY))
 				{
@@ -956,6 +1207,10 @@ public class ItemMultiSelectHandler : EmptyActionHandler, Cancelable
 			{
 				selectedItem.fakeBackground.image.raycastTarget = true;
 				selectedItem.ToggleFakeBackground(enabled: false);
+				if (selectedItem.modifiedShape != null)
+				{
+					selectedItem.tempShape.Set(selectedItem.modifiedShape);
+				}
 				selectedItem.Validate();
 				if (selectedItem.parentInventory == null)
 				{

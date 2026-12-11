@@ -190,7 +190,7 @@ public class PhoneDialogList : MonoBehaviour
 		{
 			StorePhoneClient.GetBrewerPhoneClient().stockType = 0;
 			StorePhoneClient.GetBrewerPhoneClient().UseService();
-			PlayerStore.Instance.QueueFuturClient("courrierRedImp", 1);
+			StartingPerkContent.QueueSupplierDelivery("courrierRedImp", 1);
 			order1.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("red_imp_rep4")).SetEndAction(() =>
 			{
 				PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -203,7 +203,7 @@ public class PhoneDialogList : MonoBehaviour
 			{
 				StorePhoneClient.GetBrewerPhoneClient().stockType = 1;
 				StorePhoneClient.GetBrewerPhoneClient().UseService();
-				PlayerStore.Instance.QueueFuturClient("courrierRedImp", 2);
+				StartingPerkContent.QueueSupplierDelivery("courrierRedImp", 2);
 				order2.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("red_imp_rep4")).SetEndAction(() =>
 				{
 					PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -282,7 +282,7 @@ public class PhoneDialogList : MonoBehaviour
 		{
 			StorePhoneClient.GetChemPhoneClient().stockType = 0;
 			StorePhoneClient.GetChemPhoneClient().UseService();
-			PlayerStore.Instance.QueueFuturClient("courrierChem", 1);
+			StartingPerkContent.QueueSupplierDelivery("courrierChem", 1);
 			order1.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("ashish_ready")).SetEndAction(() =>
 			{
 				PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -294,7 +294,7 @@ public class PhoneDialogList : MonoBehaviour
 			{
 				StorePhoneClient.GetChemPhoneClient().stockType = 1;
 				StorePhoneClient.GetChemPhoneClient().UseService();
-				PlayerStore.Instance.QueueFuturClient("courrierChem", 2);
+				StartingPerkContent.QueueSupplierDelivery("courrierChem", 2);
 				order2.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("ashish_ready")).SetEndAction(() =>
 				{
 					PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -373,7 +373,7 @@ public class PhoneDialogList : MonoBehaviour
 		{
 			StorePhoneClient.GetMiningPhoneClient().stockType = 0;
 			StorePhoneClient.GetMiningPhoneClient().UseService();
-			PlayerStore.Instance.QueueFuturClient("courrierMining", 1);
+			StartingPerkContent.QueueSupplierDelivery("courrierMining", 1);
 			order1.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("caulson_ready")).SetEndAction(() =>
 			{
 				PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -385,7 +385,7 @@ public class PhoneDialogList : MonoBehaviour
 			{
 				StorePhoneClient.GetMiningPhoneClient().stockType = 1;
 				StorePhoneClient.GetMiningPhoneClient().UseService();
-				PlayerStore.Instance.QueueFuturClient("courrierMining", 2);
+				StartingPerkContent.QueueSupplierDelivery("courrierMining", 2);
 				order2.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("caulson_ready")).SetEndAction(() =>
 				{
 					PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -474,7 +474,7 @@ public class PhoneDialogList : MonoBehaviour
 		{
 			StorePhoneClient.GetPharmaPhoneClient().UseService();
 			StorePhoneClient.GetPharmaPhoneClient().stockType = 0;
-			PlayerStore.Instance.QueueFuturClient("courrierPharma", 1);
+			StartingPerkContent.QueueSupplierDelivery("courrierPharma", 1);
 			order1.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("dale_ready")).SetEndAction(() =>
 			{
 				PhoneUIManager.Instance.OnPhoneDialogEnd();
@@ -486,7 +486,7 @@ public class PhoneDialogList : MonoBehaviour
 			{
 				StorePhoneClient.GetPharmaPhoneClient().UseService();
 				StorePhoneClient.GetPharmaPhoneClient().stockType = 1;
-				PlayerStore.Instance.QueueFuturClient("courrierPharma", 2);
+				StartingPerkContent.QueueSupplierDelivery("courrierPharma", 2);
 				order2.NextDialogue().SetText(displayName, LocHelper.GetLocalizedDialoguePhone("dale_ready")).SetEndAction(() =>
 				{
 					PhoneUIManager.Instance.OnPhoneDialogEnd();

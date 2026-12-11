@@ -21,6 +21,8 @@ public class MachinePrinter
 
 	public const int GUN_PART_COUNT_DEFAULT = 3;
 
+	public const int GUN_PART_COUNT_MAX = 5;
+
 	private static readonly Dictionary<string, int> GUN_PART_COUNT_BY_PURITY = new Dictionary<string, int>
 	{
 		{ "INGOT_PURITY_VERY_LOW", 2 },
@@ -58,6 +60,12 @@ public class MachinePrinter
 	public const int MELEE_CONDITION_GOOD_SCORE = 60;
 
 	public const int MELEE_CONDITION_EXCELLENT_SCORE = 90;
+
+	public const string PRINTED_MATERIALS_STRING = "PRINTED_MATERIALS_STRING";
+
+	private const char PRINTED_MATERIALS_SEPARATOR = '|';
+
+	private const char PRINTED_MATERIALS_COUNT_SEPARATOR = ':';
 
 	public const int OUTPUT_WIDTH = 9;
 
@@ -142,7 +150,7 @@ public class MachinePrinter
 			{
 				if (MachineProgressHelper.GetMachineState(gameItem).Equals("STATE_READY"))
 				{
-					if (chipInv.childItem != null && MachineProgressHelper.HasRequiredAdditionalItems(chipInv.childItem, itemInventoryLeft.childItems) && MachineProgressHelper.CanStart(chipInv.childItem, gameItem))
+					if (chipInv.childItem != null && chipInv.childItem.IsTag("PROGRESS_ITEM_TAG") && MachineProgressHelper.HasRequiredAdditionalItems(chipInv.childItem, itemInventoryLeft.childItems) && MachineProgressHelper.CanStart(chipInv.childItem, gameItem))
 					{
 						CaptureIngotQuality(gameItem, chipInv.childItem, itemInventoryLeft.childItems);
 						MachineProgressHelper.ConsumeRequiredAdditionalItems(chipInv.childItem, itemInventoryLeft.childItems);
@@ -172,7 +180,22 @@ public class MachinePrinter
 				}
 			}
 		};
+		MachineHelper.SetupCancelAction(machine, (GameItem machine2) => MachineProgressHelper.GetMachineState(machine2).Equals("STATE_WORKING"), (GameItem printer) =>
+		{
+			CancelPrinting(printer, chipInv);
+		}, () => LocHelper.GetLocalizedMechanicOrDefault("mech_printer_cancel_confirm", "Are you sure you want to cancel? The materials used for this print are lost."));
 		return machine;
+	}
+
+	public static void CancelPrinting(GameItem printer, GameSlotInventory chipInv)
+	{
+		MachineProgressHelper.FinishProgressTypeMachine(printer);
+		if (chipInv.childItem != null)
+		{
+			GeneralHelper.UnlockItem(chipInv.childItem);
+		}
+		MachineHelper.UnlockModuleInv(printer);
+		printer.SetSpriteAndShape("Items/items_tool2", "printer_off");
 	}
 
 	public static void SyncModuleTags(GameItem printer, GameGridInventory moduleBay)
@@ -217,7 +240,7 @@ public class MachinePrinter
 	public static void FinishPrinting(GameItem item, GameSlotInventory chipInv, GameGridInventory itemInventoryRight, GameGridInventory itemInventoryModule)
 	{
 		GameItem childItem = chipInv.childItem;
-		List<GameItem> finishedItem = MachineProgressHelper.GetFinishedItem(childItem);
+		List<GameItem> list = (AmmoPressHelper.IsPrinterChip(childItem) ? AmmoPressHelper.CreatePrintedComponents(childItem, item) : MachineProgressHelper.GetFinishedItem(childItem));
 		bool flag = childItem?.IsTag("PRINTER_MELEE_CHIP_TAG") ?? false;
 		if (flag)
 		{
@@ -225,20 +248,21 @@ public class MachinePrinter
 			int num = CountMeleeBatchModules(item);
 			for (int i = 0; i < num; i++)
 			{
-				finishedItem.Add(DirectoryMaster.Item(identifier));
+				list.Add(DirectoryMaster.Item(identifier));
 			}
 		}
 		else if (childItem != null && childItem.IsTag("PRINTER_GUN_PART_CHIP_TAG"))
 		{
 			string identifier2 = childItem.GetTagReadonly("PROGRESS_ITEM_TARGET_ITEM_ID_TAG").GetString();
 			int num2 = (item.IsTag("PRINTER_GUN_PART_COUNT_INT") ? item.GetTagReadonly("PRINTER_GUN_PART_COUNT_INT").GetInt() : 3);
-			finishedItem.Clear();
+			list.Clear();
 			for (int j = 0; j < num2; j++)
 			{
-				finishedItem.Add(DirectoryMaster.Item(identifier2));
+				list.Add(DirectoryMaster.Item(identifier2));
 			}
 		}
-		foreach (GameItem item2 in finishedItem)
+		StampPrintMaterials(childItem, list);
+		foreach (GameItem item2 in list)
 		{
 			GraphUtils.EmporiumTryAdd(itemInventoryRight, item2);
 			HandlePrintedItemQuality(item2, item, itemInventoryModule, flag);
@@ -247,6 +271,88 @@ public class MachinePrinter
 		GeneralHelper.UnlockItem(childItem);
 		MachineHelper.UnlockModuleInv(item);
 		item.SetSpriteAndShape("Items/items_tool2", "printer_off");
+	}
+
+	public static void StampPrintMaterials(GameItem chip, List<GameItem> printedItems)
+	{
+		if (chip == null || printedItems == null || printedItems.Count == 0 || AmmoPressHelper.IsPrinterChip(chip))
+		{
+			return;
+		}
+		List<(string, int)> additionalRequiredItems = MachineProgressHelper.GetAdditionalRequiredItems(chip);
+		if (additionalRequiredItems.Count == 0)
+		{
+			return;
+		}
+		int count = printedItems.Count;
+		for (int i = 0; i < count; i++)
+		{
+			if (printedItems[i] == null)
+			{
+				continue;
+			}
+			Dictionary<string, int> dictionary = new Dictionary<string, int>();
+			foreach (var item in additionalRequiredItems)
+			{
+				int num = item.Item2 / count + ((i < item.Item2 % count) ? 1 : 0);
+				if (num > 0)
+				{
+					dictionary.TryGetValue(item.Item1, out var value);
+					dictionary[item.Item1] = value + num;
+				}
+			}
+			SetPrintMaterials(printedItems[i], dictionary);
+		}
+	}
+
+	public static void SetPrintMaterials(GameItem item, Dictionary<string, int> materials)
+	{
+		if (item == null || materials == null)
+		{
+			return;
+		}
+		List<string> list = new List<string>();
+		foreach (KeyValuePair<string, int> material in materials)
+		{
+			if (!string.IsNullOrEmpty(material.Key) && material.Value > 0)
+			{
+				list.Add(material.Key + ":" + material.Value);
+			}
+		}
+		string record = string.Join('|'.ToString(), list);
+		item.ModifyTag("PRINTED_MATERIALS_STRING", (TagState state) =>
+		{
+			state.Enable().SetString(record);
+		});
+	}
+
+	public static bool TryGetPrintMaterials(GameItem item, out Dictionary<string, int> materials)
+	{
+		materials = new Dictionary<string, int>();
+		if (item == null || !item.IsTag("PRINTED_MATERIALS_STRING"))
+		{
+			return false;
+		}
+		string[] array = item.ReadTagString("PRINTED_MATERIALS_STRING").Split('|');
+		foreach (string text in array)
+		{
+			int num = text.LastIndexOf(':');
+			if (num > 0 && int.TryParse(text.Substring(num + 1), out var result) && result > 0)
+			{
+				string key = text.Substring(0, num);
+				materials.TryGetValue(key, out var value);
+				materials[key] = value + result;
+			}
+		}
+		return true;
+	}
+
+	public static void CopyPrintMaterials(GameItem from, GameItem to)
+	{
+		if (to != null && TryGetPrintMaterials(from, out var materials))
+		{
+			SetPrintMaterials(to, materials);
+		}
 	}
 
 	public static void HandlePrintedItemQuality(GameItem printedItem, GameItem printer, GameGridInventory moduleInv, bool rollsCondition = false)
@@ -286,6 +392,7 @@ public class MachinePrinter
 	private static void CaptureIngotQuality(GameItem printer, GameItem chip, List<GameItem> tray)
 	{
 		List<GameItem> list = ((chip != null) ? MachineProgressHelper.GetItemsToConsume(chip, tray) : new List<GameItem>());
+		AmmoPressHelper.CapturePrintUnits(printer, chip, list);
 		if (chip != null && chip.IsTag("PRINTER_GUN_PART_CHIP_TAG"))
 		{
 			int partCount = 3;

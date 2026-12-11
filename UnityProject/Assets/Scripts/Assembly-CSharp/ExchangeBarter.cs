@@ -4,6 +4,13 @@ using System.Linq;
 
 public class ExchangeBarter
 {
+	public class Payment
+	{
+		public List<GameItem> items = new List<GameItem>();
+
+		public List<(GameItem card, string lockId)> charges = new List<(GameItem, string)>();
+	}
+
 	public string identifier;
 
 	public List<BarterCondition> conditions = new List<BarterCondition>();
@@ -46,96 +53,135 @@ public class ExchangeBarter
 		return list2;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ExchangeBarter), "GetRequiredItems", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public List<GameItem> GetRequiredItems()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
+	public List<GameItem> GetRequiredItems()
+	{
+		List<GameItem> source = GraphUtils.FindAllChildrenType<GameItem>(EmporiumEntry.Instance.trashcan) ?? new List<GameItem>();
+		List<GameItem> list = new List<GameItem>();
+		HashSet<GameItem> usedItems = new HashSet<GameItem>();
+		foreach (BarterCondition condition in conditions)
+		{
+			GameItem gameItem = source.FirstOrDefault((GameItem gameItem2) => !usedItems.Contains(gameItem2) && condition.IsItemValid(gameItem2));
+			if (gameItem != null)
+			{
+				list.Add(gameItem);
+				usedItems.Add(gameItem);
+			}
+		}
+		return list;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<List<GameItem>>(__portHook0, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    List<GameItem> __PortOriginal()
-    {
-        List<GameItem> source = GraphUtils.FindAllChildrenType<GameItem>(EmporiumEntry.Instance.trashcan) ?? new List<GameItem>();
-        List<GameItem> list = new List<GameItem>();
-        HashSet<GameItem> usedItems = new HashSet<GameItem>();
-        foreach (BarterCondition condition in conditions)
-        {
-            GameItem gameItem = source.FirstOrDefault((GameItem gameItem2) => !usedItems.Contains(gameItem2) && condition.IsItemValid(gameItem2));
-            if (gameItem != null)
-            {
-                list.Add(gameItem);
-                usedItems.Add(gameItem);
-            }
-        }
+	public bool CanAccept()
+	{
+		return CanPay(allowCommandWildcard: true);
+	}
 
-        return list;
-    }
-}
+	public void Accept()
+	{
+		TryAccept(allowCommandWildcard: true);
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ExchangeBarter), "CanAccept", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public bool CanAccept()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        return __PortOriginal();
-    }
+	public Payment FindPayment(bool allowCommandWildcard)
+	{
+		if (conditions.Count == 0)
+		{
+			return null;
+		}
+		List<GameItem> list = GraphUtils.FindAllChildrenType<GameItem>(EmporiumEntry.Instance.trashcan) ?? new List<GameItem>();
+		Payment payment = new Payment();
+		HashSet<GameItem> usedItems = new HashSet<GameItem>();
+		foreach (BarterCondition condition in conditions)
+		{
+			GameItem gameItem = list.FirstOrDefault((GameItem gameItem3) => !usedItems.Contains(gameItem3) && condition.IsItemValid(gameItem3));
+			if (gameItem != null)
+			{
+				payment.items.Add(gameItem);
+				usedItems.Add(gameItem);
+				continue;
+			}
+			string keycardLockId = GetKeycardLockId(condition);
+			if (keycardLockId == null)
+			{
+				return null;
+			}
+			var (gameItem2, item) = FindStoredAccess(list, payment, keycardLockId);
+			if (((gameItem2 == null) & allowCommandWildcard) && keycardLockId != "LOCK_ID_COMMAND")
+			{
+				(gameItem2, item) = FindStoredAccess(list, payment, "LOCK_ID_COMMAND");
+			}
+			if (gameItem2 == null)
+			{
+				return null;
+			}
+			payment.charges.Add((gameItem2, item));
+		}
+		return payment;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook1, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        if (IsRequiredItemPresent())
-        {
-            return currentBarterCounter > 0;
-        }
+	private static string GetKeycardLockId(BarterCondition condition)
+	{
+		if (string.IsNullOrEmpty(condition.requiredItemId) || !string.IsNullOrEmpty(condition.requiredItemTag))
+		{
+			return null;
+		}
+		return HackedKeycardHelper.GetKeycardLockId(condition.requiredItemId);
+	}
 
-        return false;
-    }
-}
+	private static (GameItem card, string lockId) FindStoredAccess(List<GameItem> gameItems, Payment payment, string lockId)
+	{
+		foreach (GameItem gameItem in gameItems)
+		{
+			if (HackedKeycardHelper.IsHackedKeycard(gameItem))
+			{
+				int num = payment.charges.Count(((GameItem card, string lockId) charge) => charge.card == gameItem && charge.lockId == lockId);
+				if (HackedKeycardHelper.GetCharges(gameItem, lockId) > num)
+				{
+					return (card: gameItem, lockId: lockId);
+				}
+			}
+		}
+		return (card: null, lockId: null);
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook2 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ExchangeBarter), "Accept", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void Accept()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook2))
-    {
-        __PortOriginal();
-        return;
-    }
+	public bool CanPay(bool allowCommandWildcard)
+	{
+		if (currentBarterCounter > 0)
+		{
+			return FindPayment(allowCommandWildcard) != null;
+		}
+		return false;
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook2, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (IsRequiredItemPresent())
-        {
-            Debug.Log(identifier + " Exchange Accepted");
-            List<GameItem> requiredItems = GetRequiredItems();
-            currentBarterCounter--;
-            if (onAccept != null)
-            {
-                onAccept(requiredItems);
-            }
-
-            for (int num = requiredItems.Count - 1; num >= 0; num--)
-            {
-                requiredItems[num].Destroy();
-            }
-        }
-    }
-}
+	public bool TryAccept(bool allowCommandWildcard)
+	{
+		if (currentBarterCounter <= 0)
+		{
+			return false;
+		}
+		Payment payment = FindPayment(allowCommandWildcard);
+		if (payment == null)
+		{
+			return false;
+		}
+		Debug.Log(identifier + " Exchange Accepted");
+		currentBarterCounter--;
+		if (onAccept != null)
+		{
+			onAccept(payment.items);
+		}
+		for (int num = payment.items.Count - 1; num >= 0; num--)
+		{
+			payment.items[num].Destroy();
+		}
+		foreach (var (card, lockId) in payment.charges)
+		{
+			HackedKeycardHelper.AddCharges(card, lockId, -1);
+		}
+		foreach (GameItem item in payment.charges.Select(((GameItem card, string lockId) charge) => charge.card).Distinct())
+		{
+			item.Validate();
+		}
+		return true;
+	}
 
 	public void Reset()
 	{

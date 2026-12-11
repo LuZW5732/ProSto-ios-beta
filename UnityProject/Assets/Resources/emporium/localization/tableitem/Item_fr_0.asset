@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: 93fe472e9fd181141974a1f58c3bef9e, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 1bb2d4094dd10154b865b6dc08052399, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -2867,7 +2867,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510310
-    m_Localized: "[Effet des modules] :\n  Efficacité : économie d'énergie\nPerformance : vitesse d'impression\n  Qualité (ratio de 0,25) : qualité d'impression (articles éligibles)"
+    m_Localized: "[Effet des modules] :\n  Efficacité : économie d'énergie\n  Performance : vitesse d'impression\n  Qualité (ratio de 0,25) : qualité d'impression (articles éligibles)"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510311
@@ -3683,7 +3683,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87029687331373056
-    m_Localized: Enseigne néon (armes à feu)
+    m_Localized: Enseigne néon (armes)
     m_Metadata:
       m_Items: []
   - m_Id: 87029687343955968
@@ -3691,15 +3691,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87133274678018048
-    m_Localized: Convertisseur de courant
+    m_Localized: Transformateur de courant
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: Tire le courant directement du réseau des strates inférieures pour alimenter n'importe quelle machine à la place d'une batterie. Le service nocturne « Convertisseur de courant » doit être payé pour recevoir du courant.
+    m_Localized: Prélève de l'énergie sur le réseau des strates inférieures pour alimenter n'importe quelle machine à la place d'une batterie. Nécessite de payer le service nocturne associé.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
-    m_Localized: Formule de Zéromore de Li Bei Wen
+    m_Localized: Formule du Zéromore de Li Bei Wen
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411456
@@ -3707,7 +3707,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: Voici ce que Lou a caché. D'après le minuteur, la bombe explosera à minuit. Vous feriez mieux de la désamorcer.
+    m_Localized: Une bombe posée par Lou. D'après le minuteur, elle explosera à minuit. Vous devriez la désarmer.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
@@ -3715,27 +3715,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: C'est la bombe que Lou a cachée, mais on dirait qu'il n'y a pas de vraie charge à l'intérieur.
+    m_Localized: La bombe de Lou, qui n'en était pas vraiment une. Elle ne contient aucune charge explosive.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: Ancien ordre de la République
+    m_Localized: Ordre de la République
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: Une feuille jaunie et cassante, visiblement pliée et dépliée de nombreuses fois. C'est un ordre écrit adressé à Lou, vieux de plusieurs années. Un sceau délavé de la République est encore visible en haut.
+    m_Localized: Une vieille feuille de papier jauni qui pourrait se déchirer à tout moment. Elle semble avoir été pliée et dépliée un nombre incalculable de fois. Il s'agit d'un ordre adressé à Lou, qui remonte à plusieurs années. Un sceau républicain à moitié effacé apparaît dans l'en-tête.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "COMMANDEMENT INTERARMÉES DES OPÉRATIONS SPÉCIALES DE LA RÉPUBLIQUE, ORDRE PRIORITAIRE\nÀ : Lou, cheffe de l'équipe d'intervention d'urgence\n\nCessez de gagner du temps et exécutez cet ordre immédiatement. Prenez votre équipe et lancez la séquence d'autodestruction du vaisseau de recherche Icare. Désactivez toutes les capsules de sauvetage et ne laissez aucun survivant de l'Icare s'échapper avec votre équipe. Exécution, ou je vous fais passer en cour martiale.\n\n(La signature est trop effacée pour être lue.)"
+    m_Localized: "COMMANDEMENT DES FORCES SPÉCIALES DE LA RÉPUBLIQUE - ORDRE PRIORITAIRE\nPour : Lou, responsable de l'équipe d'urgence\n\nCessez de jouer la montre et exécutez cet ordre sur-le-champ. Lancez la séquence d'auto-destruction du vaisseau de recherche Icare avec votre équipe. Désactivez ensuite toutes les navettes de sauvetage et ne laissez aucun survivant de l'Icare vous suivre. Si vous désobéissez, vous serez jugée par la cour martiale.\n\n(La signature n'a pas résisté à l'usure du temps.)"
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
-    m_Localized: Coffre à jouets de Lou
+    m_Localized: Coffre à joujoux de Lou
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: On dirait une malle sécurisée du service de sécurité, détournée de son usage. Mieux vaut ne toucher à rien à l'intérieur.
+    m_Localized: Une ancienne malle du service de sécurité qui ne renferme plus de pièces à conviction mais... autre chose. Vous feriez mieux de ne pas toucher à son contenu.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
@@ -3743,7 +3743,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: Augmente votre chance à 100 % pendant 3 jours ! Garanti par Georgio ! Ça a un goût d'eau-de-rouille.
+    m_Localized: Grâce à cette concoction, vous aurez davantage de chance pendant 3 jours. Foi de Georgio ! Elle a un arrière-goût d'eau-de-rouille.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
@@ -3783,71 +3783,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: SYNC - Parfum neuroactif à recharge automatique
+    m_Localized: SYNC - Parfum neuroactif à recharge auto
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: Donne un bonus commercial de 15 % à la transaction actuelle. Vous ne pouvez porter qu'un parfum à la fois. Se recharge tout seul.
+    m_Localized: Donne un bonus commercial de 15 % à la transaction actuelle. Vous ne pouvez porter qu'un parfum à la fois. Celui-ci se recharge tout seul.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: 'L''édition premium du parfum SYNC. Un réservoir scellé dans le bouchon synthétise lentement une nouvelle dose : le flacon n''est jamais tout à fait vide.'
+    m_Localized: L'édition premium du célèbre parfum SYNC. Un réservoir hermétique situé dans le bouchon synthétise de nouvelles doses en continu. Votre flacon ne se videra jamais !
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
-    m_Localized: Kit d'extension de casier
+    m_Localized: Kit d'extension pour casier de rangement
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: S'utilise sur un casier de rangement pour ajouter deux onglets de rangement, ou sur un grand casier de rangement pour en ajouter un.
+    m_Localized: Permet d'ajouter deux espaces de rangement à un casier, et un seul à un grand casier.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: Coordinateur de rangement
+    m_Localized: Optimisateur de rangement
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: Associez des conteneurs et des machines à des préréglages. Donnez un raccourci à chaque préréglage pour les ouvrir rapidement.
+    m_Localized: Permet de placer plusieurs contenants et machines dans des groupes. Chaque groupe bénéficie d'un raccourci qui permet d'ouvrir rapidement tous ses objets.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
-    m_Localized: Composants électroniques (Hypertech)
+    m_Localized: Composants électroniques (hyper-technologiques)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: Le summum de l'électronique. Personne sur la station n'est capable d'en fabriquer.
+    m_Localized: Des composants à la pointe de la technologie. Aucun stationaute n'est capable d'en fabriquer.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: Sert à améliorer ou recharger certains objets Hypertech.
+    m_Localized: Permettent d'améliorer ou de recharger des objets et machines hyper-technologiques.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: Cellule d'énergie Hypertech
+    m_Localized: Batterie hyper-technologique
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: Une cellule expérimentale sans charge stockée. Elle alimente indéfiniment toute machine dont la consommation reste dans sa puissance nominale. Les machines qui consomment davantage ne reçoivent rien.
+    m_Localized: Une batterie expérimentale sans charge. Elle alimente indéfiniment une machine tant que la consommation de celle-ci ne dépasse pas sa puissance nominale. En cas d'excédent, la machine n'est pas alimentée.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
-    m_Localized: Accélérateur Hypertech
+    m_Localized: Accélérateur hyper-technologique
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: Un accélérateur alimenté par une batterie. Il se recharge à chaque cycle et stocke la charge en trop. Une fois chargé, il termine instantanément le cycle en cours d'une machine.
+    m_Localized: Un accélérateur qui fonctionne sur batterie, se recharge à chaque cycle et stocke ses utilisations restantes. Une fois rechargé, il met immédiatement fin au cycle actuel d'une machine.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
-    m_Localized: Casier Hypertech
+    m_Localized: Casier d'hyper-technologue
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
-    m_Localized: Reprogrammeur mental
+    m_Localized: Modificateur mental
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: Peut retirer et ajouter certains traits. Consommez des composants électroniques (Hypertech) pour le recharger. L'appareil a besoin de temps pour se réinitialiser après chaque utilisation.
+    m_Localized: Capable de retirer et d'ajouter certains traits. Se recharge avec des composants électroniques (hyper-technologiques). Une réinitialisation a lieu après chaque utilisation.
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: Vide, ouvert, en attente. Remplissez-le et laissez-le sur le comptoir côté client à la fermeture.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: Enseigne néon (rupture de stock)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: Configurable. Permet d'empêcher certains clients de vous rendre visite. À installer dans la vitrine avant l'ouverture du volet roulant. Certains clients uniques ignorent cette enseigne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: Alimente la boutique en énergie tant que son intégrité dépasse {0}. Perd de l'intégrité chaque nuit et explose si elle atteint 0. La ferraille permet de restaurer {1} points d'intégrité. Les déchets en restaurent {2}, mais abaissent l'intégrité maximum de {3} points. Chaque composant électronique commun donne 1 point d'amélioration. Activez le réacteur pour les dépenser. Cet objet génère une charge chaque nuit, qui alimente en priorité vos transformateurs de courant. Les batteries augmentent la limite de charges du réacteur.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: Recycleuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: Recycle les articles qu'elle contient pour en faire des matériaux basiques. Fonctionne pendant la nuit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: Instructions - Recycleuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[Effet des modules] : \n  Efficacité : économie d'énergie\n  Performance : quantité d'articles recyclés chaque nuit\n  Qualité : rendement en matériaux"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: Calcin de verre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: Du verre usagé, prêt à être refondu pour connaître une seconde jeunesse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: Permet de créer des bouteilles en verre grâce à l'imprimante 3D.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: Puce 3D (bouteille de bière vide x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: Puce 3D (bouteille de vin x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: Programmateur de modules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: Un outil qui permet de remplacer les traits d'un module. Chaque réécriture remplace l'un des traits par un autre trait aléatoire. Se recharge au fil du temps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: Programmateur de modules avancé
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: Un programmateur de modules qui peut stocker un nombre illimité de charges. Il obtient une charge chaque nuit grâce à sa batterie. Chaque réécriture remplace l'un des traits du module choisi par un autre trait aléatoire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: Reconditionneuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: Permet de diminuer le niveau de danger des articles volés adjacents durant la nuit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: Un outil de conditionnement industriel, typiquement utilisé pour réétiqueter et réemballer les articles volés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: Presse à jus d'égout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: À installer sur un purificateur d'eau. Permet de retirer les déchets organiques et de les compacter pour en faire des granulés de jus d'égout.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: Compacteur de ferraille
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: Déposez-le sur de la {0} ou des {1} pour créer un bloc pouvant contenir jusqu'à {2} unités. Déposez-le sur un bloc existant pour le combiner à celui que la machine contient.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: Trieuse de composants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: Déposez-la sur des {0} ou des {1} pour en trier jusqu'à {2} sur un plateau ou dans une boîte. Utilisez-la sur un plateau ou une boîte existants pour les combiner à celui qu'elle contient.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: Bobineuse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: Déposez-la sur du {0} ou du {1} pour l'enrouler et créer une bobine contenant jusqu'à {2} unités. Déposez-la sur une bobine existante pour la combiner à celle qu'elle contient.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: Ferraille compactée
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: De la ferraille compactée en un petit bloc.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: Plateau de composants électroniques communs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: Des composants électroniques communs triés sur un plateau.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: Bobine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: Une bobine de câble électrique.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: Presse à munitions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: Assemble des munitions à partir de projectiles, de douilles, de poudre à canon et d'amorces. Fonctionne pendant la nuit. Nettoie aussi les douilles usagées.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: Poudre à canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: Une poudre propulsive pour la presse à munitions, compatible avec tous les calibres d'arme. Les gros calibres requièrent des utilisations supplémentaires.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: Amorces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: Des amorces universelles pour la presse à munitions. Une poignée permet une utilisation, quel que soit le calibre de l'arme.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: Douilles en laiton .22 SR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: Des douilles en laiton de calibre .22 SR pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: Douilles en laiton 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: Des douilles en laiton de calibre 10 mm pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: Projectiles .22 SR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: Des balles pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: Projectiles .22 SR (perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: Des balles perforantes pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: Projectiles .22 SR (non létaux)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: Des balles non létales pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: Projectiles 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: Des balles pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: Projectiles 10 mm (perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: Des balles perforantes pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: Projectiles 10 mm (non létaux)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: Des balles non létales pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: Puce 3D (projectiles .22 SR non létaux x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: Puce 3D (projectiles 10 mm non létaux x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: Puce 3D (projectiles .22 SR x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: Puce 3D (projectiles 10 mm x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: Puce 3D (projectiles .22 SR perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: Puce 3D (projectiles 10 mm perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: Puce 3D (douilles en laiton .22 SR x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: Puce 3D (douilles en laiton 10 mm x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: Munitions .12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: Une poignée de munitions de calibre .12. La chevrotine les rend dévastatrices à courte portée.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: Munitions .12 (perforantes)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: Une poignée de munitions perforantes de calibre .12. Chacune d'entre elles tire une volée de fléchettes d'acier qui transpercent les protections.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: Munitions .12 (non létales)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: Une poignée de munitions non létales de calibre .12. Elles ne contiennent que du caoutchouc et sont faites pour blesser une cible plutôt que la tuer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: Grenade 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: Un projectile très volatil de 25 mm adapté aux lance-grenades. Fait le ménage dans la zone où il tombe, et pas qu'un peu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: Grenade 25 mm (perforante)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: Un projectile perforant de 25 mm adapté aux lance-grenades. Sa forme permet de pénétrer les protections.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: Grenade 25 mm (presque pas létale)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: Ces grenades étaient classées comme non létales jusqu'à ce que l'agent Jenkins en loge une dans le crâne d'un manifestant. Maudit Jenkins !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: Douille .12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: Des douilles de calibre .12 pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: Projectiles 12 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: De la chevrotine pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: Projectiles 12 mm (perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: Des fléchettes perforantes pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: Projectiles 12 mm (non létaux)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: Des projectiles en caoutchouc pour la presse à munitions. Une poignée permet une utilisation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: Puce 3D (projectiles .12 non létaux x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: Puce 3D (projectiles .12 x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: Puce 3D (projectiles perforants .12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: Puce 3D (douilles .12 x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: Outils de précision
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: Augmentent de {0} % les chances de réussite de la restauration artisanale d'armes à feu tant qu'ils sont dans l'inventaire. Permettent aussi de désassembler une arme à feu sans perdre de matériaux.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: Outils de précision avancés
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: Augmentent de {0} % les chances de réussite de la restauration artisanale d'armes à feu tant qu'ils sont dans l'inventaire. Permettent aussi de désassembler une arme à feu sans perdre de matériaux.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: Douilles .22 SR usagées
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: Des douilles usagées de calibre .22 SR. Elles peuvent être nettoyées grâce à la presse à munitions puis réutilisées.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: Douilles 10 mm usagées
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: Des douilles usagées de calibre 10 mm. Elles peuvent être nettoyées grâce à la presse à munitions puis réutilisées.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: Déchets compactés
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: Des déchets compactés en un bloc.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: Boîte de vis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: Des vis en métal triées et rangées dans une boîte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: Bobine de filament
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: Une bobine de filament d'impression 3D.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: Machine cassée ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: Une petite machine cassée. Vous pouvez l'ouvrir pour extraire soigneusement ses composants.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: Une machine cassée de taille moyenne. Vous pouvez en extraire davantage de composants, mais l'opération est plus difficile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: Une grande machine cassée. Elle contient deux circuits actifs, alors faites très attention en la désassemblant.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: Lecteur de carte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: Enseigne néon (recyclage)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: Une enseigne néon à installer dans la vitrine. Elle attire des fureteurs cherchant à vendre des machines cassées.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: Déconstructrice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: Fonctionne pendant la nuit et désassemble les machines cassées. Capable de désactiver les dispositifs de protection et les lecteurs de carte sans risque, ainsi que d'extraire les modules coincés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: Instructions - Déconstructrice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[Effet des modules] : \n  Efficacité : économie d'énergie\n  Performance : composants désassemblés chaque nuit\n  Qualité : rendement en matériaux basiques"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: Manuel avancé - Chimie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: Ce manuel contient des informations sur les réactions chimiques complexes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: Puce 3D programmable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: Une puce 3D vierge, équipée d'une mémoire. Déposez-la sur une autre puce 3D pour scanner sa recette, puis activez la puce programmable pour sélectionner une recette.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: Casier secret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: Un casier caché dans les profondeurs de la décharge depuis un bon bout de temps. Vous pouvez y ranger des articles en toute sécurité.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: Puce 3D (amorces x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: Pipette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: Une pipette de haute précision. Lorsqu'elle est vide, utilisez l'option Altérer pour changer sa contenance (0,1 ml ou 0,05 ml).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Poignée avant Express
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: Lunette ajustable 1-8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: Lunette compacte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: Viseur point rouge de RA HIVEMIND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: Un viseur point rouge de réalité augmentée qui bénéficie d'une liaison montante cryptée. Il échange ses données de ciblage avec toutes les autres unités HIVEMIND à proximité pour les afficher en temps réel. Ainsi, même les cibles à couvert peuvent être visibles. Les groupes d'intervention l'associent aux robots de combat et aux drones HIVEMIND.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: Une lunette ajustable à faible grossissement (1 à 8). Puisque le champ de vision dans la station dépasse rarement les 100 m, une valeur plus élevée ne serait d'aucune utilité.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: Fusil à double canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: Un fusil simple et efficace, sur lequel on peut toujours compter. Tous les commerçants des strates inférieures l'adorent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: Crosse de double canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: Poignée-pistolet de double canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Mitraillette lourde Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: Carte piratée (vierge)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: Une carte modifiée capable de scanner et d'enregistrer le code d'authentification à usage unique des cartes d'accès jetables.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: Grenade 25 mm (explosion aérienne)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: Un projectile antipersonnel de 25 mm, programmé pour exploser dans les airs. Ses capteurs suivent leurs cibles et explosent juste au-dessus d'elles, même quand elles sont bien cachées.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: Mitraillette Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: Puce 3D (crosse de double canon x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: Puce 3D (poignée-pistolet de double canon x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: Puce 3D (poignée avant Express x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: Puce 3D (lunette compacte x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: Puce 3D (canon long amovible x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: Puce 3D (lunette ajustable 1-8 x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: Puce 3D (viseur point rouge de RA HIVEMIND x{0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: Puce 3D (fusil à double canon)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: Carcasse de mitraillette Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: Carcasse de mitraillette lourde Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: Puce 3D (carcasse de mitraillette Stinger)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: Puce 3D (carcasse de mitraillette lourde Decker)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: Douille 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: Une douille de grenade 25 mm vide pour la presse à munitions. Elle permet de fabriquer une seule grenade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: Projectile 25 mm (presque pas létal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: Un projectile de grenade presque pas létale pour la presse à munitions. Nécessite {0} utilisations de poudre à canon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: Projectile 25 mm (très volatil)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: Un projectile de grenade très volatil pour la presse à munitions. Nécessite {0} utilisations de poudre à canon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: Projectile 25 mm (perforant)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: Un projectile de grenade perforante pour la presse à munitions. Nécessite {0} utilisations de poudre à canon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: Projectile 25 mm (explosion aérienne)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: Un projectile de grenade à explosion aérienne pour la presse à munitions. Nécessite {0} utilisations de poudre à canon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: Puce 3D (douilles 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: Puce 3D (projectiles 25 mm presque pas létaux)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: Puce 3D (projectiles 25 mm très volatils)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: Puce 3D (projectiles 25 mm perforants)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: Puce 3D (projectiles 25 mm à explosion aérienne)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: Soufre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: Une poudre pure de couleur jaune qui brûle au contact d'une flamme bleue.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: Ferment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: Un ingrédient utile pour certaines réactions chimiques. Il n'est pas consommé durant la réaction, mais la chaleur, le chlore et les UV peuvent le neutraliser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: Salpêtre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: Cette substance chimique est interdite car elle permet de fabriquer de la poudre à canon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: Vis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: Panneau d'accès
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: Câbles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: Panneau structurel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: Panneau renforcé
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: Dispositif de protection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: Cette machine recycle les articles qu'elle contient pour en faire des matériaux basiques. Elle peut recycler les déchets, les éclats de verre, les bouteilles vides, les munitions et les articles imprimés. Plusieurs exemplaires sont requis pour transformer les petits articles en matériaux. Une source d'énergie suffisamment chargée est nécessaire. Cette machine fonctionne pendant la nuit et peut être améliorée à l'aide de modules.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: Fonctionne pendant la nuit à condition d'être alimentée. Désassemble la machine qu'elle contient, morceau par morceau, sans déclencher les dispositifs de protection. Désactive automatiquement les lecteurs de carte et extrait les modules coincés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: Une mitraillette petit budget de calibre .22 SR dotée d'une grande cadence de tir. C'est l'arme idéale pour tirer dans le tas, mais elle n'est pas très efficace contre les adversaires en armure. Ce manque de fiabilité fait hésiter les acheteurs potentiels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: Une mitraillette de calibre 10 mm. Même si elle est un peu moins performante que le modèle Peacemaker, son prix, sa légèreté et sa compacité sauront plaire aux clients.
     m_Metadata:
       m_Items: []
   references:

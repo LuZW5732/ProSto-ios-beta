@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 121ca1bc99fe66246ac98a4fd477ca17, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8970b163a34c4724783b4075349aba70, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -432,6 +432,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: You are permanently disconnected from the station power grid and are not affected by blackouts. Start with an upgradable Makeshift Micro Nuclear Reactor sold to you by Dr. Jackson. It powers the Store but needs regular repairs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: Your Store has {0} less Store Attractiveness.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: Secret Stash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: Start with a Mini Smuggler's Bay.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: Supplier Connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: Start with every supplier from Joe Wild already unlocked, but you do not receive any free samples. Every order arrives 1 day sooner. A next day order only arrives the same day if it is placed before you open the Shutter Door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: Indiscriminate Night Eating Disorder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: Occasionally, you will eat a random item that has a calorie value during the night. Taking a ZeroChew Tab helps curb your appetite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: Specialist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: Allows you to have {0} additional starting perk slots. Start with an Out of Stock Neon Sign. In Wild's Network, the first upgrade you unlock from another profession's content costs {1}% of its normal price, and the rest of that profession's upgrades cost the normal price. The first upgrade of the next profession costs {2}%, then {3}%, and so on. Joining the Appraiser Board costs {4}% of the normal fee, except for the Apprentice and Rock Bottom.
     m_Metadata:
       m_Items: []
   references:

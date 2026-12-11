@@ -109,18 +109,29 @@ public static class PaperBookRegistry
 		return Path.Combine(mod.FolderPath, "Books");
 	}
 
+	public static List<string> BookFiles(LoadedMod mod)
+	{
+		List<string> list = new List<string>();
+		foreach (string item in ModLoader.AssetFolders(mod, "Books"))
+		{
+			string[] files = System.IO.Directory.GetFiles(item, "*.json");
+			foreach (string text in files)
+			{
+				if (!ModLoader.IsReplacedByBuild(mod, text, ".json"))
+				{
+					list.Add(text);
+				}
+			}
+		}
+		return list;
+	}
+
 	public static void LoadMod(LoadedMod mod)
 	{
-		string path = BooksFolder(mod);
-		if (!System.IO.Directory.Exists(path))
-		{
-			return;
-		}
 		int num = 0;
-		string[] files = System.IO.Directory.GetFiles(path, "*.json");
-		foreach (string file in files)
+		foreach (string item in BookFiles(mod))
 		{
-			if (LoadFile(mod.Manifest.ID, file) != null)
+			if (LoadFile(mod.Manifest.ID, item) != null)
 			{
 				num++;
 			}
@@ -585,13 +596,7 @@ public static class PaperBookRegistry
 			{
 				continue;
 			}
-			string path = BooksFolder(mod);
-			if (!System.IO.Directory.Exists(path))
-			{
-				continue;
-			}
-			string[] files = System.IO.Directory.GetFiles(path, "*.json");
-			foreach (string file in files)
+			foreach (string file in BookFiles(mod))
 			{
 				Entry entry = entries.Values.FirstOrDefault((Entry e) => e.IsFileBacked && PathsEqual(e.path, file));
 				if (entry == null)

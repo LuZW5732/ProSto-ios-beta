@@ -68,7 +68,9 @@ public static class ModScanner
 
 		private static readonly string[] SteamAuthHelperMethods = new string[2] { "RequestSteamAuthTicket", "CancelSteamAuthTicket" };
 
-		private static readonly string[] TrustKeys = new string[5] { "modTrust", "modTrustMac", "modOrder", "workshopOwners", "modUiWarningAcceptedVersion" };
+		private static readonly string[] WindowHelperMethods = new string[3] { "SetWindowClientRect", "SetWindowClientPosition", "ReleaseWindow" };
+
+		private static readonly string[] TrustKeys = new string[6] { "modTrustStore", "modTrust", "modTrustMac", "modOrder", "workshopOwners", "modUiWarningAcceptedVersion" };
 
 		private static readonly string[] PathStringTypes = new string[5] { "System.Xml.Linq.XDocument", "System.Xml.Linq.XElement", "System.Xml.XmlDocument", "System.Xml.XmlReader", "System.Xml.XmlWriter" };
 
@@ -116,6 +118,10 @@ public static class ModScanner
 
 		private readonly Dictionary<string, (string rule, string reason)> restrictionCache = new Dictionary<string, (string, string)>();
 
+		private static readonly string[] ConsoleAllowedMembers = new string[9] { "get_Instance", "get_IsActive", "Activate", "Deactivate", "Toggle", "LogToConsole", "LogToConsoleAsync", "ClearConsole", "FocusConsoleInput" };
+
+		private List<AssemblyDefinition> shippedLibraries;
+
 		public Pass(ModScanResult result, AssemblyDefinition assembly, string fileName, HashSet<string> allowedReferences)
 		{
 			this.result = result;
@@ -124,13 +130,88 @@ public static class ModScanner
 			this.allowedReferences = allowedReferences;
 		}
 
-		public void Run()
+		public void RunCarriedData()
+		{
+			CheckBundledAssemblyName();
+			foreach (ModuleDefinition module in assembly.Modules)
+			{
+				ScanResources(module);
+				foreach (TypeDefinition type in module.GetTypes())
+				{
+					CheckBundledNamespace(type);
+					foreach (FieldDefinition field in type.Fields)
+					{
+						CheckFieldBlob(type, field);
+					}
+					foreach (MethodDefinition method in type.Methods)
+					{
+						if (!method.HasBody)
+						{
+							continue;
+						}
+						string location = fileName + ": " + type.FullName + "." + method.Name;
+						MethodBody body;
+						try
+						{
+							body = method.Body;
+						}
+						catch (Exception ex)
+						{
+							Hard("unreadable", location, ex.Message);
+							continue;
+						}
+						foreach (Instruction instruction in body.Instructions)
+						{
+							if (instruction.OpCode.Code == DseCecil.Cil.Code.Ldstr)
+							{
+								CheckString(location, (string)instruction.Operand);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		private void CheckBundledAssemblyName()
 		{
 			string name = assembly.Name.Name;
 			if (name == "0Harmony" || name.StartsWith("MonoMod", StringComparison.Ordinal) || name.StartsWith("Mono.Cecil", StringComparison.Ordinal))
 			{
 				Hard("bundled-framework", fileName, "assembly name " + name);
 			}
+		}
+
+		private void CheckBundledNamespace(TypeDefinition type)
+		{
+			string text = type.Namespace ?? "";
+			if (text == "HarmonyLib" || text.StartsWith("HarmonyLib.", StringComparison.Ordinal) || text == "MonoMod" || text.StartsWith("MonoMod.", StringComparison.Ordinal) || text.StartsWith("Mono.Cecil", StringComparison.Ordinal))
+			{
+				Hard("bundled-framework", type.FullName, "framework type compiled into the mod");
+			}
+		}
+
+		private void CheckFieldBlob(TypeDefinition type, FieldDefinition field)
+		{
+			if (field.HasLayoutInfo || field.RVA != 0)
+			{
+				byte[] array = null;
+				try
+				{
+					array = field.InitialValue;
+				}
+				catch
+				{
+				}
+				if (array != null && array.Length != 0)
+				{
+					CheckBlob(type.FullName + "." + field.Name, array);
+				}
+			}
+		}
+
+		public void Run()
+		{
+			CheckBundledAssemblyName();
 			foreach (ModuleDefinition module in assembly.Modules)
 			{
 				foreach (AssemblyNameReference assemblyReference in module.AssemblyReferences)
@@ -307,11 +388,7 @@ public static class ModScanner
 
 		private void ScanType(TypeDefinition type)
 		{
-			string text = type.Namespace ?? "";
-			if (text == "HarmonyLib" || text.StartsWith("HarmonyLib.", StringComparison.Ordinal) || text == "MonoMod" || text.StartsWith("MonoMod.", StringComparison.Ordinal) || text.StartsWith("Mono.Cecil", StringComparison.Ordinal))
-			{
-				Hard("bundled-framework", type.FullName, "framework type compiled into the mod");
-			}
+			CheckBundledNamespace(type);
 			PatchTarget classTarget = CheckPatchAttributes(type.CustomAttributes, type.FullName, null);
 			CheckJsonAttributes(type.CustomAttributes, type.FullName);
 			foreach (PropertyDefinition property in type.Properties)
@@ -325,21 +402,7 @@ public static class ModScanner
 				{
 					Native(type.FullName + "." + field.Name, "pointer field");
 				}
-				if (field.HasLayoutInfo || field.RVA != 0)
-				{
-					byte[] array = null;
-					try
-					{
-						array = field.InitialValue;
-					}
-					catch
-					{
-					}
-					if (array != null && array.Length != 0)
-					{
-						CheckBlob(type.FullName + "." + field.Name, array);
-					}
-				}
+				CheckFieldBlob(type, field);
 			}
 			foreach (MethodDefinition method in type.Methods)
 			{
@@ -653,9 +716,20 @@ public static class ModScanner
 				Capability("steam-auth", location, text);
 				return;
 			}
+			if (typeName == "ModHelper" && WindowHelperMethods.Contains(name))
+			{
+				Capability("window", location, text);
+				return;
+			}
 			if (!IsExternalScope(elementType) && !(elementType.Scope is ModuleDefinition) && TryGetRestriction(mr, out var rule, out var reason))
 			{
 				ApplyRestriction(rule, reason, location, text);
+				return;
+			}
+			string text2 = LibraryOf(elementType);
+			if (text2 != null && TryGetLibraryRule(text2, OuterName(elementType), name, out var rule2, out var reason2))
+			{
+				ApplyRestriction(rule2, reason2, location, text);
 				return;
 			}
 			if (IsThreadStart(typeName, name))
@@ -775,14 +849,14 @@ public static class ModScanner
 			if (typeName == "UnityEngine.Application" && name == "OpenURL")
 			{
 				Instruction instruction4 = FindProducer(instructions, index, 0, mr.Parameters.Count, branchTargets);
-				string text2 = ((instruction4 != null && instruction4.OpCode.Code == DseCecil.Cil.Code.Ldstr) ? ((string)instruction4.Operand) : null);
-				if (text2 != null && (text2.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || text2.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+				string text3 = ((instruction4 != null && instruction4.OpCode.Code == DseCecil.Cil.Code.Ldstr) ? ((string)instruction4.Operand) : null);
+				if (text3 != null && (text3.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || text3.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
 				{
-					Capability("process", location, text + "(\"" + Truncate(text2, 60) + "\")");
+					Capability("process", location, text + "(\"" + Truncate(text3, 60) + "\")");
 				}
 				else
 				{
-					Hard("process-start", location, (text2 != null) ? (text + "(\"" + Truncate(text2, 60) + "\")") : (text + " with a computed argument"));
+					Hard("process-start", location, (text3 != null) ? (text + "(\"" + Truncate(text3, 60) + "\")") : (text + " with a computed argument"));
 				}
 				return;
 			}
@@ -790,7 +864,7 @@ public static class ModScanner
 			{
 				if (!(typeName == "System.Activator"))
 				{
-					goto IL_07f6;
+					goto IL_0850;
 				}
 				switch (name)
 				{
@@ -799,17 +873,17 @@ public static class ModScanner
 					{
 						break;
 					}
-					goto IL_07f6;
+					goto IL_0850;
 				case "CreateInstanceFrom":
 				case "CreateComInstanceFrom":
 					break;
 				default:
-					goto IL_07f6;
+					goto IL_0850;
 				}
 			}
 			DynamicCode(location, text);
 			return;
-			IL_07f6:
+			IL_0850:
 			if (NativeTypes.Contains(typeName))
 			{
 				Native(location, text);
@@ -835,14 +909,14 @@ public static class ModScanner
 					Instruction instruction6 = FindProducer(instructions, index, num3 + num2, mr.Parameters.Count + num2, branchTargets);
 					if (instruction6 != null && instruction6.OpCode.Code == DseCecil.Cil.Code.Ldstr)
 					{
-						string text3 = (string)instruction6.Operand;
-						if (text3 == "*")
+						string text4 = (string)instruction6.Operand;
+						if (text4 == "*")
 						{
 							Hard("unpatch-all", location, "Harmony." + name + "(\"*\")");
 						}
-						else if (text3.StartsWith("dse.", StringComparison.Ordinal))
+						else if (text4.StartsWith("dse.", StringComparison.Ordinal))
 						{
-							Hard("loader-target", location, "Harmony." + name + "(\"" + Truncate(text3, 40) + "\")");
+							Hard("loader-target", location, "Harmony." + name + "(\"" + Truncate(text4, 40) + "\")");
 						}
 					}
 				}
@@ -1531,8 +1605,20 @@ public static class ModScanner
 			{
 				Hard("loader-target", location, target + " on " + type.FullName);
 			}
-			else if (!IsAllowedExternalType(type) && IsExternalScope(type))
+			else
 			{
+				if (IsAllowedExternalType(type))
+				{
+					return;
+				}
+				if (!IsExternalScope(type))
+				{
+					if (IsUnlistedLibraryScope(type))
+					{
+						ClassifyLibraryTarget(location, target + " on " + type.FullName, LibraryOf(type), OuterName(type), member);
+					}
+					return;
+				}
 				string fullName = type.GetElementType().FullName;
 				if (member != null)
 				{
@@ -1575,7 +1661,16 @@ public static class ModScanner
 				}
 				if (!ExternalNamePrefixes.Any((string p) => typeName.StartsWith(p, StringComparison.Ordinal)))
 				{
-					if (!typeName.Contains('.') && !IsKnownBareTypeName(typeName.Split('/')[0].Split('+')[0]))
+					if (typeName.Contains('.') || IsKnownBareTypeName(typeName.Split('/')[0].Split('+')[0]))
+					{
+						string text = typeName.Split('/')[0].Split('+')[0];
+						string text2 = (typeName.Contains('.') ? FindShippedLibraryOf(text) : null);
+						if (text2 != null)
+						{
+							ClassifyLibraryTarget(location, target + "(\"" + Truncate(literal, 60) + "\")", text2, text.Substring(text.LastIndexOf('.') + 1), member);
+						}
+					}
+					else
 					{
 						ReflectionExternal(location, target + "(\"" + Truncate(literal, 60) + "\") names no type of the game or the mod", newRule);
 					}
@@ -1695,6 +1790,139 @@ public static class ModScanner
 				return false;
 			}
 			return ExternalScopePrefixes.Any((string p) => scopeName.StartsWith(p, StringComparison.Ordinal));
+		}
+
+		private static string LibraryOf(TypeReference type)
+		{
+			TypeReference typeReference = type;
+			while (typeReference.DeclaringType != null)
+			{
+				typeReference = typeReference.DeclaringType;
+			}
+			if (typeReference.Scope == null || typeReference.Scope is ModuleDefinition)
+			{
+				return null;
+			}
+			string text = typeReference.Scope.Name ?? "";
+			if (text.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+			{
+				text = text.Substring(0, text.Length - 4);
+			}
+			return text;
+		}
+
+		private static string OuterName(TypeReference type)
+		{
+			TypeReference typeReference = type;
+			while (typeReference.DeclaringType != null)
+			{
+				typeReference = typeReference.DeclaringType;
+			}
+			return typeReference.Name ?? "";
+		}
+
+		private bool IsUnlistedLibraryScope(TypeReference type)
+		{
+			string text = LibraryOf(type);
+			if (text == null || IsAllowedExternalType(type) || IsExternalScope(type))
+			{
+				return false;
+			}
+			if (text == "Assembly-CSharp" || text == "Assembly-CSharp-firstpass")
+			{
+				return false;
+			}
+			return !allowedReferences.Contains(text);
+		}
+
+		private static bool TryGetLibraryRule(string library, string typeName, string member, out string rule, out string reason)
+		{
+			rule = null;
+			reason = null;
+			if (string.IsNullOrEmpty(library))
+			{
+				return false;
+			}
+			if (library == "QFSW.QC" || library.StartsWith("QFSW.QC.", StringComparison.Ordinal))
+			{
+				if (typeName == "QuantumConsole" && member != null && ConsoleAllowedMembers.Contains(member))
+				{
+					return false;
+				}
+				rule = "reflection-external";
+				reason = "the developer console runs code named in a string";
+				return true;
+			}
+			if (library == "DseCecil")
+			{
+				rule = "files";
+				reason = "reads and writes assembly files at a path the caller names";
+				return true;
+			}
+			if ((library == "CsvExport" && member == "ExportToFile") || (library == "StarphaseTools.Core" && typeName == "JsonUtils"))
+			{
+				rule = "files";
+				reason = "reads or writes a file at a path the caller names";
+				return true;
+			}
+			return false;
+		}
+
+		private void ClassifyLibraryTarget(string location, string what, string library, string typeName, string member)
+		{
+			if (!string.IsNullOrEmpty(member))
+			{
+				if (TryGetLibraryRule(library, typeName, member, out var rule, out var reason))
+				{
+					ApplyRestriction(rule, reason, location, what + "." + member);
+				}
+			}
+			else
+			{
+				ReflectionExternal(location, what + " (in " + library + ", a library the game ships, not the game's own code)", newRule: true);
+			}
+		}
+
+		private string FindShippedLibraryOf(string typeFullName)
+		{
+			try
+			{
+				if (shippedLibraries == null)
+				{
+					shippedLibraries = new List<AssemblyDefinition>();
+					IAssemblyResolver assemblyResolver = assembly.MainModule.AssemblyResolver;
+					string[] gameAssemblyNames = ModLoader.GameAssemblyNames;
+					foreach (string name in gameAssemblyNames)
+					{
+						if (assemblyResolver == null || name == "Assembly-CSharp" || name == "Assembly-CSharp-firstpass" || ExternalScopePrefixes.Any((string p) => name.StartsWith(p, StringComparison.Ordinal)) || allowedReferences.Contains(name))
+						{
+							continue;
+						}
+						try
+						{
+							AssemblyDefinition assemblyDefinition = assemblyResolver.Resolve(new AssemblyNameReference(name, new Version(0, 0, 0, 0)));
+							if (assemblyDefinition != null)
+							{
+								shippedLibraries.Add(assemblyDefinition);
+							}
+						}
+						catch (Exception)
+						{
+						}
+					}
+				}
+				foreach (AssemblyDefinition shippedLibrary in shippedLibraries)
+				{
+					if (shippedLibrary.MainModule.GetType(typeFullName) != null)
+					{
+						return shippedLibrary.Name.Name;
+					}
+				}
+			}
+			catch (Exception)
+			{
+			}
+			return null;
 		}
 
 		private static bool IsGuardType(TypeReference type)
@@ -1991,18 +2219,18 @@ public static class ModScanner
 
 	public const string FLAG_DYNAMIC_CODE = "dynamic-code";
 
-	public static readonly bool REFUSE_UNSCANNABLE_CAPABILITIES = false;
+	public static readonly bool REFUSE_UNSCANNABLE_CAPABILITIES = true;
 
-	public const int VERSION = 4;
+	public const int VERSION = 5;
 
 	public const int MAX_FOLDER_FILES = 50000;
 
 	private const long MAX_OPAQUE_FILE_BYTES = 8388608L;
 
-	public static readonly string[] GuardTypes = new string[15]
+	public static readonly string[] GuardTypes = new string[17]
 	{
 		"ModLoader", "ModTrust", "ModTrustRecord", "ModFingerprint", "ModTrustList", "ModScanner", "ModCapability", "ModSecurityDebug", "ModSteamRules", "ModSteamGuard",
-		"ModSteamAuth", "ModWorkshop", "SteamManager", "PaperBookRegistry", "ModReflect"
+		"ModSteamAuth", "ModWorkshop", "SteamManager", "PaperBookRegistry", "ModReflect", "ModWindowControl", "GunModPlacements"
 	};
 
 	private static readonly string[] ExecutableExtensions = new string[29]
@@ -2012,7 +2240,7 @@ public static class ModScanner
 		".wsf", ".wsh", ".hta", ".lnk", ".url", ".reg", ".jar", ".so", ".dylib"
 	};
 
-	public static readonly string[] ReflectionAllowedExternalPrefixes = new string[3] { "UnityEngine.UI.", "TMPro.", "UnityEngine.EventSystems." };
+	public static readonly string[] ReflectionAllowedExternalPrefixes = new string[6] { "UnityEngine.UI.", "TMPro.", "UnityEngine.EventSystems.", "Febucci.", "DG.Tweening.", "DG.DemiLib." };
 
 	public static bool REFUSE_REFLECTION_EXTERNAL => REFUSE_UNSCANNABLE_CAPABILITIES;
 
@@ -2154,7 +2382,12 @@ public static class ModScanner
 
 	public static ModScanResult Scan(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences = null, string folderPath = null, bool localFolder = false)
 	{
-		return ScanCore(dllPaths, allowedReferences, folderPath, localFolder, null);
+		return ScanWithInactiveBuilds(dllPaths, allowedReferences, folderPath, localFolder, null);
+	}
+
+	public static ModScanResult ScanWithInactiveBuilds(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, IEnumerable<string> inactiveDllPaths)
+	{
+		return ScanCore(dllPaths, allowedReferences, folderPath, localFolder, null, inactiveDllPaths);
 	}
 
 	internal static ModScanResult ScanLocalImage(string dllPath, byte[] image, string folderPath)
@@ -2166,14 +2399,15 @@ public static class ModScanner
 
 	internal static ModScanResult ScanLocalImages(IReadOnlyList<KeyValuePair<string, byte[]>> images, IEnumerable<string> allowedReferences, string folderPath)
 	{
-		return ScanCore(images.Select(image => image.Key), allowedReferences, folderPath, true, images);
+		return ScanCore(images.Select(image => image.Key), allowedReferences, folderPath, true, images, null);
 	}
 
-	private static ModScanResult ScanCore(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, IReadOnlyList<KeyValuePair<string, byte[]>> preloadedImages)
+	private static ModScanResult ScanCore(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, IReadOnlyList<KeyValuePair<string, byte[]>> preloadedImages, IEnumerable<string> inactiveDllPaths)
 	{
-		ModScanResult modScanResult = new ModScanResult();
-		List<string> list = dllPaths.ToList();
-		HashSet<string> allowedReferences2 = new HashSet<string>((allowedReferences ?? Enumerable.Empty<string>()).Concat(list.Select(Path.GetFileNameWithoutExtension)), StringComparer.OrdinalIgnoreCase);
+		ModScanResult result = new ModScanResult();
+		List<string> list = (inactiveDllPaths ?? Enumerable.Empty<string>()).ToList();
+		List<string> list2 = dllPaths.ToList();
+		HashSet<string> allowedReferences2 = new HashSet<string>((allowedReferences ?? Enumerable.Empty<string>()).Concat(list2.Select(Path.GetFileNameWithoutExtension)), StringComparer.OrdinalIgnoreCase);
 #if UNITY_IOS || PROSTO_INTERP
 		// IL2CPP has no on-disk framework assemblies for Cecil to resolve eagerly.
 		const ReadingMode readingMode = ReadingMode.Deferred;
@@ -2182,13 +2416,13 @@ public static class ModScanner
 		ReadingMode readingMode = preloadedImages == null ? ReadingMode.Immediate : ReadingMode.Deferred;
 		using DefaultAssemblyResolver defaultAssemblyResolver = new DefaultAssemblyResolver();
 #endif
-		foreach (string item in ResolverDirectories(list))
+		foreach (string item in ResolverDirectories(list2))
 		{
 			defaultAssemblyResolver.AddSearchDirectory(item);
 		}
-		for (int i = 0; i < list.Count; i++)
+		for (int i = 0; i < list2.Count; i++)
 		{
-			string path = list[i];
+			string path = list2[i];
 			try
 			{
 				byte[] image = preloadedImages == null ? File.ReadAllBytes(path) : preloadedImages[i].Value;
@@ -2199,19 +2433,68 @@ public static class ModScanner
 					InMemory = true,
 					AssemblyResolver = defaultAssemblyResolver
 				});
-				new Pass(modScanResult, assembly, Path.GetFileName(path), allowedReferences2).Run();
+				new Pass(result, assembly, Path.GetFileName(path), allowedReferences2).Run();
 			}
 			catch (Exception ex)
 			{
-				modScanResult.Error = Path.GetFileName(path) + " is not a readable .NET assembly (" + ex.GetType().Name + ": " + ex.Message + ")";
-				return modScanResult;
+				result.Error = Path.GetFileName(path) + " is not a readable .NET assembly (" + ex.GetType().Name + ": " + ex.Message + ")";
+				return result;
+			}
+		}
+		foreach (string item3 in list)
+		{
+			string path = item3;
+			AssemblyDefinition assemblyDefinition = null;
+			try
+			{
+				assemblyDefinition = AssemblyDefinition.ReadAssembly(new MemoryStream(File.ReadAllBytes(path), writable: false), new ReaderParameters
+				{
+					ReadingMode = ReadingMode.Deferred,
+					InMemory = true,
+					AssemblyResolver = defaultAssemblyResolver
+				});
+				if (assemblyDefinition.MainModule == null)
+				{
+					throw new BadImageFormatException("no module");
+				}
+			}
+			catch (Exception ex2)
+			{
+				Flag("payload-file", "listed in a <Build> but not a .NET assembly (" + ex2.GetType().Name + ")");
+				assemblyDefinition?.Dispose();
+				continue;
+			}
+			try
+			{
+				new Pass(result, assemblyDefinition, Path.GetFileName(path), allowedReferences2).RunCarriedData();
+			}
+			catch (Exception ex3)
+			{
+				Flag("unreadable", "listed in a <Build> and could not be read through (" + ex3.GetType().Name + ": " + ex3.Message + ")");
+			}
+			finally
+			{
+				assemblyDefinition.Dispose();
+			}
+			void Flag(string kind, string target)
+			{
+				if (result.HardFlags.Count < 100)
+				{
+					result.HardFlags.Add(new ModScanFinding
+					{
+						Kind = kind,
+						Location = Path.GetFileName(path),
+						Target = target,
+						IsHardFlag = true
+					});
+				}
 			}
 		}
 		if (folderPath != null)
 		{
-			ScanFolderFiles(modScanResult, folderPath, list, localFolder);
+			ScanFolderFiles(result, folderPath, list2.Concat(list).ToList(), localFolder);
 		}
-		return modScanResult;
+		return result;
 	}
 
 	private static void ScanFolderFiles(ModScanResult result, string folderPath, List<string> listedDlls, bool localFolder)

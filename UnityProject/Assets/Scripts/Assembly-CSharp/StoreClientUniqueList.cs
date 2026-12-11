@@ -17,10 +17,10 @@ public class StoreClientUniqueList
 
 	private const string CASE_ENJOYER_PRIZE = "glass_shard_shiv";
 
-	private static readonly string[] CASE_ENJOYER_SPIN_ITEMS = new string[15]
+	private static readonly string[] CASE_ENJOYER_SPIN_ITEMS = new string[18]
 	{
 		"c4", "combat_knife", "combat_machete", "crowbar", "glock_receiver", "heavy_handmade_pistol", "pipe_weapon", "printed_gun", "revolver", "shotgun",
-		"stun_gun", "stun_baton", "tazer", "system_uncapped_neural_core", "smg"
+		"stun_gun", "stun_baton", "tazer", "system_uncapped_neural_core", "smg", "stinger_smg", "decker_smg", "double_barrel_shotgun"
 	};
 
 	private static readonly string[] CASE_ENJOYER_SPIN_FINAL_ITEMS = new string[2] { "smg", "shotgun" };

@@ -17,6 +17,8 @@ public class MachineryPanelRow : PixelElement, MachineryStorageOwner, GraphNodeS
 
 	private List<GraphNodeStorage> linked = new List<GraphNodeStorage>();
 
+	private readonly List<RectInt> emptyAreas = new List<RectInt>();
+
 	private int[] displayOrder;
 
 	private bool validateLock;
@@ -52,6 +54,8 @@ public class MachineryPanelRow : PixelElement, MachineryStorageOwner, GraphNodeS
 	public TreeNodeRender inner { get; private set; }
 
 	public IReadOnlyList<MachineryPanel> Panels => panels;
+
+	public IReadOnlyList<RectInt> EmptyAreas => emptyAreas;
 
 	public MachineryPanelRow()
 	{
@@ -218,36 +222,45 @@ public class MachineryPanelRow : PixelElement, MachineryStorageOwner, GraphNodeS
 		int num6 = 0;
 		int num7 = 0;
 		int num8 = 0;
-		for (int num9 = 0; num9 < num2; num9++)
+		int num9 = 0;
+		int num10 = 0;
+		for (int num11 = 0; num11 < num2; num11++)
 		{
-			int num10 = 0;
-			int num11 = num9 * num;
-			int num12 = Mathf.Min(num, list.Count - num11);
-			for (int num13 = 0; num13 < num12; num13++)
+			int num12 = 0;
+			num9 = num7;
+			int num13 = num11 * num;
+			int num14 = Mathf.Min(num, list.Count - num13);
+			for (int num15 = 0; num15 < num14; num15++)
 			{
-				MachineryPanel machineryPanel = list[num11 + num13];
-				int num14 = ((num2 > 1) ? array2[num13] : machineryPanel.widthPixels);
-				machineryPanel.ResizePixels(num14, array[num9]);
-				machineryPanel.handler.rectTransform.anchoredPosition = new Vector2(num10, -num7);
-				num10 += num14;
-				if (num13 < num12 - 1)
+				MachineryPanel machineryPanel = list[num13 + num15];
+				int num16 = ((num2 > 1) ? array2[num15] : machineryPanel.widthPixels);
+				machineryPanel.ResizePixels(num16, array[num11]);
+				machineryPanel.handler.rectTransform.anchoredPosition = new Vector2(num12, -num7);
+				num12 += num16;
+				if (num15 < num14 - 1)
 				{
-					PlaceSeparator(num6++, num10, num7, 1, array[num9] - 4, -1, -1, array[num9]);
-					num10++;
+					PlaceSeparator(num6++, num12, num7, 1, array[num11] - 4, -1, -1, array[num11]);
+					num12++;
 				}
 			}
-			num8 = Mathf.Max(num8, num10);
-			num7 += array[num9];
-			if (num9 < num2 - 1)
+			num8 = Mathf.Max(num8, num12);
+			num10 = num12;
+			num7 += array[num11];
+			if (num11 < num2 - 1)
 			{
 				PlaceSeparator(num6++, 4, num7, Mathf.Max(0, num8 - 8), 1, 0, num8);
 				num7++;
 			}
 		}
-		for (int num15 = num6; num15 < separators.Count; num15++)
+		for (int num17 = num6; num17 < separators.Count; num17++)
 		{
-			separators[num15].image.enabled = false;
-			separatorBackings[num15].image.enabled = false;
+			separators[num17].image.enabled = false;
+			separatorBackings[num17].image.enabled = false;
+		}
+		emptyAreas.Clear();
+		if (num2 > 1 && num10 < num8)
+		{
+			emptyAreas.Add(new RectInt(num10, num9, num8 - num10, num7 - num9));
 		}
 		widthPixels = num8;
 		heightPixels = num7;

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tektur-SemiBold SDF
   m_EditorClassIdentifier:
   hashCode: -1253798910
-  material: {fileID: 2100000, guid: 5b4578be53b459443b3dd8a813dfe73b, type: 2}
+  material: {fileID: 2100000, guid: 323ee0087018de24f99976c87380ae59, type: 2}
   materialHashCode: -501256350
   m_Version: 1.1.0
   m_SourceFontFileGUID: b508a2a6b9351dc4d852c92d602b0cbb
@@ -16426,7 +16426,7 @@ MonoBehaviour:
     m_GlyphIndex: 746
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 28f003fe5c8bda841b84a88c3a28cbdb, type: 3}
+  - {fileID: 2800000, guid: 28ff9cb10117d1d41bd5e5a737fc5e9a, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

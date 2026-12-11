@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 04b1c9f333b54694fb416b49dfb741fd, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 241fae2bf59694e4ebef1d10f434c615, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -324,6 +324,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 180521517629915140
     m_Localized: Increased starting rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202015302279282688
+    m_Localized: Junker Neon Sign
     m_Metadata:
       m_Items: []
   references:

@@ -1,9 +1,40 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 public class ArmorHelper
 {
+	private class DamageSprites
+	{
+		public string atlasPath;
+
+		public string normal;
+
+		public string damaged;
+
+		public string veryDamaged;
+	}
+
+	public struct ArmorStats
+	{
+		public int currentArmor;
+
+		public int maxArmor;
+
+		public int efficiency;
+
+		public int mitigation;
+
+		public int protection;
+
+		public int resilience;
+
+		public int accuracyModifier;
+
+		public int dodgeModifier;
+	}
+
 	public const string ARMOR_TAG = "armor_item";
 
 	public const string DEFAULT_ARMOR_VALUE = "default_armor_value";
@@ -24,6 +55,143 @@ public class ArmorHelper
 
 	public const string ARMOR_DODGE_MODIFIER = "armor_dodge_modifier";
 
+	public const string ARMOR_PLATE_TAG = "armor_plate";
+
+	public const string ARMOR_PLATE_CARRIER_TAG = "armor_plate_carrier";
+
+	public const int DAMAGED_PERCENT = 50;
+
+	public const int VERY_DAMAGED_PERCENT = 25;
+
+	private static readonly Dictionary<string, DamageSprites> damageSpritesByIdentifier = new Dictionary<string, DamageSprites>();
+
+	public static void RegisterDamageSprites(string identifier, string atlasPath, string normalSprite, string damagedSprite, string veryDamagedSprite)
+	{
+		if (!string.IsNullOrEmpty(identifier))
+		{
+			damageSpritesByIdentifier[identifier] = new DamageSprites
+			{
+				atlasPath = atlasPath,
+				normal = normalSprite,
+				damaged = damagedSprite,
+				veryDamaged = veryDamagedSprite
+			};
+		}
+	}
+
+	public static void RefreshDamageSprite(GameItem item)
+	{
+		if (item == null || string.IsNullOrEmpty(item.identifier) || !damageSpritesByIdentifier.TryGetValue(item.identifier, out var value))
+		{
+			return;
+		}
+		int num = item.ReadTagInt("current_armor_value");
+		int num2 = item.ReadTagInt("current_max_armor_value");
+		string text = value.normal;
+		if (num * 100 <= num2 * 25)
+		{
+			text = value.veryDamaged;
+		}
+		else if (num * 100 <= num2 * 50)
+		{
+			text = value.damaged;
+		}
+		if (!(item.spriteAtlasPath == value.atlasPath) || !(item.spritePath == text))
+		{
+			if (item is GameItemElement)
+			{
+				item.SetSpriteQuick(value.atlasPath, text);
+			}
+			else
+			{
+				item.SetSprite(value.atlasPath, text);
+			}
+		}
+	}
+
+	public static void SetArmorValue(GameItem item, int armorValue)
+	{
+		int b = item.ReadTagInt("current_max_armor_value");
+		int newArmor = Mathf.Clamp(armorValue, 0, Mathf.Max(0, b));
+		item.ModifyTag("current_armor_value", (TagState state) =>
+		{
+			state.Enable().SetInt(newArmor);
+		});
+		RefreshDamageSprite(item);
+	}
+
+	public static void InitArmorPlate(GameItem item)
+	{
+		item.EnableTag("armor_plate");
+	}
+
+	public static bool IsPlate(GameItem item)
+	{
+		return item?.IsTag("armor_plate") ?? false;
+	}
+
+	public static bool IsPlateCarrier(GameItem item)
+	{
+		return item?.IsTag("armor_plate_carrier") ?? false;
+	}
+
+	public static GameSlotInventory SetupPlateSlot(GameItem carrier, string backgroundAtlas = "Items/items_armor", string backgroundSprite = "titan_armor")
+	{
+		GameSlotInventory gameSlotInventory = new GameSlotInventory(3, 3);
+		gameSlotInventory.SetBackgroundFadeSprite(backgroundAtlas, backgroundSprite);
+		gameSlotInventory.mayInventoryAddItemFunc = (GameItem item, GameInventory _) => IsPlate(item) && GeneralHelper.IsItemOwned(item);
+		gameSlotInventory.maxSlotAddItemFunc = (GameItem item, GameInventory _, SlotMarker _) => IsPlate(item) ? 1 : 0;
+		PixelWindow contentWindow = MachineHelper.CreateMachineryWindow(true, MachineHelper.Panel(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_vest_label_plate", "Plate"), gameSlotInventory, "plate"));
+		carrier.SetContentWindow(contentWindow);
+		carrier.EnableTag("armor_plate_carrier");
+		return gameSlotInventory;
+	}
+
+	public static GameItem GetCarriedPlate(GameItem carrier)
+	{
+		if (!IsPlateCarrier(carrier))
+		{
+			return null;
+		}
+		List<GameItem> list = GraphUtils.FindAllChildrenType(carrier, (GameItem item) => IsPlate(item));
+		if (list.Count <= 0)
+		{
+			return null;
+		}
+		return list[0];
+	}
+
+	public static ArmorStats GetArmorStats(GameItem item, bool withCarriedPlate = true)
+	{
+		ArmorStats result = default;
+		if (item == null || !item.IsTag("armor_item"))
+		{
+			return result;
+		}
+		result.currentArmor = item.ReadTagInt("current_armor_value");
+		result.maxArmor = item.ReadTagInt("current_max_armor_value");
+		result.efficiency = item.ReadTagInt("armor_efficiency");
+		result.mitigation = item.ReadTagInt("armor_mitigation");
+		result.protection = item.ReadTagInt("armor_protection");
+		result.resilience = item.ReadTagInt("armor_resilience");
+		result.accuracyModifier = item.ReadTagInt("armor_accuracy_modifier");
+		result.dodgeModifier = item.ReadTagInt("armor_dodge_modifier");
+		GameItem gameItem = (withCarriedPlate ? GetCarriedPlate(item) : null);
+		if (gameItem != null)
+		{
+			ArmorStats armorStats = GetArmorStats(gameItem, withCarriedPlate: false);
+			result.currentArmor += armorStats.currentArmor;
+			result.maxArmor += armorStats.maxArmor;
+			result.efficiency = Mathf.Min(100, result.efficiency + armorStats.efficiency);
+			result.mitigation = Mathf.Min(100, result.mitigation + armorStats.mitigation);
+			result.protection += armorStats.protection;
+			result.resilience += armorStats.resilience;
+			result.accuracyModifier += armorStats.accuracyModifier;
+			result.dodgeModifier += armorStats.dodgeModifier;
+		}
+		return result;
+	}
+
 	public static int DistributeDamage(List<GameItem> allArmorItem, int damage, GameCharacterItem entity)
 	{
 		int num = damage * -1;
@@ -41,6 +209,7 @@ public class ArmorHelper
 						{
 							state.SetInt(armorValue - 1);
 						});
+						RefreshDamageSprite(item);
 					}
 					num--;
 					absorbedDamdage++;
@@ -104,6 +273,7 @@ public class ArmorHelper
 				{
 					state.SetInt(armorValue - maxBlockingDamage);
 				});
+				RefreshDamageSprite(item2);
 				if (num < 1)
 				{
 					break;
@@ -126,6 +296,7 @@ public class ArmorHelper
 					{
 						state.SetInt(armorValue2 - 1);
 					});
+					RefreshDamageSprite(item3);
 				}
 				num--;
 				absorbedDamdage++;
@@ -158,45 +329,67 @@ public class ArmorHelper
 
 	public static void CreateArmorItemTooltip(RichTextBuilder builder, GameItem item)
 	{
-		if (!item.IsTag("armor_item"))
+		if (!item.IsTag("armor_item") || item.IsTag("BACKPACK_TAG"))
 		{
 			return;
 		}
-		int num = item.GetTagReadonly("current_armor_value").GetInt();
-		int num2 = item.GetTagReadonly("current_max_armor_value").GetInt();
-		int num3 = item.GetTagReadonly("armor_efficiency").GetInt();
-		int num4 = item.GetTagReadonly("armor_mitigation").GetInt();
-		int num5 = item.GetTagReadonly("armor_protection").GetInt();
-		int num6 = item.GetTagReadonly("armor_resilience").GetInt();
-		int num7 = item.GetTagReadonly("armor_accuracy_modifier").GetInt();
-		int num8 = item.GetTagReadonly("armor_dodge_modifier").GetInt();
-		if (num2 > 0)
+		ArmorStats armorStats = GetArmorStats(item);
+		int maxArmor = armorStats.maxArmor;
+		if (maxArmor <= 0)
 		{
-			builder.AddLine("Efficiency: " + num3 + "%", ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-			if (num4 != 0)
-			{
-				builder.AddLine("Mitigation: " + num4 + "%", ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-			}
-			if (num5 != 0)
-			{
-				builder.AddLine("Protection: " + num5, ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-			}
-			if (num6 != 0)
-			{
-				builder.AddLine("Resilience: " + num6, ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-			}
-			if (num7 != 0)
-			{
-				builder.AddLine("Accuracy  : " + num7, ignoreEmpty: true, RenderHandler.ColorPalette.LightOrange);
-			}
-			if (num8 != 0)
-			{
-				builder.AddLine("Dodge     : " + num8, ignoreEmpty: true, RenderHandler.ColorPalette.LightOrange);
-			}
-			builder.Add(" Armor: ", RenderHandler.ColorPalette.LightCyan);
-			builder.AddProgressBar((float)num / (float)num2, 10, RenderHandler.ColorPalette.LightCyan, RenderHandler.ColorPalette.VeryDarkCyan, null, " ");
-			builder.AddLine("(" + num + "/" + (float)num2 + ")", ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+			return;
 		}
+		int currentArmor = armorStats.currentArmor;
+		int mitigation = armorStats.mitigation;
+		int protection = armorStats.protection;
+		int resilience = armorStats.resilience;
+		int accuracyModifier = armorStats.accuracyModifier;
+		int dodgeModifier = armorStats.dodgeModifier;
+		builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_efficiency", "Efficiency: {0}%", armorStats.efficiency), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+		if (mitigation != 0)
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_mitigation", "Mitigation: {0}%", mitigation), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+		}
+		if (protection != 0)
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_protection", "Protection: {0}", protection), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+		}
+		if (resilience != 0)
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_resilience", "Resilience: {0}", resilience), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+		}
+		if (accuracyModifier != 0)
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_accuracy", "Accuracy: {0}", FormatModifier(accuracyModifier)), ignoreEmpty: true, RenderHandler.ColorPalette.LightOrange);
+		}
+		if (dodgeModifier != 0)
+		{
+			builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_dodge", "Dodge: {0}", FormatModifier(dodgeModifier)), ignoreEmpty: true, RenderHandler.ColorPalette.LightOrange);
+		}
+		builder.Add(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_label", "Armor:") + " ", RenderHandler.ColorPalette.LightCyan);
+		builder.AddProgressBar((float)currentArmor / (float)maxArmor, 10, RenderHandler.ColorPalette.LightCyan, RenderHandler.ColorPalette.VeryDarkCyan, null, " ");
+		builder.AddLine("(" + currentArmor + "/" + maxArmor + ")", ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
+		if (IsPlateCarrier(item))
+		{
+			GameItem carriedPlate = GetCarriedPlate(item);
+			if (carriedPlate != null)
+			{
+				builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_plate", "Plate: {0}", carriedPlate.name), ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
+			}
+			else
+			{
+				builder.AddLine(LocHelper.GetLocalizedMechanicOrDefault("mech_armor_tooltip_plate_none", "Plate: none (takes one armor plate)"), ignoreEmpty: true, RenderHandler.ColorPalette.LightOrange);
+			}
+		}
+	}
+
+	private static string FormatModifier(int value)
+	{
+		if (value <= 0)
+		{
+			return value.ToString();
+		}
+		return "+" + value;
 	}
 
 	public static void RepairArmorWithoutLoss(GameItem item)
@@ -206,6 +399,7 @@ public class ArmorHelper
 		{
 			state.SetInt(maxArmor);
 		});
+		RefreshDamageSprite(item);
 	}
 
 	public static void RepairArmorWithLoss(GameItem item)
@@ -221,6 +415,7 @@ public class ArmorHelper
 			{
 				state.SetInt(maxArmor - 1);
 			});
+			RefreshDamageSprite(item);
 		}
 	}
 
@@ -239,6 +434,7 @@ public class ArmorHelper
 			{
 				state.SetInt(newArmor);
 			});
+			RefreshDamageSprite(item);
 		}
 	}
 
@@ -313,6 +509,7 @@ public class ArmorHelper
 		{
 			state.Enable().SetInt(currentArmor - removeArmorValue);
 		});
+		RefreshDamageSprite(item);
 	}
 
 	public static int GetArmorItemValue(GameItem item)

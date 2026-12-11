@@ -144,8 +144,8 @@ public class StoreClientListEvent
 		storeClient.mainDialogue.SetText(storeClient.displayName, panicBuyerGreetingLines[RNG.GetRandomInt(0, panicBuyerGreetingLines.Count - 1)]).NextDialogue().SetText(storeClient.displayName, panicBuyerOfferLines[RNG.GetRandomInt(0, panicBuyerOfferLines.Count - 1)])
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("small_bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) => targetItem.IsGameItemType("WATER_RATION") || WaterHelper.WillAcceptWater(targetItem, new List<string>
 		{
@@ -187,8 +187,8 @@ public class StoreClientListEvent
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_corporate_buyer_1")).NextDialogue().SetText(storeClient.displayName, corporateBuyerOfferLines[RNG.GetRandomInt(0, corporateBuyerOfferLines.Count - 1)])
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("water_jug");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) =>
 		{
@@ -234,8 +234,8 @@ public class StoreClientListEvent
 		storeClient.mainDialogue.SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_generic_water_buyer_1")).NextDialogue().SetText(storeClient.displayName, LocHelper.GetLocalizedDialogue("dialog_generic_water_buyer_2"))
 			.SetEndAction(() =>
 			{
-				PlayerStore.Instance.AddDirectSellingItemToTable("bottled_water");
 				PlayerStore.Instance.AddDirectSellingItemToTable("large_bottled_water");
+				PlayerStore.Instance.AddDirectSellingItemToTable("water_jug");
 			});
 		storeClient.willAcceptItem = (GameItem targetItem) => targetItem.IsGameItemType("WATER_RATION") || WaterHelper.WillAcceptWater(targetItem, new List<string>
 		{

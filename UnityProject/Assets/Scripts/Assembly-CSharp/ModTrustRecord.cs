@@ -33,6 +33,8 @@ public class ModTrustRecord
 
 	public int scannerVersion;
 
+	public string build;
+
 	public DateTime? ApprovedAtUtc => ParseTime(approvedAt);
 
 	public DateTime? UpdatedAtUtc => ParseTime(updatedAt);

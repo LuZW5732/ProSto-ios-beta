@@ -27,6 +27,14 @@ public class StoreEventManager
 
 	public const int DAY_UNTIL_NORMAL_EVENT_SPAWN = 5;
 
+	private List<StoreEvent> pricingEvents;
+
+	private int pricingEventsFrame = -1;
+
+	private int pricingEventsVersion = -1;
+
+	private int activeEventsVersion;
+
 	[ES3NonSerializable]
 	public static List<StoreEventBlueprint> normalEventBlueprints = new List<StoreEventBlueprint>
 	{
@@ -77,6 +85,18 @@ public class StoreEventManager
 	public void SortEventByPriority()
 	{
 		activeEvents = activeEvents.OrderByDescending((StoreEvent item) => item.importance).ToList();
+	}
+
+	public IReadOnlyList<StoreEvent> GetActiveEventsForPricing()
+	{
+		int frameCount = Time.frameCount;
+		if (pricingEvents == null || pricingEventsFrame != frameCount || pricingEventsVersion != activeEventsVersion)
+		{
+			pricingEvents = GetActiveEvents();
+			pricingEventsFrame = frameCount;
+			pricingEventsVersion = activeEventsVersion;
+		}
+		return pricingEvents;
 	}
 
 	public StoreEventManager()
@@ -150,6 +170,7 @@ public class StoreEventManager
 		{
 			storeEvent.OnEventRemove();
 			activeEvents.Remove(storeEvent);
+			activeEventsVersion++;
 		}
 	}
 
@@ -217,6 +238,7 @@ public class StoreEventManager
 		Debug.Log("Activating Event: " + storeEvent.newsName);
 		storeEvent.OnEventActive();
 		activeEvents.Add(storeEvent);
+		activeEventsVersion++;
 		ApplyCooldown(storeEvent, storeEvent.duration + storeEvent.cooldown);
 	}
 

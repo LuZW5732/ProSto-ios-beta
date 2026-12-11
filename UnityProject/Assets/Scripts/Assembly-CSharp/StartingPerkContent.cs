@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class StartingPerkContent
 {
+	public const int SUPPLIER_CONNECTION_DAYS_SOONER = 1;
+
 	private static object gamblingClientTracker;
 
 	private static int lotteryBoughtCount;
@@ -78,6 +80,19 @@ public class StartingPerkContent
 		{
 			UnlockAugMenace();
 		}
+		if (StartingPerk.IsSecretStash())
+		{
+			GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, ItemFeatureHelper.SetShabby(DirectoryMaster.Item("smuggler_bay_mini")));
+		}
+		if (StartingPerk.IsSupplierConnection())
+		{
+			UnlockSupplierConnection();
+		}
+		if (StartingPerk.IsSpecialist())
+		{
+			SpecialistHelper.GiveStartingSign();
+			SpecialistHelper.GiveSawyerCrewExchange();
+		}
 		if (StartingPerk.IsLucky())
 		{
 			PlayerStore.Instance.healthData.luck += 15;
@@ -89,10 +104,6 @@ public class StartingPerkContent
 		if (StartingPerk.IsGamblingAddiction())
 		{
 			LotteryHelper.GiveStartingGamblersCoin();
-		}
-		if (StartingPerk.IsExpeditionOrganizer())
-		{
-			PlayerStore.Instance.expeditionData.UnlockExpedition();
 		}
 		if (StartingPerk.IsVending())
 		{
@@ -137,6 +148,159 @@ public class StartingPerkContent
 		}
 	}
 
+	private static void UnlockSupplierConnection()
+	{
+		IntroduceSupplier("BREWER", "card_brewer", StorePhoneClient.GetBrewerPhoneClient());
+		IntroduceSupplier("MINER", "card_mining", StorePhoneClient.GetMiningPhoneClient());
+		IntroduceSupplier("CHEMIST", "card_chem", StorePhoneClient.GetChemPhoneClient());
+		IntroduceSupplier("PHARMA", "card_pharma", StorePhoneClient.GetPharmaPhoneClient());
+	}
+
+	private static void IntroduceSupplier(string upgradeId, string cardId, StorePhoneClient contact)
+	{
+		NetworkUpgrade.MarkUnlockedSilently(upgradeId);
+		GraphUtils.EmporiumTryAdd(EmporiumEntry.Instance.invElement, DirectoryMaster.Item(cardId));
+		if (contact != null)
+		{
+			contact.phoneState = StorePhoneClient.PhoneState.Regular;
+			contact.dialedBefore = true;
+		}
+	}
+
+	public static void QueueSupplierDelivery(string courierId, int days)
+	{
+		PlayerStore instance = PlayerStore.Instance;
+		if (StartingPerk.IsSupplierConnection())
+		{
+			days = Mathf.Max((instance.storeState != PlayerStore.StoreState.MORNING) ? 1 : 0, days - 1);
+		}
+		instance.QueueFuturClient(courierId, days);
+	}
+
+	public static void HandleNightEating()
+	{
+		if (!StartingPerk.IsNightEating())
+		{
+			return;
+		}
+		PlayerStore instance = PlayerStore.Instance;
+		instance.nightEatingBalance = Mathf.Max(-1000, instance.nightEatingBalance - 200);
+		if (!RNG.Roll(GetNightEatingChance(instance.nightEatingBalance)))
+		{
+			return;
+		}
+		List<GameItem> list = new List<GameItem>();
+		long num = 0L;
+		List<GameItem> allOwnedItems = EmporiumEntry.Instance.GetAllOwnedItems();
+		foreach (GameItem parkedItem in HiddenStashHelper.GetParkedItems())
+		{
+			if (GeneralHelper.IsItemOwned(parkedItem))
+			{
+				allOwnedItems.Add(parkedItem);
+			}
+		}
+		foreach (GameItem item in allOwnedItems)
+		{
+			int nightEatingKcal = GetNightEatingKcal(item);
+			if (nightEatingKcal > 0)
+			{
+				list.Add(item);
+				num += (long)nightEatingKcal * (long)Mathf.Max(1, item.unitCount);
+			}
+		}
+		if (list.Count == 0)
+		{
+			return;
+		}
+		long num2 = (long)(Random.value * (float)num);
+		GameItem gameItem = list[list.Count - 1];
+		foreach (GameItem item2 in list)
+		{
+			num2 -= (long)GetNightEatingKcal(item2) * (long)Mathf.Max(1, item2.unitCount);
+			if (num2 < 0)
+			{
+				gameItem = item2;
+				break;
+			}
+		}
+		AddNightEatingKcal(GetNightEatingKcal(gameItem));
+		NightLog.NightEating(gameItem.name);
+		if (gameItem.unitCount > 1)
+		{
+			gameItem.SetUnitCount(gameItem.unitCount - 1);
+		}
+		else
+		{
+			gameItem.Destroy();
+		}
+	}
+
+	public static int GetNightEatingChance(int balance)
+	{
+		if (balance >= 0)
+		{
+			return 0;
+		}
+		long num = (long)(-balance) * 20L / 200;
+		return (int)Mathf.Min(100f, num);
+	}
+
+	private static void AddNightEatingKcal(int kcal)
+	{
+		PlayerStore instance = PlayerStore.Instance;
+		instance.nightEatingBalance = (int)Mathf.Min(2000f, (long)instance.nightEatingBalance + (long)Mathf.Max(0, kcal));
+	}
+
+	public static bool CanTakeZeroChew(GameItem tab)
+	{
+		if (StartingPerk.IsNightEating())
+		{
+			return GeneralHelper.IsItemOwned(tab);
+		}
+		return false;
+	}
+
+	public static void TakeZeroChew(GameItem tab)
+	{
+		if (CanTakeZeroChew(tab))
+		{
+			AddNightEatingKcal(600);
+			if (tab.unitCount > 1)
+			{
+				tab.SetUnitCount(tab.unitCount - 1);
+			}
+			else
+			{
+				tab.Destroy();
+			}
+		}
+	}
+
+	public static int GetNightEatingKcal(GameItem item)
+	{
+		if (item == null)
+		{
+			return 0;
+		}
+		if (item.IsTag("IMPORTANT_TAG") || item.IsTag("ANIMAL_ITEM_TAG"))
+		{
+			return 0;
+		}
+		if (item.IsTag("ITEM_BEHIND_LOCK_TAG"))
+		{
+			return 0;
+		}
+		if ("zerochew".Equals(item.identifier))
+		{
+			return 600;
+		}
+		if (!item.IsTag("CALORIE_VALUE_TAG"))
+		{
+			return 0;
+		}
+		return Mathf.Max(0, item.ReadTagInt("CALORIE_VALUE_TAG"));
+	}
+
 	private static void UnlockAugMenace()
 	{
 		Shotgun.Unlock();
@@ -170,36 +334,12 @@ public class StartingPerkContent
 
 	public static GameItem CreateUnownedDegradedCassette()
 	{
-		List<GameItem> list = EmporiumEntry.Instance.cassettePlayer.FindAllChildItems();
-		HashSet<string> hashSet = new HashSet<string>();
-		foreach (GameItem item2 in list)
+		GameItem gameItem = CassetteHelper.CreateUnownedCassette(2);
+		if (gameItem != null)
 		{
-			hashSet.Add(item2.identifier);
+			return gameItem;
 		}
-		string[] array = new string[14]
-		{
-			"cassette1d", "cassette2d", "cassette3d", "cassette4d", "cassette5d", "cassette6d", "cassette7d", "cassette8d", "cassette9d", "cassette10d",
-			"cassette11d", "cassette12d", "cassette13d", "cassette14d"
-		};
-		List<string> list2 = new List<string>();
-		string[] array2 = array;
-		foreach (string item in array2)
-		{
-			if (!hashSet.Contains(item))
-			{
-				list2.Add(item);
-			}
-		}
-		if (list2.Count == 0)
-		{
-			return DirectoryMaster.Item(array[Random.Range(0, array.Length)]);
-		}
-		GameItem gameItem = DirectoryMaster.Item(list2[Random.Range(0, list2.Count)]);
-		if (gameItem == null)
-		{
-			return null;
-		}
-		return gameItem;
+		return DirectoryMaster.Item(CassetteHelper.GetCassetteId(Random.Range(1, 15), 2));
 	}
 
 	public static int GetSecretAdmirerChance()

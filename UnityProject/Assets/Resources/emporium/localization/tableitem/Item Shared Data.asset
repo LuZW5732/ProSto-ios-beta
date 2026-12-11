@@ -3935,6 +3935,726 @@ MonoBehaviour:
     m_Key: item_lou_locker_flavor
     m_Metadata:
       m_Items: []
+  - m_Id: 96819023379742720
+    m_Key: item_sign_out_of_stock_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Key: item_sign_out_of_stock_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Key: item_makeshift_reactor_desc_points
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Key: item_recycler_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Key: item_recycler_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Key: item_recycler_instruction_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Key: item_recycler_instruction_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Key: item_glass_cullet_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Key: item_glass_cullet_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Key: item_glass_cullet_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Key: item_printer_chip_empty_beer_bottle_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Key: item_printer_chip_wine_bottle_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Key: item_module_programmer_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Key: item_module_programmer_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Key: item_module_programmer_hypertech_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Key: item_module_programmer_hypertech_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Key: item_repackager_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Key: item_repackager_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Key: item_repackager_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Key: item_gutterflow_press_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Key: item_gutterflow_press_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Key: item_scrap_compactor_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Key: item_scrap_compactor_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Key: item_parts_organizer_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Key: item_parts_organizer_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Key: item_wire_spooler_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Key: item_wire_spooler_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Key: item_compacted_scrap_metal_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Key: item_compacted_scrap_metal_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Key: item_common_electronic_tray_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Key: item_common_electronic_tray_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Key: item_wire_spool_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Key: item_wire_spool_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Key: item_ammo_press_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Key: item_ammo_press_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Key: item_gun_powder_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Key: item_gun_powder_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Key: item_primer_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Key: item_primer_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Key: item_casing_box_22_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Key: item_casing_box_22_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Key: item_casing_box_10_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Key: item_casing_box_10_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Key: item_projectile_22_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Key: item_projectile_22_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Key: item_projectile_22_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Key: item_projectile_22_ap_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Key: item_projectile_22_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Key: item_projectile_22_nl_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Key: item_projectile_10_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Key: item_projectile_10_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Key: item_projectile_10_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Key: item_projectile_10_ap_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Key: item_projectile_10_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Key: item_projectile_10_nl_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Key: item_printer_chip_projectile_22_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Key: item_printer_chip_projectile_10_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Key: item_printer_chip_projectile_22_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Key: item_printer_chip_projectile_10_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Key: item_printer_chip_projectile_22_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Key: item_printer_chip_projectile_10_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Key: item_printer_chip_casing_22_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Key: item_printer_chip_casing_10_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Key: item_shotgun_ammo_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Key: item_shotgun_ammo_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Key: item_shotgun_ammo_p_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Key: item_shotgun_ammo_p_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Key: item_shotgun_ammo_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Key: item_shotgun_ammo_nl_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Key: item_grenade_ammo_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Key: item_grenade_ammo_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Key: item_grenade_ammo_p_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Key: item_grenade_ammo_p_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Key: item_grenade_ammo_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Key: item_grenade_ammo_nl_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Key: item_casing_box_12_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Key: item_casing_box_12_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Key: item_projectile_12_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Key: item_projectile_12_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Key: item_projectile_12_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Key: item_projectile_12_ap_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Key: item_projectile_12_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Key: item_projectile_12_nl_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Key: item_printer_chip_projectile_12_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Key: item_printer_chip_projectile_12_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Key: item_printer_chip_projectile_12_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Key: item_printer_chip_casing_12_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Key: item_precision_tool_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Key: item_precision_tool_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Key: item_precision_tool_adv_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Key: item_precision_tool_adv_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Key: item_used_casing_22_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Key: item_used_casing_22_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Key: item_used_casing_10_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Key: item_used_casing_10_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Key: item_compacted_junk_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Key: item_compacted_junk_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Key: item_screw_box_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Key: item_screw_box_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Key: item_filament_spool_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Key: item_filament_spool_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Key: item_ruined_machine_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Key: item_ruined_machine_small_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Key: item_ruined_machine_medium_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Key: item_ruined_machine_large_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Key: item_rm_card_swiper_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Key: item_sign_ruined_machine_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Key: item_sign_ruined_machine_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Key: item_deconstructor_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Key: item_deconstructor_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Key: item_deconstructor_instruction_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Key: item_deconstructor_instruction_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Key: item_chemistry_guide_adv_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Key: item_chemistry_guide_adv_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Key: item_programmable_printer_chip_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Key: item_programmable_printer_chip_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Key: item_dumping_ground_stash_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Key: item_dumping_ground_stash_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Key: item_printer_chip_primer_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Key: item_pipette_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Key: item_pipette_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Key: item_grip_express_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Key: item_scope_variable_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Key: item_scope_compact_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Key: item_sight_ar_reflex_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Key: item_sight_ar_reflex_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Key: item_scope_variable_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Key: item_double_barrel_shotgun_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Key: item_double_barrel_shotgun_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Key: item_double_barrel_stock_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Key: item_double_barrel_pistol_grip_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Key: item_decker_smg_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Key: item_hacked_blank_keycard_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Key: item_hacked_blank_keycard_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Key: item_grenade_ammo_s_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Key: item_grenade_ammo_s_flavor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Key: item_stinger_smg_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Key: item_printer_chip_double_barrel_stock_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Key: item_printer_chip_double_barrel_pistol_grip_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Key: item_printer_chip_grip_express_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Key: item_printer_chip_scope_compact_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Key: item_printer_chip_barrel_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Key: item_printer_chip_scope_variable_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Key: item_printer_chip_sight_ar_reflex_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Key: item_printer_chip_double_barrel_shotgun_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Key: item_stinger_smg_frame_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Key: item_decker_smg_frame_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Key: item_printer_chip_stinger_smg_frame_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Key: item_printer_chip_decker_smg_frame_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Key: item_casing_box_25_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Key: item_casing_box_25_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Key: item_projectile_25_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Key: item_projectile_25_nl_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Key: item_projectile_25_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Key: item_projectile_25_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Key: item_projectile_25_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Key: item_projectile_25_ap_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Key: item_projectile_25_ab_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Key: item_projectile_25_ab_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Key: item_printer_chip_casing_25_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Key: item_printer_chip_projectile_25_nl_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Key: item_printer_chip_projectile_25_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Key: item_printer_chip_projectile_25_ap_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Key: item_printer_chip_projectile_25_ab_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Key: item_med_bottle_sulfur_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Key: item_med_bottle_sulfur_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Key: item_med_bottle_catalytic_culture_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Key: item_med_bottle_catalytic_culture_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Key: item_med_bottle_saltpeter_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Key: item_med_bottle_saltpeter_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Key: item_rm_screw_set_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Key: item_rm_access_panel_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Key: item_rm_wire_set_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Key: item_rm_structural_panel_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Key: item_rm_reinforced_panel_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Key: item_rm_anti_tamper_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Key: item_recycler_instruction_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Key: item_deconstructor_instruction_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Key: item_stinger_smg_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Key: item_decker_smg_desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

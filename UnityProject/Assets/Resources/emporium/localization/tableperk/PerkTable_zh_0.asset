@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: zh
-  m_SharedData: {fileID: 11400000, guid: 121ca1bc99fe66246ac98a4fd477ca17, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8970b163a34c4724783b4075349aba70, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -195,7 +195,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9267625902129
-    m_Localized: 初始解锁配给站。在每周一，系统可能会根据你的总资产为你发放食品券。
+    m_Localized: 初始解锁配给站。每周一，系统可能会根据你的总资产为你发放食品券。
     m_Metadata:
       m_Items: []
   - m_Id: 9267625902130
@@ -219,7 +219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9267625902135
-    m_Localized: 只要有机会，你总会购买一些彩票。所有彩票内容将从开局解锁。此成瘾症可以被治愈。
+    m_Localized: 一有机会你就忍不住买彩票。开局解锁所有彩票相关内容。此成瘾症可以被治愈。
     m_Metadata:
       m_Items: []
   - m_Id: 9267625902136
@@ -243,7 +243,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9267625902141
-    m_Localized: 初始自带一台安置于店外的自动贩卖机。允许顾客在非营业时间自助购买物品。
+    m_Localized: 开局时，店外设有一台自动售货机。顾客可以在非营业时间自助购买商品。
     m_Metadata:
       m_Items: []
   - m_Id: 12200241315840
@@ -299,7 +299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88102180758536192
-    m_Localized: 巧手
+    m_Localized: 心灵手巧
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673536
@@ -315,7 +315,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673539
-    m_Localized: 苦行者
+    m_Localized: 苦修者
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673540
@@ -327,7 +327,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673542
-    m_Localized: 垃圾倾倒场不可用，你无法进行任何拾荒活动。
+    m_Localized: 垃圾倾倒场不可用。你无法进行任何拾荒活动。
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673543
@@ -351,7 +351,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673548
-    m_Localized: 开局即解锁改造体相关内容。击杀改造体获得的信用点增加{0}%。改造体危机将一直持续，无论选择哪种难度，放跑过多改造体都会导致游戏结束。
+    m_Localized: 开局即解锁改造体相关内容。击杀改造体获得的信用点增加{0}%。改造体危机将一直持续；无论选择哪种难度，放跑过多改造体都会导致游戏结束。
     m_Metadata:
       m_Items: []
   - m_Id: 88102180804673549
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: 你的店铺将永久脱离空间站电网，不受停电影响。开局时，你会拥有一台从杰克逊博士那里买来的可升级简易微型核反应堆。它能为店铺供电，但需要定期维修。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: 店铺吸引力降低{0}点。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: 私藏暗格
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: 开局时获得一个迷你走私储藏区。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: 供货商人脉
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: 开局时即可联系乔·王尔德介绍的所有供货商，但没有免费样品。所有订单都会提前一天送达。选择次日送达时，只有在打开卷帘门前下单，才能当天到货。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: 夜间乱食症
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: 有些晚上，你会随机吃掉一件有热量的物品。从“一板零嚼”中取一片服用，有助于抑制食欲。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: 专家
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: 初始特性槽位上限增加{0}个。开局时获得一块缺货霓虹灯牌。在王尔德的人脉网络中购买其他专精的升级时，每个专精都只在首次购买时加价。按购买顺序，第一个专精的首项升级按原价的{1}%收费，第二个按{2}%，第三个按{3}%，以此类推。每个专精的其余升级均按原价收费。鉴定委员会的入会费为通常的{4}%，学徒和一贫如洗专精除外。
     m_Metadata:
       m_Items: []
   references:

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CurrentConverterHelper
@@ -25,6 +26,8 @@ public class CurrentConverterHelper
 	public static bool isNightCycle;
 
 	public const string IDENTIFIER = "current_converter";
+
+	private static int nightEnergyFromReactor;
 
 	public static int GetJacksonStockCount()
 	{
@@ -243,11 +246,15 @@ public class CurrentConverterHelper
 		{
 			return false;
 		}
+		if (HiddenStashHelper.IsInStash(converter))
+		{
+			return false;
+		}
 		if (isNightCycle)
 		{
 			return IsServiceActive();
 		}
-		return PlayerStore.Instance.CanPay(ToCredits(amount, GetRate(converter)));
+		return PlayerStore.Instance.CanPay(ToCredits(GetBilledEnergy(amount), GetRate(converter)));
 	}
 
 	public static bool Supply(GameItem converter, int amount)
@@ -258,9 +265,30 @@ public class CurrentConverterHelper
 		}
 		if (!isNightCycle)
 		{
-			PlayerStore.Instance.playerCash -= ToCredits(amount, GetRate(converter));
+			int billedEnergy = GetBilledEnergy(amount);
+			ReactorHelper.DrawStoreEnergy(amount - billedEnergy);
+			PlayerStore.Instance.playerCash -= ToCredits(billedEnergy, GetRate(converter));
 		}
 		return true;
+	}
+
+	private static int GetBilledEnergy(int amount)
+	{
+		return Mathf.Max(0, amount - ReactorHelper.GetStoreEnergy());
+	}
+
+	public static void DrawReactorEnergyForNight()
+	{
+		int num = nightEnergyFromReactor;
+		nightEnergyFromReactor = 0;
+		if (num > 0 && IsServiceActive() && !IsBlackedOut())
+		{
+			int num2 = ReactorHelper.DrawStoreEnergy(num);
+			if (num2 > 0)
+			{
+				PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanicOrDefault("mech_nightlog_reactor_converter_supply", "Your reactor supplied {0} kJ of stored charge to your Current Converters.", num2));
+			}
+		}
 	}
 
 	public static bool CanHostDraw(GameItem machine)
@@ -276,23 +304,23 @@ public class CurrentConverterHelper
 	public static void UpdateServiceCost(StoreService service)
 	{
 		bool flag = false;
-		float num = 0f;
-		foreach (GameItem item in PlayerStore.Instance.FindAllItem())
+		List<(int, float)> list = new List<(int, float)>();
+		foreach (GameItem item3 in PlayerStore.Instance.FindAllItem())
 		{
-			if (!IsCurrentConverter(item) || item.IsTag("ITEM_BEHIND_LOCK_TAG"))
+			if (!IsCurrentConverter(item3) || item3.IsTag("ITEM_BEHIND_LOCK_TAG"))
 			{
 				continue;
 			}
-			if (GeneralHelper.IsItemOwned(item))
+			if (GeneralHelper.IsItemOwned(item3))
 			{
 				flag = true;
 			}
-			if (IsOn(item))
+			if (IsOn(item3))
 			{
-				GameItem hostMachine = GetHostMachine(item);
+				GameItem hostMachine = GetHostMachine(item3);
 				if (hostMachine != null)
 				{
-					num += (float)GetHostUsage(hostMachine) * GetRate(item);
+					list.Add((GetHostUsage(hostMachine), GetRate(item3)));
 				}
 			}
 		}
@@ -302,7 +330,21 @@ public class CurrentConverterHelper
 			service.isUsing = true;
 		}
 		service.unlocked = service.introduced;
-		service.cost = ((!IsBlackedOut()) ? Mathf.CeilToInt(num) : 0);
+		list.Sort(((int usage, float rate) a, (int usage, float rate) b) => b.rate.CompareTo(a.rate));
+		int storeEnergy = ReactorHelper.GetStoreEnergy();
+		int num = 0;
+		float num2 = 0f;
+		foreach (var item4 in list)
+		{
+			int item = item4.Item1;
+			float item2 = item4.Item2;
+			int num3 = Mathf.Min(item, storeEnergy - num);
+			num += num3;
+			num2 += (float)(item - num3) * item2;
+		}
+		bool flag2 = IsBlackedOut();
+		nightEnergyFromReactor = ((!flag2) ? num : 0);
+		service.cost = ((!flag2) ? Mathf.CeilToInt(num2) : 0);
 	}
 
 	public static void CreateTooltip(RichTextBuilder builder, GameItem item)

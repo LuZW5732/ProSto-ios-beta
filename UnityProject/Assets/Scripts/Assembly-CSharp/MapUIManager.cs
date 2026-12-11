@@ -215,7 +215,7 @@ public class MapUIManager : MonoBehaviour
 		{
 			return;
 		}
-		if (EmporiumEntry.Instance.afterhourInventory.childItems.Count > 0)
+		if (HiddenStashHelper.HasLooseItemsOnGround())
 		{
 			string bodyText = null;
 			try
@@ -463,6 +463,7 @@ public class MapUIManager : MonoBehaviour
 	public void DeactivateClientOutsideStore()
 	{
 		PlayerStore.Instance.currentClientInstance = null;
+		StockPageHelper.Clear();
 		NegociationUIManager.Instance.currentNegociatedItem = null;
 		PlayerStore.Instance.isClientArrived = false;
 		StoreUIManager.Instance.ResetClientPosition();
@@ -488,7 +489,7 @@ public class MapUIManager : MonoBehaviour
 
 	public bool CheckItemLeftOnGround(Action action = null, string bodyText = null)
 	{
-		if (EmporiumEntry.Instance.afterhourInventory.childItems.Count > 0)
+		if (HiddenStashHelper.HasLooseItemsOnGround())
 		{
 			string bodyText2 = bodyText ?? LocHelper.GetLocalizedMechanic("afterhour_items_lost_warning");
 			GenericConfirmationUIManager.Instance.OpenPanel(bodyText2, LocHelper.GetLocalizedMechanic("afterhour_confirm_leave"), LocHelper.GetLocalizedMechanic("afterhour_confirm_cancel"), () =>

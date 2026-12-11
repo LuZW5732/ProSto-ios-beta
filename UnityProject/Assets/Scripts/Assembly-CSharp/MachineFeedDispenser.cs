@@ -222,6 +222,39 @@ public class MachineFeedDispenser
 		}
 	}
 
+	public static bool FlushPendingAutoBlend(GameInventory grid)
+	{
+		if (grid == null || blending || pendingAutoBlend.Count == 0)
+		{
+			return false;
+		}
+		GameItem gameItem = null;
+		GameGridInventory gameGridInventory = null;
+		foreach (KeyValuePair<GameItem, (GameGridInventory, bool)> item in pendingAutoBlend)
+		{
+			if (item.Value.Item1 == grid)
+			{
+				gameItem = item.Key;
+				gameGridInventory = item.Value.Item1;
+				break;
+			}
+		}
+		if (gameItem == null || !IsAutoBlendOn(gameItem))
+		{
+			return false;
+		}
+		if (gameItem is GameItemElement gameItemElement && gameItemElement.IsDestroyed())
+		{
+			return false;
+		}
+		if (!BlendContents(gameItem, gameGridInventory, null))
+		{
+			return false;
+		}
+		pendingAutoBlend[gameItem] = (gameGridInventory, true);
+		return true;
+	}
+
 	public static void Blend(GameItem machine, GameGridInventory storageGrid)
 	{
 		if (BlendContents(machine, storageGrid, null))
@@ -601,16 +634,20 @@ public class MachineFeedDispenser
 			builder.AddLine("  " + LocHelper.GetLocalizedMechanic("mech_feed_dispenser_industrial", industrialFeedKcal), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
 		}
 		builder.AddLine(TargetCaption(GetTargetPercent(item)), ignoreEmpty: true, RenderHandler.ColorPalette.LightCyan);
-		bool num5 = IsAutoBlendOn(item);
-		string localizedMechanic = LocHelper.GetLocalizedMechanic(num5 ? "mech_feed_dispenser_auto_blend_on" : "mech_feed_dispenser_auto_blend_off");
-		RenderHandler.ColorPalette color = (num5 ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightRed);
-		int num6 = Mathf.Max(localizedMechanic.LastIndexOf(':'), localizedMechanic.LastIndexOf('：'));
-		if (num6 < 0)
+		AddAutoBlendLine(builder, IsAutoBlendOn(item));
+	}
+
+	public static void AddAutoBlendLine(RichTextBuilder builder, bool autoBlend)
+	{
+		string localizedMechanic = LocHelper.GetLocalizedMechanic(autoBlend ? "mech_feed_dispenser_auto_blend_on" : "mech_feed_dispenser_auto_blend_off");
+		RenderHandler.ColorPalette color = (autoBlend ? RenderHandler.ColorPalette.LightGreen : RenderHandler.ColorPalette.LightRed);
+		int num = Mathf.Max(localizedMechanic.LastIndexOf(':'), localizedMechanic.LastIndexOf('：'));
+		if (num < 0)
 		{
 			builder.AddLine(localizedMechanic, ignoreEmpty: true, color, bold: true);
 			return;
 		}
-		builder.Add(localizedMechanic.Substring(0, num6 + 1), RenderHandler.ColorPalette.LightGray);
-		builder.AddLine(localizedMechanic.Substring(num6 + 1), ignoreEmpty: true, color, bold: true);
+		builder.Add(localizedMechanic.Substring(0, num + 1), RenderHandler.ColorPalette.LightGray);
+		builder.AddLine(localizedMechanic.Substring(num + 1), ignoreEmpty: true, color, bold: true);
 	}
 }

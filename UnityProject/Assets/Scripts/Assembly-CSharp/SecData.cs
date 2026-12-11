@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class SecData
 {
@@ -200,6 +201,11 @@ public class SecData
 		if (StoreReputation.IsPerkUnlocked("UL_PETITION"))
 		{
 			num = RNG.MultiplyAndRound(num, 1.5);
+		}
+		float evidenceGainMultiplier = Difficulty.Rules.evidenceGainMultiplier;
+		if (!Mathf.Approximately(evidenceGainMultiplier, 1f))
+		{
+			num = RNG.MultiplyAndRound(num, evidenceGainMultiplier);
 		}
 		evidenceLevel += num;
 		if (evidenceLevel >= 100)
@@ -542,6 +548,11 @@ public class SecData
 		if (StartingPerk.IsBlabbermouth())
 		{
 			amount = RNG.MultiplyAndRound(amount, 1.3300000429153442);
+		}
+		float crimeGainMultiplier = Difficulty.Rules.crimeGainMultiplier;
+		if (!Mathf.Approximately(crimeGainMultiplier, 1f))
+		{
+			amount = RNG.MultiplyAndRound(amount, crimeGainMultiplier);
 		}
 		int num = crimeTypes.IndexOf(crimeID);
 		if (num != -1)

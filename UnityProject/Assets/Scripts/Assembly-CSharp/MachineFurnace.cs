@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 
 public class MachineFurnace
 {
@@ -15,17 +15,18 @@ public class MachineFurnace
 		GameSlotInventory item3 = tuple.Item6;
 		item3.mayInventoryAddItemFunc = (GameItem gameItem, GameInventory _) => gameItem.identifier.Equals("postit");
 		item3.SetBackgroundFadeSprite("Items/items_tool", "postit");
-		itemInventoryLeft.mayInventoryAddItemFunc = (GameItem gameItem, GameInventory _) =>
+		itemInventoryLeft.mayInventoryAddItemFunc = (GameItem item4, GameInventory _) =>
 		{
-			if (!GeneralHelper.IsItemOwned(gameItem))
+			if (!GeneralHelper.IsItemOwned(item4))
 			{
 				return false;
 			}
-			if (gameItem.identifier.Equals("junk") && HaveJunkModule(itemInventoryModule))
+			string text = MaterialCompactorHelper.MaterialIdOf(item4);
+			if (text.Equals("junk") && HaveJunkModule(itemInventoryModule))
 			{
 				return true;
 			}
-			return gameItem.identifier.Equals("scrap_metal") || gameItem.identifier.Equals("common_ore") || gameItem.identifier.Equals("flux_agent") || gameItem.identifier.Equals("advanced_flux_agent");
+			return text.Equals("scrap_metal") || text.Equals("common_ore") || text.Equals("flux_agent") || text.Equals("advanced_flux_agent");
 		};
 		itemInventoryRight.mayInventoryAddItemFunc = (GameItem _, GameInventory _) => false;
 		GameItem furnace = ItemDirectory.CreateEmptyItem().SetContentWindow(item2).SetSpriteAndShape("Items/items_tool2", "furnace");
@@ -74,54 +75,56 @@ public class MachineFurnace
 			gameItem.Destroy();
 			if (num)
 			{
-				List<GameItem> first = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "scrap_metal");
-				List<GameItem> second = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "common_ore");
-				List<GameItem> list = first.Concat(second).ToList();
+				List<GameItem> items = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem item5) => MaterialCompactorHelper.IsMaterialOrPacked(item5, "scrap_metal"));
+				List<GameItem> list = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "common_ore");
+				int num2 = MaterialCompactorHelper.CountUnits(items, "scrap_metal") + list.Count;
 				GameItem gameItem2 = GraphUtils.FindChildType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "flux_agent");
 				GameItem gameItem3 = GraphUtils.FindChildType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "advanced_flux_agent");
 				GameItem gameItem4 = GraphUtils.FindChildType(itemInventoryModule, (GameItem gameItem10) => gameItem10.identifier == "furnace_module_blast");
 				GameItem gameItem5 = GraphUtils.FindChildType(itemInventoryModule, (GameItem gameItem10) => gameItem10.identifier == "furnace_module_junk");
 				bool flag = false;
-				int num2 = 2;
+				int num3 = 2;
 				if (gameItem4 != null)
 				{
-					num2 = 3;
+					num3 = 3;
 				}
-				if (list.Count >= num2 && itemInventoryBattery.childItem != null)
+				if (num2 >= num3 && itemInventoryBattery.childItem != null)
 				{
 					int machinePowerUsage = MachineryHelper.GetMachinePowerUsage(gameItem6);
 					if (PowerHelper.DrawPowerSource(itemInventoryBattery.childItem, machinePowerUsage))
 					{
-						int num3 = MachineryHelper.GetCurrentQualityBonus(furnace) / 100;
+						int num4 = MachineryHelper.GetCurrentQualityBonus(furnace) / 100;
 						if (gameItem4 != null)
 						{
-							num3--;
+							num4--;
 						}
 						if (gameItem3 != null)
 						{
-							if (num3 < 1)
+							if (num4 < 1)
 							{
-								num3 = 1;
+								num4 = 1;
 							}
 						}
-						else if (gameItem2 != null && num3 < 1)
+						else if (gameItem2 != null && num4 < 1)
 						{
-							num3 = 1;
+							num4 = 1;
 							gameItem2.Destroy();
 						}
-						List<GameItem> range = list.GetRange(list.Count - num2, num2);
+						int num5 = Math.Min(list.Count, num3);
+						List<GameItem> list2 = MaterialCompactorHelper.PickUnits(items, "scrap_metal", num3 - num5);
+						list2.AddRange(list.GetRange(list.Count - num5, num5));
 						GameItem gameItem7 = DirectoryMaster.Item("metal_ingot");
-						IngotPurityHelper.SetPurityFromInput(gameItem7, range, num3);
+						IngotPurityHelper.SetPurityFromInput(gameItem7, list2, num4);
 						GraphUtils.EmporiumTryAdd(itemInventoryRight, gameItem7);
 						if (gameItem4 != null)
 						{
 							GameItem gameItem8 = DirectoryMaster.Item("metal_ingot");
-							IngotPurityHelper.SetPurityFromInput(gameItem8, range, num3);
+							IngotPurityHelper.SetPurityFromInput(gameItem8, list2, num4);
 							GraphUtils.EmporiumTryAdd(itemInventoryRight, gameItem8);
 						}
-						foreach (GameItem item5 in range)
+						foreach (GameItem item5 in list2)
 						{
-							item5.Destroy();
+							MaterialCompactorHelper.ConsumeInput(item5);
 						}
 						flag = true;
 						MachineHelper.OnMachineActioned(furnace, itemInventoryModule);
@@ -129,20 +132,20 @@ public class MachineFurnace
 				}
 				if (!flag && gameItem5 != null)
 				{
-					List<GameItem> list2 = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem gameItem10) => gameItem10.identifier == "junk");
-					if (list2.Count >= 6 && itemInventoryBattery.childItem != null)
+					List<GameItem> items2 = GraphUtils.FindAllChildrenType(itemInventoryLeft, (GameItem item5) => MaterialCompactorHelper.IsMaterialOrPacked(item5, "junk"));
+					if (MaterialCompactorHelper.CountUnits(items2, "junk") >= 6 && itemInventoryBattery.childItem != null)
 					{
 						GameItem gameItem9 = DirectoryMaster.Item("scrap_metal");
-						bool num4 = GraphUtils.CanAccept(itemInventoryRight, gameItem9);
+						bool num6 = GraphUtils.CanAccept(itemInventoryRight, gameItem9);
 						gameItem9.Destroy();
 						int machinePowerUsage2 = MachineryHelper.GetMachinePowerUsage(gameItem6);
-						if (num4 && PowerHelper.DrawPowerSource(itemInventoryBattery.childItem, machinePowerUsage2))
+						if (num6 && PowerHelper.DrawPowerSource(itemInventoryBattery.childItem, machinePowerUsage2))
 						{
-							for (int num5 = 0; num5 < 6; num5++)
+							foreach (GameItem item6 in MaterialCompactorHelper.PickUnits(items2, "junk", 6, fromEnd: false))
 							{
-								list2[num5].Destroy();
+								MaterialCompactorHelper.ConsumeInput(item6);
 							}
-							for (int num6 = 0; num6 < 4; num6++)
+							for (int num7 = 0; num7 < 4; num7++)
 							{
 								GameItem item4 = DirectoryMaster.Item("scrap_metal");
 								GraphUtils.EmporiumTryAdd(itemInventoryRight, item4);

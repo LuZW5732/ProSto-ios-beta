@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: en
-  m_SharedData: {fileID: 11400000, guid: 6088cd9926fb9d448897fd8a10a930e8, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 4eced5f1a77987c49ae3d51ddf381cb6, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -10192,6 +10192,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 94001378997616640
     m_Localized: '[Give her {0} Credits]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98640014674280448
+    m_Localized: '[Pay off the whole loan ({0} Credits)]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256230121472
+    m_Localized: '[Decline for good]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481600
+    m_Localized: Your loss. I will not bring it up again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481601
+    m_Localized: I need {0} ammo for the launcher too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481602
+    m_Localized: If you take {0}% off the price.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481603
+    m_Localized: I will make sure {0} hears how well you treated one of theirs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481604
+    m_Localized: Give me your best {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481605
+    m_Localized: How about I pay for the gun with goods?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481606
+    m_Localized: That is the one. Take what you want from my goods, up to {0} Credits' worth.
     m_Metadata:
       m_Items: []
   references:

@@ -322,6 +322,11 @@ public class StoreClient
 		}
 	}
 
+	public void ReopenBusiness()
+	{
+		isBusinessComplete = false;
+	}
+
 	public double GetTradeRepMultiplier(bool isPlayerSold)
 	{
 		return (isPlayerSold ? sellTradeRepMultiplierOverride : buyTradeRepMultiplierOverride) ?? tradeReputationMultiplier;
@@ -1211,6 +1216,13 @@ public class StoreClient
 				return true;
 			}
 		}
+		foreach (GameItem heldItem in StockPageHelper.GetHeldItems(this))
+		{
+			if (ContrabandHelper.IsSeriousContraband(heldItem))
+			{
+				return true;
+			}
+		}
 		return false;
 	}
 
@@ -1219,6 +1231,13 @@ public class StoreClient
 		foreach (GameItem item in EmporiumEntry.Instance.GetAllNonOwnedItem())
 		{
 			if (StolenHelper.IsStolenItem(item))
+			{
+				return true;
+			}
+		}
+		foreach (GameItem heldItem in StockPageHelper.GetHeldItems(this))
+		{
+			if (StolenHelper.IsStolenItem(heldItem))
 			{
 				return true;
 			}

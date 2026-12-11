@@ -29,6 +29,12 @@ public class SpriteHelper
 			text2 = "3";
 			flag = true;
 		}
+		else if (gameItem.identifier.Equals("pipette"))
+		{
+			text = "pipette";
+			text2 = "3";
+			flag = true;
+		}
 		else if (gameItem.identifier.Equals("25ml_cylinder"))
 		{
 			text = "25ml";

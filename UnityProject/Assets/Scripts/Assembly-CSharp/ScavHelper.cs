@@ -43,6 +43,12 @@ public class ScavHelper
 
 	public const int BACKPACK_FIND_CHANCE = 3;
 
+	public static readonly float[] RUINED_MACHINE_FIND_CHANCE = new float[3] { 3f, 1f, 0.5f };
+
+	private static readonly string[] RUINED_MACHINE_FIND_IDS = new string[3] { "ruined_machine_small", "ruined_machine_medium", "ruined_machine_large" };
+
+	public const int TOOL_FIND_CHANCE = 10;
+
 	private static float EventModifier(string key)
 	{
 		return AfterhourLocation.Get("dumping_ground")?.GetModifier(key) ?? 0f;
@@ -128,6 +134,7 @@ public class ScavHelper
 		}
 		PlayerStore.Instance.scavengingAttempts++;
 		RunStats.OnScavengeAttempt();
+		HiddenStashHelper.RollDiscovery();
 	}
 
 	private static void NotifyLuckSavedFromInjury()
@@ -186,6 +193,22 @@ public class ScavHelper
 		return GetRandomScavengedItem(out backpackFind);
 	}
 
+	private static void AddRuinedMachineFinds(List<GameItem> scavengedItems)
+	{
+		int num = NetworkUpgrade.GetRuinedMachineTier();
+		if (num < 1 && NetworkUpgrade.IsRuinedMachineUnlocked())
+		{
+			num = 1;
+		}
+		for (int i = 0; i < num && i < RUINED_MACHINE_FIND_IDS.Length; i++)
+		{
+			if (RNG.Roll(RUINED_MACHINE_FIND_CHANCE[i]))
+			{
+				scavengedItems.Add(ItemSpawner.Spawn(RUINED_MACHINE_FIND_IDS[i]));
+			}
+		}
+	}
+
 	public static List<GameItem> GetRandomScavengedItem(out GameItem backpackFind)
 	{
 		List<GameItem> list = new List<GameItem>();
@@ -209,15 +232,16 @@ public class ScavHelper
 		{
 			list.Add(ItemSpawner.Spawn("mouse_trap"));
 		}
-		if (EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("screwdriver") && RNG.Roll(10))
+		AddRuinedMachineFinds(list);
+		if ((EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("screwdriver") || EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("parts_organizer")) && RNG.Roll(10))
 		{
 			list.Add(ItemSpawner.Spawn("nuts_metal"));
 		}
-		if (EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("wire_cutter") && RNG.Roll(10))
+		if ((EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("wire_cutter") || EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("wire_spooler")) && RNG.Roll(10))
 		{
 			list.Add(ItemSpawner.Spawn("wire"));
 		}
-		if (EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("welder") && RNG.Roll(10))
+		if ((EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("welder") || EmporiumEntry.Instance.IsAfterhourHaveOwnedItems("scrap_compactor")) && RNG.Roll(10))
 		{
 			list.Add(ItemSpawner.Spawn("scrap_metal"));
 		}

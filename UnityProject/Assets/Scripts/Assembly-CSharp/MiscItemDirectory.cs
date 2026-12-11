@@ -13,6 +13,10 @@ public class MiscItemDirectory : ItemDirectory
 
 	public const string CORRUPTED = " (Corrupted)";
 
+	public const string CHEMISTRY_GUIDE_ADV_ID = "chemistry_guide_adv";
+
+	public const int CHEMISTRY_GUIDE_ADV_BOOK_INDEX = 8;
+
 	protected override void InitDirectory()
 	{
 		Add("energy_credit", () => EnergyCredit());
@@ -38,6 +42,7 @@ public class MiscItemDirectory : ItemDirectory
 		Add("lottery_info", () => LotteryInfo());
 		Add("hydroponic_guide", () => HydroponicGuide());
 		Add("chemistry_guide", () => ChemistryGuide());
+		Add("chemistry_guide_adv", () => ChemistryGuideAdvanced());
 		Add("deed", () => Deed());
 		Add("ingot_book", () => IngotGuide());
 		Add("wine_book", () => WineGuide());
@@ -64,6 +69,7 @@ public class MiscItemDirectory : ItemDirectory
 		Add("sup_keycard", () => SupplyKeycard());
 		Add("ser_keycard", () => ServiceKeycard());
 		Add("blank_keycard", () => BlankKeycard());
+		Add("hacked_blank_keycard", () => HackedKeycardHelper.Create());
 		Add("joe_card", () => JoeWildCard());
 		Add("card_brewer", () => CardBrewer());
 		Add("card_mining", () => CardMining());
@@ -130,7 +136,6 @@ public class MiscItemDirectory : ItemDirectory
 		Add("cassette12d", () => MusicCassette("track12d", LocHelper.GetLocalizedOrDefault("Item", "item_cassette_track_spellsinger", "Spellsinger Radio Edition") + LocHelper.GetLocalizedItem("item_cassette_corrupted"), "cassette12b", "harvey_bee", 2));
 		Add("cassette13d", () => MusicCassette("track13d", LocHelper.GetLocalizedOrDefault("Item", "item_cassette_track_golden_lotus", "Golden Lotus") + LocHelper.GetLocalizedItem("item_cassette_corrupted"), "cassette13b", "harvey_bee", 2));
 		Add("cassette14d", () => MusicCassette("track14d", LocHelper.GetLocalizedOrDefault("Item", "item_cassette_track_junkyard_jockey", "Junkyard Jockey") + LocHelper.GetLocalizedItem("item_cassette_corrupted"), "cassette14b", "harvey_bee", 2));
-		Add("expedition_log", () => ExpeditionLog());
 		Add("ribwich", () => Ribwich());
 		Add("scratcher", () => ScratcherTicket());
 		Add("gamblers_coin", () => GamblersCoin());
@@ -149,8 +154,16 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.flavorText = LocHelper.GetLocalizedItem("item_energy_credit_flavor");
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_energy_credit_desc");
 		PowerHelper.InitPowerSourceItem(gameItem, 100, 10);
+		AllowReactorUpgrade(gameItem);
 		gameItem.unitBaseValue = 10L;
 		return gameItem;
+	}
+
+	private static void AllowReactorUpgrade(GameItem cell)
+	{
+		cell.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(cell.mayThisTargetItemFunc, new Func<GameItem, GameItem, bool>(ReactorHelper.CanAddCell));
+		cell.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(cell.canThisTargetItemFunc, new Func<GameItem, GameItem, bool>(ReactorHelper.CanAddCell));
+		cell.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(cell.onThisTargetItemFunc, new Action<GameItem, GameItem>(ReactorHelper.AddCell));
 	}
 
 	private GameItem EnergyCreditExtended()
@@ -161,6 +174,7 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.flavorText = LocHelper.GetLocalizedItem("item_energy_credit_ext_flavor");
 		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_energy_credit_ext_desc");
 		PowerHelper.InitPowerSourceItem(gameItem, 250, 10);
+		AllowReactorUpgrade(gameItem);
 		gameItem.unitBaseValue = 30L;
 		return gameItem;
 	}
@@ -538,6 +552,26 @@ public class MiscItemDirectory : ItemDirectory
 		return gameItem;
 	}
 
+	public GameItem ChemistryGuideAdvanced()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "book2_2");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_chemistry_guide_adv_name", "Advanced Chemistry Manual");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_chemistry_guide_adv_desc", "A handy manual that contains advanced chemistry recipes.");
+		gameItem.EnableTag("DOCUMENT");
+		gameItem.SetGameItemType("DOCUMENT");
+		gameItem.EnableTag("IMPORTANT_TAG");
+		gameItem.EnableTag("GUIDE_PAPER_TAG");
+		BookHelper.InitGuide(gameItem);
+		gameItem.unitValue = 100L;
+		gameItem.canActivateSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => HealthData.CanRead();
+		gameItem.mayActivateSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => HealthData.CanRead();
+		gameItem.onActivateSlotItemFunc = (GameItem curItem, GameInventory curInv, SlotMarker marker) =>
+		{
+			MultiPageUIManager.Instance.OpenUI(8);
+		};
+		return gameItem;
+	}
+
 	public GameItem AugIdGuide()
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "aug_id_guide");
@@ -880,7 +914,7 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.unitValue = 0L;
 		gameItem.SetGameItemType("DOCUMENT");
 		gameItem.EnableTag("IMPORTANT_TAG");
-		PermitHelper.InitPermitItem(gameItem, 1, new List<string> { "FIREARM", "AMMUNITION" });
+		PermitHelper.InitPermitItem(gameItem, 1, new List<string> { "FIREARM", "AMMUNITION", "SECURITY_SUPPLY" });
 		return gameItem;
 	}
 
@@ -893,7 +927,7 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.unitValue = 0L;
 		gameItem.SetGameItemType("DOCUMENT");
 		gameItem.EnableTag("IMPORTANT_TAG");
-		PermitHelper.InitPermitItem(gameItem, 2, new List<string> { "FIREARM", "AMMUNITION" });
+		PermitHelper.InitPermitItem(gameItem, 2, new List<string> { "FIREARM", "AMMUNITION", "SECURITY_SUPPLY" });
 		return gameItem;
 	}
 
@@ -906,7 +940,7 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.unitValue = 0L;
 		gameItem.SetGameItemType("DOCUMENT");
 		gameItem.EnableTag("IMPORTANT_TAG");
-		PermitHelper.InitPermitItem(gameItem, 3, new List<string> { "FIREARM", "AMMUNITION" });
+		PermitHelper.InitPermitItem(gameItem, 3, new List<string> { "FIREARM", "AMMUNITION", "SECURITY_SUPPLY" });
 		return gameItem;
 	}
 
@@ -1032,6 +1066,12 @@ public class MiscItemDirectory : ItemDirectory
 		gameItem.EnableTag("IMPORTANT_TAG");
 		gameItem.mayInventoryRemoveItemFunc = (GameItem _, GameInventory _) => false;
 		gameItem.EnableTag("IS_TOOLTIP_DISABLED_TAG");
+		gameItem.mayToggleSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => WaterHelper.CanSwitchFaucetWater();
+		gameItem.canToggleSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => WaterHelper.CanSwitchFaucetWater();
+		gameItem.onToggleSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) =>
+		{
+			WaterHelper.ToggleFaucetWater();
+		};
 		return gameItem;
 	}
 
@@ -1072,40 +1112,29 @@ public class MiscItemDirectory : ItemDirectory
 		return gameItem;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "SecKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem SecKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook0, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "sec_keycard");
-        gameItem.name = LocHelper.GetLocalizedItem("item_sec_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_sec_keycard_flavor");
-        gameItem.shortDescription = LocHelper.GetLocalizedItem("item_sec_keycard_desc");
-        ContrabandHelper.InitContrabandItem(gameItem, 2);
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 100L;
-        gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-        gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-        gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
-        {
-            LockHelper.TryOpenLock(s, t, "LOCK_ID_SEC");
-        };
-        return gameItem;
-    }
-}
+	public GameItem SecKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "sec_keycard");
+		gameItem.name = LocHelper.GetLocalizedItem("item_sec_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_sec_keycard_flavor");
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_sec_keycard_desc");
+		ContrabandHelper.InitContrabandItem(gameItem, 2);
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 100L;
+		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
+		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
+		{
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_SEC"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_SEC");
+			}
+		};
+		return gameItem;
+	}
 
 	public GameItem SciKeycard()
 	{
@@ -1119,151 +1148,110 @@ public GameItem SecKeycard()
 		AudioHelper.InitPlasticCard(gameItem);
 		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
 		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
 		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
 		{
-			LockHelper.TryOpenLock(s, t, "LOCK_ID_SCI");
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_SCI"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_SCI");
+			}
 		};
 		return gameItem;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "CommandKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem CommandKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        return __PortOriginal();
-    }
+	public GameItem CommandKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "command_keycard");
+		gameItem.name = LocHelper.GetLocalizedItem("item_cmd_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_cmd_keycard_flavor");
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_cmd_keycard_desc");
+		ContrabandHelper.InitContrabandItem(gameItem, 3);
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 125L;
+		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
+		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
+		{
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_COMMAND"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_COMMAND");
+			}
+		};
+		return gameItem;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook1, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "command_keycard");
-        gameItem.name = LocHelper.GetLocalizedItem("item_cmd_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_cmd_keycard_flavor");
-        gameItem.shortDescription = LocHelper.GetLocalizedItem("item_cmd_keycard_desc");
-        ContrabandHelper.InitContrabandItem(gameItem, 3);
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 125L;
-        gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-        gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-        gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
-        {
-            LockHelper.TryOpenLock(s, t, "LOCK_ID_COMMAND");
-        };
-        return gameItem;
-    }
-}
+	public GameItem MedicalKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "med_card");
+		gameItem.name = LocHelper.GetLocalizedItem("item_med_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_med_keycard_flavor");
+		ContrabandHelper.InitContrabandItem(gameItem, 1);
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 75L;
+		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
+		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
+		{
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_MED"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_MED");
+			}
+		};
+		return gameItem;
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook2 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "MedicalKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem MedicalKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook2))
-    {
-        return __PortOriginal();
-    }
+	public GameItem EngineerKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "eng_card");
+		gameItem.name = LocHelper.GetLocalizedItem("item_eng_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_eng_keycard_flavor");
+		ContrabandHelper.InitContrabandItem(gameItem, 1);
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 75L;
+		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
+		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
+		{
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_ENG"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_ENG");
+			}
+		};
+		return gameItem;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook2, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "med_card");
-        gameItem.name = LocHelper.GetLocalizedItem("item_med_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_med_keycard_flavor");
-        ContrabandHelper.InitContrabandItem(gameItem, 1);
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 75L;
-        gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-        gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-        gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
-        {
-            LockHelper.TryOpenLock(s, t, "LOCK_ID_MED");
-        };
-        return gameItem;
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook3 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "EngineerKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem EngineerKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook3))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook3, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "eng_card");
-        gameItem.name = LocHelper.GetLocalizedItem("item_eng_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_eng_keycard_flavor");
-        ContrabandHelper.InitContrabandItem(gameItem, 1);
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 75L;
-        gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-        gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-        gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
-        {
-            LockHelper.TryOpenLock(s, t, "LOCK_ID_ENG");
-        };
-        return gameItem;
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook4 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "ServiceKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem ServiceKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook4))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook4, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "ser_card");
-        gameItem.name = LocHelper.GetLocalizedItem("item_ser_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_ser_keycard_flavor");
-        ContrabandHelper.InitContrabandItem(gameItem, 1);
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 40L;
-        gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-        gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-        gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-        gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
-        {
-            LockHelper.TryOpenLock(s, t, "LOCK_ID_SER");
-        };
-        return gameItem;
-    }
-}
+	public GameItem ServiceKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "ser_card");
+		gameItem.name = LocHelper.GetLocalizedItem("item_ser_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_ser_keycard_flavor");
+		ContrabandHelper.InitContrabandItem(gameItem, 1);
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 40L;
+		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
+		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
+		{
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_SER"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_SER");
+			}
+		};
+		return gameItem;
+	}
 
 	public GameItem SupplyKeycard()
 	{
@@ -1276,40 +1264,29 @@ public GameItem ServiceKeycard()
 		gameItem.unitValue = 40L;
 		gameItem.maySelectSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
 		gameItem.canSelectSlotItemFunc = (GameItem item, GameInventory _, SlotMarker _) => true;
-		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
-		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && LockHelper.IsLockedContainer(t);
+		gameItem.mayItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
+		gameItem.canItemTargetItemFunc = (GameItem s, GameItem t) => GeneralHelper.IsItemOwned(s) && GeneralHelper.IsItemOwned(t) && (LockHelper.IsLockedContainer(t) || HackedKeycardHelper.IsHackedKeycard(t) || HackedKeycardHelper.IsHackedKeycard(s));
 		gameItem.onItemTargetItemFunc = (GameItem s, GameItem t) =>
 		{
-			LockHelper.TryOpenLock(s, t, "LOCK_ID_SUP");
+			if (!HackedKeycardHelper.TryAbsorb(s, t, "LOCK_ID_SUP"))
+			{
+				LockHelper.TryOpenLock(s, t, "LOCK_ID_SUP");
+			}
 		};
 		return gameItem;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook5 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(MiscItemDirectory), "BlankKeycard", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public GameItem BlankKeycard()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook5))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<GameItem>(__portHook5, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    GameItem __PortOriginal()
-    {
-        GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "blank_card");
-        gameItem.name = LocHelper.GetLocalizedItem("item_blank_keycard_name");
-        gameItem.flavorText = LocHelper.GetLocalizedItem("item_blank_keycard_flavor");
-        gameItem.shortDescription = LocHelper.GetLocalizedItem("item_blank_keycard_desc");
-        gameItem.SetGameItemType("ACCESS_CARD");
-        AudioHelper.InitPlasticCard(gameItem);
-        gameItem.unitValue = 15L;
-        return gameItem;
-    }
-}
+	public GameItem BlankKeycard()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "blank_card");
+		gameItem.name = LocHelper.GetLocalizedItem("item_blank_keycard_name");
+		gameItem.flavorText = LocHelper.GetLocalizedItem("item_blank_keycard_flavor");
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_blank_keycard_desc");
+		gameItem.SetGameItemType("ACCESS_CARD");
+		AudioHelper.InitPlasticCard(gameItem);
+		gameItem.unitValue = 15L;
+		return gameItem;
+	}
 
 	public GameItem CanisterMBS()
 	{
@@ -1431,22 +1408,6 @@ public GameItem BlankKeycard()
 			gameItem.unitValue = 70L;
 			break;
 		}
-		return gameItem;
-	}
-
-	public GameItem ExpeditionLog()
-	{
-		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_misc", "handnote");
-		gameItem.name = LocHelper.GetLocalizedItem("item_expedition_log_name");
-		gameItem.unitValue = 0L;
-		gameItem.EnableTag("IMPORTANT_TAG");
-		gameItem.SetGameItemType("DOCUMENT");
-		gameItem.canActivateSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-		gameItem.mayActivateSlotItemFunc = (GameItem _, GameInventory _, SlotMarker _) => true;
-		gameItem.onActivateSlotItemFunc = (GameItem curItem, GameInventory curInv, SlotMarker marker) =>
-		{
-			LogUIManager.Instance.Toggle(curItem);
-		};
 		return gameItem;
 	}
 

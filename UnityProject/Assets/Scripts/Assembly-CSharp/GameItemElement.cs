@@ -38,6 +38,10 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 
 	private readonly List<TreeNodeRender> innateFakeSpriteMods = new List<TreeNodeRender>();
 
+	private List<int> spriteModLayers;
+
+	private List<int> spriteModOrder;
+
 	private int appliedMinX = int.MinValue;
 
 	private int appliedMinY = int.MinValue;
@@ -53,6 +57,10 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 	private static readonly List<ItemSpriteModifier> noSpriteModifiers = new List<ItemSpriteModifier>();
 
 	private static readonly List<TreeNodeRender> innerNodeBuffer = new List<TreeNodeRender>();
+
+	private bool overlayUpdatesDeferred;
+
+	private bool dragGhostActive = true;
 
 	private bool destroyed;
 
@@ -125,6 +133,7 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		fakeBackground.InitEventHandler();
 		inner = TreeNodeRender.Instantiate().SetParent(rotator);
 		fakeInner = TreeNodeRender.Instantiate().SetParent(fakeRotator);
+		SetDragGhostActive(active: false);
 		tempShape = new GridShapeBuilder(base.shape);
 		SetSpriteAndShape(spriteAtlasPath, spritePath);
 		Validate();
@@ -237,56 +246,23 @@ public class GameItemElement : GameItem, PixelElement, TooltipListener
 		return ResolveSpriteByName(base.spritePath);
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook7 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ValidatePartialSprite", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void ValidatePartialSprite()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook7))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void ValidatePartialSprite()
+	{
+		Sprite sprite = ResolveItemSprite();
+		background.image.sprite = sprite;
+		background.image.SetNativeSize();
+		fakeBackground.image.sprite = background.image.sprite;
+		fakeBackground.image.SetNativeSize();
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook7, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        Sprite sprite = ResolveItemSprite();
-        background.image.sprite = sprite;
-        background.image.SetNativeSize();
-        fakeBackground.image.sprite = background.image.sprite;
-        fakeBackground.image.SetNativeSize();
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook8 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ApplyAnimationFrame", new System.Type[] { typeof(Sprite) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void ApplyAnimationFrame(Sprite frame)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook8))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook8, this, new object[] { frame }, __portArguments =>
-    {
-        frame = (Sprite)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (!(frame == null))
-        {
-            background.image.sprite = frame;
-            fakeBackground.image.sprite = frame;
-        }
-    }
-}
+	public void ApplyAnimationFrame(Sprite frame)
+	{
+		if (!(frame == null))
+		{
+			background.image.sprite = frame;
+			fakeBackground.image.sprite = frame;
+		}
+	}
 
 	public void HandleModSprite()
 	{
@@ -299,150 +275,116 @@ public void ApplyAnimationFrame(Sprite frame)
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ValidateSelect", new System.Type[] { typeof(bool) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void ValidateSelect(bool updateBackground = true)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void ValidateSelect(bool updateBackground = true)
+	{
+		if (validateLock)
+		{
+			return;
+		}
+		validateLock = true;
+		try
+		{
+			ValidateSelectLocked(updateBackground);
+		}
+		finally
+		{
+			validateLock = false;
+		}
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook0, this, new object[] { updateBackground }, __portArguments =>
-    {
-        updateBackground = (bool)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (validateLock)
-        {
-            return;
-        }
-
-        validateLock = true;
-        try
-        {
-            ValidateSelectLocked(updateBackground);
-        }
-        finally
-        {
-            validateLock = false;
-        }
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook6 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ValidateSelectLocked", new System.Type[] { typeof(bool) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void ValidateSelectLocked(bool updateBackground)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook6))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook6, this, new object[] { updateBackground }, __portArguments =>
-    {
-        updateBackground = (bool)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (base.spriteChanged)
-        {
-            Sprite sprite = ResolveItemSprite();
-            background.image.sprite = sprite;
-            background.image.SetNativeSize();
-            fakeBackground.image.sprite = background.image.sprite;
-            fakeBackground.image.SetNativeSize();
-            base.spriteChanged = false;
-        }
-
-        if (updateBackground)
-        {
-            ToggleBackground(base.unitCount > 0);
-            ToggleFakeBackground(enabled: false, UISettings.current.dragOpacity);
-        }
-
-        int gridSize = UISettings.current.gridSize;
-        Vector2 sizeDelta = new Vector2(base.modifiedShape.width * gridSize, base.modifiedShape.height * gridSize);
-        background.rectTransform.anchoredPosition = new Vector2(base.modifiedXOrigin * gridSize, base.modifiedYOrigin * gridSize);
-        fakeBackground.rectTransform.anchoredPosition = new Vector2(base.modifiedXOrigin * gridSize, base.modifiedYOrigin * gridSize);
-        middle.rectTransform.sizeDelta = sizeDelta;
-        rotator.rectTransform.sizeDelta = sizeDelta;
-        handler.rectTransform.anchoredPosition = Vector2.zero;
-        fakeMiddle.rectTransform.sizeDelta = sizeDelta;
-        fakeRotator.rectTransform.sizeDelta = sizeDelta;
-        if (base.parentInventory != null)
-        {
-            UpdateRectTransform();
-        }
-
-        string text = base.customText;
-        if (text == null)
-        {
-            text = "";
-        }
-
-        if (text.Length < 1 && base.unitCount > 1)
-        {
-            text = base.unitCount.ToString() ?? "";
-        }
-
-        stackCountText.text.text = text;
-        stackCountText.text.enabled = text.Length > 0 && !base.isDebugMenu;
-        stackCountTextBackground.text.text = stackCountText.text.text;
-        stackCountTextBackground.text.enabled = text.Length > 0 && !base.isDebugMenu;
-        fakeStackCountText.text.text = stackCountText.text.text;
-        fakeStackCountText.text.enabled = false;
-        fakeStackCountTextBackground.text.text = stackCountTextBackground.text.text;
-        fakeStackCountTextBackground.text.enabled = false;
-        UpdatePinOverlay();
-        UpdateMarkOverlay();
-        UpdatePlayingFrameOverlay();
-        int num = 0;
-        List<GameInventory> list = GraphUtils.FindChildrenType<GameInventory>(this);
-        new List<GridShape>();
-        foreach (GameInventory item in list)
-        {
-            foreach (GameItem childItem in item.childItems)
-            {
-                foreach (ItemSpriteModifier item2 in SortedByPriority(childItem.parentItemSpriteModifierForItemFunc?.Invoke(childItem, item, item.GetIncompleteItemInventorySlot(childItem), childItem.modifiedShape, childItem.modifiedState, this)))
-                {
-                    UpdateModSprite(num, item2.sprite, item2.position, item2.orientation, item2.isFlipped, item2);
-                    num++;
-                }
-
-                foreach (ItemSpriteModifier item3 in SortedByPriority(item.parentItemSpriteModifierForItemFunc?.Invoke(childItem, item, item.GetIncompleteItemInventorySlot(childItem), childItem.modifiedShape, childItem.modifiedState, this)))
-                {
-                    UpdateModSprite(num, item3.sprite, item3.position, item3.orientation, item3.isFlipped, item3);
-                    num++;
-                }
-            }
-        }
-
-        for (int i = num; i < spriteMods.Count; i++)
-        {
-            spriteMods[i].gameObject.SetActive(value: false);
-            fakeSpriteMods[i].gameObject.SetActive(value: false);
-        }
-
-        if (num > 0 || base.parentInventory?.parentItemSpriteModifierForItemFunc != null || base.parentItemSpriteModifierForItemFunc != null)
-        {
-            GraphUtils.FindParentsType<GameItem>(base.parentInventory)?.ForEach((GameItem n) =>
-            {
-                n.Validate();
-            });
-        }
-
-        HandleInnateModSprite();
-        SpriteAnimationHelper.SyncSpriteAnimation(this);
-    }
-}
+	private void ValidateSelectLocked(bool updateBackground)
+	{
+		if (base.spriteChanged)
+		{
+			Sprite sprite = ResolveItemSprite();
+			background.image.sprite = sprite;
+			background.image.SetNativeSize();
+			fakeBackground.image.sprite = background.image.sprite;
+			fakeBackground.image.SetNativeSize();
+			base.spriteChanged = false;
+		}
+		if (updateBackground)
+		{
+			overlayUpdatesDeferred = true;
+			try
+			{
+				ToggleBackground(base.unitCount > 0);
+				ToggleFakeBackground(enabled: false, UISettings.current.dragOpacity);
+			}
+			finally
+			{
+				overlayUpdatesDeferred = false;
+			}
+		}
+		int gridSize = UISettings.current.gridSize;
+		Vector2 sizeDelta = new Vector2(base.modifiedShape.width * gridSize, base.modifiedShape.height * gridSize);
+		background.rectTransform.anchoredPosition = new Vector2(base.modifiedXOrigin * gridSize, base.modifiedYOrigin * gridSize);
+		fakeBackground.rectTransform.anchoredPosition = new Vector2(base.modifiedXOrigin * gridSize, base.modifiedYOrigin * gridSize);
+		middle.rectTransform.sizeDelta = sizeDelta;
+		rotator.rectTransform.sizeDelta = sizeDelta;
+		handler.rectTransform.anchoredPosition = Vector2.zero;
+		fakeMiddle.rectTransform.sizeDelta = sizeDelta;
+		fakeRotator.rectTransform.sizeDelta = sizeDelta;
+		if (base.parentInventory != null)
+		{
+			UpdateRectTransform();
+		}
+		string text = base.customText;
+		if (text == null)
+		{
+			text = "";
+		}
+		if (text.Length < 1 && base.unitCount > 1)
+		{
+			text = base.unitCount.ToString() ?? "";
+		}
+		stackCountText.text.text = text;
+		stackCountText.text.enabled = text.Length > 0 && !base.isDebugMenu;
+		stackCountTextBackground.text.text = stackCountText.text.text;
+		stackCountTextBackground.text.enabled = text.Length > 0 && !base.isDebugMenu;
+		fakeStackCountText.text.text = stackCountText.text.text;
+		fakeStackCountText.text.enabled = false;
+		fakeStackCountTextBackground.text.text = stackCountTextBackground.text.text;
+		fakeStackCountTextBackground.text.enabled = false;
+		UpdatePinOverlay();
+		UpdateMarkOverlay();
+		UpdatePlayingFrameOverlay();
+		int num = 0;
+		foreach (GameInventory item in GraphUtils.FindChildrenType<GameInventory>(this))
+		{
+			foreach (GameItem childItem in item.childItems)
+			{
+				foreach (ItemSpriteModifier item2 in SortedByPriority(childItem.parentItemSpriteModifierForItemFunc?.Invoke(childItem, item, item.GetIncompleteItemInventorySlot(childItem), childItem.modifiedShape, childItem.modifiedState, this)))
+				{
+					UpdateModSprite(num, item2.sprite, item2.position, item2.orientation, item2.isFlipped, item2);
+					num++;
+				}
+				foreach (ItemSpriteModifier item3 in SortedByPriority(item.parentItemSpriteModifierForItemFunc?.Invoke(childItem, item, item.GetIncompleteItemInventorySlot(childItem), childItem.modifiedShape, childItem.modifiedState, this)))
+				{
+					UpdateModSprite(num, item3.sprite, item3.position, item3.orientation, item3.isFlipped, item3);
+					num++;
+				}
+			}
+		}
+		for (int i = num; i < spriteMods.Count; i++)
+		{
+			spriteMods[i].gameObject.SetActive(value: false);
+			fakeSpriteMods[i].gameObject.SetActive(value: false);
+		}
+		if (spriteModLayers != null)
+		{
+			ApplySpriteModLayers(num);
+		}
+		if (num > 0 || base.parentInventory?.parentItemSpriteModifierForItemFunc != null || base.parentItemSpriteModifierForItemFunc != null)
+		{
+			GraphUtils.FindParentsType<GameItem>(base.parentInventory)?.ForEach((GameItem n) =>
+			{
+				n.Validate();
+			});
+		}
+		HandleInnateModSprite();
+		SpriteAnimationHelper.SyncSpriteAnimation(this);
+	}
 
 	public IEnumerable<TreeNodeRender> GetActiveInnateSpriteMods()
 	{
@@ -515,6 +457,67 @@ private void ValidateSelectLocked(bool updateBackground)
 		fakeSpriteMods[i].rectTransform.localEulerAngles = rectTransform.localEulerAngles;
 		fakeSpriteMods[i].rectTransform.anchoredPosition = modPosition + background.rectTransform.anchoredPosition;
 		fakeSpriteMods[i].gameObject.SetActive(value: true);
+		if (mod.layer != 0 && spriteModLayers == null)
+		{
+			spriteModLayers = new List<int>();
+		}
+		if (spriteModLayers != null)
+		{
+			while (spriteModLayers.Count <= i)
+			{
+				spriteModLayers.Add(0);
+			}
+			spriteModLayers[i] = mod.layer;
+		}
+	}
+
+	private void ApplySpriteModLayers(int count)
+	{
+		if (spriteModOrder == null)
+		{
+			spriteModOrder = new List<int>();
+		}
+		spriteModOrder.Clear();
+		for (int i = 0; i < count; i++)
+		{
+			int num = ((i < spriteModLayers.Count) ? spriteModLayers[i] : 0);
+			int num2 = spriteModOrder.Count;
+			while (num2 > 0 && spriteModLayers[spriteModOrder[num2 - 1]] > num)
+			{
+				num2--;
+			}
+			spriteModOrder.Insert(num2, i);
+		}
+		int num3 = 0;
+		foreach (int item in spriteModOrder)
+		{
+			if (spriteModLayers[item] < 0)
+			{
+				spriteMods[item].rectTransform.SetSiblingIndex(num3);
+				fakeSpriteMods[item].rectTransform.SetSiblingIndex(num3);
+				num3++;
+			}
+		}
+		int num4 = 0;
+		foreach (int item2 in spriteModOrder)
+		{
+			if (spriteModLayers[item2] >= 0)
+			{
+				PlaceAfterSibling(spriteMods[item2].rectTransform, inner.rectTransform, num4);
+				PlaceAfterSibling(fakeSpriteMods[item2].rectTransform, fakeInner.rectTransform, num4);
+				num4++;
+			}
+		}
+	}
+
+	private static void PlaceAfterSibling(RectTransform node, RectTransform anchor, int offset)
+	{
+		int num = anchor.GetSiblingIndex() + 1 + offset;
+		if (node.GetSiblingIndex() < num)
+		{
+			num--;
+		}
+		node.SetSiblingIndex(num);
 	}
 
 	private void UpdateInnateModSprite(int i, Sprite modSprite, Vector2 modPosition, int modOrientation, bool modFlip, ItemSpriteModifier mod)
@@ -763,133 +766,113 @@ private void ValidateSelectLocked(bool updateBackground)
 		node.rectTransform.anchoredPosition = Vector2.zero;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook9 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ToggleBackground", new System.Type[] { typeof(bool), typeof(float), typeof(float) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void ToggleBackground(bool enabled, float opacity = 1f, float lightness = 1f)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook9))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void ToggleBackground(bool enabled, float opacity = 1f, float lightness = 1f)
+	{
+		inner.gameObject.GetComponentsInChildren(innerNodeBuffer);
+		if (enabled)
+		{
+			Vector4 vector = new Vector4(lightness, lightness, lightness, opacity);
+			background.image.color = vector;
+			foreach (TreeNodeRender spriteMod in spriteMods)
+			{
+				spriteMod.image.color = vector;
+			}
+			foreach (TreeNodeRender innateSpriteMod in innateSpriteMods)
+			{
+				innateSpriteMod.image.color = vector;
+			}
+			foreach (TreeNodeRender item in innerNodeBuffer)
+			{
+				item.image.color = vector;
+			}
+		}
+		background.image.enabled = enabled;
+		foreach (TreeNodeRender spriteMod2 in spriteMods)
+		{
+			spriteMod2.image.enabled = enabled;
+		}
+		foreach (TreeNodeRender innateSpriteMod2 in innateSpriteMods)
+		{
+			innateSpriteMod2.image.enabled = enabled;
+		}
+		foreach (TreeNodeRender item2 in innerNodeBuffer)
+		{
+			item2.image.enabled = enabled;
+		}
+		markHiddenWithBackground = !enabled;
+		if (!overlayUpdatesDeferred)
+		{
+			UpdateMarkOverlay();
+			UpdatePlayingFrameOverlay();
+		}
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook9, this, new object[] { enabled, opacity, lightness }, __portArguments =>
-    {
-        enabled = (bool)__portArguments[0];
-        opacity = (float)__portArguments[1];
-        lightness = (float)__portArguments[2];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        inner.gameObject.GetComponentsInChildren(innerNodeBuffer);
-        if (enabled)
-        {
-            Vector4 vector = new Vector4(lightness, lightness, lightness, opacity);
-            background.image.color = vector;
-            foreach (TreeNodeRender spriteMod in spriteMods)
-            {
-                spriteMod.image.color = vector;
-            }
+	private void SetDragGhostActive(bool active)
+	{
+		if (active)
+		{
+			if (!fakeMiddle.gameObject.activeSelf)
+			{
+				fakeMiddle.gameObject.SetActive(value: true);
+			}
+			dragGhostActive = true;
+		}
+		else if (dragGhostActive)
+		{
+			fakeMiddle.gameObject.SetActive(value: false);
+			dragGhostActive = false;
+		}
+	}
 
-            foreach (TreeNodeRender innateSpriteMod in innateSpriteMods)
-            {
-                innateSpriteMod.image.color = vector;
-            }
-
-            foreach (TreeNodeRender item in innerNodeBuffer)
-            {
-                item.image.color = vector;
-            }
-        }
-
-        background.image.enabled = enabled;
-        foreach (TreeNodeRender spriteMod2 in spriteMods)
-        {
-            spriteMod2.image.enabled = enabled;
-        }
-
-        foreach (TreeNodeRender innateSpriteMod2 in innateSpriteMods)
-        {
-            innateSpriteMod2.image.enabled = enabled;
-        }
-
-        foreach (TreeNodeRender item2 in innerNodeBuffer)
-        {
-            item2.image.enabled = enabled;
-        }
-
-        markHiddenWithBackground = !enabled;
-        UpdateMarkOverlay();
-        UpdatePlayingFrameOverlay();
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook10 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "ToggleFakeBackground", new System.Type[] { typeof(bool), typeof(Vector4) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void ToggleFakeBackground(bool enabled, Vector4 color)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook10))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook10, this, new object[] { enabled, color }, __portArguments =>
-    {
-        enabled = (bool)__portArguments[0];
-        color = (Vector4)__portArguments[1];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (enabled)
-        {
-            fakeMiddle.SetParent(RenderHandler.current.overlayRoot, worldPositionStays: true);
-        }
-        else
-        {
-            fakeMiddle.SetParent(handler, worldPositionStays: true);
-        }
-
-        fakePinOverlayVisible = enabled;
-        UpdatePinOverlay();
-        UpdateMarkOverlay();
-        UpdatePlayingFrameOverlay();
-        fakeInner.gameObject.GetComponentsInChildren(innerNodeBuffer);
-        if (enabled)
-        {
-            fakeBackground.image.color = color;
-            foreach (TreeNodeRender fakeSpriteMod in fakeSpriteMods)
-            {
-                fakeSpriteMod.image.color = color;
-            }
-
-            foreach (TreeNodeRender item in innerNodeBuffer)
-            {
-                item.image.color = color;
-            }
-        }
-
-        fakeBackground.image.enabled = enabled;
-        foreach (TreeNodeRender fakeSpriteMod2 in fakeSpriteMods)
-        {
-            fakeSpriteMod2.image.enabled = enabled;
-        }
-
-        foreach (TreeNodeRender innateFakeSpriteMod in innateFakeSpriteMods)
-        {
-            innateFakeSpriteMod.image.enabled = enabled;
-        }
-
-        foreach (TreeNodeRender item2 in innerNodeBuffer)
-        {
-            item2.image.enabled = enabled;
-        }
-    }
-}
+	public void ToggleFakeBackground(bool enabled, Vector4 color)
+	{
+		if (enabled)
+		{
+			fakeMiddle.SetParent(RenderHandler.current.overlayRoot, worldPositionStays: true);
+			SetDragGhostActive(active: true);
+		}
+		else
+		{
+			fakeMiddle.SetParent(handler, worldPositionStays: true);
+		}
+		fakePinOverlayVisible = enabled;
+		if (!overlayUpdatesDeferred)
+		{
+			UpdatePinOverlay();
+			UpdateMarkOverlay();
+			UpdatePlayingFrameOverlay();
+		}
+		fakeInner.gameObject.GetComponentsInChildren(innerNodeBuffer);
+		if (enabled)
+		{
+			fakeBackground.image.color = color;
+			foreach (TreeNodeRender fakeSpriteMod in fakeSpriteMods)
+			{
+				fakeSpriteMod.image.color = color;
+			}
+			foreach (TreeNodeRender item in innerNodeBuffer)
+			{
+				item.image.color = color;
+			}
+		}
+		fakeBackground.image.enabled = enabled;
+		foreach (TreeNodeRender fakeSpriteMod2 in fakeSpriteMods)
+		{
+			fakeSpriteMod2.image.enabled = enabled;
+		}
+		foreach (TreeNodeRender innateFakeSpriteMod in innateFakeSpriteMods)
+		{
+			innateFakeSpriteMod.image.enabled = enabled;
+		}
+		foreach (TreeNodeRender item2 in innerNodeBuffer)
+		{
+			item2.image.enabled = enabled;
+		}
+		if (!enabled)
+		{
+			SetDragGhostActive(active: false);
+		}
+	}
 
 	public void ToggleFakeBackground(bool enabled, float opacity = 1f, float lightness = 1f)
 	{
@@ -907,138 +890,56 @@ public void ToggleFakeBackground(bool enabled, Vector4 color)
 		throw new NotImplementedException();
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook11 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GridFlipX", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void GridFlipX()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook11))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void GridFlipX()
+	{
+		fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, fakeRotator.rectTransform.pivot.y);
+		fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
+		tempShape.flipped = !tempShape.flipped;
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook11, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, fakeRotator.rectTransform.pivot.y);
-        fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
-        tempShape.flipped = !tempShape.flipped;
-    }
-}
+	public void GridFlipY()
+	{
+		fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
+		fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
+		fakeRotator.rectTransform.localEulerAngles += 180f * Vector3.forward;
+		tempShape.flipped = !tempShape.flipped;
+		tempShape.SetOrientation((tempShape.orientation + 2) % 4);
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook12 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GridFlipY", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void GridFlipY()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook12))
-    {
-        __PortOriginal();
-        return;
-    }
+	public void GridRotCCW()
+	{
+		if (tempShape.flipped)
+		{
+			fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.y, fakeRotator.rectTransform.pivot.x);
+		}
+		else
+		{
+			fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.y, 1f - fakeRotator.rectTransform.pivot.x);
+		}
+		fakeRotator.rectTransform.localEulerAngles += 90f * Vector3.forward;
+		tempShape.SetOrientation((tempShape.orientation + 1) % 4);
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook12, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
-        fakeRotator.rectTransform.localScale = new Vector3(0f - fakeRotator.rectTransform.localScale.x, 1f, 1f);
-        fakeRotator.rectTransform.localEulerAngles += 180f * Vector3.forward;
-        tempShape.flipped = !tempShape.flipped;
-        tempShape.SetOrientation((tempShape.orientation + 2) % 4);
-    }
-}
+	public void GridRotCW()
+	{
+		if (tempShape.flipped)
+		{
+			fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.y, 1f - fakeRotator.rectTransform.pivot.x);
+		}
+		else
+		{
+			fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.y, fakeRotator.rectTransform.pivot.x);
+		}
+		fakeRotator.rectTransform.localEulerAngles -= 90f * Vector3.forward;
+		tempShape.SetOrientation((tempShape.orientation + 3) % 4);
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook13 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GridRotCCW", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void GridRotCCW()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook13))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook13, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (tempShape.flipped)
-        {
-            fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.y, fakeRotator.rectTransform.pivot.x);
-        }
-        else
-        {
-            fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.y, 1f - fakeRotator.rectTransform.pivot.x);
-        }
-
-        fakeRotator.rectTransform.localEulerAngles += 90f * Vector3.forward;
-        tempShape.SetOrientation((tempShape.orientation + 1) % 4);
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook14 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GridRotCW", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void GridRotCW()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook14))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook14, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (tempShape.flipped)
-        {
-            fakeRotator.rectTransform.pivot = new Vector2(fakeRotator.rectTransform.pivot.y, 1f - fakeRotator.rectTransform.pivot.x);
-        }
-        else
-        {
-            fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.y, fakeRotator.rectTransform.pivot.x);
-        }
-
-        fakeRotator.rectTransform.localEulerAngles -= 90f * Vector3.forward;
-        tempShape.SetOrientation((tempShape.orientation + 3) % 4);
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook15 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GridRot180", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public void GridRot180()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook15))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook15, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
-        fakeRotator.rectTransform.localEulerAngles += 180f * Vector3.forward;
-        tempShape.SetOrientation((tempShape.orientation + 2) % 4);
-    }
-}
+	public void GridRot180()
+	{
+		fakeRotator.rectTransform.pivot = new Vector2(1f - fakeRotator.rectTransform.pivot.x, 1f - fakeRotator.rectTransform.pivot.y);
+		fakeRotator.rectTransform.localEulerAngles += 180f * Vector3.forward;
+		tempShape.SetOrientation((tempShape.orientation + 2) % 4);
+	}
 
 	public void FlipX()
 	{
@@ -1132,51 +1033,31 @@ public void GridRot180()
 		return rotator.rectTransform.TransformPoint(rotator.rectTransform.rect.center);
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "Destroy", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public override void Destroy()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook1, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (!destroyed)
-        {
-            destroyed = true;
-            if (base.parentInventory != null)
-            {
-                base.parentInventory.Expel(this);
-            }
-
-            if (base.contentWindow != null)
-            {
-                base.contentWindow.Hide();
-            }
-
-            if (base.uniqueId != 0)
-            {
-                PlayerStore.Instance?.contentWindowPositions?.Remove(base.uniqueId);
-            }
-
-            DestroyContentWindow();
-            if (fakeMiddle != null)
-            {
-                UnityEngine.Object.Destroy(fakeMiddle.gameObject);
-            }
-
-            UnityEngine.Object.Destroy(handler.gameObject);
-        }
-    }
-}
+	public override void Destroy()
+	{
+		if (!destroyed)
+		{
+			destroyed = true;
+			if (base.parentInventory != null)
+			{
+				base.parentInventory.Expel(this);
+			}
+			if (base.contentWindow != null)
+			{
+				base.contentWindow.Hide();
+			}
+			if (base.uniqueId != 0)
+			{
+				PlayerStore.Instance?.contentWindowPositions?.Remove(base.uniqueId);
+			}
+			DestroyContentWindow();
+			if (fakeMiddle != null)
+			{
+				UnityEngine.Object.Destroy(fakeMiddle.gameObject);
+			}
+			UnityEngine.Object.Destroy(handler.gameObject);
+		}
+	}
 
 	public bool IsDestroyed()
 	{
@@ -1187,307 +1068,242 @@ public override void Destroy()
 		return true;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook2 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "HasTooltip", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public bool HasTooltip()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook2))
-    {
-        return __PortOriginal();
-    }
+	public bool HasTooltip()
+	{
+		if (IsTag("IS_TOOLTIP_DISABLED_TAG"))
+		{
+			return false;
+		}
+		return true;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook2, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        if (IsTag("IS_TOOLTIP_DISABLED_TAG"))
-        {
-            return false;
-        }
+	private RichTextBuilder GetTooltipBasic()
+	{
+		int num = PlantGeneticsHelper.GetTooltipWidth(this, 40);
+		if (IsTag("MACHINE_MANUAL_TAG"))
+		{
+			num = (int)((float)num * 2f);
+		}
+		if (IsTag("FEED_DISPENSER_TAG"))
+		{
+			num = (int)((float)num * 1.5f);
+		}
+		RichTextBuilder richTextBuilder = new RichTextBuilder(num);
+		GeneralHelper.CreateGeneralItemTooltip(richTextBuilder, this);
+		if (GeneralHelper.HasCustomName(this))
+		{
+			richTextBuilder.AddLine(GeneralHelper.GetCustomName(this) + " (" + GetDisplayName() + ")", ignoreEmpty: true, RenderHandler.ColorPalette.White, bold: true);
+		}
+		else
+		{
+			richTextBuilder.AddLine(GetDisplayName(), ignoreEmpty: true, RenderHandler.ColorPalette.White, bold: true);
+		}
+		if (IsTag("manufacturer"))
+		{
+			DisplayManufacturer(richTextBuilder, GetTagReadonly("manufacturer").GetString());
+		}
+		if (base.forceDisableActivate || base.forceDisableUse)
+		{
+			richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_disabled"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: true, italic: false, underline: true);
+		}
+		StolenHelper.CreateStolenItemTooltip(richTextBuilder, this);
+		ItemPinHelper.CreatePinnedTooltip(richTextBuilder, this);
+		CommonTooltipHelper.CreateItemTypeTooltip(richTextBuilder, this);
+		ToggleAppearanceHelper.CreateToggleAppearanceTooltip(richTextBuilder, this);
+		ContrabandHelper.CreateContrabandItemTooltip(richTextBuilder, this);
+		if (base.parentInventory != null && base.parentInventory.IsInsertLocked() && base.parentInventory.IsRemoveLocked())
+		{
+			richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_locked_machine"), ignoreEmpty: true, RenderHandler.ColorPalette.Red);
+		}
+		richTextBuilder.AddEmptyLine(14);
+		if (PlayerStore.Instance.devMode)
+		{
+			if (IsTag("ITEM_HIDDEN_TAG"))
+			{
+				richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_hidden_dev"), RenderHandler.ColorPalette.Black);
+			}
+			if (IsTag("IMPORTANT_TAG"))
+			{
+				richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_important_dev"), RenderHandler.ColorPalette.Red);
+			}
+			if (PlayerStore.Instance.IsEligibleForRepo(this))
+			{
+				richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_repo_dev"), RenderHandler.ColorPalette.Yellow);
+			}
+			richTextBuilder.AddLine(base.uniqueId + " Unique Id");
+			richTextBuilder.AddLine(base.spriteAtlasPath + " " + base.spritePath);
+			richTextBuilder.AddLine("");
+		}
+		if (GeneralHelper.IsItemLocked(this))
+		{
+			richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_locked"), ignoreEmpty: true, RenderHandler.ColorPalette.Red);
+		}
+		long value = GetValue(new List<GameCharacterItem>(), OverlayHandler.current.currentBarterCharacter);
+		long value2 = GetValue(new List<GameCharacterItem>(), OverlayHandler.current.currentBarterCharacter, singleValue: true);
+		int num2 = GetTagReadonly("BOUGHT_PRICE_TAG").GetInt();
+		long currentValue = GetCurrentValue(useRetailMarkup: false, withChild: true, includeEvents: true, forceMarkup: false, 0L);
+		if (currentValue != 0L)
+		{
+			if (value != value2)
+			{
+				richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_unit_barter", value2), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
+				richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_total_barter", value), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
+			}
+			else
+			{
+				richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_est_value", currentValue, GetBaseValue()), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
+			}
+			if (num2 != 0)
+			{
+				richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_bought_at", num2), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
+			}
+			BarterHelper.CreateDiscountedBarteringItemTooltip(richTextBuilder, this);
+			BarterHelper.CreateTaggedItemAsPaymentTooltip(richTextBuilder, this);
+		}
+		ModInternal.CreateTooltipEarly(richTextBuilder, this);
+		if (PlayerStore.Instance.devMode)
+		{
+			ModInternal.CreateDevTooltipEarly(richTextBuilder, this);
+		}
+		AppraisalHelper.CreateAppraisalTooltip(richTextBuilder, this);
+		AppraisalRankHelper.CreateCertificateTooltip(richTextBuilder, this);
+		PowerHelper.CreatePowerSourceItemTooltip(richTextBuilder, this);
+		EquipmentHelper.CreateEquipmentTooltip(richTextBuilder, this);
+		ArmorHelper.CreateArmorItemTooltip(richTextBuilder, this);
+		InspectableHelper.CreateInspectableTooltip(richTextBuilder, this);
+		InsCigaretteHelper.CreateDebugTooltip(richTextBuilder, this);
+		InsStampHelper.CreateDebugTooltip(richTextBuilder, this);
+		InsInjectorHelper.CreateDebugTooltip(richTextBuilder, this);
+		RibwichHelper.CreateDebugTooltip(richTextBuilder, this);
+		AppHandHelper.CreateDebugTooltip(richTextBuilder, this);
+		TechnicianBackpackHelper.CreateComplexeEquipmentTooltip(richTextBuilder, this);
+		TechnicianBackpackHelper.CreateComplexeModuleTooltip(richTextBuilder, this);
+		TechnicianBackpackHelper.CreateComplexeSystemTooltip(richTextBuilder, this);
+		UseCountHelper.CreateUseCountItemTooltip(richTextBuilder, this);
+		ToolboxHelper.CreateToolboxTooltip(richTextBuilder, this);
+		DebrisHelper.CreateTooltip(richTextBuilder, this);
+		ReactorHelper.CreateTooltip(richTextBuilder, this);
+		StorageExpansionHelper.CreateTooltip(richTextBuilder, this);
+		MachineStorageCoordinator.CreateTooltip(richTextBuilder, this);
+		HopperHelper.CreateTooltip(richTextBuilder, this);
+		LouOperativeHelper.CreateLockerTooltip(richTextBuilder, this);
+		RuinedMachineHelper.CreateRuinedMachineTooltip(richTextBuilder, this);
+		DeconstructorHelper.CreateTooltip(richTextBuilder, this);
+		OrganHelper.CreateOrganItemTooltip(richTextBuilder, this);
+		MachineDesequencer.CreateMachineDesequencerTooltip(richTextBuilder, this);
+		MachineBlender.CreateTooltip(richTextBuilder, this);
+		MachineHeatingPlate.CreateTooltip(richTextBuilder, this);
+		MachineChemFinisher.CreateTooltip(richTextBuilder, this);
+		MachineAlarm.CreateAlarmTooltip(richTextBuilder, this);
+		MachineProjector.CreateProjectorTooltip(richTextBuilder, this);
+		MachineDealMaker.CreateTooltip(richTextBuilder, this);
+		MachineMoistureFarm.CreateTooltip(richTextBuilder, this);
+		MachinePurifier.CreateTooltip(richTextBuilder, this);
+		MachineBottlePrinter.CreateTooltip(richTextBuilder, this);
+		RecyclerHelper.CreateTooltip(richTextBuilder, this);
+		AmmoPressHelper.CreateComponentTooltip(richTextBuilder, this);
+		VendingMachineHelper.CreateTooltip(richTextBuilder, this);
+		VendingFountainHelper.CreateTooltip(richTextBuilder, this);
+		ScavHelper.CreateTooltip(richTextBuilder, this);
+		HusbandryHelper.CreateVacuumRobotTooltip(richTextBuilder, this);
+		MachineryHelper.CreateMachineryTooltip(richTextBuilder, this);
+		MachineProgressHelper.CreateMachineTooltip(richTextBuilder, this);
+		MachineHydroponic.CreateMachineTooltip(richTextBuilder, this);
+		MachineDnaManipulator.CreateMachineTooltip(richTextBuilder, this);
+		AmmoPressHelper.CreateTooltip(richTextBuilder, this);
+		MachineTurboBoosterAdv.CreateMachineTooltip(richTextBuilder, this);
+		ModuleProgrammerHelper.CreateTooltip(richTextBuilder, this);
+		RepackagerHelper.CreateTooltip(richTextBuilder, this);
+		HiddenStashHelper.CreateTooltip(richTextBuilder, this);
+		MaterialCompactorHelper.CreateTooltip(richTextBuilder, this);
+		CurrentConverterHelper.CreateTooltip(richTextBuilder, this);
+		HypertechBatteryHelper.CreateTooltip(richTextBuilder, this);
+		MindReprogrammerHelper.CreateTooltip(richTextBuilder, this);
+		PropulsionHelper.CreatePropulsionSystemTooltip(richTextBuilder, this);
+		MachineryHelper.CreateTrashPileTooltip(richTextBuilder, this);
+		CanteenHelper.CreateCanteenTooltip(richTextBuilder, this);
+		WaterFeatureHelper.CreateWaterFeatureTooltip(richTextBuilder, this);
+		WaterHelper.CreateWaterContainerTooltip(richTextBuilder, this);
+		IngotPurityHelper.CreateIngotTooltip(richTextBuilder, this);
+		DurabilityHelper.CreateIngotTooltip(richTextBuilder, this);
+		GunHelper.CreateTooltip(richTextBuilder, this);
+		GunModHelper.CreateTooltip(richTextBuilder, this);
+		LockHelper.CreateLockerContainerTooltip(richTextBuilder, this);
+		HackedKeycardHelper.CreateTooltip(richTextBuilder, this);
+		LotteryHelper.CreateLotteryTicketTooltip(richTextBuilder, this);
+		SecuredContainerHelper.CreateKeyItemTip(richTextBuilder, this);
+		SecuredContainerHelper.CreateSecuredContainerToolTip(richTextBuilder, this);
+		HydroponicHelper.CreateSeedItemTooltip(richTextBuilder, this);
+		PlantGeneticsHelper.CreateSeedGeneticsTooltip(richTextBuilder, this);
+		PlantGeneticsHelper.CreateDiskTooltip(richTextBuilder, this);
+		ProgrammableChipHelper.CreateTooltip(richTextBuilder, this);
+		MachineProgressHelper.CreateSourceItemDefaultTooltip(richTextBuilder, this);
+		AmmoPressHelper.CreateChipTooltip(richTextBuilder, this);
+		LabelerHelper.CreateLabeledItemTooltip(richTextBuilder, this);
+		ModuleHelper.CreateModuleTooltip(richTextBuilder, this);
+		HusbandryHelper.CreateItemTooltip(richTextBuilder, this);
+		HusbandryHelper.CreateButcherTallyTooltip(richTextBuilder, this);
+		LotteryHelper.CreateGamblersCoinTooltip(richTextBuilder, this);
+		AnimalMarkHelper.CreateTooltip(richTextBuilder, this);
+		IngesterHelper.CreateIngesterTooltip(richTextBuilder, this);
+		FoodItemHelper.CreateFoodItemTooltip(richTextBuilder, this);
+		AnimalCage.CreateTooltip(richTextBuilder, this);
+		MachineFridge.CreateTooltip(richTextBuilder, this);
+		MachineFeedDispenser.CreateTooltip(richTextBuilder, this);
+		MachineAutoButcher.CreateTooltip(richTextBuilder, this);
+		AquacultureHelper.CreateTooltip(richTextBuilder, this);
+		MachineRAS.CreateTooltip(richTextBuilder, this);
+		GutterflowPelletHelper.CreateTooltip(richTextBuilder, this);
+		IndustrialFishFeedHelper.CreateTooltip(richTextBuilder, this);
+		AugScanner.CreateTooltip(richTextBuilder, this);
+		WineHelper.CreateTooltip(richTextBuilder, this);
+		BlackLampHelper.CreateBlackLampTooltip(richTextBuilder, this);
+		ModInternal.CreateTooltipLate(richTextBuilder, this);
+		if (PlayerStore.Instance.devMode)
+		{
+			ModInternal.CreateDevTooltipLate(richTextBuilder, this);
+		}
+		if (!base.shortDescription.Equals(""))
+		{
+			richTextBuilder.AddLine(base.shortDescription, ignoreEmpty: true, RenderHandler.ColorPalette.White);
+		}
+		if (!base.flavorText.Equals(""))
+		{
+			richTextBuilder.AddLine(" " + base.flavorText, ignoreEmpty: true, RenderHandler.ColorPalette.Gray, bold: false, italic: true);
+		}
+		ContainerHelper.CreateContainerTooltip(richTextBuilder, this);
+		ScratcherHelper.CreateScratcherTooltip(richTextBuilder, this);
+		LotteryHelper.CreateLotteryRedeemTooltip(richTextBuilder, this);
+		if (base.identifier.Equals("food_stamp"))
+		{
+			richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_food_stamp"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue);
+		}
+		if (IsTag("IS_ITEM_TOGGLE_ON_TAG"))
+		{
+			richTextBuilder.AddLine(LocHelper.GetLocalizedUI("ui_rep_active"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
+		}
+		return richTextBuilder;
+	}
 
-        return true;
-    }
-}
+	public virtual RichText GetTooltip()
+	{
+		RichTextBuilder richTextBuilder = GetTooltipBasic();
+		if (base.parentInventory != null && base.tooltipRichTextFunc != null)
+		{
+			richTextBuilder = base.tooltipRichTextFunc(this, base.parentInventory, base.parentInventory.GetIncompleteItemInventorySlot(this), base.modifiedShape, base.modifiedState) ?? richTextBuilder;
+		}
+		ModSourceHelper.CreateTooltip(richTextBuilder, this);
+		return richTextBuilder.Build();
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook3 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GetTooltipBasic", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private RichTextBuilder GetTooltipBasic()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook3))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<RichTextBuilder>(__portHook3, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    RichTextBuilder __PortOriginal()
-    {
-        int num = PlantGeneticsHelper.GetTooltipWidth(this, 40);
-        if (IsTag("MACHINE_MANUAL_TAG"))
-        {
-            num = (int)((float)num * 2f);
-        }
-
-        if (IsTag("FEED_DISPENSER_TAG"))
-        {
-            num = (int)((float)num * 1.5f);
-        }
-
-        RichTextBuilder richTextBuilder = new RichTextBuilder(num);
-        GeneralHelper.CreateGeneralItemTooltip(richTextBuilder, this);
-        if (GeneralHelper.HasCustomName(this))
-        {
-            richTextBuilder.AddLine(GeneralHelper.GetCustomName(this) + " (" + GetDisplayName() + ")", ignoreEmpty: true, RenderHandler.ColorPalette.White, bold: true);
-        }
-        else
-        {
-            richTextBuilder.AddLine(GetDisplayName(), ignoreEmpty: true, RenderHandler.ColorPalette.White, bold: true);
-        }
-
-        if (IsTag("manufacturer"))
-        {
-            DisplayManufacturer(richTextBuilder, GetTagReadonly("manufacturer").GetString());
-        }
-
-        if (base.forceDisableActivate || base.forceDisableUse)
-        {
-            richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_disabled"), ignoreEmpty: true, RenderHandler.ColorPalette.Red, bold: true, italic: false, underline: true);
-        }
-
-        StolenHelper.CreateStolenItemTooltip(richTextBuilder, this);
-        ItemPinHelper.CreatePinnedTooltip(richTextBuilder, this);
-        CommonTooltipHelper.CreateItemTypeTooltip(richTextBuilder, this);
-        ToggleAppearanceHelper.CreateToggleAppearanceTooltip(richTextBuilder, this);
-        ContrabandHelper.CreateContrabandItemTooltip(richTextBuilder, this);
-        if (base.parentInventory != null && base.parentInventory.IsInsertLocked() && base.parentInventory.IsRemoveLocked())
-        {
-            richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_locked_machine"), ignoreEmpty: true, RenderHandler.ColorPalette.Red);
-        }
-
-        richTextBuilder.AddEmptyLine(14);
-        if (PlayerStore.Instance.devMode)
-        {
-            if (IsTag("ITEM_HIDDEN_TAG"))
-            {
-                richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_hidden_dev"), RenderHandler.ColorPalette.Black);
-            }
-
-            if (IsTag("IMPORTANT_TAG"))
-            {
-                richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_important_dev"), RenderHandler.ColorPalette.Red);
-            }
-
-            if (PlayerStore.Instance.IsEligibleForRepo(this))
-            {
-                richTextBuilder.Add(LocHelper.GetLocalizedMechanic("mech_tooltip_repo_dev"), RenderHandler.ColorPalette.Yellow);
-            }
-
-            richTextBuilder.AddLine(base.uniqueId + " Unique Id");
-            richTextBuilder.AddLine(base.spriteAtlasPath + " " + base.spritePath);
-            richTextBuilder.AddLine("");
-        }
-
-        if (GeneralHelper.IsItemLocked(this))
-        {
-            richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_locked"), ignoreEmpty: true, RenderHandler.ColorPalette.Red);
-        }
-
-        long value = GetValue(new List<GameCharacterItem>(), OverlayHandler.current.currentBarterCharacter);
-        long value2 = GetValue(new List<GameCharacterItem>(), OverlayHandler.current.currentBarterCharacter, singleValue: true);
-        int num2 = GetTagReadonly("BOUGHT_PRICE_TAG").GetInt();
-        if (ItemDetails.TooltipPipeline.ReadNativeSell(this, false, true, true, false, 0L) != 0L)
-        {
-            if (value != value2)
-            {
-                richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_unit_barter", value2), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
-                richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_total_barter", value), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
-            }
-            else if (ItemDetails.TooltipPipeline.ReadNativeSell(this, false, true, true, false, 0L) != 0L)
-            {
-                richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_est_value", ItemDetails.TooltipPipeline.ReadNativeSell(this, false, true, true, false, 0L), ItemDetails.TooltipPipeline.ReadNativeList(this)), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
-            }
-
-            if (num2 != 0)
-            {
-                richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_bought_at", num2), ignoreEmpty: true, RenderHandler.ColorPalette.LightTurquoise);
-            }
-
-            BarterHelper.CreateDiscountedBarteringItemTooltip(richTextBuilder, this);
-            BarterHelper.CreateTaggedItemAsPaymentTooltip(richTextBuilder, this);
-        }
-
-        ModInternal.CreateTooltipEarly(richTextBuilder, this);
-        if (PlayerStore.Instance.devMode)
-        {
-            ModInternal.CreateDevTooltipEarly(richTextBuilder, this);
-        }
-
-        AppraisalHelper.CreateAppraisalTooltip(richTextBuilder, this);
-        AppraisalRankHelper.CreateCertificateTooltip(richTextBuilder, this);
-        PowerHelper.CreatePowerSourceItemTooltip(richTextBuilder, this);
-        EquipmentHelper.CreateEquipmentTooltip(richTextBuilder, this);
-        InspectableHelper.CreateInspectableTooltip(richTextBuilder, this);
-        InsCigaretteHelper.CreateDebugTooltip(richTextBuilder, this);
-        InsStampHelper.CreateDebugTooltip(richTextBuilder, this);
-        InsInjectorHelper.CreateDebugTooltip(richTextBuilder, this);
-        RibwichHelper.CreateDebugTooltip(richTextBuilder, this);
-        AppHandHelper.CreateDebugTooltip(richTextBuilder, this);
-        TechnicianBackpackHelper.CreateComplexeEquipmentTooltip(richTextBuilder, this);
-        TechnicianBackpackHelper.CreateComplexeModuleTooltip(richTextBuilder, this);
-        TechnicianBackpackHelper.CreateComplexeSystemTooltip(richTextBuilder, this);
-        UseCountHelper.CreateUseCountItemTooltip(richTextBuilder, this);
-        ToolboxHelper.CreateToolboxTooltip(richTextBuilder, this);
-        DebrisHelper.CreateTooltip(richTextBuilder, this);
-        ReactorHelper.CreateTooltip(richTextBuilder, this);
-        StorageExpansionHelper.CreateTooltip(richTextBuilder, this);
-        MachineStorageCoordinator.CreateTooltip(richTextBuilder, this);
-        HopperHelper.CreateTooltip(richTextBuilder, this);
-        LouOperativeHelper.CreateLockerTooltip(richTextBuilder, this);
-        OrganHelper.CreateOrganItemTooltip(richTextBuilder, this);
-        MachineDesequencer.CreateMachineDesequencerTooltip(richTextBuilder, this);
-        MachineBlender.CreateTooltip(richTextBuilder, this);
-        MachineHeatingPlate.CreateTooltip(richTextBuilder, this);
-        MachineChemFinisher.CreateTooltip(richTextBuilder, this);
-        MachineAlarm.CreateAlarmTooltip(richTextBuilder, this);
-        MachineProjector.CreateProjectorTooltip(richTextBuilder, this);
-        MachineDealMaker.CreateTooltip(richTextBuilder, this);
-        MachineMoistureFarm.CreateTooltip(richTextBuilder, this);
-        MachinePurifier.CreateTooltip(richTextBuilder, this);
-        MachineBottlePrinter.CreateTooltip(richTextBuilder, this);
-        VendingMachineHelper.CreateTooltip(richTextBuilder, this);
-        VendingFountainHelper.CreateTooltip(richTextBuilder, this);
-        ScavHelper.CreateTooltip(richTextBuilder, this);
-        HusbandryHelper.CreateVacuumRobotTooltip(richTextBuilder, this);
-        MachineryHelper.CreateMachineryTooltip(richTextBuilder, this);
-        MachineProgressHelper.CreateMachineTooltip(richTextBuilder, this);
-        MachineHydroponic.CreateMachineTooltip(richTextBuilder, this);
-        MachineDnaManipulator.CreateMachineTooltip(richTextBuilder, this);
-        MachineTurboBoosterAdv.CreateMachineTooltip(richTextBuilder, this);
-        CurrentConverterHelper.CreateTooltip(richTextBuilder, this);
-        HypertechBatteryHelper.CreateTooltip(richTextBuilder, this);
-        MindReprogrammerHelper.CreateTooltip(richTextBuilder, this);
-        PropulsionHelper.CreatePropulsionSystemTooltip(richTextBuilder, this);
-        MachineryHelper.CreateTrashPileTooltip(richTextBuilder, this);
-        CanteenHelper.CreateCanteenTooltip(richTextBuilder, this);
-        WaterFeatureHelper.CreateWaterFeatureTooltip(richTextBuilder, this);
-        WaterHelper.CreateWaterContainerTooltip(richTextBuilder, this);
-        IngotPurityHelper.CreateIngotTooltip(richTextBuilder, this);
-        DurabilityHelper.CreateIngotTooltip(richTextBuilder, this);
-        GunHelper.CreateTooltip(richTextBuilder, this);
-        GunModHelper.CreateTooltip(richTextBuilder, this);
-        LockHelper.CreateLockerContainerTooltip(richTextBuilder, this);
-        LotteryHelper.CreateLotteryTicketTooltip(richTextBuilder, this);
-        SecuredContainerHelper.CreateKeyItemTip(richTextBuilder, this);
-        SecuredContainerHelper.CreateSecuredContainerToolTip(richTextBuilder, this);
-        HydroponicHelper.CreateSeedItemTooltip(richTextBuilder, this);
-        PlantGeneticsHelper.CreateSeedGeneticsTooltip(richTextBuilder, this);
-        PlantGeneticsHelper.CreateDiskTooltip(richTextBuilder, this);
-        MachineProgressHelper.CreateSourceItemDefaultTooltip(richTextBuilder, this);
-        LabelerHelper.CreateLabeledItemTooltip(richTextBuilder, this);
-        ModuleHelper.CreateModuleTooltip(richTextBuilder, this);
-        HusbandryHelper.CreateItemTooltip(richTextBuilder, this);
-        HusbandryHelper.CreateButcherTallyTooltip(richTextBuilder, this);
-        LotteryHelper.CreateGamblersCoinTooltip(richTextBuilder, this);
-        AnimalMarkHelper.CreateTooltip(richTextBuilder, this);
-        IngesterHelper.CreateIngesterTooltip(richTextBuilder, this);
-        FoodItemHelper.CreateFoodItemTooltip(richTextBuilder, this);
-        AnimalCage.CreateTooltip(richTextBuilder, this);
-        MachineFridge.CreateTooltip(richTextBuilder, this);
-        MachineFeedDispenser.CreateTooltip(richTextBuilder, this);
-        MachineAutoButcher.CreateTooltip(richTextBuilder, this);
-        AquacultureHelper.CreateTooltip(richTextBuilder, this);
-        MachineRAS.CreateTooltip(richTextBuilder, this);
-        GutterflowPelletHelper.CreateTooltip(richTextBuilder, this);
-        IndustrialFishFeedHelper.CreateTooltip(richTextBuilder, this);
-        AugScanner.CreateTooltip(richTextBuilder, this);
-        WineHelper.CreateTooltip(richTextBuilder, this);
-        BlackLampHelper.CreateBlackLampTooltip(richTextBuilder, this);
-        ModInternal.CreateTooltipLate(richTextBuilder, this);
-        if (PlayerStore.Instance.devMode)
-        {
-            ModInternal.CreateDevTooltipLate(richTextBuilder, this);
-        }
-
-        if (!base.shortDescription.Equals(""))
-        {
-            richTextBuilder.AddLine(base.shortDescription, ignoreEmpty: true, RenderHandler.ColorPalette.White);
-        }
-
-        if (!base.flavorText.Equals(""))
-        {
-            richTextBuilder.AddLine(" " + base.flavorText, ignoreEmpty: true, RenderHandler.ColorPalette.Gray, bold: false, italic: true);
-        }
-
-        ContainerHelper.CreateContainerTooltip(richTextBuilder, this);
-        ScratcherHelper.CreateScratcherTooltip(richTextBuilder, this);
-        LotteryHelper.CreateLotteryRedeemTooltip(richTextBuilder, this);
-        if (base.identifier.Equals("food_stamp"))
-        {
-            richTextBuilder.AddLine(LocHelper.GetLocalizedMechanic("mech_tooltip_food_stamp"), ignoreEmpty: true, RenderHandler.ColorPalette.LightBlue);
-        }
-
-        if (IsTag("IS_ITEM_TOGGLE_ON_TAG"))
-        {
-            richTextBuilder.AddLine(LocHelper.GetLocalizedUI("ui_rep_active"), ignoreEmpty: true, RenderHandler.ColorPalette.LightGreen);
-        }
-
-        return richTextBuilder;
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook4 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GetTooltip", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public virtual RichText GetTooltip()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook4))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<RichText>(__portHook4, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    RichText __PortOriginal()
-    {
-        RichTextBuilder richTextBuilder = GetTooltipBasic();
-        if (base.parentInventory != null && base.tooltipRichTextFunc != null)
-        {
-            richTextBuilder = base.tooltipRichTextFunc(this, base.parentInventory, base.parentInventory.GetIncompleteItemInventorySlot(this), base.modifiedShape, base.modifiedState) ?? richTextBuilder;
-        }
-
-        ModSourceHelper.CreateTooltip(richTextBuilder, this);
-        return richTextBuilder.Build();
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook5 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(GameItemElement), "GetTooltipAdvanced", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public virtual RichText GetTooltipAdvanced()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook5))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<RichText>(__portHook5, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    RichText __PortOriginal()
-    {
-        RichTextBuilder richTextBuilder = GetTooltipBasic();
-        if (base.parentInventory != null && base.tooltipRichTextFunc != null)
-        {
-            richTextBuilder = base.tooltipRichTextFunc(this, base.parentInventory, base.parentInventory.GetIncompleteItemInventorySlot(this), base.modifiedShape, base.modifiedState) ?? richTextBuilder;
-        }
-
-        ModSourceHelper.CreateTooltip(richTextBuilder, this);
-        return richTextBuilder.Build();
-    }
-}
+	public virtual RichText GetTooltipAdvanced()
+	{
+		RichTextBuilder richTextBuilder = GetTooltipBasic();
+		if (base.parentInventory != null && base.tooltipRichTextFunc != null)
+		{
+			richTextBuilder = base.tooltipRichTextFunc(this, base.parentInventory, base.parentInventory.GetIncompleteItemInventorySlot(this), base.modifiedShape, base.modifiedState) ?? richTextBuilder;
+		}
+		ModSourceHelper.CreateTooltip(richTextBuilder, this);
+		return richTextBuilder.Build();
+	}
 }

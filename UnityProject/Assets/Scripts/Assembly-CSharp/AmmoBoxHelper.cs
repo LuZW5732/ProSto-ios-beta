@@ -26,6 +26,20 @@ public class AmmoBoxHelper
 
 	public const int BASE_PRICE_10MM_AP = 36;
 
+	public const int BASE_PRICE_12GAUGE_NL = 34;
+
+	public const int BASE_PRICE_12GAUGE = 40;
+
+	public const int BASE_PRICE_12GAUGE_AP = 46;
+
+	public const int BASE_PRICE_25MM_NL = 60;
+
+	public const int BASE_PRICE_25MM = 80;
+
+	public const int BASE_PRICE_25MM_AP = 100;
+
+	public const int BASE_PRICE_25MM_AIRBURST = 120;
+
 	public const int AMMO_BOX_SIZE = 6;
 
 	public const string AMMO_TYPE_TAG = "AMMO_TYPE_TAG";
@@ -35,6 +49,8 @@ public class AmmoBoxHelper
 	public const string ARMOR_PIERCING_AMMO = "ARMOR_PIERCING_AMMO";
 
 	public const string NON_LETHAL_AMMO = "NON_LETHAL_AMMO";
+
+	public const string AIRBURST_AMMO = "AIRBURST_AMMO";
 
 	private static string[] line1Options = new string[6] { "Are you trying to scam me?", "Hey, what's this? This ammo box isn't right.", "Is this some kind of joke? What's with this ammo?", "Something's off with this ammo.", "You think I wouldn't notice this mess?", "I'm not stupid. What did you pack in here?" };
 

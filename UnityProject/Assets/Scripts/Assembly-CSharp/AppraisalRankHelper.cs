@@ -164,7 +164,7 @@ public static class AppraisalRankHelper
 
 	public static int GetPromotionCost(int toRank)
 	{
-		return Mathf.RoundToInt((float)PlayerStore.Instance.GetAppraisalJoinCost() * GetRankData(toRank).costShare);
+		return Mathf.RoundToInt((float)PlayerStore.Instance.GetAppraisalBaseJoinCost() * GetRankData(toRank).costShare);
 	}
 
 	public static bool CanProgress()

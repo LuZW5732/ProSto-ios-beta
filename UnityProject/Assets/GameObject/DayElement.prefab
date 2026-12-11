@@ -185,7 +185,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c58a7d0f2c4b93d4ebfc18750a2c3dd4, type: 2}
+  m_Sprite: {fileID: 21300000, guid: decc3ae466547184a8616ca41f5c94a3, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -210,7 +210,7 @@ MonoBehaviour:
   layoutGroup: {fileID: 114025901758691103}
   backgroundImage: {fileID: 114587765826080250}
   dayTMP: {fileID: 114587397909062814}
-  eventElementPrefab: {fileID: 1709254077376921, guid: 1298e29ae05c67946a3142a165862b43, type: 2}
+  eventElementPrefab: {fileID: 1709254077376921, guid: 50501d768984ed947962c3a3589d1dcf, type: 2}
   eventElements: []
   isInit: 0
   dayNumber: 0
@@ -351,7 +351,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 815847f27575c8340829dcd37afe0e40, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 7635639b71bd525488129ae61cd77963, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -470,7 +470,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0952e515ce345924db9acfda0f892c57, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 44e24a19ef1469b419060cf62f92bac4, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -530,8 +530,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Rent Day
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 907f5590a84fa3d4fa717cb75aebc26f, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 5b4578be53b459443b3dd8a813dfe73b, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bcd7db0ad41e6fe41a728a5131627972, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 323ee0087018de24f99976c87380ae59, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -689,7 +689,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d835e3a6e18a4654899f2b1af5224479, type: 2}
+  m_Sprite: {fileID: 21300000, guid: 3215b94fc933d3641ac6f128274b9acf, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -749,8 +749,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Day 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7e83fc9f2818fbd46aee7fa2ab7badbc, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: ea8ffb05363d8fd4ea95cbb76545c603, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 3e2c0691915373b4fa18949325b4182b, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: 04d27b5dbd9ea0b489bff628a40be061, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

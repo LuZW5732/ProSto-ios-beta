@@ -285,6 +285,7 @@ public class ModUIManager : MonoBehaviour
 		b.AddLabel("", "detail_author");
 		b.AddLabel("", "detail_version");
 		b.AddLabel("", "detail_game_versions");
+		b.AddLabel("", "detail_build");
 		b.AddLabel("", "detail_override");
 		b.AddLabel("", "detail_capabilities");
 		b.AddLabel("", "detail_trust");
@@ -633,6 +634,7 @@ public class ModUIManager : MonoBehaviour
 			handle.Get("detail_author")?.SetText("");
 			handle.Get("detail_version")?.SetText("");
 			handle.Get("detail_game_versions")?.SetText("");
+			handle.Get("detail_build")?.SetVisible(visible: false);
 			ScriptFontSwap.Apply(handle.Get("detail_description")?.text, "");
 			handle.Get("activate")?.SetText(LocHelper.GetLocalizedUI("ui_mods_activate"))?.SetInteractable(interactable: false);
 			handle.Get("settings")?.SetInteractable(interactable: false);
@@ -657,6 +659,12 @@ public class ModUIManager : MonoBehaviour
 		handle.Get("detail_author")?.SetText(InfoLine("ui_mods_author", manifest.Author));
 		handle.Get("detail_version")?.SetText(InfoLine("ui_mods_mod_version", manifest.ModVersion));
 		handle.Get("detail_game_versions")?.SetText(InfoLine("ui_mods_game_versions", FormatGameVersions(manifest)));
+		bool flag = manifest.Builds.Count > 0;
+		if (flag)
+		{
+			handle.Get("detail_build")?.SetText((manifest.ActiveBuild != null) ? InfoLineOrDefault("ui_mods_build_version", "Build in use: for game {0} and later", manifest.ActiveBuild.MinGameVersion) : InfoLineOrDefault("ui_mods_build_default", "Build in use: default, with another one ready for game {0}", LowestBuildVersion(manifest)));
+		}
+		handle.Get("detail_build")?.SetVisible(flag);
 		ScriptFontSwap.Apply(handle.Get("detail_description")?.text, manifest.Description);
 		bool isActive = IsActive(mod);
 		string activationLabel = isActive && HasLocalLoadFailure(mod)
@@ -668,26 +676,26 @@ public class ModUIManager : MonoBehaviour
             handle.Get("activate")?.SetText("未运行")?.SetInteractable(false);
 #endif
 		handle.Get("settings")?.SetInteractable(ModHasSettings(manifest.ID));
-		bool flag = !IsWorkshopMod(mod) && mod.ShadowedWorkshopId != 0;
-		handle.Get("detail_override")?.SetText(flag ? ("<color=#AFADA4>" + LocHelper.GetLocalizedUI("ui_mods_local_override") + "</color>") : "");
-		handle.Get("detail_override")?.SetVisible(flag);
+		bool flag2 = !IsWorkshopMod(mod) && mod.ShadowedWorkshopId != 0;
+		handle.Get("detail_override")?.SetText(flag2 ? ("<color=#AFADA4>" + LocHelper.GetLocalizedUI("ui_mods_local_override") + "</color>") : "");
+		handle.Get("detail_override")?.SetVisible(flag2);
 		ShowTrust(mod);
-		bool flag2 = SubscriptionId(mod) != 0;
-		handle.Get("workshop_page")?.SetVisible(flag2);
-		handle.Get("unsubscribe")?.SetInteractable(flag2 && ModWorkshop.IsAvailable);
+		bool flag3 = SubscriptionId(mod) != 0;
+		handle.Get("workshop_page")?.SetVisible(flag3);
+		handle.Get("unsubscribe")?.SetInteractable(flag3 && ModWorkshop.IsAvailable);
 		CustomUIBuilder.ClearContainer(dependenciesContainer);
 		SetDependenciesVisible(manifest.Prerequisites.Count > 0);
 		CustomUIBuilder customUIBuilder = new CustomUIBuilder(instance, handle, dependenciesContainer);
 		foreach (string prerequisiteID in manifest.Prerequisites)
 		{
 			LoadedMod loadedMod = ModLoader.Mods.Find((LoadedMod m) => m.Manifest.ID == prerequisiteID);
-			bool flag3 = IsActive(loadedMod) && loadedMod.LoadError == null;
+			bool flag4 = IsActive(loadedMod) && loadedMod.LoadError == null;
 			customUIBuilder.BeginRow(8f, TextAnchor.MiddleLeft);
 			customUIBuilder.AddImage((loadedMod != null && IsWorkshopMod(loadedMod)) ? instance.spriteSteam : instance.spriteFile, 20f, 20f);
 			customUIBuilder.AddLabel("");
 			ScriptFontSwap.Apply(customUIBuilder.Last?.text, (loadedMod != null) ? loadedMod.Manifest.Name : prerequisiteID);
 			customUIBuilder.AddFlexibleSpace();
-			customUIBuilder.AddImage(flag3 ? instance.spriteGreenCheck : instance.spriteRedXMark, 20f, 20f);
+			customUIBuilder.AddImage(flag4 ? instance.spriteGreenCheck : instance.spriteRedXMark, 20f, 20f);
 			customUIBuilder.End();
 		}
 	}
@@ -695,6 +703,19 @@ public class ModUIManager : MonoBehaviour
 	private static string InfoLine(string key, string value)
 	{
 		return "<color=#AFADA4>" + LocHelper.GetLocalizedUI(key, "<color=#D9D9D9>" + value + "</color>") + "</color>";
+	}
+
+	private static string LowestBuildVersion(ModManifest manifest)
+	{
+		ModBuild modBuild = manifest.Builds[0];
+		foreach (ModBuild build in manifest.Builds)
+		{
+			if (ModGameVersion.Compare(build.MinGameVersion, modBuild.MinGameVersion) < 0)
+			{
+				modBuild = build;
+			}
+		}
+		return modBuild.MinGameVersion;
 	}
 
 	private static string InfoLineOrDefault(string key, string english, string value)
@@ -760,7 +781,7 @@ public class ModUIManager : MonoBehaviour
 		{
 			return "-";
 		}
-		return utc.Value.ToLocalTime().ToString("d");
+		return LocHelper.FormatShortDate(utc.Value.ToLocalTime());
 	}
 
 	private static string TrustIssue(LoadedMod mod)
@@ -903,27 +924,27 @@ public class ModUIManager : MonoBehaviour
 		{
 			return "-";
 		}
-		return string.Join("  ", manifest.GameVersions.Select((string v) => "<color=" + (VersionMatchesGame(v) ? "#4CBF6A" : "#D9483F") + ">" + v + "</color>"));
+		return string.Join("  ", manifest.GameVersions.Select((string v) => "<color=" + GameVersionColor(v) + ">" + v + "</color>"));
 	}
 
 	private static bool VersionMatchesGame(string version)
 	{
-		string text = NormalizeVersion(version);
-		string text2 = NormalizeVersion(Application.version);
-		if (text.Length == 0 || text2.Length == 0)
-		{
-			return false;
-		}
-		if (!(text == text2) && !text.StartsWith(text2 + "."))
-		{
-			return text2.StartsWith(text + ".");
-		}
-		return true;
+		return ModGameVersion.Check(version) == ModGameVersion.Match.Yes;
 	}
 
 	private static string NormalizeVersion(string version)
 	{
-		return new string((version ?? "").Trim().TakeWhile((char c) => char.IsDigit(c) || c == '.').ToArray()).TrimEnd('.');
+		return string.Join(".", ModGameVersion.Parse(version));
+	}
+
+	private static string GameVersionColor(string entry)
+	{
+		return ModGameVersion.Check(entry) switch
+		{
+			ModGameVersion.Match.Yes => "#4CBF6A", 
+			ModGameVersion.Match.Legacy => "#D9D9D9", 
+			_ => "#D9483F", 
+		};
 	}
 
 	private static bool ModHasSettings(string modID)
@@ -967,10 +988,6 @@ public class ModUIManager : MonoBehaviour
 		{
 			list.Add(LocHelper.GetLocalizedUIOrDefault("ui_mods_issue_deprecated_capability", "Uses capabilities the next game update refuses ({0}). The mod author needs to update it.", string.Join(", ", list2.Select(ModCapability.DisplayName))));
 		}
-		if (!ModTrustList.WORKSHOP_VERIFIED_ONLY_CAPABILITIES && ModTrustList.NeedsVerificationFor(mod.Source, mod.Manifest.Capabilities, mod.ListVerdict).Count > 0)
-		{
-			list.Add(LocHelper.GetLocalizedUIOrDefault("ui_mods_issue_needs_verification", "Uses files or the internet and is not verified by the developers. From the next game update such Workshop mods only load once verified; the mod author needs to request it."));
-		}
 		foreach (string prerequisiteID in mod.Manifest.Prerequisites)
 		{
 			LoadedMod loadedMod = ModLoader.Mods.Find((LoadedMod m) => m.Manifest.ID == prerequisiteID);
@@ -987,9 +1004,9 @@ public class ModUIManager : MonoBehaviour
 				list.Add(LoadErrorLine(loadedMod));
 			}
 		}
-		if (mod.Manifest.GameVersions.Count > 0 && !mod.Manifest.GameVersions.Any(VersionMatchesGame))
+		if (ModGameVersion.NeedsWarning(mod.Manifest.GameVersions))
 		{
-			list.Add(LocHelper.GetLocalizedUI("ui_mods_issue_version", Application.version));
+			list.Add(LocHelper.GetLocalizedUI("ui_mods_issue_version", ModGameVersion.Current));
 		}
 		if (list.Count <= 0)
 		{

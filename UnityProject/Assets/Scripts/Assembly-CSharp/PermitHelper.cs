@@ -10,6 +10,8 @@ public class PermitHelper
 
 	public const string PERMIT_ITEM_COUNT = "PERMIT_ITEM_COUNT";
 
+	public const string RESTRICTED_MARKUP_CATEGORY = "restritedMarkUp";
+
 	public static void OnPermitGranted(int contrabandLevel, string itemType)
 	{
 		foreach (GameItem allOwnedItem in EmporiumEntry.Instance.GetAllOwnedItems())
@@ -46,9 +48,29 @@ public class PermitHelper
 		{
 			return;
 		}
+		CoverSecuritySupply();
 		foreach (GameItem allOwnedItem in EmporiumEntry.Instance.GetAllOwnedItems())
 		{
 			OnNewItemCreated(allOwnedItem);
+		}
+	}
+
+	public static void CoverSecuritySupply()
+	{
+		List<(string, int)> list = PlayerStore.Instance?.ActivePermits;
+		if (list == null)
+		{
+			return;
+		}
+		int level;
+		for (level = 1; level <= 3; level++)
+		{
+			bool flag = list.Exists(((string, int) permit) => permit.Item1 == "AMMUNITION" && permit.Item2 == level);
+			bool flag2 = list.Exists(((string, int) permit) => permit.Item1 == "SECURITY_SUPPLY" && permit.Item2 == level);
+			if (flag && !flag2)
+			{
+				list.Add(("SECURITY_SUPPLY", level));
+			}
 		}
 	}
 
@@ -99,6 +121,7 @@ public class PermitHelper
 
 	public static void RemoveRestrictedClass(GameItem gameItem)
 	{
+		gameItem.RemoveRestrictedFeature();
 		if (gameItem.IsGameItemType("RESTRICTED_1"))
 		{
 			ContrabandHelper.InitContrabandItem(gameItem, 1);

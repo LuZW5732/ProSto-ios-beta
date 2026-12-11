@@ -37,6 +37,12 @@ public class MachineryTabs : PixelElement, MachineryContainer
 
 	private int requestedHeight;
 
+	private static readonly List<MachineryTabs> all = new List<MachineryTabs>();
+
+	private static readonly List<int> pathA = new List<int>();
+
+	private static readonly List<int> pathB = new List<int>();
+
 	private static MachineryTabs dragHoverTabs;
 
 	private bool validateLock;
@@ -73,9 +79,67 @@ public class MachineryTabs : PixelElement, MachineryContainer
 
 	public int count => tabs.Count;
 
+	internal static void CollectUnder(Transform root, List<MachineryTabs> found)
+	{
+		if (root == null || found == null)
+		{
+			return;
+		}
+		int num = found.Count;
+		for (int num2 = all.Count - 1; num2 >= 0; num2--)
+		{
+			MachineryTabs machineryTabs = all[num2];
+			if (machineryTabs.handler == null)
+			{
+				all.RemoveAt(num2);
+			}
+			else if (machineryTabs.handler.transform != root && machineryTabs.handler.transform.IsChildOf(root))
+			{
+				found.Add(machineryTabs);
+			}
+		}
+		if (found.Count - num > 1)
+		{
+			found.Sort(num, found.Count - num, Comparer<MachineryTabs>.Create((MachineryTabs a, MachineryTabs b) => CompareHierarchyOrder(a.handler.transform, b.handler.transform, root)));
+		}
+	}
+
+	private static int CompareHierarchyOrder(Transform a, Transform b, Transform root)
+	{
+		if (a == b)
+		{
+			return 0;
+		}
+		SiblingPath(a, root, pathA);
+		SiblingPath(b, root, pathB);
+		int num = Mathf.Min(pathA.Count, pathB.Count);
+		for (int i = 0; i < num; i++)
+		{
+			if (pathA[i] != pathB[i])
+			{
+				return pathA[i].CompareTo(pathB[i]);
+			}
+		}
+		return pathA.Count.CompareTo(pathB.Count);
+	}
+
+	private static void SiblingPath(Transform node, Transform root, List<int> path)
+	{
+		path.Clear();
+		Transform transform = node;
+		while (transform != null && transform != root)
+		{
+			path.Add(transform.GetSiblingIndex());
+			transform = transform.parent;
+		}
+		path.Reverse();
+	}
+
 	public MachineryTabs()
 	{
 		handler = TreeNodeRender.Instantiate(this, "MachineryTabs");
+		all.RemoveAll((MachineryTabs t) => t.handler == null);
+		all.Add(this);
 		strip = TreeNodeRender.Instantiate().SetParent(handler);
 		underline = TreeNodeRender.Instantiate().SetParent(handler);
 		inner = TreeNodeRender.Instantiate().SetParent(handler);

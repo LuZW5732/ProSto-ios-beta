@@ -2,6 +2,12 @@ public class PreBuildChemHelper
 {
 	public static string[] impurityTypes = new string[4] { "chemical_contaminant", "physical_contaminant", "microbe", "heavy_metal" };
 
+	public const int SULFUR_BOTTLE_ML = 250;
+
+	public const int CATALYTIC_CULTURE_BOTTLE_ML = 250;
+
+	public const int SALTPETER_BOTTLE_ML = 150;
+
 	public static void SetImpurity(GameItem gameItem, int minImpurity, int maxImpurity)
 	{
 		if (!gameItem.IsTag("LIQUID_CONTAINER_TAG"))
@@ -68,6 +74,29 @@ public class PreBuildChemHelper
 		WaterHelper.AddLiquid(gameItem, "lipobond_agent", 150000);
 		AudioHelper.InitPlasticContainer(gameItem);
 		SetImpurity(gameItem, 200, 800);
+		return gameItem;
+	}
+
+	public static GameItem CreateSulfurBottle()
+	{
+		GameItem gameItem = DirectoryMaster.Item("med_bottle_sulfur");
+		WaterHelper.AddLiquid(gameItem, "sulfur", 250000);
+		return gameItem;
+	}
+
+	public static GameItem CreateCatalyticCultureBottle()
+	{
+		GameItem gameItem = DirectoryMaster.Item("med_bottle_catalytic_culture");
+		WaterHelper.AddLiquid(gameItem, "catalytic_culture", 250000);
+		SetImpurity(gameItem, 200, 800);
+		return gameItem;
+	}
+
+	public static GameItem CreateSaltpeterBottle()
+	{
+		GameItem gameItem = DirectoryMaster.Item("med_bottle_saltpeter");
+		WaterHelper.AddLiquid(gameItem, "saltpeter", 150000);
+		SetImpurity(gameItem, 800, 1200);
 		return gameItem;
 	}
 

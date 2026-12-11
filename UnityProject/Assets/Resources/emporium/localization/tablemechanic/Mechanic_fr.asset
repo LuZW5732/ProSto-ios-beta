@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: 75fe73244cb2cec429f1af586063db8d, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 97b99d7b62877af4fa74679586d042b9, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -5623,11 +5623,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86869480580104192
-    m_Localized: Des clients ont découvert {0:plural:{} article mal étiqueté|{} articles mal étiquetés} parmi vos livraisons pour leurs demandes du marché.
+    m_Localized: Vos clients ont trouvé {0:plural:{} article mal étiqueté|{} articles mal étiquetés} dans leur livraison du marché.
     m_Metadata:
       m_Items: []
   - m_Id: 86973051770290176
-    m_Localized: Convertisseur de courant
+    m_Localized: Transformateur de courant
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650304
@@ -5639,15 +5639,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650306
-    m_Localized: 'Efficacité : 1 kJ coûte {0} crédits'
+    m_Localized: 'Efficacité : 1 kJ coûte {0:plural:{} crédit|{} crédits}'
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650307
-    m_Localized: 'Branché sur : {0} ({1} kJ)'
+    m_Localized: 'Machine alimentée : {0} ({1} kJ)'
     m_Metadata:
       m_Items: []
   - m_Id: 86973051799650308
-    m_Localized: 'Coût par nuit : {0:plural:{} crédit|{} crédits}'
+    m_Localized: 'Service nocturne : {0:plural:{} crédit|{} crédits}'
     m_Metadata:
       m_Items: []
   - m_Id: 87694833481465856
@@ -5655,15 +5655,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825984
-    m_Localized: '- Mixez quelques amanites oniriques pour obtenir une bouillie onirique'
+    m_Localized: '- Mixez quelques amanites oniriques pour obtenir une bouillie'
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825985
-    m_Localized: "- Ajoutez de l'alcool, 5 fois le volume de bouillie onirique\n- Faites chauffer entre 40 et 50 °C pour obtenir un extrait onirique"
+    m_Localized: "- Ajoutez une quantité d'alcool équivalente à 5 fois le volume de bouillie\nFaites chauffer à une température comprise entre 40 et 50 °C pour produire un extrait onirique"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825986
-    m_Localized: "- Filtrez avec du koton tissé, puis passez à l'évaporateur\n- (Obligatoire) Toute trace d'eau et d'alcool doit s'être évaporée"
+    m_Localized: "- Utilisez un morceau de koton tissé pour filtrer la solution, puis utilisez l'évaporateur\n- (Obligatoire) Assurez-vous que TOUTE trace d'eau/alcool se soit évaporée"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825987
@@ -5671,11 +5671,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825988
-    m_Localized: "- Ajoutez autant d'agent réducteur que d'extrait onirique\n- Ajoutez un quart de cette quantité d'agent lipo-agglomérant\n- Faites chauffer entre 45 et 55 °C pour obtenir du Zéromore"
+    m_Localized: "- Ajoutez une quantité d'agent réducteur équivalente au volume de l'extrait\n- Ajoutez une quantité d'agent lipo-agglomérant équivalente au quart du volume de l'extrait\n- Faites chauffer à une température comprise entre 45 et 55 °C pour produire du Zéromore"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825989
-    m_Localized: 'ATTENTION : L''EXTRAIT ONIRIQUE SE DÉGRADE AU-DELÀ DE 60 °C'
+    m_Localized: 'ATTENTION : AU-DELÀ DE 60 °C, L''EXTRAIT ONIRIQUE SE DÉGRADE'
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825990
@@ -5683,71 +5683,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825991
-    m_Localized: "- Filtrez à nouveau et faites évaporer l'agent lipo-agglomérant\n- Sélectionnez l'injecteur de Zéromore au poste de finition"
+    m_Localized: "- Filtrez à nouveau puis faites évaporer l'agent lipo-agglomérant\n- Sélectionnez l'injecteur de Zéromore dans le poste de finition"
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825992
-    m_Localized: Votre boutique a été vandalisée. Quelqu'un a écrit « VIANDE » sur la devanture... avec du sang !?
+    m_Localized: Votre boutique a été vandalisée. Sur la devanture, quelqu'un a écrit le mot "MEAT" (viande), avec... du sang ?!
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825993
-    m_Localized: Vous feriez bien de vous trouver une arme.
+    m_Localized: Vous devriez vous acheter un flingue.
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825994
-    m_Localized: Je suis patient. Dès que vous mettrez un pied hors de votre boutique, je serai là.
+    m_Localized: Je suis un homme patient. J'attendrai que vous sortiez de votre boutique.
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825995
-    m_Localized: Tôt ou tard, il faudra bien que vous sortiez.
+    m_Localized: Vous le ferez tôt ou tard.
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825996
-    m_Localized: Vous devez emporter une arme, sinon {0} vous tuera.
+    m_Localized: Si vous sortez sans arme, le boucher vous tuera.
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825997
-    m_Localized: Vous sentez une présence inquiétante qui vous observe. Heureusement que vous avez pris une arme.
+    m_Localized: Vous sentez une présence derrière vous. Heureusement que vous avez pris votre arme.
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825998
-    m_Localized: Chasse au Boucher
+    m_Localized: Chasse au boucher
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510825999
-    m_Localized: L'équipe de Sawyer a rendu une petite visite à {0} cette nuit. Il ne vendra plus jamais la viande fraîche de personne.
+    m_Localized: 'L''équipe de Sawyer a rendu visite au boucher la nuit dernière. Une chose est sûre : il ne vendra plus de chair fraîche.'
     m_Metadata:
       m_Items: []
   - m_Id: 87694833510826000
-    m_Localized: Lou vous avait dit de ne pas toucher à ses jouets. Elle a laissé un autre petit cadeau sur votre comptoir, et celui-là était bien réel. L'explosion a détruit la boutique, et vous avec.
+    m_Localized: Lou vous avait bien dit de ne pas toucher à ses "joujoux"... En représailles, elle a laissé une vraie bombe sur votre comptoir. L'explosion a détruit votre boutique et vous a coûté la vie.
     m_Metadata:
       m_Items: []
   - m_Id: 87729210584252416
-    m_Localized: L'effet de la Chance liquide s'est dissipé.
+    m_Localized: La chance liquide ne fait plus effet.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413656555520
-    m_Localized: Il devrait y avoir assez de nourriture pour Serpico.
+    m_Localized: Il y a suffisamment de nourriture pour Serpico.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498560
-    m_Localized: Vous avez laissé {0} cal de nourriture pour Serpico à la décharge ({1}/{2} cal).
+    m_Localized: Vous avez déposé {0} cal de nourriture pour Serpico à la décharge ({1}/{2} cal).
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498561
-    m_Localized: C'est Serpico. On m'a tiré dessus pendant que je m'enfuyais. Je suis à la décharge maintenant. Un fureteur au grand cœur m'a soigné et a accepté de vous apporter cette lettre.
+    m_Localized: C'est moi, Serpico ! J'ai reçu une balle en tentant de m'enfuir. Je séjourne à présent à la décharge. Un gentil fureteur est venu me soigner et a accepté de vous remettre cette lettre.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498562
-    m_Localized: Avant de partir, j'ai embarqué des preuves compromettantes. J'ai besoin d'un peu de temps pour tout trier, mais sans nourriture, je ne tiendrai pas.
+    m_Localized: Je me suis emparé d'éléments incriminants avant mon départ. Je dois faire le tri dans les documents, mais je ne tiendrai pas longtemps sans manger.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498563
-    m_Localized: J'ai un grand service à vous demander. Vous pourriez déposer {0} cal de nourriture à la décharge ? Laissez-la simplement par terre. Je viendrai la chercher quand il n'y aura personne.
+    m_Localized: Accepteriez-vous de déposer l'équivalent de {0} cal de nourriture à la décharge ? Laissez tout par terre. Je récupérerai ça quand la voie sera libre.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498564
-    m_Localized: Je ne pense pas tenir plus de {0:plural:{} jour|{} jours}.
+    m_Localized: Je ne pense pas pouvoir survivre plus de {0:plural:{} jour|{} jours}...
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498565
@@ -5755,35 +5755,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498566
-    m_Localized: Le cadet Serpico, visé par une enquête pour corruption, a été retrouvé mort à la décharge. Le service de sécurité n'a donné aucun autre détail pour le moment.
+    m_Localized: Le cadavre du cadet Serpico vient d'être retrouvé à la décharge. Il faisait l'objet d'une enquête de corruption. À l'heure actuelle, le service de sécurité ne tient pas à commenter l'incident.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498567
-    m_Localized: La corruption de la Sécurité révélée au grand jour
+    m_Localized: Corruption au sein du service de sécurité
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498568
-    m_Localized: Des documents révélant la corruption au sein du service de sécurité de la station ont été diffusés partout. Plusieurs agents de bas rang font désormais l'objet de poursuites pénales. Aucun haut gradé n'a été inquiété.
+    m_Localized: Plusieurs documents dénonçant la corruption du service de sécurité ont fuité dans la station. Certains agents de grade inférieur seront jugés. Les hauts gradés, eux, ne seront pas incriminés.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498569
-    m_Localized: Les accusations de corruption atteignent la direction de la Sécurité
+    m_Localized: Des accusations de corruption réforment le service de sécurité
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498570
-    m_Localized: Des preuves remises à un officier supérieur ont conduit à des poursuites pénales contre des agents de sécurité de tous les grades. Une nouvelle brigade anticorruption a été créée.
+    m_Localized: Un agent de sécurité senior a fourni des documents incriminants à ses supérieurs, ce qui a mené à l'arrestation de plusieurs agents de tous grades. En conséquence, une brigade anticorruption vient d'être créée.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498571
-    m_Localized: 'Vous n''avez pas pu payer ce que vous deviez à Lou, alors elle a réglé ses comptes à sa façon : un petit cadeau sur votre comptoir, et celui-là était bien réel. L''explosion a détruit la boutique, et vous avec.'
+    m_Localized: Vous n'avez pas réussi à régler votre dette auprès de Lou. En représailles, elle a laissé une vraie bombe sur votre comptoir. L'explosion a détruit votre boutique et vous a coûté la vie.
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498572
-    m_Localized: Assassinat d'un amiral de haut rang en visite
+    m_Localized: Un amiral assassiné en pleine visite de la station !
     m_Metadata:
       m_Items: []
   - m_Id: 88074413698498573
-    m_Localized: Un amiral de la République en visite et son escorte ont été abattus hier soir près des quais d'amarrage. Selon des témoins, la tireuse, une femme blonde portant un uniforme volé du service de sécurité, s'est avancée jusqu'au groupe de l'amiral avant d'ouvrir le feu. Les agents présents l'ont touchée à plusieurs reprises, mais elle s'est enfuie et reste introuvable.
+    m_Localized: Hier soir, un amiral républicain de passage et son escorte se sont fait abattre sur les docks par une femme blonde qui portait un uniforme volé à un agent. D'après les témoins, elle s'est dirigée vers l'amiral avant d'ouvrir le feu. Les agents présents sur les lieux lui ont tiré dessus à de multiples reprises, mais elle a réussi à s'échapper et n'a pas encore été retrouvée.
     m_Metadata:
       m_Items: []
   - m_Id: 88101797344624640
@@ -5815,55 +5815,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88314022676185088
-    m_Localized: Récupère 1 utilisation {0:plural:chaque jour|tous les {} jours}
+    m_Localized: 1 dose rechargée tous les {0} jours
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350912
-    m_Localized: Prochaine utilisation dans {0} jours
+    m_Localized: Prochaine dose dans {0} jours
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350913
-    m_Localized: Prochaine utilisation demain
+    m_Localized: Prochaine dose demain
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350914
-    m_Localized: D'occasion
+    m_Localized: Occasion
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350915
-    m_Localized: Le marché noir vous a versé {0:plural:{} crédit|{} crédits} pour la clé d'Eleanor.
+    m_Localized: Le marché noir vous a payé {0} crédits pour le lecteur de données d'Eleanor.
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350916
-    m_Localized: Le secret du nutrifruit de pastel a fuité !
+    m_Localized: Le secret des nutrifruits du groupe pastel révélé !
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350917
-    m_Localized: Un article de recherche vient d'être publié, montrant comment faire à nouveau produire des graines au nutrifruit standard. Partout sur la station, des biohackers cultivent déjà la nouvelle variété, et le prix des graines s'est effondré. Le même matin, l'ancienne directrice de la plus grande ferme hydroponique de la station, emprisonnée pour détournement de fonds, a été retrouvée morte dans sa cellule. pastel s'est refusé à tout commentaire.
+    m_Localized: Un article de recherche stupéfiant vient de paraître. Il explique comment faire produire des graines au nutrifruit. Les biohackers sont déjà en train de créer une nouvelle variété, et le cours des graines s'est effondré. Le même matin, l'ancienne directrice de la plus grande ferme hydroponique de la station a été retrouvée morte dans sa cellule de prison. Elle avait été incarcérée pour détournement de fonds. Le groupe pastel s'est refusé tout commentaire.
     m_Metadata:
       m_Items: []
   - m_Id: 88314022701350918
-    m_Localized: Onglet {0}
+    m_Localized: Espace {0}
     m_Metadata:
       m_Items: []
   - m_Id: 88314022705545216
-    m_Localized: 'Onglets de rangement : {0}/{1}'
+    m_Localized: 'Espaces de rangement : {0}/{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575454130176
-    m_Localized: Contrebandier Hypertech
+    m_Localized: Hyper-technologie
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490304
-    m_Localized: Aucun préréglage pour l'instant. Activez l'objet pour en créer.
+    m_Localized: Aucun groupe. Activez la machine pour en créer un.
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490305
-    m_Localized: '{0} : {1} ({2:plural:{} objet|{} objets})'
+    m_Localized: '{0} : {1} ({2} objets)'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490306
-    m_Localized: '{0} : {1} (1 objet)'
+    m_Localized: '{0} : {1} (1 objet)'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490307
@@ -5871,59 +5871,59 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490308
-    m_Localized: 'Puissance : {0} kJ par cycle, illimitée'
+    m_Localized: 'Puissance : {0} kJ par cycle, illimitée'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490309
-    m_Localized: 'Amélioration : composants électroniques (Hypertech), +{0} kJ de puissance chacun (appliqués : {1})'
+    m_Localized: 'Améliorations : composants électroniques (hyper-technologiques), +{0} kJ par composant ({1} actuellement)'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490310
-    m_Localized: 'Branché sur : {0} ({1} kJ)'
+    m_Localized: 'Machine alimentée : {0} ({1} kJ)'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490311
-    m_Localized: Consommation de la machine dans les limites
+    m_Localized: La consommation ne dépasse pas la puissance
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490312
-    m_Localized: 'Consommation de la machine trop élevée : aucune alimentation'
+    m_Localized: La consommation dépasse la puissance (pas d'électricité)
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490313
-    m_Localized: 'Charge : {0}/{1}'
+    m_Localized: 'Charges : {0}/{1}'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490314
-    m_Localized: 'Accélérations en réserve : {0}'
+    m_Localized: 'Utilisations en stock : {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490315
-    m_Localized: 'Vitesse de charge : {0} par cycle (niveau {1}), consomme {0} kJ de sa batterie'
+    m_Localized: 'Vitesse de recharge : {0} par cycle (niveau {1}) en consommant {0} kJ de sa batterie'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575483490316
-    m_Localized: Utilisez un accélérateur supérieur dessus pour augmenter définitivement sa vitesse de charge et sa consommation.
+    m_Localized: Améliorez-le avec un accélérateur supérieur pour augmenter sa vitesse de recharge et sa consommation.
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684608
-    m_Localized: 'Charge : {0}'
+    m_Localized: 'Charges : {0}'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684609
-    m_Localized: 'Temps de recharge : encore {0} jours'
+    m_Localized: 'Temps de recharge : {0} jours'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684610
-    m_Localized: 'Temps de recharge : encore 1 jour'
+    m_Localized: 'Temps de recharge : 1 jour'
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684611
-    m_Localized: Prêt
+    m_Localized: Machine prête
     m_Metadata:
       m_Items: []
   - m_Id: 88617575487684612
-    m_Localized: Utilisez des composants électroniques (Hypertech) dessus pour ajouter 1 charge.
+    m_Localized: Ajoutez 1 charge avec des composants électroniques (hyper-technologiques).
     m_Metadata:
       m_Items: []
   - m_Id: 88695150750777344
@@ -6316,6 +6316,510 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 93331566923399168
     m_Localized: 'Petit nutrifruit. Vous avez déjà perdu mon casier ? Quelle négligence. En voilà un autre, même marché : pour {0} crédits de marchandises, sur votre comptoir côté client à la fermeture, {1} nuits. Il n''y en aura pas de troisième. Bisous.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96623541547274240
+    m_Localized: Système hydroponique décrépit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800383934464
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849024
+    m_Localized: Voulez-vous vraiment annuler ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849025
+    m_Localized: Voulez-vous vraiment annuler ? Les matériaux utilisés pour l'impression seront perdus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849026
+    m_Localized: 'Points d''amélioration : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849027
+    m_Localized: Quand un nœud est entièrement amélioré, un autre se déverrouille.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849028
+    m_Localized: Intégrité {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849029
+    m_Localized: Chaque niveau réduit de {0} la perte d'intégrité nocturne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849030
+    m_Localized: Charge {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849031
+    m_Localized: 'Charge des batteries et des machines adjacentes : +{0} par nuit.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849032
+    m_Localized: Réparations aux déchets
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849033
+    m_Localized: Chaque niveau réduit de {0} l'intégrité maximale perdue à chaque fois que vous réparez le réacteur grâce à des déchets.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849034
+    m_Localized: 'Perte d''intégrité maximale (réparations aux déchets) : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849035
+    m_Localized: Circuit industriel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849036
+    m_Localized: La vitesse de recharge de la station de recharge et du bloc d'alimentation augmente de {0} %.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849037
+    m_Localized: Génération {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849038
+    m_Localized: Chaque niveau permet de générer {0} kJ de charge supplémentaire chaque nuit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849039
+    m_Localized: 'Charge stockée : {0}/{1} kJ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849040
+    m_Localized: 'Gain nocturne de charge : {0} kJ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800446849041
+    m_Localized: Votre réacteur a fourni {0} kJ de charge aux transformateurs de courant.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96658800451043328
+    m_Localized: Les cambrioleurs vous ont accordé une dernière nuit de répit. La période de grâce est à présent terminée.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043189678080
+    m_Localized: 'Jetable : recharge impossible'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038208
+    m_Localized: 'Capacité : {0} articles recyclés par nuit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038209
+    m_Localized: 'Bonus de rendement : {0} %'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038210
+    m_Localized: 'Articles recyclés la nuit dernière : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038211
+    m_Localized: Module
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038212
+    m_Localized: Remplacer le trait 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038213
+    m_Localized: Remplacer le trait 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038214
+    m_Localized: Trait 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038215
+    m_Localized: Trait 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038216
+    m_Localized: Aucun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038217
+    m_Localized: 'Charges : {0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038218
+    m_Localized: 'Charges : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038219
+    m_Localized: 'Charges par nuit : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038220
+    m_Localized: Combinez-le à un programmateur de modules standard pour gagner une charge nocturne supplémentaire de façon permanente (sa consommation d'énergie augmentera aussi).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038221
+    m_Localized: 'Réduction nocturne du danger : {0} % par bord en contact (max {1} % par article)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038222
+    m_Localized: 'Réduction du danger ({0}) : {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038223
+    m_Localized: 'Presse à jus d''égout : {0} cal de granulés par ml de déchets organiques retirés'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038224
+    m_Localized: 'Granulés compactés (nuit dernière) : {0} cal'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038225
+    m_Localized: '{0} : {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038226
+    m_Localized: Activez l'article pour retirer une unité
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038227
+    m_Localized: Quand vous transportez cet objet, vous trouvez {0} % de {1} supplémentaire à la décharge.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038228
+    m_Localized: Projectile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038229
+    m_Localized: Poudre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038230
+    m_Localized: Douille
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038231
+    m_Localized: Amorce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038232
+    m_Localized: 'En cours : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038233
+    m_Localized: 'Progression ({0}) : {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038234
+    m_Localized: 'Fabrique : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038235
+    m_Localized: Imprime {0} à {1} unités, selon le degré de pureté du lingot de métal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038236
+    m_Localized: Matériel de sécurité
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038237
+    m_Localized: Remplace un autre matériau ({0}) dans les machines ou en combinaison avec d'autres objets. Ne consomme qu'une unité à la fois.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038238
+    m_Localized: 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038239
+    m_Localized: Douilles usagées
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038240
+    m_Localized: Douilles nettoyées
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038241
+    m_Localized: 'Nettoyage : {0} ({1} %)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038242
+    m_Localized: 'Résultat : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038243
+    m_Localized: 'Rendement : {0} par tranche de {1} douilles usagées'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038244
+    m_Localized: Déposez le matériau adéquat ({0}) sur cet article pour l'y ajouter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038245
+    m_Localized: Remplace un autre matériau ({0}) dans les machines. Ne consomme qu'une unité à la fois.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038246
+    m_Localized: petite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038247
+    m_Localized: moyenne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038248
+    m_Localized: grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038249
+    m_Localized: Une vis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043219038250
+    m_Localized: Un lecteur de carte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232512
+    m_Localized: Un lecteur de carte associé à une vis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232513
+    m_Localized: carte d'accès
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232514
+    m_Localized: La section interne est protégée par un panneau d'accès scellé.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232515
+    m_Localized: Protège une cache renfermant des objets intéressants.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232516
+    m_Localized: Protège la section interne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232517
+    m_Localized: Double-cliquez pour arracher. Le cadre restera en place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232518
+    m_Localized: '{0} empêche pour l''instant l''ouverture.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232519
+    m_Localized: Maintient chaque élément adjacent en place. Ils ne peuvent pas être déplacés ni activés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232520
+    m_Localized: À retirer à l'aide d'un {0}. Faible chance de récupérer des vis dans la manœuvre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232521
+    m_Localized: Alimente tout ce qu'il touche en électricité.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232522
+    m_Localized: À couper à l'aide d'un {0}. Chance de récupérer du câble.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232523
+    m_Localized: Quand vous coupez un circuit actif, le dispositif de protection se met en place à moins que vous n'ayez coupé l'alimentation.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232524
+    m_Localized: Une plaque soudée.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232525
+    m_Localized: À retirer avec une {0}. Donne de la ferraille.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232526
+    m_Localized: Un bloc de remplissage renforcé. Impossible à retirer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232527
+    m_Localized: ACCÈS VERROUILLÉ. Les éléments adjacents ne peuvent pas être retirés ni activés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232528
+    m_Localized: Utilisez une {0} pour ouvrir. La carte disparaîtra dans l'opération.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232529
+    m_Localized: ACCÈS AUTORISÉ. Les éléments adjacents peuvent être déplacés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232530
+    m_Localized: PINCE FERMÉE. Les éléments adjacents ne peuvent pas être déplacés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232531
+    m_Localized: PINCE OUVERTE. Les éléments adjacents peuvent être déplacés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232532
+    m_Localized: 'Pince électromagnétique : se ferme quand elle est alimentée. Coupez son alimentation pour l''ouvrir.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232533
+    m_Localized: 'Pince à ressort : s''ouvre quand elle est alimentée.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232534
+    m_Localized: DISPOSITIF DÉSACTIVÉ. Aucun risque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232535
+    m_Localized: DISPOSITIF ACTIVÉ. Le circuit entier sera détruit si vous touchez à l'un des éléments qui le composent.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232536
+    m_Localized: DISPOSITIF INERTE. Le dispositif n'est pas alimenté. Il se réactivera s'il reçoit à nouveau de l'électricité.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232537
+    m_Localized: 'Alimentation externe : le dispositif est connecté à une batterie.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232538
+    m_Localized: À extraire avec un {0}. Le dispositif se déclenchera, sauf s'il est désactivé ou inerte (pas d'alimentation). Les dispositifs grillés donnent un composant électronique.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232539
+    m_Localized: 'Alimenté par {0} batteries : il reste actif même si vous en retirez une. La seule manière de désactiver le dispositif est de couper son alimentation.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232540
+    m_Localized: Permet aussi de couper les panneaux structurels des machines cassées, à la manière d'une torche à plasma, et d'ouvrir les panneaux d'accès.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232541
+    m_Localized: Permet aussi de couper les câbles d'une machine cassée. Sectionne à la fois le câble ciblé et tous ceux qui lui sont reliés.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232542
+    m_Localized: Altérez l'objet pour ne couper qu'un câble à la fois.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232543
+    m_Localized: Permet aussi de couper les câbles d'une machine cassée. Ne sectionne qu'un câble à la fois, comme le coupe-fil.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232544
+    m_Localized: Altérez l'objet pour couper tous les câbles reliés d'un coup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232545
+    m_Localized: 'Capacité de désassemblage : {0} composants par nuit'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 102937043223232546
+    m_Localized: 'Rendement en matériaux : {0} %'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413667246080
+    m_Localized: 'Recette active : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411904
+    m_Localized: Aucune recette active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411905
+    m_Localized: 'Recettes enregistrées : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411906
+    m_Localized: 'Le casier est coincé. Réparez-le avec de la ferraille : {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411907
+    m_Localized: Vous avez déniché un casier secret !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411908
+    m_Localized: '- {0} : {1} utilisations'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411909
+    m_Localized: Vous avez mangé dans votre sommeil. ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411910
+    m_Localized: Aucune carte enregistrée
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411911
+    m_Localized: 'Cartes enregistrées :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411912
+    m_Localized: '{0} : {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411913
+    m_Localized: Section Résultat (déséquenceur)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411914
+    m_Localized: Section Matériau (déséquenceur)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411915
+    m_Localized: Altérez l'objet pour le changer de place.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411916
+    m_Localized: Charbon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411917
+    m_Localized: Salpêtre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411918
+    m_Localized: Ferment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411919
+    m_Localized: Soufre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411920
+    m_Localized: Poudre à canon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103288413692411921
+    m_Localized: pureté inadéquate (> {0} %)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441984
+    m_Localized: '<b>Démonter</b> ({0})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441985
+    m_Localized: Le contenu de la machine sera détruit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441986
+    m_Localized: Vous n'avez pas encore ouvert une section de cette machine. Si vous démontez celle-ci maintenant, vous détruirez son contenu. Voulez-vous continuer ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441987
+    m_Localized: Cette machine contient encore des articles d'une valeur de {0} crédits. Ils seront détruits si vous la démontez. Voulez-vous continuer ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441988
+    m_Localized: Démontez-la avec une torche à plasma pour obtenir des matériaux basiques. Son contenu sera détruit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441989
+    m_Localized: Permet aussi de retirer les vis d'une machine cassée et d'extraire ses dispositifs de protection, à la manière d'un tournevis.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103666392918441990
+    m_Localized: 'Poudre à canon requise : {0} utilisations'
     m_Metadata:
       m_Items: []
   references:

@@ -125,6 +125,12 @@ public class NetworkUpgrade
 
 	public const string RUINED_MACHINE_UNLOCK = "RUINED_MACHINE_UNLOCK";
 
+	public const string RUINED_MACHINE1 = "RUINED_MACHINE1";
+
+	public const string RUINED_MACHINE2 = "RUINED_MACHINE2";
+
+	public const string RUINED_MACHINE3 = "RUINED_MACHINE3";
+
 	public const string RETIRED_FARMER = "RETIRED_FARMER";
 
 	public const string RETIRED_GUNSMITH = "RETIRED_GUNSMITH";
@@ -141,7 +147,13 @@ public class NetworkUpgrade
 
 	public const string GUN_PERMIT_III = "GUN_PERMIT_III";
 
+	public const string AMMO_RELOADING = "AMMO_RELOADING";
+
 	public const string MARKETPLACE_REQUESTS = "MARKETPLACE_REQUESTS";
+
+	public const string UNDERGROUND_EXCHANGE_ACCESS = "UNDERGROUND_EXCHANGE_ACCESS";
+
+	public const string COUNTERFEIT_SPOTTING = "COUNTERFEIT_SPOTTING";
 
 	public const string JACKSON1 = "JACKSON1";
 
@@ -198,6 +210,10 @@ public class NetworkUpgrade
 		{
 			"Aquaculture",
 			() => LocHelper.GetLocalizedNetworkUpgrade("network_AQUACULTURE_title")
+		},
+		{
+			"Junker",
+			() => LocHelper.GetLocalizedNewGame("junker")
 		}
 	};
 
@@ -502,6 +518,18 @@ public class NetworkUpgrade
 				NetworkUpgradeList.CreateRuinedMachineUnlock()
 			},
 			{
+				"RUINED_MACHINE1",
+				NetworkUpgradeList.CreateRuinedMachine1()
+			},
+			{
+				"RUINED_MACHINE2",
+				NetworkUpgradeList.CreateRuinedMachine2()
+			},
+			{
+				"RUINED_MACHINE3",
+				NetworkUpgradeList.CreateRuinedMachine3()
+			},
+			{
 				"RETIRED_FARMER",
 				NetworkUpgradeList.CreateRetiredFarmerUnlock()
 			},
@@ -520,6 +548,10 @@ public class NetworkUpgrade
 			{
 				"GUN_PERMIT_III",
 				NetworkUpgradeList.CreateGunPermitIII()
+			},
+			{
+				"AMMO_RELOADING",
+				NetworkUpgradeList.CreateAmmoReloadingUnlock()
 			},
 			{
 				"RETIRED_CHEMIST",
@@ -568,6 +600,14 @@ public class NetworkUpgrade
 			{
 				"MARKETPLACE_REQUESTS",
 				NetworkUpgradeList.CreateMarketplaceRequestsUnlock()
+			},
+			{
+				"COUNTERFEIT_SPOTTING",
+				NetworkUpgradeList.CreateCounterfeitSpottingUnlock()
+			},
+			{
+				"UNDERGROUND_EXCHANGE_ACCESS",
+				NetworkUpgradeList.CreateUndergroundExchangeAccessUnlock()
 			},
 			{
 				"JACKSON1",
@@ -649,8 +689,21 @@ public class NetworkUpgrade
 		{
 			value.cost = 1250;
 		}
+		RefreshCostIfNotBought("RUINED_MACHINE1", 350);
+		RefreshCostIfNotBought("RUINED_MACHINE2", 400);
+		RefreshCostIfNotBought("RUINED_MACHINE3", 600);
+		RefreshCostIfNotBought("WATER_TRADER", 350);
 	}
 
+	private static void RefreshCostIfNotBought(string id, int cost)
+	{
+		if (PlayerStore.Instance.networkUpgrade.TryGetValue(id, out var value) && !value.IsUnlocked())
+		{
+			value.cost = cost;
+		}
+	}
+
+	[Obsolete("The demo is retired: no upgrade is locked by it any more.")]
 	public static bool IsLockedInDemo(string id)
 	{
 		if (demoLockedIds == null)
@@ -684,6 +737,15 @@ public class NetworkUpgrade
 		{
 			return true;
 		}
+		if (SpecialistHelper.IsUpgradeHidden(id))
+		{
+			return true;
+		}
+		return false;
+	}
+
+	public static bool IsLockedForRun(string id)
+	{
 		return false;
 	}
 
@@ -843,6 +905,10 @@ public class NetworkUpgrade
 
 	public bool IsReady()
 	{
+		if (IsLockedForRun(id))
+		{
+			return false;
+		}
 		if (!IsHavePrerequisite())
 		{
 			return false;
@@ -949,6 +1015,7 @@ public class NetworkUpgrade
 		{
 			num *= 1.1f;
 		}
+		num *= (float)SpecialistHelper.GetPricePercent(id) / 100f;
 		if (Mathf.Approximately(num, 1f))
 		{
 			return cost;
@@ -1116,6 +1183,16 @@ public class NetworkUpgrade
 		return PlayerStore.Instance.networkUpgrade["RETIRED_GUNSMITH"].IsUnlocked();
 	}
 
+	public static bool IsAmmoReloadingUnlocked()
+	{
+		Dictionary<string, NetworkUpgrade> dictionary = PlayerStore.Instance?.networkUpgrade;
+		if (dictionary != null && dictionary.TryGetValue("AMMO_RELOADING", out var value))
+		{
+			return value.IsUnlocked();
+		}
+		return false;
+	}
+
 	public static bool IsGunPermitIUnlocked()
 	{
 		return PlayerStore.Instance.networkUpgrade["GUN_PERMIT_I"].IsUnlocked();
@@ -1158,6 +1235,32 @@ public class NetworkUpgrade
 
 	public static bool IsRuinedMachineUnlocked()
 	{
-		return PlayerStore.Instance.networkUpgrade["RUINED_MACHINE_UNLOCK"].IsUnlocked();
+		if (!PlayerStore.Instance.networkUpgrade["RUINED_MACHINE_UNLOCK"].IsUnlocked())
+		{
+			return GetRuinedMachineTier() >= 1;
+		}
+		return true;
+	}
+
+	public static int GetRuinedMachineTier()
+	{
+		Dictionary<string, NetworkUpgrade> dictionary = PlayerStore.Instance?.networkUpgrade;
+		if (dictionary == null)
+		{
+			return 0;
+		}
+		if (dictionary.TryGetValue("RUINED_MACHINE3", out var value) && value.IsUnlocked())
+		{
+			return 3;
+		}
+		if (dictionary.TryGetValue("RUINED_MACHINE2", out var value2) && value2.IsUnlocked())
+		{
+			return 2;
+		}
+		if (dictionary.TryGetValue("RUINED_MACHINE1", out var value3) && value3.IsUnlocked())
+		{
+			return 1;
+		}
+		return 0;
 	}
 }

@@ -56,7 +56,11 @@ public class MachineProjector
 		machine.onCycleEndSlotItemFunc = (GameItem gameItem, GameInventory parentInventory, SlotMarker slot) =>
 		{
 			int machinePowerUsage = MachineryHelper.GetMachinePowerUsage(gameItem);
-			if (itemInventory.childItems.Count != 0 && PowerHelper.DrawPowerSource(itemInventory.childItem, machinePowerUsage))
+			if (HiddenStashHelper.IsInStash(gameItem))
+			{
+				gameItem.DisableTag("IS_PROJECTOR_ACTIVE");
+			}
+			else if (itemInventory.childItems.Count != 0 && PowerHelper.DrawPowerSource(itemInventory.childItem, machinePowerUsage))
 			{
 				gameItem.EnableTag("IS_PROJECTOR_ACTIVE");
 				PlayerStore.Instance.projectorAttractivenessBonus = GetAttractivenessBoost(gameItem);

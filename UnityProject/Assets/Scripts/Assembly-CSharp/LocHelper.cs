@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Steamworks;
 using UnityEngine;
@@ -271,6 +272,43 @@ public class LocHelper
 		default:
 			return "\"" + text + "\"";
 		}
+	}
+
+	public static string FormatShortDate(DateTime date)
+	{
+		string text;
+		switch (GetCurrentLocaleCode())
+		{
+		case "en":
+		case "":
+			text = "MM'/'dd'/'yyyy";
+			break;
+		case "fr":
+		case "es":
+		case "it":
+		case "ptBR":
+			text = "dd'/'MM'/'yyyy";
+			break;
+		case "de":
+		case "ru":
+		case "pl":
+			text = "dd'.'MM'.'yyyy";
+			break;
+		case "zh":
+		case "zh-Hans":
+			text = "yyyy'/'M'/'d";
+			break;
+		case "ja":
+			text = "yyyy'/'MM'/'dd";
+			break;
+		case "ko":
+			text = "yyyy'. 'M'. 'd'.'";
+			break;
+		default:
+			text = "yyyy'-'MM'-'dd";
+			break;
+		}
+		return date.ToString(text, CultureInfo.InvariantCulture);
 	}
 
 	public static string ResolveStartupLocale()

@@ -98,119 +98,103 @@ public class ItemContextHandler : EmptyActionHandler
 		current = this;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook0 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "OnEventInit", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-protected override bool OnEventInit()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook0))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook0, this, new object[] { }, __portArguments =>
-    {
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        contextWindow = new PixelWindow();
-        contextWindow.forceRaycast = true;
-        contextWindow.handler.SetParent(RenderHandler.current.overlayRoot);
-        contextWindow.xPadding = 2;
-        contextWindow.yPadding = 2;
-        contextWindow.handler.gameObject.name = "ContextMenuNode";
-        contextWindow.handler.gameObject.tag = "ContextMenuNode";
-        GridPixelElement gridPixelElement = (contextButtons = new GridPixelElement(1, 8));
-        buttonOpen = new RichTextElement();
-        buttonUse = new RichTextElement();
-        buttonEquip = new RichTextElement();
-        buttonActivate = new RichTextElement();
-        buttonConfigure = new RichTextElement();
-        buttonToggle = new RichTextElement();
-        buttonUnload = new RichTextElement();
-        buttonPin = new RichTextElement();
-        ResetButtonColor();
-        buttonActivate.handler.name = "nodeButtonActivate";
-        buttonOpen.handler.tag = "ContextMenuNode";
-        buttonUse.handler.tag = "ContextMenuNode";
-        buttonEquip.handler.tag = "ContextMenuNode";
-        buttonActivate.handler.tag = "ContextMenuNode";
-        buttonConfigure.handler.tag = "ContextMenuNode";
-        buttonToggle.handler.tag = "ContextMenuNode";
-        buttonUnload.handler.tag = "ContextMenuNode";
-        buttonPin.handler.tag = "ContextMenuNode";
-        buttonOpen.handler.gameObject.name = "nodeButtonOpen";
-        buttonUse.handler.gameObject.name = "nodeButtonUse";
-        buttonEquip.handler.gameObject.name = "nodeButtonEquip";
-        buttonActivate.handler.gameObject.name = "nodeButtonActivate";
-        buttonConfigure.handler.gameObject.name = "nodeButtonConfigure";
-        buttonToggle.handler.gameObject.name = "nodeButtonToggle";
-        buttonUnload.handler.gameObject.name = "nodeButtonUnload";
-        buttonPin.handler.gameObject.name = "nodeButtonPin";
-        gridPixelElement.Attach(buttonOpen);
-        gridPixelElement.Attach(buttonUse);
-        gridPixelElement.Attach(buttonEquip);
-        gridPixelElement.Attach(buttonActivate);
-        gridPixelElement.Attach(buttonConfigure);
-        gridPixelElement.Attach(buttonToggle);
-        gridPixelElement.Attach(buttonUnload);
-        gridPixelElement.Attach(buttonPin);
-        gridPixelElement.Validate();
-        contextWindow.Attach(gridPixelElement);
-        Transform[] componentsInChildren = contextWindow.handler.GetComponentsInChildren<Transform>(includeInactive: true);
-        foreach (Transform transform in componentsInChildren)
-        {
-            if (transform != base.transform)
-            {
-                transform.gameObject.tag = "ContextMenuNode";
-            }
-        }
-
-        contextWindow.Validate();
-        sortWindow = new PixelWindow();
-        sortWindow.forceRaycast = true;
-        sortWindow.handler.SetParent(RenderHandler.current.overlayRoot);
-        sortWindow.xPadding = 2;
-        sortWindow.yPadding = 2;
-        sortWindow.handler.gameObject.name = "SortContextMenuNode";
-        sortWindow.handler.gameObject.tag = "ContextMenuNode";
-        GridPixelElement gridPixelElement2 = new GridPixelElement(1, 5);
-        buttonSortBigStart = new RichTextElement();
-        buttonSortSmallStart = new RichTextElement();
-        buttonSortBigEnd = new RichTextElement();
-        buttonSortSmallEnd = new RichTextElement();
-        buttonSortUndo = new RichTextElement();
-        ResetSortButtonColor();
-        buttonSortBigStart.handler.tag = "ContextMenuNode";
-        buttonSortSmallStart.handler.tag = "ContextMenuNode";
-        buttonSortBigEnd.handler.tag = "ContextMenuNode";
-        buttonSortSmallEnd.handler.tag = "ContextMenuNode";
-        buttonSortUndo.handler.tag = "ContextMenuNode";
-        buttonSortBigStart.handler.gameObject.name = "nodeButtonSortBigStart";
-        buttonSortSmallStart.handler.gameObject.name = "nodeButtonSortSmallStart";
-        buttonSortBigEnd.handler.gameObject.name = "nodeButtonSortBigEnd";
-        buttonSortSmallEnd.handler.gameObject.name = "nodeButtonSortSmallEnd";
-        buttonSortUndo.handler.gameObject.name = "nodeButtonSortUndo";
-        gridPixelElement2.Attach(buttonSortBigStart);
-        gridPixelElement2.Attach(buttonSortSmallStart);
-        gridPixelElement2.Attach(buttonSortBigEnd);
-        gridPixelElement2.Attach(buttonSortSmallEnd);
-        gridPixelElement2.Attach(buttonSortUndo);
-        gridPixelElement2.Validate();
-        sortWindow.Attach(gridPixelElement2);
-        componentsInChildren = sortWindow.handler.GetComponentsInChildren<Transform>(includeInactive: true);
-        foreach (Transform transform2 in componentsInChildren)
-        {
-            if (transform2 != base.transform)
-            {
-                transform2.gameObject.tag = "ContextMenuNode";
-            }
-        }
-
-        sortWindow.Validate();
-        return true;
-    }
-}
+	protected override bool OnEventInit()
+	{
+		contextWindow = new PixelWindow();
+		contextWindow.forceRaycast = true;
+		contextWindow.handler.SetParent(RenderHandler.current.overlayRoot);
+		contextWindow.xPadding = 2;
+		contextWindow.yPadding = 2;
+		contextWindow.handler.gameObject.name = "ContextMenuNode";
+		contextWindow.handler.gameObject.tag = "ContextMenuNode";
+		GridPixelElement gridPixelElement = (contextButtons = new GridPixelElement(1, 8));
+		buttonOpen = new RichTextElement();
+		buttonUse = new RichTextElement();
+		buttonEquip = new RichTextElement();
+		buttonActivate = new RichTextElement();
+		buttonConfigure = new RichTextElement();
+		buttonToggle = new RichTextElement();
+		buttonUnload = new RichTextElement();
+		buttonPin = new RichTextElement();
+		ResetButtonColor();
+		buttonActivate.handler.name = "nodeButtonActivate";
+		buttonOpen.handler.tag = "ContextMenuNode";
+		buttonUse.handler.tag = "ContextMenuNode";
+		buttonEquip.handler.tag = "ContextMenuNode";
+		buttonActivate.handler.tag = "ContextMenuNode";
+		buttonConfigure.handler.tag = "ContextMenuNode";
+		buttonToggle.handler.tag = "ContextMenuNode";
+		buttonUnload.handler.tag = "ContextMenuNode";
+		buttonPin.handler.tag = "ContextMenuNode";
+		buttonOpen.handler.gameObject.name = "nodeButtonOpen";
+		buttonUse.handler.gameObject.name = "nodeButtonUse";
+		buttonEquip.handler.gameObject.name = "nodeButtonEquip";
+		buttonActivate.handler.gameObject.name = "nodeButtonActivate";
+		buttonConfigure.handler.gameObject.name = "nodeButtonConfigure";
+		buttonToggle.handler.gameObject.name = "nodeButtonToggle";
+		buttonUnload.handler.gameObject.name = "nodeButtonUnload";
+		buttonPin.handler.gameObject.name = "nodeButtonPin";
+		gridPixelElement.Attach(buttonOpen);
+		gridPixelElement.Attach(buttonUse);
+		gridPixelElement.Attach(buttonEquip);
+		gridPixelElement.Attach(buttonActivate);
+		gridPixelElement.Attach(buttonConfigure);
+		gridPixelElement.Attach(buttonToggle);
+		gridPixelElement.Attach(buttonUnload);
+		gridPixelElement.Attach(buttonPin);
+		gridPixelElement.Validate();
+		contextWindow.Attach(gridPixelElement);
+		Transform[] componentsInChildren = contextWindow.handler.GetComponentsInChildren<Transform>(includeInactive: true);
+		foreach (Transform transform in componentsInChildren)
+		{
+			if (transform != base.transform)
+			{
+				transform.gameObject.tag = "ContextMenuNode";
+			}
+		}
+		contextWindow.Validate();
+		sortWindow = new PixelWindow();
+		sortWindow.forceRaycast = true;
+		sortWindow.handler.SetParent(RenderHandler.current.overlayRoot);
+		sortWindow.xPadding = 2;
+		sortWindow.yPadding = 2;
+		sortWindow.handler.gameObject.name = "SortContextMenuNode";
+		sortWindow.handler.gameObject.tag = "ContextMenuNode";
+		GridPixelElement gridPixelElement2 = new GridPixelElement(1, 5);
+		buttonSortBigStart = new RichTextElement();
+		buttonSortSmallStart = new RichTextElement();
+		buttonSortBigEnd = new RichTextElement();
+		buttonSortSmallEnd = new RichTextElement();
+		buttonSortUndo = new RichTextElement();
+		ResetSortButtonColor();
+		buttonSortBigStart.handler.tag = "ContextMenuNode";
+		buttonSortSmallStart.handler.tag = "ContextMenuNode";
+		buttonSortBigEnd.handler.tag = "ContextMenuNode";
+		buttonSortSmallEnd.handler.tag = "ContextMenuNode";
+		buttonSortUndo.handler.tag = "ContextMenuNode";
+		buttonSortBigStart.handler.gameObject.name = "nodeButtonSortBigStart";
+		buttonSortSmallStart.handler.gameObject.name = "nodeButtonSortSmallStart";
+		buttonSortBigEnd.handler.gameObject.name = "nodeButtonSortBigEnd";
+		buttonSortSmallEnd.handler.gameObject.name = "nodeButtonSortSmallEnd";
+		buttonSortUndo.handler.gameObject.name = "nodeButtonSortUndo";
+		gridPixelElement2.Attach(buttonSortBigStart);
+		gridPixelElement2.Attach(buttonSortSmallStart);
+		gridPixelElement2.Attach(buttonSortBigEnd);
+		gridPixelElement2.Attach(buttonSortSmallEnd);
+		gridPixelElement2.Attach(buttonSortUndo);
+		gridPixelElement2.Validate();
+		sortWindow.Attach(gridPixelElement2);
+		componentsInChildren = sortWindow.handler.GetComponentsInChildren<Transform>(includeInactive: true);
+		foreach (Transform transform2 in componentsInChildren)
+		{
+			if (transform2 != base.transform)
+			{
+				transform2.gameObject.tag = "ContextMenuNode";
+			}
+		}
+		sortWindow.Validate();
+		return true;
+	}
 
 	private void ResetButtonColor()
 	{
@@ -234,99 +218,49 @@ protected override bool OnEventInit()
 		SetSortButtonColor(buttonSortUndo);
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook1 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "UpdateConditions", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void UpdateConditions()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook1))
-    {
-        __PortOriginal();
-        return;
-    }
+	private void UpdateConditions()
+	{
+		if (currentItem != null)
+		{
+			GameItem gameItem = currentItem;
+			canOpen = currentItem.contentWindow != null && !currentItem.contentWindow.isLocked && GeneralHelper.IsItemOwned(currentItem);
+			canUnload = canOpen && !currentItem.IsTag("IS_UNLOAD_DISABLED_TAG");
+			canUse = gameItem.MaySelectSlotItem() && gameItem.CanSelectSlotItem();
+			canActivate = gameItem.MayActivateSlotItem() && gameItem.CanActivateSlotItem();
+			bool flag = gameItem.MayConfigureSlotItem();
+			canConfigure = flag && gameItem.CanConfigureSlotItem();
+			buttonConfigure.handler.gameObject.SetActive(flag);
+			canToggle = gameItem.MayToggleSlotItem() && gameItem.CanToggleSlotItem();
+			canPin = ItemPinHelper.MayPin(currentItem);
+		}
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook1, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (currentItem != null)
-        {
-            GameItem gameItem = currentItem;
-            canOpen = currentItem.contentWindow != null && !currentItem.contentWindow.isLocked && GeneralHelper.IsItemOwned(currentItem);
-            canUnload = canOpen && !currentItem.IsTag("IS_UNLOAD_DISABLED_TAG");
-            canUse = gameItem.MaySelectSlotItem() && gameItem.CanSelectSlotItem();
-            canActivate = gameItem.MayActivateSlotItem() && gameItem.CanActivateSlotItem();
-            bool flag = gameItem.MayConfigureSlotItem();
-            canConfigure = flag && gameItem.CanConfigureSlotItem();
-            buttonConfigure.handler.gameObject.SetActive(flag);
-            canToggle = gameItem.MayToggleSlotItem() && gameItem.CanToggleSlotItem();
-            canPin = ItemPinHelper.MayPin(currentItem);
-        }
-    }
-}
+	private void UpdateSelectButtonColor(RichTextElement selectedButton)
+	{
+		if (currentItem != null)
+		{
+			SetButtonColor(buttonOpen, selectedButton, canOpen);
+			SetButtonColor(buttonUse, selectedButton, canUse);
+			SetButtonColor(buttonEquip, selectedButton, canUse);
+			SetButtonColor(buttonActivate, selectedButton, canActivate);
+			SetButtonColor(buttonConfigure, selectedButton, canConfigure);
+			SetButtonColor(buttonToggle, selectedButton, canToggle);
+			SetButtonColor(buttonUnload, selectedButton, canUnload);
+			SetButtonColor(buttonPin, selectedButton, canPin);
+		}
+	}
 
-	private static readonly System.Reflection.MethodInfo __portHook2 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "UpdateSelectButtonColor", new System.Type[] { typeof(RichTextElement) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void UpdateSelectButtonColor(RichTextElement selectedButton)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook2))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook2, this, new object[] { selectedButton }, __portArguments =>
-    {
-        selectedButton = (RichTextElement)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (currentItem != null)
-        {
-            SetButtonColor(buttonOpen, selectedButton, canOpen);
-            SetButtonColor(buttonUse, selectedButton, canUse);
-            SetButtonColor(buttonEquip, selectedButton, canUse);
-            SetButtonColor(buttonActivate, selectedButton, canActivate);
-            SetButtonColor(buttonConfigure, selectedButton, canConfigure);
-            SetButtonColor(buttonToggle, selectedButton, canToggle);
-            SetButtonColor(buttonUnload, selectedButton, canUnload);
-            SetButtonColor(buttonPin, selectedButton, canPin);
-        }
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook7 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "UpdateSortSelectButtonColor", new System.Type[] { typeof(RichTextElement) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void UpdateSortSelectButtonColor(RichTextElement selectedButton)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook7))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook7, this, new object[] { selectedButton }, __portArguments =>
-    {
-        selectedButton = (RichTextElement)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (currentInventory != null)
-        {
-            SetSortButtonColor(buttonSortBigStart, selectedButton, canSort);
-            SetSortButtonColor(buttonSortSmallStart, selectedButton, canSort);
-            SetSortButtonColor(buttonSortBigEnd, selectedButton, canSort);
-            SetSortButtonColor(buttonSortSmallEnd, selectedButton, canSort);
-            SetSortButtonColor(buttonSortUndo, selectedButton, canUndoSort);
-        }
-    }
-}
+	private void UpdateSortSelectButtonColor(RichTextElement selectedButton)
+	{
+		if (currentInventory != null)
+		{
+			SetSortButtonColor(buttonSortBigStart, selectedButton, canSort);
+			SetSortButtonColor(buttonSortSmallStart, selectedButton, canSort);
+			SetSortButtonColor(buttonSortBigEnd, selectedButton, canSort);
+			SetSortButtonColor(buttonSortSmallEnd, selectedButton, canSort);
+			SetSortButtonColor(buttonSortUndo, selectedButton, canUndoSort);
+		}
+	}
 
 	private void SetSortButtonColor(RichTextElement button, RichTextElement selectedButton = null, bool isEnabled = false)
 	{
@@ -357,107 +291,54 @@ private void UpdateSortSelectButtonColor(RichTextElement selectedButton)
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook8 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "EqualizeSortButtonWidths", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void EqualizeSortButtonWidths()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook8))
-    {
-        __PortOriginal();
-        return;
-    }
+	private void EqualizeSortButtonWidths()
+	{
+		RichTextElement[] array = new RichTextElement[5] { buttonSortBigStart, buttonSortSmallStart, buttonSortBigEnd, buttonSortSmallEnd, buttonSortUndo };
+		RichTextElement[] array2 = array;
+		for (int i = 0; i < array2.Length; i++)
+		{
+			array2[i].SetFixedSize(-1, -1);
+		}
+		int num = 0;
+		array2 = array;
+		foreach (RichTextElement richTextElement in array2)
+		{
+			if (richTextElement.widthPixels > num)
+			{
+				num = richTextElement.widthPixels;
+			}
+		}
+		array2 = array;
+		for (int i = 0; i < array2.Length; i++)
+		{
+			array2[i].SetFixedSize(num, -1);
+		}
+	}
 
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook8, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        RichTextElement[] array = new RichTextElement[5]
-        {
-            buttonSortBigStart,
-            buttonSortSmallStart,
-            buttonSortBigEnd,
-            buttonSortSmallEnd,
-            buttonSortUndo
-        };
-        RichTextElement[] array2 = array;
-        for (int i = 0; i < array2.Length; i++)
-        {
-            array2[i].SetFixedSize(-1, -1);
-        }
-
-        int num = 0;
-        array2 = array;
-        foreach (RichTextElement richTextElement in array2)
-        {
-            if (richTextElement.widthPixels > num)
-            {
-                num = richTextElement.widthPixels;
-            }
-        }
-
-        array2 = array;
-        for (int i = 0; i < array2.Length; i++)
-        {
-            array2[i].SetFixedSize(num, -1);
-        }
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook3 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "EqualizeButtonWidths", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void EqualizeButtonWidths()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook3))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook3, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        List<RichTextElement> list = new List<RichTextElement>
-        {
-            buttonOpen,
-            buttonUse,
-            buttonEquip,
-            buttonActivate,
-            buttonToggle,
-            buttonUnload,
-            buttonPin
-        };
-        if (buttonConfigure.handler.gameObject.activeSelf)
-        {
-            list.Add(buttonConfigure);
-        }
-
-        foreach (RichTextElement item in list)
-        {
-            item.SetFixedSize(-1, -1);
-        }
-
-        int num = 0;
-        foreach (RichTextElement item2 in list)
-        {
-            if (item2.widthPixels > num)
-            {
-                num = item2.widthPixels;
-            }
-        }
-
-        foreach (RichTextElement item3 in list)
-        {
-            item3.SetFixedSize(num, -1);
-        }
-    }
-}
+	private void EqualizeButtonWidths()
+	{
+		List<RichTextElement> list = new List<RichTextElement> { buttonOpen, buttonUse, buttonEquip, buttonActivate, buttonToggle, buttonUnload, buttonPin };
+		if (buttonConfigure.handler.gameObject.activeSelf)
+		{
+			list.Add(buttonConfigure);
+		}
+		foreach (RichTextElement item in list)
+		{
+			item.SetFixedSize(-1, -1);
+		}
+		int num = 0;
+		foreach (RichTextElement item2 in list)
+		{
+			if (item2.widthPixels > num)
+			{
+				num = item2.widthPixels;
+			}
+		}
+		foreach (RichTextElement item3 in list)
+		{
+			item3.SetFixedSize(num, -1);
+		}
+	}
 
 	private void SetButtonColor(RichTextElement button, RichTextElement selectedButton = null, bool isEnabled = false)
 	{
@@ -483,7 +364,11 @@ private void EqualizeButtonWidths()
 		{
 			if (currentItem != null)
 			{
-				if (AppraisalRankHelper.IsCertificate(currentItem))
+				if (MachineHelper.HasCancelAction(currentItem))
+				{
+					button.SetText(LocHelper.GetLocalizedMechanicOrDefault("handler_btn_cancel", "Cancel"), 10000, color);
+				}
+				else if (AppraisalRankHelper.IsCertificate(currentItem))
 				{
 					button.SetText(LocHelper.GetLocalizedMechanic("handler_btn_activate"), 10000, color);
 				}
@@ -538,92 +423,75 @@ private void EqualizeButtonWidths()
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook4 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "TriggerButton", new System.Type[] { typeof(RichTextElement) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private void TriggerButton(RichTextElement button)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook4))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook4, this, new object[] { button }, __portArguments =>
-    {
-        button = (RichTextElement)__portArguments[0];
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        if (currentInventory != null)
-        {
-            GameGridInventory inventory = currentInventory;
-            if (canSort && (button == buttonSortBigStart || button == buttonSortSmallStart || button == buttonSortBigEnd || button == buttonSortSmallEnd))
-            {
-                bool bigFirst = button == buttonSortBigStart || button == buttonSortBigEnd;
-                bool fromEnd = button == buttonSortBigEnd || button == buttonSortSmallEnd;
-                OnEventReset();
-                InventorySortHelper.Sort(inventory, bigFirst, fromEnd);
-                if (TutorialUIManager.Instance != null)
-                {
-                    TutorialUIManager.Instance.OnInventorySorted();
-                }
-            }
-            else if (canUndoSort && button == buttonSortUndo)
-            {
-                OnEventReset();
-                InventorySortHelper.Undo(inventory);
-            }
-        }
-        else if (currentItem != null)
-        {
-            GameItem gameItem = currentItem;
-            GameItem gameItem2 = currentItem;
-            Vector2 mousePosition = Input.mousePosition;
-            if (button == buttonOpen && canOpen)
-            {
-                OnEventReset();
-                ItemMouseDoubleClickHandler.current.OpenContentAction(gameItem, mousePosition);
-            }
-            else if (button == buttonUse && canUse)
-            {
-                OnEventReset();
-                ItemSelectHandler.current.TrySelectItem(gameItem);
-            }
-            else if (button == buttonEquip && canUse)
-            {
-                OnEventReset();
-                ItemSelectHandler.current.TryEquipItem(gameItem);
-            }
-            else if (button == buttonActivate && canActivate)
-            {
-                OnEventReset();
-                gameItem2.ActivateSlotItem();
-            }
-            else if (button == buttonConfigure && canConfigure)
-            {
-                OnEventReset();
-                gameItem2.ConfigureSlotItem();
-            }
-            else if (button == buttonToggle && canToggle)
-            {
-                OnEventReset();
-                gameItem2.ToggleSlotItem();
-            }
-            else if (button == buttonUnload && canUnload)
-            {
-                OnEventReset();
-                gameItem2.TryUnloadAll(skipPinned: true);
-            }
-            else if (button == buttonPin && canPin)
-            {
-                OnEventReset();
-                ItemPinHelper.TogglePinned(gameItem);
-            }
-        }
-    }
-}
+	private void TriggerButton(RichTextElement button)
+	{
+		if (currentInventory != null)
+		{
+			GameGridInventory inventory = currentInventory;
+			if (canSort && (button == buttonSortBigStart || button == buttonSortSmallStart || button == buttonSortBigEnd || button == buttonSortSmallEnd))
+			{
+				bool bigFirst = button == buttonSortBigStart || button == buttonSortBigEnd;
+				bool fromEnd = button == buttonSortBigEnd || button == buttonSortSmallEnd;
+				OnEventReset();
+				InventorySortHelper.Sort(inventory, bigFirst, fromEnd);
+				if (TutorialUIManager.Instance != null)
+				{
+					TutorialUIManager.Instance.OnInventorySorted();
+				}
+			}
+			else if (canUndoSort && button == buttonSortUndo)
+			{
+				OnEventReset();
+				InventorySortHelper.Undo(inventory);
+			}
+		}
+		else if (currentItem != null)
+		{
+			GameItem gameItem = currentItem;
+			GameItem gameItem2 = currentItem;
+			Vector2 mousePosition = Input.mousePosition;
+			if (button == buttonOpen && canOpen)
+			{
+				OnEventReset();
+				ItemMouseDoubleClickHandler.current.OpenContentAction(gameItem, mousePosition);
+			}
+			else if (button == buttonUse && canUse)
+			{
+				OnEventReset();
+				ItemSelectHandler.current.TrySelectItem(gameItem);
+			}
+			else if (button == buttonEquip && canUse)
+			{
+				OnEventReset();
+				ItemSelectHandler.current.TryEquipItem(gameItem);
+			}
+			else if (button == buttonActivate && canActivate)
+			{
+				OnEventReset();
+				gameItem2.ActivateSlotItem();
+			}
+			else if (button == buttonConfigure && canConfigure)
+			{
+				OnEventReset();
+				gameItem2.ConfigureSlotItem();
+			}
+			else if (button == buttonToggle && canToggle)
+			{
+				OnEventReset();
+				gameItem2.ToggleSlotItem();
+			}
+			else if (button == buttonUnload && canUnload)
+			{
+				OnEventReset();
+				gameItem2.TryUnloadAll(skipPinned: true);
+			}
+			else if (button == buttonPin && canPin)
+			{
+				OnEventReset();
+				ItemPinHelper.TogglePinned(gameItem);
+			}
+		}
+	}
 
 	protected override void OnEventPress(ISet<KeyCode> keysPressed)
 	{
@@ -666,46 +534,30 @@ private void TriggerButton(RichTextElement button)
 		}
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook5 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "TryOpenSortMenu", new System.Type[] { typeof(Vector2) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-private bool TryOpenSortMenu(Vector2 mousePosition)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook5))
-    {
-        return __PortOriginal();
-    }
-
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<bool>(__portHook5, this, new object[] { mousePosition }, __portArguments =>
-    {
-        mousePosition = (Vector2)__portArguments[0];
-        return __PortOriginal();
-    });
-    bool __PortOriginal()
-    {
-        GameGridInventory gameGridInventory = RenderHandler.RaycastElement<GameGridInventory>(mousePosition);
-        if (gameGridInventory == null || !InventorySortHelper.MaySort(gameGridInventory))
-        {
-            return false;
-        }
-
-        InputActionManager.current.ResetAfter(this);
-        contextWindow.Hide();
-        currentItem = null;
-        currentInventory = gameGridInventory;
-        canSort = InventorySortHelper.CanSort(currentInventory);
-        canUndoSort = InventorySortHelper.CanUndo(currentInventory);
-        UpdateSortSelectButtonColor(null);
-        EqualizeSortButtonWidths();
-        sortWindow.Validate();
-        sortWindow.Show(mousePosition, contextTranslation);
-        delayFrame = true;
-        SlotMarker slotMarker = new SlotMarker();
-        slotMarker.inventory = currentInventory;
-        slotMarker.itemGridShape = new GridShapeBuilder(currentInventory.inventoryShape.width, currentInventory.inventoryShape.height).SetDataFill(1).Build();
-        highlightManager.Try(slotMarker, contextHighlight);
-        return true;
-    }
-}
+	private bool TryOpenSortMenu(Vector2 mousePosition)
+	{
+		GameGridInventory gameGridInventory = RenderHandler.RaycastElement<GameGridInventory>(mousePosition);
+		if (gameGridInventory == null || !InventorySortHelper.MaySort(gameGridInventory))
+		{
+			return false;
+		}
+		InputActionManager.current.ResetAfter(this);
+		contextWindow.Hide();
+		currentItem = null;
+		currentInventory = gameGridInventory;
+		canSort = InventorySortHelper.CanSort(currentInventory);
+		canUndoSort = InventorySortHelper.CanUndo(currentInventory);
+		UpdateSortSelectButtonColor(null);
+		EqualizeSortButtonWidths();
+		sortWindow.Validate();
+		sortWindow.Show(mousePosition, contextTranslation);
+		delayFrame = true;
+		SlotMarker slotMarker = new SlotMarker();
+		slotMarker.inventory = currentInventory;
+		slotMarker.itemGridShape = new GridShapeBuilder(currentInventory.inventoryShape.width, currentInventory.inventoryShape.height).SetDataFill(1).Build();
+		highlightManager.Try(slotMarker, contextHighlight);
+		return true;
+	}
 
 	protected override void OnEventRelease(ISet<KeyCode> keysReleased)
 	{
@@ -769,75 +621,41 @@ private bool TryOpenSortMenu(Vector2 mousePosition)
 		return null;
 	}
 
-	private static readonly System.Reflection.MethodInfo __portHook9 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "FindRichTextNode", new System.Type[] { typeof(Vector2), typeof(Canvas) });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-public RichTextElement FindRichTextNode(Vector2 eventDataPosition, Canvas canvas)
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook9))
-    {
-        return __PortOriginal();
-    }
+	public RichTextElement FindRichTextNode(Vector2 eventDataPosition, Canvas canvas)
+	{
+		GraphicRaycaster component = canvas.GetComponent<GraphicRaycaster>();
+		if (component == null)
+		{
+			Debug.LogError("No GraphicRaycaster found on the canvas.");
+			return null;
+		}
+		PointerEventData eventData = new PointerEventData(EventSystem.current)
+		{
+			position = eventDataPosition
+		};
+		List<RaycastResult> list = new List<RaycastResult>();
+		component.Raycast(eventData, list);
+		foreach (RaycastResult item in list)
+		{
+			TreeNodeRender component2 = item.gameObject.GetComponent<TreeNodeRender>();
+			if (component2.parent.element is RichTextElement)
+			{
+				return (RichTextElement)component2.parent.element;
+			}
+		}
+		return null;
+	}
 
-    return ProbablyStolen.Port.Mods.StaticModHooks.Invoke<RichTextElement>(__portHook9, this, new object[] { eventDataPosition, canvas }, __portArguments =>
-    {
-        eventDataPosition = (Vector2)__portArguments[0];
-        canvas = (Canvas)__portArguments[1];
-        return __PortOriginal();
-    });
-    RichTextElement __PortOriginal()
-    {
-        GraphicRaycaster component = canvas.GetComponent<GraphicRaycaster>();
-        if (component == null)
-        {
-            Debug.LogError("No GraphicRaycaster found on the canvas.");
-            return null;
-        }
-
-        PointerEventData eventData = new PointerEventData(EventSystem.current)
-        {
-            position = eventDataPosition
-        };
-        List<RaycastResult> list = new List<RaycastResult>();
-        component.Raycast(eventData, list);
-        foreach (RaycastResult item in list)
-        {
-            TreeNodeRender component2 = item.gameObject.GetComponent<TreeNodeRender>();
-            if (component2.parent.element is RichTextElement)
-            {
-                return (RichTextElement)component2.parent.element;
-            }
-        }
-
-        return null;
-    }
-}
-
-	private static readonly System.Reflection.MethodInfo __portHook6 = ProbablyStolen.Port.Mods.PortReflection.Method(typeof(ItemContextHandler), "OnEventReset", new System.Type[] {  });
-[ProbablyStolen.Port.Mods.StaticHookTarget]
-protected override void OnEventReset()
-{
-    if (!ProbablyStolen.Port.Mods.StaticModHooks.HasHooks(__portHook6))
-    {
-        __PortOriginal();
-        return;
-    }
-
-    ProbablyStolen.Port.Mods.StaticModHooks.Invoke<object>(__portHook6, this, new object[] { }, __portArguments =>
-    {
-        __PortOriginal();
-        return null;
-    });
-    void __PortOriginal()
-    {
-        highlightManager.Clear();
-        contextWindow.Hide();
-        sortWindow.Hide();
-        ResetButtonColor();
-        currentItem = null;
-        currentInventory = null;
-        delayFrame = false;
-    }
-}
+	protected override void OnEventReset()
+	{
+		highlightManager.Clear();
+		contextWindow.Hide();
+		sortWindow.Hide();
+		ResetButtonColor();
+		currentItem = null;
+		currentInventory = null;
+		delayFrame = false;
+	}
 
 	public void Stop(bool nonOwnedOnly = false)
 	{

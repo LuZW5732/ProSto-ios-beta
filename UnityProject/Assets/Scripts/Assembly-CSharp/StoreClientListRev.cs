@@ -31,6 +31,10 @@ public class StoreClientListRev
 				}
 				if (RNG.Roll(7.5f))
 				{
+					PlayerStore.Instance.AddDirectSellingItemToTable("module_programmer", isOwend: false, isStolen: true);
+				}
+				if (RNG.Roll(7.5f))
+				{
 					PlayerStore.Instance.AddDirectSellingItemToTable("advanced_flux_agent", isOwend: false, isStolen: true);
 				}
 				if (RNG.Roll(6))
@@ -219,6 +223,7 @@ public class StoreClientListRev
 		storeClient.clientBuyingTagList.Add("WEAPON");
 		storeClient.clientBuyingTagList.Add("MUNITION");
 		storeClient.clientBuyingTagList.Add("AMMUNITION");
+		storeClient.clientBuyingTagList.Add("SECURITY_SUPPLY");
 		storeClient.clientBuyingTagList.Add("MEDICAL");
 		storeClient.AddBasicDialog();
 		storeClient.CompleteClientCreation();
@@ -237,6 +242,7 @@ public class StoreClientListRev
 		storeClient.cooldown = 3;
 		storeClient.clientBuyingTagList.Add("WEAPON");
 		storeClient.clientBuyingTagList.Add("AMMUNITION");
+		storeClient.clientBuyingTagList.Add("SECURITY_SUPPLY");
 		storeClient.clientBuyingTagList.Add("MEDICAL");
 		storeClient.mainDialogue.SetText(storeClient.displayName, "The Revolution is bleeding, comrade.").NextDialogue().SetText(storeClient.displayName, "Our fighters need supplies before the next push.")
 			.NextDialogue()

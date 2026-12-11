@@ -601,7 +601,7 @@ public static class ModReflect
 			why = ((caller != null) ? ("it belongs to mod '" + ownerId + "', which is not a prerequisite of '" + caller + "'") : ("it belongs to mod '" + ownerId + "' and the caller is not a mod"));
 			return false;
 		}
-		why = assembly.GetName().Name + " is an engine or system assembly; mods may only reflect into the game, themselves, their prerequisites and the UI namespaces (" + string.Join(", ", ModScanner.ReflectionAllowedExternalPrefixes.Select((string p) => p.TrimEnd('.'))) + ")";
+		why = assembly.GetName().Name + " is an engine or system assembly; mods may only reflect into the game, themselves, their prerequisites and the UI, text animation and tween namespaces (" + string.Join(", ", ModScanner.ReflectionAllowedExternalPrefixes.Select((string p) => p.TrimEnd('.'))) + ")";
 		return false;
 	}
 

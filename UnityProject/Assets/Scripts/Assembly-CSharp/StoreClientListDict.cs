@@ -79,6 +79,10 @@ public class StoreClientListDict
 			StoreClientList.CreateScrapper
 		},
 		{
+			"rm_scav",
+			StoreClientList.CreateRuinedMachineScav
+		},
+		{
 			"lowerLevelChemist",
 			StoreClientList.CreateLowerLevelChemist
 		},

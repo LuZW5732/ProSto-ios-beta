@@ -355,6 +355,18 @@ public class PreBuiltItemHelper
 		}
 		if (LuckRoll(6, luckMult))
 		{
+			TryAdd(gameItem, DirectoryMaster.Item("module_programmer"));
+		}
+		if (LuckRoll(12, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("precision_tool"));
+		}
+		if (LuckRoll(6, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("precision_tool_adv"));
+		}
+		if (LuckRoll(6, luckMult))
+		{
 			TryAdd(gameItem, DirectoryMaster.Item("blue_blood_bag"));
 		}
 		if (LuckRoll(15, luckMult))
@@ -392,6 +404,18 @@ public class PreBuiltItemHelper
 		if (LuckRoll(12, luckMult))
 		{
 			TryAdd(gameItem, CreateHandmadeGun(ItemFeatureList.EquipmentCondition.Poor));
+		}
+		if (LuckRoll(8, luckMult))
+		{
+			TryAdd(gameItem, CreateStingerSmg(ItemFeatureList.EquipmentCondition.Poor));
+		}
+		if (LuckRoll(5, luckMult))
+		{
+			TryAdd(gameItem, CreateDeckerSmg(ItemFeatureList.EquipmentCondition.Poor));
+		}
+		if (LuckRoll(12, luckMult))
+		{
+			TryAdd(gameItem, CreateDoubleBarrelShotgun(ItemFeatureList.EquipmentCondition.Poor));
 		}
 		if (LuckRoll(15, luckMult))
 		{
@@ -1062,10 +1086,6 @@ public class PreBuiltItemHelper
 		}
 		if (LuckRoll(50, luckMult))
 		{
-			TryAdd(gameItem, DirectoryMaster.Item("crowbar"));
-		}
-		if (LuckRoll(50, luckMult))
-		{
 			TryAdd(gameItem, DirectoryMaster.Item("welder"));
 		}
 		if (LuckRoll(25, luckMult))
@@ -1091,6 +1111,22 @@ public class PreBuiltItemHelper
 		if (LuckRoll(8, luckMult))
 		{
 			TryAdd(gameItem, DirectoryMaster.Item("turbo_booster_adv"));
+		}
+		if (LuckRoll(8, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("module_programmer"));
+		}
+		if (LuckRoll(8, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("programmable_printer_chip"));
+		}
+		if (LuckRoll(25, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("precision_tool"));
+		}
+		if (LuckRoll(8, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("precision_tool_adv"));
 		}
 		if (LuckRoll(12, luckMult))
 		{
@@ -1171,6 +1207,10 @@ public class PreBuiltItemHelper
 		if (LuckRoll(50, luckMult))
 		{
 			TryAdd(gameItem, DirectoryMaster.Item("flux_agent"));
+		}
+		if (LuckRoll(50, luckMult))
+		{
+			TryAdd(gameItem, DirectoryMaster.Item("crowbar"));
 		}
 	}
 
@@ -1512,6 +1552,13 @@ public class PreBuiltItemHelper
 		GameItem gameItem = DirectoryMaster.Item("wine_rack");
 		GameItem item = MachineWineRack.CreateNote();
 		GraphUtils.TryAcceptAll(gameItem, item);
+		return gameItem;
+	}
+
+	public static GameItem CreateRecycler()
+	{
+		GameItem gameItem = DirectoryMaster.Item("recycler");
+		GraphUtils.TryAcceptAllOrDestroy(item: MachineRecycler.CreateNote(), currentNode: MachineHelper.GetBodyStorage(gameItem, 4), context: "recycler manual");
 		return gameItem;
 	}
 
@@ -1993,6 +2040,27 @@ public class PreBuiltItemHelper
 	public static GameItem CreateRevolver(ItemFeatureList.EquipmentCondition equipmentCondition = ItemFeatureList.EquipmentCondition.Good)
 	{
 		GameItem gameItem = DirectoryMaster.Item("revolver");
+		GunHelper.SetEquipmentCondition(gameItem, equipmentCondition);
+		return gameItem;
+	}
+
+	public static GameItem CreateStingerSmg(ItemFeatureList.EquipmentCondition equipmentCondition = ItemFeatureList.EquipmentCondition.Good)
+	{
+		GameItem gameItem = DirectoryMaster.Item("stinger_smg");
+		GunHelper.SetEquipmentCondition(gameItem, equipmentCondition);
+		return gameItem;
+	}
+
+	public static GameItem CreateDeckerSmg(ItemFeatureList.EquipmentCondition equipmentCondition = ItemFeatureList.EquipmentCondition.Good)
+	{
+		GameItem gameItem = DirectoryMaster.Item("decker_smg");
+		GunHelper.SetEquipmentCondition(gameItem, equipmentCondition);
+		return gameItem;
+	}
+
+	public static GameItem CreateDoubleBarrelShotgun(ItemFeatureList.EquipmentCondition equipmentCondition = ItemFeatureList.EquipmentCondition.Good)
+	{
+		GameItem gameItem = DirectoryMaster.Item("double_barrel_shotgun");
 		GunHelper.SetEquipmentCondition(gameItem, equipmentCondition);
 		return gameItem;
 	}

@@ -60,7 +60,7 @@ public static class PaperEditorSpritePicker
 		Vector2? vector = ((window != null && window.IsAlive) ? new Vector2?(window.Rect.anchoredPosition) : ((Vector2?)null));
 		CustomUIBuilder customUIBuilder = CustomUIManager.Instance.CreateWindow("paper_sprite_picker", title ?? "Pick a sprite", "rear").SetSize(520f, 640f).SetDraggable(draggable: true)
 			.SetCloseOnEscape();
-		List<(string key, Sprite sprite, string group)> list = PaperAssets.ListAvailable(modId, includeItemAtlases);
+		List<(string, Sprite, string)> list = PaperAssets.ListAvailable(modId, includeItemAtlases);
 		if (groupFilter != null)
 		{
 			list = list.Where(((string key, Sprite sprite, string group) a) => groupFilter(a.group)).ToList();

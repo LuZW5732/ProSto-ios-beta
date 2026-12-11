@@ -20,6 +20,49 @@ public static class GunOrderDebug
 		return $"Queued '{storeClient.identifier}' with a service order (fee {gunOrderData.GetBaseReward()} credits). Their gun and its requirements appear when they reach the counter.";
 	}
 
+	[Command("gun-faction-test", "Queues a faction's custom gun order customer (they offer a discount in exchange for reputation) as the next client: tier 1 Basic, 2 Mid, 3 High; faction 1 Black Market, 2 Revolution, 3 Security", Platform.AllPlatforms, MonoTargetType.Single)]
+	public static string FactionTest(int tier = 1, int faction = 1)
+	{
+		if (tier < 1 || tier > 3)
+		{
+			return "Tier must be 1 (Basic), 2 (Mid) or 3 (High).";
+		}
+		object obj;
+		switch (faction)
+		{
+		default:
+			return "Faction must be 1 (Black Market), 2 (Revolution) or 3 (Security).";
+		case 3:
+			obj = "FACTION_SECURITY";
+			break;
+		case 2:
+			obj = "FACTION_REVOLUTION";
+			break;
+		case 1:
+			obj = "FACTION_BLACK_MARKET";
+			break;
+		}
+		string text = (string)obj;
+		if (!StoreReputation.IsFactionValid(text))
+		{
+			return "This save has no '" + text + "' reputation.";
+		}
+		GunOrderData gunOrderData = tier switch
+		{
+			2 => StoreClientListGun.GetRandomMidOrder(), 
+			1 => StoreClientListGun.GetRandomBasicOrder(), 
+			_ => StoreClientListGun.GetRandomHighOrder(), 
+		};
+		StoreClient storeClient = StoreClientListGun.CreateFactionGunBuyer(tier switch
+		{
+			2 => "merc_gun_buyer", 
+			1 => "ll_gun_buyer", 
+			_ => "ul_gun_buyer", 
+		}, gunOrderData, text);
+		PlayerStore.Instance.storeClientManager.AddNextClient(storeClient);
+		return $"Queued '{storeClient.identifier}' for {StoreReputation.GetFactionNameByID(text)} (base reward {gunOrderData.GetBaseReward()} credits before the deal). " + $"Accept their offer for {25}% off and {1}% of the full reward as reputation.";
+	}
+
 	[Command("gun-order-test", "Queues a custom gun order customer as the next client (tier 1 Basic, 2 Mid, 3 High) and starts a gun price event: mob justice (+33%), or the Black Market weapon shipment (-35%) when surplus is true", Platform.AllPlatforms, MonoTargetType.Single)]
 	public static string Test(int tier = 1, bool surplus = false)
 	{

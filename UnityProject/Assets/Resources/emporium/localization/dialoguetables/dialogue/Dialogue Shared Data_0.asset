@@ -10191,6 +10191,42 @@ MonoBehaviour:
     m_Key: dialog_lou_trap_choice_pay
     m_Metadata:
       m_Items: []
+  - m_Id: 98640014674280448
+    m_Key: dialog_loan_shark_collect_player_payoff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256230121472
+    m_Key: dialog_landlord_vending_player_decline_for_good
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481600
+    m_Key: dialog_landlord_vending_never_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481601
+    m_Key: dialog_gun_order_followup_want_launcher_ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481602
+    m_Key: dialog_gun_order_faction_offer_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481603
+    m_Key: dialog_gun_order_faction_offer_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481604
+    m_Key: dialog_gun_order_req_best_goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481605
+    m_Key: dialog_gun_order_item_reward_offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 104918256259481606
+    m_Key: dialog_gun_order_item_reward_pick
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

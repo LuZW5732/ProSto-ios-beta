@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: RubikMonoOne-Regular SDF
   m_EditorClassIdentifier:
   hashCode: 239591494
-  material: {fileID: 2100000, guid: eb1b814ef5df62b4aa80b6829719dbef, type: 2}
+  material: {fileID: 2100000, guid: 4ae84eab392e4444486d77a118d98927, type: 2}
   materialHashCode: 2075835046
   m_Version: 1.1.0
   m_SourceFontFileGUID: 1dd2957e13c4a0f47939b7342bdd0bad
@@ -8423,7 +8423,7 @@ MonoBehaviour:
     m_GlyphIndex: 495
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: aca0882b48cec68439ebbdbb45c23bfd, type: 3}
+  - {fileID: 2800000, guid: 28b193c00969e2440bf2c9b098f354ce, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

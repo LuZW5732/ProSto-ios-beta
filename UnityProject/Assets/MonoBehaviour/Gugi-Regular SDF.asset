@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Gugi-Regular SDF
   m_EditorClassIdentifier:
   hashCode: -864933062
-  material: {fileID: 2100000, guid: a6612062d3e3a1f4c843bf16591dbaf1, type: 2}
+  material: {fileID: 2100000, guid: dd78b818c02fc9f48abd4c1713c9715a, type: 2}
   materialHashCode: -200052518
   m_Version: 1.1.0
   m_SourceFontFileGUID: 7bc75cf344baaaf418419d64dee86a3a
-  m_SourceFontFile: {fileID: 12800000, guid: 219f375baec82e344b893a0bee2d06cc, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: 5c96142f559fc5b42a432349fafcb0f6, type: 3}
   m_AtlasPopulationMode: 1
   m_FaceInfo:
     m_FaceIndex: 0
@@ -45663,8 +45663,8 @@ MonoBehaviour:
     m_GlyphIndex: 2442
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: a606e53b29d4da2438cd3b6672b9b104, type: 3}
-  - {fileID: 2800000, guid: 0ce22a967df14114ba4cc55e30447903, type: 3}
+  - {fileID: 2800000, guid: a3c58a1d8df3e2d4788ccad609b9d609, type: 3}
+  - {fileID: 2800000, guid: 104f837f68700a84d896c9655d5f74fc, type: 3}
   m_AtlasTextureIndex: 1
   m_IsMultiAtlasTexturesEnabled: 1
   m_ClearDynamicDataOnBuild: 0

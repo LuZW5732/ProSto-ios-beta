@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: pl
-  m_SharedData: {fileID: 11400000, guid: 58be4cb0b849ac14ba59a0c571d49f34, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 7457541f609663746aa864113c7af5bf, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -2735,7 +2735,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510310
-    m_Localized: "[Wpływ modułu]: \n  Wydajność: zużycie energii\n  Działanie: prędkość drukarki\n  Jakość (współczynnik 0,5): jakość wydruku na dostępnych przedmiotach"
+    m_Localized: "[Wpływ modułu]: \n  Wydajność: zużycie energii\n  Działanie: prędkość drukarki\n  Jakość (współczynnik 0,25): jakość wydruku na dostępnych przedmiotach"
     m_Metadata:
       m_Items: []
   - m_Id: 412772035510311
@@ -3683,67 +3683,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 87029687331373056
-    m_Localized: Neonowy znak broni strzeleckiej
+    m_Localized: Neon – broń strzelecka
     m_Metadata:
       m_Items: []
   - m_Id: 87029687343955968
-    m_Localized: Neonowy znak ciężkiej broni
+    m_Localized: Neon – ciężka broń strzelecka
     m_Metadata:
       m_Items: []
   - m_Id: 87133274678018048
-    m_Localized: Konwerter prądu
+    m_Localized: Przetwornica
     m_Metadata:
       m_Items: []
   - m_Id: 87133274715766784
-    m_Localized: Pobiera prąd prosto z sieci Niższych Poziomów i zasila nim dowolną maszynę zamiast baterii. Żeby dostawać prąd, musisz opłacać nocną usługę „Konwerter prądu”.
+    m_Localized: Pobieraj prąd bezpośrednio z sieci Niższych Poziomów, by zasilić maszyny nim zamiast baterią. Aby uzyskać elektryczność, trzeba opłacić nocną usługę przetwornicy.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056494051328
-    m_Localized: Receptura Nomore od Li Bei Wen
+    m_Localized: Skład Nomore od Li Bei Wena
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411456
-    m_Localized: Uzbrojony plastyczny materiał wybuchowy
+    m_Localized: Uzbrojona bomba z plastikiem
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411457
-    m_Localized: To podłożyła Lou. Według licznika wybuchnie o północy. Lepiej to rozbroić.
+    m_Localized: Podłożyła ją Lou. Według zapalnika czasowego wybuchnie o północy. Lepiej ją rozbroić.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411458
-    m_Localized: Fałszywy plastyczny materiał wybuchowy
+    m_Localized: Podrabiana bomba z plastikiem
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411459
-    m_Localized: To bomba podłożona przez Lou, ale wygląda na to, że w środku nie ma żadnego ładunku.
+    m_Localized: Tę bombę podłożyła Lou, ale wygląda na to, że w środku nie ma materiału wybuchowego.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411460
-    m_Localized: Stary rozkaz Republiki
+    m_Localized: Stare rozkazy Republiki
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411461
-    m_Localized: Pożółkła, krucha kartka. Wygląda, jakby wiele razy ją składano i rozkładano. To pisemny rozkaz zaadresowany do Lou, sprzed wielu lat. U góry wciąż widać wyblakłą pieczęć Republiki.
+    m_Localized: Pożółkła, krucha kartka. Wygląda, jakby była wiele razy składana i rozkładana. Zawiera rozkazy zaadresowane do Lou. Data jest sprzed wielu lat. Na górze wciąż widać wyblakłą pieczęć Republiki.
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411462
-    m_Localized: "POŁĄCZONE DOWÓDZTWO OPERACJI SPECJALNYCH REPUBLIKI, ROZKAZ PRIORYTETOWY\nDO: Dowódczyni Zespołu Reagowania Kryzysowego Lou\n\nPrzestać grać na zwłokę i natychmiast wykonać niniejszy rozkaz. Zabrać zespół i uruchomić sekwencję samozniszczenia statku badawczego Ikar. Unieruchomić wszystkie kapsuły ratunkowe i nie dopuścić, by którykolwiek z ocalałych z Ikara uciekł razem z zespołem. Wykonać, w przeciwnym razie stanie pani przed sądem wojennym.\n\n(Podpis wyblakł tak, że nie da się go odczytać.)"
+    m_Localized: "DOWÓDZTWO POŁĄCZONYCH DZIAŁAŃ SPECJALNYCH REPUBLIKI, ROZKAZ PRIORYTETOWY\nDO: Lou, przywódczyni oddziału reagowania kryzysowego\n\nPrzestań grać na zwłokę i natychmiast wykonaj rozkaz. Weź drużynę i rozpocznij sekwencję samozniszczenia statku badawczego Icarus. Wyłącz kapsuły ratunkowe i nie pozwól ocalałym z Icarusa uciec z twoją drużyną. Zrób to, bo podam cię do sądu wojennego.\n\n(Podpis wyblakł tak, że nie da się go odczytać)."
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411463
-    m_Localized: Pudło z zabawkami Lou
+    m_Localized: Pudełko z zabawkami Lou
     m_Metadata:
       m_Items: []
   - m_Id: 87855056523411464
-    m_Localized: Wygląda na przerobioną skrzynię dowodową Wydziału Ochrony. Lepiej niczego w środku nie dotykać.
+    m_Localized: Wygląda na przerobioną skrzynię dowodową Wydziału Ochrony. Lepiej nie dotykać nic w środku.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649152
-    m_Localized: Płynne szczęście
+    m_Localized: Szczęście w płynie
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649153
-    m_Localized: Na 100% zwiększa twoje szczęście przez 3 dni! Gwarancja Georgia! Smakuje jak rdzawoda.
+    m_Localized: Zwiększa szczęście na trzy dni o 100%! Gwarancja Georgia! Smakuje jak rdzawoda.
     m_Metadata:
       m_Items: []
   - m_Id: 87889430937649154
@@ -3783,71 +3783,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387009
-    m_Localized: Samouzupełniające się neuroaktywne perfumy SYNC
+    m_Localized: Neuroaktywne samonapełniające się perfumy SYNC
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387010
-    m_Localized: Użyj, aby zwiększyć bonus sprzedażowy z bieżącym klientem o 15%. W danym momencie może działać efekt tylko jednych perfum. Same się uzupełniają.
+    m_Localized: Użyj, aby zwiększyć premię sprzedażową z bieżącym klientem o 15%. W danym momencie może działać efekt tylko jednych perfum. Same się uzupełniają.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387011
-    m_Localized: Edycja premium perfum SYNC. Szczelny zbiorniczek w nakrętce powoli syntetyzuje nową dawkę, więc flakon nigdy do końca się nie opróżnia.
+    m_Localized: Edycja premium perfum SYNC. Zapieczętowany zbiorniczek w zatyczce powoli syntezuje nową dawkę, dzięki czemu flakon nigdy nie będzie w pełni pusty.
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387012
-    m_Localized: Zestaw rozbudowy składziku
+    m_Localized: Zestaw rozszerzenia składziku
     m_Metadata:
       m_Items: []
   - m_Id: 88474245529387013
-    m_Localized: Użyj na składziku, aby dodać dwie zakładki, albo na składziku rozszerzonym, aby dodać jedną.
+    m_Localized: Użyj na składziku, by dodać dwie zakładki przechowywania lub na rozszerzonym składziku, by dodać jedną.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798324109312
-    m_Localized: Koordynator schowków
+    m_Localized: Koordynator przechowywania
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275136
-    m_Localized: Przypisz pojemniki i maszyny do zestawów. Nadaj każdemu zestawowi skrót klawiszowy, żeby szybko je otwierać.
+    m_Localized: Przypisz układy do pojemników i maszyn. Przypisz klawisz do układu, by szybko go otworzyć.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275137
-    m_Localized: Części elektroniczne (Hypertech)
+    m_Localized: Części elektroniczne (hipertechnologia)
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275138
-    m_Localized: Szczyt elektroniki. Nikt na stacji nie potrafi czegoś takiego zrobić.
+    m_Localized: Najbardziej zaawansowana elektronika. Nikt na stacji takiej nie robi.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275139
-    m_Localized: Służą do ulepszania lub ładowania niektórych przedmiotów Hypertech.
+    m_Localized: Używane do ulepszania i zmieniania niektórych hipertechnologicznych przedmiotów.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275140
-    m_Localized: Ogniwo zasilające Hypertech
+    m_Localized: Hipertechnologiczne ogniwo
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275141
-    m_Localized: Eksperymentalne ogniwo bez zgromadzonego ładunku. Bez końca zasila każdą maszynę, której pobór mieści się w jego mocy znamionowej. Maszyny pobierające więcej nie dostają nic.
+    m_Localized: Eksperymentalne ogniwo bez przechowywanego ładunku. Zasila w nieskończoność maszyny, których pobór mocy zawiera się w zakresie mocy produkowanej przez ogniwo. Maszyny, których pobór wykracza poza zakres, nie otrzymują prądu.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275142
-    m_Localized: Turbowzmacniacz Hypertech
+    m_Localized: Hipertechnologiczny turbowzmacniacz
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275143
-    m_Localized: Turbowzmacniacz zasilany ogniwem energetycznym. Ładuje się w każdym cyklu i gromadzi nadmiar ładunku. Po naładowaniu natychmiast kończy bieżący cykl maszyny.
+    m_Localized: Turbowzmacniacz napędzany ogniwem energetycznym. Ładuje się co cykl i zachowuje zapasowy ładunek. Po naładowaniu natychmiast kończy obecny cykl maszyny.
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275144
-    m_Localized: Składzik Hypertech
+    m_Localized: Hipertechnologiczny składzik
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275145
-    m_Localized: Reprogramator umysłu
+    m_Localized: Reprogramator mózgu
     m_Metadata:
       m_Items: []
   - m_Id: 88777798349275146
-    m_Localized: Może usuwać i dodawać niektóre atuty. Zużyj części elektroniczne (Hypertech), żeby go naładować. Po każdym użyciu urządzenie potrzebuje czasu na reset.
+    m_Localized: Może usuwać i dodawać niektóre atuty. Użyj części elektronicznych (hipertechnologia), by naładować. Po każdym użyciu urządzenie potrzebuje czasu na reset.
     m_Metadata:
       m_Items: []
   - m_Id: 88855356914843648
@@ -3936,6 +3936,726 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 91520728721833988
     m_Localized: Pusta, otwarta, czeka. Napełnij ją i zostaw na frontowej ladzie przy zamknięciu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023379742720
+    m_Localized: Neon – brak towaru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657280
+    m_Localized: Może zostać skonfigurowany, by zniechęcić niektórych klientów. Musi znaleźć się na wystawie przed podniesieniem rolety. Niektórzy unikalni klienci ignorują ten znak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 96819023442657281
+    m_Localized: 'Zasila sklep, gdy stabilność wynosi powyżej {0}. Stabilność spada co noc, a reaktor wybucha przy wartości 0. Złom przywraca {1:plural:{} punkt|{} punkty|{} punktów} stabilności. Śmieci przywracają {2:plural:{} punkt|{} punkty|{} punktów} stabilności, ale obniżają maksymalną stabilność o {3}. Wszystkie zwykłe części elektroniczne zapewniają jeden punkt ulepszeń: aktywuj reaktor, by je wydać. Zapewnia co noc magazynowany ładunek, który najpierw płaci za przetworniki. Użycie ogniwa energetycznego na reaktorze zwiększa maksymalny magazynowany ładunek.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265556340736
+    m_Localized: Recyklator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895168
+    m_Localized: Działa przez noc, by rozbić wstawione przedmioty na materiały podstawowe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895169
+    m_Localized: Instrukcja użycia recyklatora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895170
+    m_Localized: "[Wpływ modułu]: \n  Wydajność: zużycie energii\n  Działanie: przedmioty przetworzone przez noc\n  Jakość: ilość materiałów"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895171
+    m_Localized: Stłuczka szklana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895172
+    m_Localized: Rozbite i posortowane szkło, gotowe do ponownego przetworzenia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895173
+    m_Localized: Materiał do drukarek 3D do wytwarzania szklanych butelek.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895174
+    m_Localized: Czip do drukarki 3D (x{0} pusta butelka po piwie)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895175
+    m_Localized: Czip do drukarki 3D (x{0} butelka po winie)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895176
+    m_Localized: Programator modułów
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895177
+    m_Localized: Narzędzie do zmiany cech modułu. Każde nadpisanie zastępuje jedną cechę nową, losową. Odnawia się z czasem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895178
+    m_Localized: Hipertechnologiczny programator modułów
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895179
+    m_Localized: Programator modułów, który magazynuje ładunki bez limitu. Każdej nocy zyskuje jeden ładunek z ogniwa energetycznego. Każde nadpisanie zastępuje jedną cechę nową, losową.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895180
+    m_Localized: Pakowarka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895181
+    m_Localized: Zmniejsza przez noc uwagę sąsiadujących, skradzionych przedmiotów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895182
+    m_Localized: Przemysłowe narzędzie do pakowania, często używane do ponownego oznaczania i pakowania skradzionych przedmiotów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895183
+    m_Localized: Prasa kanalizówy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895184
+    m_Localized: Użyj na uzdatniaczu wody, by zainstalować. Uzdatniacz będzie następnie przetwarzał odpady organiczne usunięte z wody w granulat z kanalizówy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895185
+    m_Localized: Ubijacz złomu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895186
+    m_Localized: 'Użycie: na {0} lub {1}. Ubija w bryłę do {2} jednostek. Użyj na bryle, by połączyć z egzemplarzem przechowanym w środku.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895187
+    m_Localized: Organizer części
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895188
+    m_Localized: 'Użycie: na {0} lub {1}. Sortuje na tace lub pudełka do {2} jednostek. Użyj na tacy lub pudełku, by połączyć z egzemplarzem przechowanym w środku.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895189
+    m_Localized: Nawijarka do przewodów
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895190
+    m_Localized: 'Użycie: na {0} lub {1}. Nawija na szpulę {2} jednostek. Użyj na szpuli, by połączyć z egzemplarzem przechowanym w środku.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895191
+    m_Localized: Ubity złom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895192
+    m_Localized: Złom ubity w bryłę.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895193
+    m_Localized: Taca części elektronicznych (zwykłych)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895194
+    m_Localized: Zwykłe części elektroniczne posortowane na tacy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895195
+    m_Localized: Szpula przewodów
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895196
+    m_Localized: Przewody elektryczne nawinięte na szpulę.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895197
+    m_Localized: Prasa do elaboracji amunicji
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895198
+    m_Localized: Działa przez noc, by składać amunicję z pocisków, łusek, prochu i spłonek. Może również czyścić łuski.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895199
+    m_Localized: Proch strzelniczy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895200
+    m_Localized: Ładunek miotający do prasy do elaboracji amunicji każdego kalibru. Większe kalibry wymagają więcej użyć na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895201
+    m_Localized: Spłonki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895202
+    m_Localized: Uniwersalne spłonki do prasy do elaboracji amunicji. Jedno użycie na garść dla każdego kalibru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895203
+    m_Localized: Łuski mosiężne .22 SR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895204
+    m_Localized: Puste łuski .22 SR do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895205
+    m_Localized: Łuski mosiężne 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895206
+    m_Localized: Puste łuski 10 mm do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895207
+    m_Localized: Pociski .22 SR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895208
+    m_Localized: Pociski do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895209
+    m_Localized: Pociski .22 SR (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895210
+    m_Localized: Pociski przeciwpancerne do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895211
+    m_Localized: Pociski .22 SR (gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895212
+    m_Localized: Pociski gumowe do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895213
+    m_Localized: Pociski 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895214
+    m_Localized: Pociski do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895215
+    m_Localized: Pociski 10 mm (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895216
+    m_Localized: Pociski przeciwpancerne do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895217
+    m_Localized: Pociski 10 mm (gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895218
+    m_Localized: Pociski gumowe do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895219
+    m_Localized: Czip do drukarki 3D (x{0} pociski .22 SR gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895220
+    m_Localized: Czip do drukarki 3D (x{0} pociski 10 mm gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895221
+    m_Localized: Czip do drukarki 3D (x{0} pociski .22 SR)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895222
+    m_Localized: Czip do drukarki 3D (x{0} pociski 10 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895223
+    m_Localized: Czip do drukarki 3D (pociski .22 SR AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895224
+    m_Localized: Czip do drukarki 3D (pociski 10 mm AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895225
+    m_Localized: Czip do drukarki 3D (x{0} łuski mosiężne .22 SR)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895226
+    m_Localized: Czip do drukarki 3D (x{0} łuski mosiężne 10 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895227
+    m_Localized: Amunicja kal. 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895228
+    m_Localized: Garść naładowanej śrutem amunicji kaliber 12, zabójczej na krótkim dystansie.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895229
+    m_Localized: Amunicja kal. 12 (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895230
+    m_Localized: Garść amunicji przeciwpancernej kaliber 12. Każdy strzał uwalnia grad strzałek, które przebijają osobistą osłonę balistyczną.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895231
+    m_Localized: Amunicja kal. 12 (gumowa)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895232
+    m_Localized: Garść amunicji obezwładniającej kaliber 12. Gumowe pociski mają obezwładniać cel, nie zabijając.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895233
+    m_Localized: Granat 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895234
+    m_Localized: Wybuchowy granat 25 mm do granatnika. Poradzi sobie z pokojem oraz jego zawartością.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895235
+    m_Localized: Granat 25 mm (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895236
+    m_Localized: Granat przeciwpancerny 25 mm do granatnika. Ładunek kumulacyjny jest w stanie przebić ciężki pancerz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895237
+    m_Localized: Granat 25 mm (prawie nieśmiercionośny)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895238
+    m_Localized: Był klasyfikowany jako obezwładniający, dopóki oficer Jenkins nie trafił nim demonstranta w głowę. A niech cię, Jenkins!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895239
+    m_Localized: Łuski kal. 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895240
+    m_Localized: Puste łuski kaliber 12 do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895241
+    m_Localized: Pociski kal. 12
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895242
+    m_Localized: Śrut do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895243
+    m_Localized: Pociski kal. 12 (strzałki)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895244
+    m_Localized: Przeciwpancerne strzałki do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895245
+    m_Localized: Pociski kal. 12 (gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895246
+    m_Localized: Gumowy śrut do prasy do elaboracji amunicji. Jedno użycie na garść.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895247
+    m_Localized: Czip do drukarki 3D (x{0} pociski kal. 12 gumowe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895248
+    m_Localized: Czip do drukarki 3D (x{0} pociski kal. 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895249
+    m_Localized: Czip do drukarki 3D (strzałki kal. 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895250
+    m_Localized: Czip do drukarki 3D (x{0} łuski kal. 12)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895251
+    m_Localized: Narzędzia precyzyjne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895252
+    m_Localized: Znajdując się w ekwipunku, dodają {0}% do szans na powodzenie odnowienia broni elementami broni. Można ich również użyć na broni, by ją rozłożyć bez utraty materiałów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895253
+    m_Localized: Zaawansowane narzędzia precyzyjne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895254
+    m_Localized: Znajdując się w ekwipunku, dodają {0}% do szans na powodzenie odnowienia broni elementami broni. Można ich również użyć na broni, by ją rozłożyć bez utraty materiałów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895255
+    m_Localized: Zużyte łuski .22 SR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895256
+    m_Localized: Zużyte łuski .22 SR. Przed ponownym użyciem muszą zostać wyczyszczone w prasie do elaboracji amunicji.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895257
+    m_Localized: Zużyte łuski 10 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895258
+    m_Localized: Zużyte łuski 10 mm. Przed ponownym użyciem muszą zostać wyczyszczone w prasie do elaboracji amunicji.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895259
+    m_Localized: Ubity złom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895260
+    m_Localized: Złom w bryle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895261
+    m_Localized: Pudełko śrub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895262
+    m_Localized: Metalowe śruby w pudełku.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895263
+    m_Localized: Szpula filamentu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895264
+    m_Localized: Filament do drukarki 3D na szpuli.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895265
+    m_Localized: Zepsuta maszyna ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895266
+    m_Localized: Niewielka, zepsuta maszyna. Otwórz ją i ostrożnie wyjmij części.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895267
+    m_Localized: Średnia zepsuta maszyna. Można z niej więcej wyciągnąć, ale jest to trudniejsze.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895268
+    m_Localized: Duża zepsuta maszyna. W środku są dwa przewody pod napięciem; działaj powoli.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895269
+    m_Localized: Czytnik kart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895270
+    m_Localized: Neon – szrociarz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895271
+    m_Localized: Po umieszczeniu na wystawie neon przyciągnie złomiarzy sprzedających zepsute maszyny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895272
+    m_Localized: Dekonstruktor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895273
+    m_Localized: Działa przez noc, by rozmontować zepsute maszyny. Może bezpiecznie odbezpieczyć mechanizmy zabezpieczające, zamki na kartę oraz wydobyć zaklinowane moduły.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895274
+    m_Localized: Instrukcja użycia dekonstruktora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895275
+    m_Localized: "[Wpływ modułu]: \n  Wydajność: zużycie energii\n  Działanie: przedmioty zdekonstruowane przez noc\n  Jakość: ilość podstawowych materiałów"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895276
+    m_Localized: Zaawansowany podręcznik chemii
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103097265589895277
+    m_Localized: Podręcznik zawierający zaawansowane formuły chemiczne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636310732800
+    m_Localized: Programowalny czip do drukarki 3D
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287232
+    m_Localized: Pusty czip do drukarki 3D z pamięcią. Użyj na innym czipie do drukarki 3D, aby zeskanować przepis, a następnie aktywuj ten czip, aby wybrać przepis.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287233
+    m_Localized: Ukryty schowek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287234
+    m_Localized: Wiele, wiele lat temu ktoś zakopał pod zwałami Śmietniska pojemnik. Można w nim bezpiecznie przechowywać przedmioty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287235
+    m_Localized: Czip do drukarki 3D (x{0} spłonki)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287236
+    m_Localized: Pipeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287237
+    m_Localized: Wysoko precyzyjna pipeta. Kiedy jest pusta, przełączaj między ustawieniami 0,1 ml i 0,05 ml.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287238
+    m_Localized: Błyskawiczny chwyt przedni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287239
+    m_Localized: Celownik zmienny 1-8x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287240
+    m_Localized: Celownik kompaktowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287241
+    m_Localized: Kolimator HIVEMIND AR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287242
+    m_Localized: Kolimator korzystający z rzeczywistości rozszerzonej, wyposażony w szyfrowane łącze. Wymienia dane celownicze z każdą jednostką HIVEMIND w zasięgu i wyświetla je w optyce w czasie rzeczywistym, oznaczając cele za zasłoną, kiedy inna jednostka ma cel w zasięgu wzroku. Taktyczne jednostki reagowania używają ich w połączeniu z botami szturmowymi i powietrznymi z systemem HIVEMIND.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287243
+    m_Localized: Zmienny celownik o niskim powiększeniu 1-8x. Na stacji cele rzadko znajdują się dalej niż kilkaset metrów, więc celowniki o wysokim powiększeniu nie są używane.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287244
+    m_Localized: Dubeltówka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287245
+    m_Localized: Niezawodna dubeltówka. Ponadczasowość w prostej formie. Ulubieniec każdego sklepikarza z Niższych Poziomów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287246
+    m_Localized: Kolba dubeltówki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287247
+    m_Localized: Chwyt dubeltówki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287248
+    m_Localized: Ciężki SMG Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287249
+    m_Localized: Zhakowana czysta karta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287250
+    m_Localized: Niepozorna, zmodyfikowana karta, która skanuje i przechowuje unikalne jednorazowe kody autoryzacyjne innych kart jednorazowych.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287251
+    m_Localized: Granat 25 mm (programowalny odłamkowo-burzący)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287252
+    m_Localized: Programowalny, przeciwpiechotny granat 25 mm wybuchający w powietrzu. Zestaw czujników śledzi cel i detonuje granat w optymalnym punkcie lotu nad celem schowanym za osłoną.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287253
+    m_Localized: SMG Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287254
+    m_Localized: Czip do drukarki 3D (x{0} kolba dubeltówki)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287255
+    m_Localized: Czip do drukarki 3D (x{0} chwyt dubeltówki)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287256
+    m_Localized: Czip do drukarki 3D (x{0} błyskawiczny chwyt przedni)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287257
+    m_Localized: Czip do drukarki 3D (x{0} celownik kompaktowy)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287258
+    m_Localized: Czip do drukarki 3D (x{0} modułowe przedłużenie lufy)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287259
+    m_Localized: Czip do drukarki 3D (x{0} celownik zmienny 1-8x)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287260
+    m_Localized: Czip do drukarki 3D (x{0} kolimator HIVEMIND AR)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287261
+    m_Localized: Czip do drukarki 3D z dubeltówką
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287262
+    m_Localized: Szkielet SMG Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287263
+    m_Localized: Szkielet Ciężkiego SMG Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287264
+    m_Localized: Czip do drukarki 3D ze szkieletem SMG Stinger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287265
+    m_Localized: Czip do drukarki 3D ze szkieletem Ciężkiego SMG Decker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287266
+    m_Localized: Łuska 25 mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287267
+    m_Localized: Pusta łuska 25 mm do prasy do elaboracji amunicji. Tworzy jeden granat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287268
+    m_Localized: Pocisk 25 mm (prawie nieśmiercionośny)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287269
+    m_Localized: 'Pocisk prawie nieśmiercionośnego granatu do prasy do elaboracji amunicji. Zużycie prochu strzelniczego: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287270
+    m_Localized: Pocisk 25 mm (odłamkowo-burzący)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287271
+    m_Localized: 'Pocisk granatu odłamkowo-burzącego do prasy do elaboracji amunicji. Zużycie prochu strzelniczego: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287272
+    m_Localized: Pocisk 25 mm (AP)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287273
+    m_Localized: 'Pocisk granatu przeciwpancernego do prasy do elaboracji amunicji. Zużycie prochu strzelniczego: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287274
+    m_Localized: Pocisk 25 mm (programowalny odłamkowo-burzący)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287275
+    m_Localized: 'Pocisk wybuchającego w powietrzu granatu programowalnego do prasy do elaboracji amunicji. Zużycie prochu strzelniczego: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287276
+    m_Localized: Czip do drukarki 3D (łuski 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287277
+    m_Localized: Czip do drukarki 3D (pociski 25 mm do granatu prawie nieśmiercionośnego)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287278
+    m_Localized: Czip do drukarki 3D (pociski odłamkowo-burzące 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287279
+    m_Localized: Czip do drukarki 3D (pociski AP 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287280
+    m_Localized: Czip do drukarki 3D (pociski programowalne odłamkowo-burzące 25 mm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287281
+    m_Localized: Butelka siarki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287282
+    m_Localized: Czysty, żółty proszek siarki. Spala się na niebiesko.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287283
+    m_Localized: Butelka kultury katalitycznej
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287284
+    m_Localized: Wymagana przez niektóre reakcje. Nie zużywa się w trakcie reakcji. Neutralizowana przez ciepło, chlor i światło ultrafioletowe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287285
+    m_Localized: Butelka saletry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287286
+    m_Localized: Objęta ograniczeniami jako kluczowy składnik prochu strzelniczego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287287
+    m_Localized: Śruby (zestaw)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287288
+    m_Localized: Panel dostępu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287289
+    m_Localized: Przewody (zestaw)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287290
+    m_Localized: Panel strukturalny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287291
+    m_Localized: Panel wzmocniony
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103448636344287292
+    m_Localized: Mechanizm zabezpieczający
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597476089856
+    m_Localized: Maszyna rozkłada przedmioty na ich materiały podstawowe, zwracając niektóre części wykorzystane do ich stworzenia. Wstaw do niej złom, kawałki szkła, puste butelki, amunicję lub wydrukowane przedmioty. W przypadku mniejszych przedmiotów do wytworzenia jednego materiału koniecznych może być kilka egzemplarzy. Wymaga źródła zasilania z odpowiednią ilością energii. Proces trwa przez noc. Maszynę można ulepszyć modułami.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255680
+    m_Localized: Działa przez noc po zapewnieniu energii i zepsutej maszyny. Rozbiera na części maszyny wejściowe, nie włączając mechanizmów zabezpieczających. Automatycznie otwiera zamki na kartę oraz wydobywa zaklinowane moduły.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255681
+    m_Localized: Tani pistolet maszynowy o bardzo wysokiej szybkostrzelności na amunicję .22 SR. Przydatny do zalania celu gradem pocisków. Ograniczone możliwości przebijania pancerzy. Przez swoją zawodność nie jest hitem wśród klientów.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 103826597501255682
+    m_Localized: Porządny pistolet maszynowy na amunicję 10 mm. Bardzo podobny do Ciężkiego SMG Peacemaker. Działa odrobinę gorzej, ale jest tańszy, lżejszy i mniejszy.
     m_Metadata:
       m_Items: []
   references:

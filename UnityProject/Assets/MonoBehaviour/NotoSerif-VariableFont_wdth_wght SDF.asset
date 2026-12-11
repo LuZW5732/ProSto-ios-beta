@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: NotoSerif-VariableFont_wdth,wght SDF
   m_EditorClassIdentifier:
   hashCode: -1503403576
-  material: {fileID: 2100000, guid: 223b01866a093954cada60bfbbb3bcfb, type: 2}
+  material: {fileID: 2100000, guid: a8786058992f74940ad56108f05aaf4e, type: 2}
   materialHashCode: -992688920
   m_Version: 1.1.0
   m_SourceFontFileGUID: 3e7619e3234969f41bb83c508bd1cee6
@@ -20697,7 +20697,7 @@ MonoBehaviour:
     m_GlyphIndex: 2097
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 82eeda3cb25736041bff8632c3daaed9, type: 3}
+  - {fileID: 2800000, guid: b7d59aaba6f86e14a97156a6779668aa, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

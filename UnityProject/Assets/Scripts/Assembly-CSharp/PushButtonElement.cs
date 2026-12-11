@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -60,7 +59,7 @@ public class PushButtonElement : PixelElement
 		{
 			if (text != null)
 			{
-				return text.Count() > 0;
+				return text.Length > 0;
 			}
 			return false;
 		}

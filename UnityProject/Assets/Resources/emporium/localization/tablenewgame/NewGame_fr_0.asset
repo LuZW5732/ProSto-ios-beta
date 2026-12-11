@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: fr
-  m_SharedData: {fileID: 11400000, guid: 64b2e850801a6fb4ebd9579f7e7462a4, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 95920b8b4e4b3764580606173bfa7f2a, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -324,6 +324,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 112700634117750784
     m_Localized: "Vous tenez une boutique dans les strates inférieures d'une station spatiale tentaculaire. Autrefois, vous joigniez les deux bouts en furetant parmi les ordures, mais un mystérieux mentor vous a enseigné les rudiments du commerce et prêté une somme généreuse pour vous mettre le pied à l'étrier. Ses motivations demeurent obscures.\nVous devez à présent rester à flot en dépit de l'avarice du propriétaire, qui menace de vous faire expulser au moindre manquement. Réalisez un bénéfice, négociez un prêt et rachetez la boutique pour vous faire une place pérenne dans la station.\nUn seul mot d'ordre : survivre, coûte que coûte, dans l'espoir de bâtir un avenir meilleur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202015302279282688
+    m_Localized: Enseigne néon (recyclage)
     m_Metadata:
       m_Items: []
   references:

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Appearances Database
   m_EditorClassIdentifier:
   data:
-  - {fileID: 11400000, guid: 00e7ddfd917402544ac21abd8f298aa8, type: 2}
-  - {fileID: 11400000, guid: 4dff1a028d143b44c886e330c7a4f9b1, type: 2}
-  - {fileID: 11400000, guid: a55a0e494ab5ccb45a2e91e88f7d376d, type: 2}
-  - {fileID: 11400000, guid: e59875b917554be44a16702a1fb873f7, type: 2}
-  - {fileID: 11400000, guid: 15c44acba522b484899045111e25f7f7, type: 2}
-  - {fileID: 11400000, guid: 3044702975d87ee48afece5a8a7b27d4, type: 2}
-  - {fileID: 11400000, guid: 6afaa014a03511d40a424d03b2f8f54b, type: 2}
-  - {fileID: 11400000, guid: 973232f938bd39d4c9bd9938325eab20, type: 2}
+  - {fileID: 11400000, guid: 56654373ad4f6624a8c2ff8b99d9b4fb, type: 2}
+  - {fileID: 11400000, guid: 19725fd75b0a3454ebf4b6f4c508da19, type: 2}
+  - {fileID: 11400000, guid: d138a41c84b976e44b01f69b16252e3e, type: 2}
+  - {fileID: 11400000, guid: 27026469a49c90648ae32c46cfba45dd, type: 2}
+  - {fileID: 11400000, guid: 7a3c49fc9d42af74891e39d5405798e6, type: 2}
+  - {fileID: 11400000, guid: c72d497fc4fecae46858e066a18d5692, type: 2}
+  - {fileID: 11400000, guid: fc75a12bbd2f1c04e966d9f74f42e344, type: 2}
+  - {fileID: 11400000, guid: 62b6de0d87185c240a8df982236d9d3f, type: 2}

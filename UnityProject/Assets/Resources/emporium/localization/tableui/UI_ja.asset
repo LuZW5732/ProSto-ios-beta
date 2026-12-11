@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: ja
-  m_SharedData: {fileID: 11400000, guid: d2871279070a02c4cad0d83341acf88b, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 0d1866db44390d84c84c102c44dbd61b, type: 2}
   m_Metadata:
     m_Items:
     - rid: 5621084498384125957
@@ -905,7 +905,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587213072384000
-    m_Localized: 浄水タブレットは、まず化学汚染を減らし、残った効果で微生物汚染を除去します。大きなボトル1本分のラストウォーターならタブレット1錠で足りますが、さらに汚れた水には複数必要になる場合があります。
+    m_Localized: 浄水タブレットは、まず化学汚染を減らし、残った効果で微生物汚染を除去します。大きなボトル1本分のラストウォーターならタブレット1錠で足りますが、さらに汚れた水には複数必要になる場合もあります。
     m_Metadata:
       m_Items: []
   - m_Id: 97587223478452224
@@ -913,7 +913,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97587234954067968
-    m_Localized: 浄水タブレットとろ過器を併用すれば、初期の純度によってはほとんどの水をベースウォーター、あるいは高品質な水まで引き上げられるはずです。汚染のひどい水には、タブレットが何錠も必要になる場合があります。
+    m_Localized: 浄水タブレットとろ過器を併用すれば、初期の純度によってはほとんどの水がベースウォーター、あるいは高品質な水まで水質が上がるはずです。汚染の激しい水には、タブレットが何錠も必要になる場合があります。
     m_Metadata:
       m_Items: []
   - m_Id: 97587251731283968
@@ -2949,11 +2949,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 186842463947505664
-    m_Localized: セルピコからのお礼：ひとつ選ぼう。
+    m_Localized: セルピコからのお礼を1つ選ぼう。
     m_Metadata:
       m_Items: []
   - m_Id: 187082072463818752
-    m_Localized: エレノアからのお礼：ひとつ選ぼう。
+    m_Localized: エレノアからのお礼を1つ選ぼう。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628563652608
@@ -2961,15 +2961,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401344
-    m_Localized: 収納コーディネーター
+    m_Localized: 保管コーディネーター
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401345
-    m_Localized: 新規プリセット作成
+    m_Localized: 新しいプリセットを作成
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401346
-    m_Localized: 空のプリセットを追加する。
+    m_Localized: 空きプリセット行が追加される。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401347
@@ -2977,7 +2977,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401348
-    m_Localized: プリセットはまだない。「新規プリセット作成」をクリックして始めよう。
+    m_Localized: まだプリセットはない。まずは新しいプリセットを作成しよう。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401349
@@ -2989,11 +2989,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401351
-    m_Localized: 停止
+    m_Localized: 中止
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401352
-    m_Localized: 店内の容器をクリックすると、このプリセットに追加される。Escか右クリックで追加をやめる。
+    m_Localized: 店にある容器をクリックすると、このプリセットに追加できる。Escか右クリックで追加を中止。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401353
@@ -3001,67 +3001,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401354
-    m_Localized: クリックしてからキーを押すと、このプリセットのホットキーになる。使えないキーもある。
+    m_Localized: クリックしてからキーを押すと、このプリセットのホットキーとして割り当てられる。一部のキーは使用不可。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401355
-    m_Localized: このプリセットを削除する。
+    m_Localized: このプリセットが削除される。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401356
-    m_Localized: '{0}：クリックでこのプリセットから外す。'
+    m_Localized: '{0}：クリックでこのプリセットから削除される。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401357
-    m_Localized: （見つからない）
+    m_Localized: （ない）
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401358
-    m_Localized: このアイテムはもう店にない。
+    m_Localized: このアイテムは店からなくなっている。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401359
-    m_Localized: '{0}に追加中：店内の容器をクリック。Escか右クリックで終了。'
+    m_Localized: '{0}に追加中：店にある容器をクリックしよう。Escか右クリックで追加を中止。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401360
-    m_Localized: '{0}のキーを押してね。Escか右クリックでキャンセル。'
+    m_Localized: '{0}に割り当てるキーを押そう。Escか右クリックで中止。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401361
-    m_Localized: '{0}はもうゲームで使われている。別のキーを押してね。Escか右クリックでキャンセル。'
+    m_Localized: '{0}はすでにゲームで使用されている。別のキーを押そう。Escか右クリックで中止。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401362
-    m_Localized: '{0}に追加中：容器をクリック。Escか右クリックで終了。'
+    m_Localized: '{0}に追加中：容器をクリックしよう。Escか右クリックで追加を中止。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401363
-    m_Localized: '{0}は{1}に追加できない。'
+    m_Localized: '{0}を{1}に追加できない。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401364
-    m_Localized: '{0}はもう{1}に入っている。'
+    m_Localized: '{0}はすでに{1}に追加されている。'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401365
-    m_Localized: クリックで{0}を{1}に追加。
+    m_Localized: クリックで{0}が{1}に追加される。
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401366
-    m_Localized: '[有効]'
+    m_Localized: '[アクティブ]'
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401367
-    m_Localized: 外す
+    m_Localized: 削除
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401368
-    m_Localized: 付ける
+    m_Localized: 追加
     m_Metadata:
       m_Items: []
   - m_Id: 187385628601401369
-    m_Localized: '{0}とは両立できない。'
+    m_Localized: 「{0}」とは組み合わせられない。
     m_Metadata:
       m_Items: []
   - m_Id: 187856895863472128
@@ -3234,6 +3234,318 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 190788156584148992
     m_Localized: このMODのオンラインサービスにゲームの所有を証明する
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843716534272
+    m_Localized: 「{0}」では、使用できなくなった権限が宣言されています：\n{1}\n\nMODの作者が更新する必要があります。詳細はコンソール（mod-scan）で確認できます。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031744
+    m_Localized: 次回のアップデートで使用できなくなる権限が使用されています（{0}）。MODの作者が更新する必要があります。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031745
+    m_Localized: ゲーム側でMODが無効化されてからも、バックグラウンドでコードを実行しつづける
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031746
+    m_Localized: モニター上でゲーム画面を移動・サイズ変更する
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031747
+    m_Localized: 独自のコードから開発者コンソールのコマンドを実行しようとしたが、それはMODで許可されていない
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031748
+    m_Localized: 固定中
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031749
+    m_Localized: 固定中のアイテムは売却できない。解除すると販売できる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031750
+    m_Localized: 引退した商人はまだ来店していない。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031751
+    m_Localized: 訪問日：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031752
+    m_Localized: 通常の漁り屋
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031753
+    m_Localized: 物々交換したがる客
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031754
+    m_Localized: 精査可能アイテムの売り手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031755
+    m_Localized: 訪問日：ランダム
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031756
+    m_Localized: 食品の買い手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031757
+    m_Localized: 武器の買い手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031758
+    m_Localized: 日用品の買い手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031759
+    m_Localized: 引退した商人：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031760
+    m_Localized: 買い手：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031761
+    m_Localized: 売り手：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031762
+    m_Localized: 特殊：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031763
+    m_Localized: 食品まとめ売りの漁り屋
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031764
+    m_Localized: 水の売り手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031765
+    m_Localized: 素材の売り手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031766
+    m_Localized: 医療品の売り手
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031767
+    m_Localized: MOD投稿者のSteamアカウントを確認中です……
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031768
+    m_Localized: MOD投稿者のSteamプロフィールは非公開です。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031769
+    m_Localized: MOD投稿者のSteamアカウントは{0}（{1}）に作成されました。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031770
+    m_Localized: MOD投稿者のSteamアカウントを確認できませんでした。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031771
+    m_Localized: 本日
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195426843792031772
+    m_Localized: 精査可能アイテム：
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094353043456
+    m_Localized: 許可されていないアイテムを、どのランダムな売り手も持ってこなくなる。そのアイテムしか売らない売り手は、来店しなくなる。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403584
+    m_Localized: 在庫ページ：{0}/{1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403585
+    m_Localized: '{0}との取引：{1}%オフで評判アップ'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403586
+    m_Localized: 適用割引
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403587
+    m_Localized: 評判
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403588
+    m_Localized: 評判+{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403589
+    m_Localized: '{0}%割引する'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403590
+    m_Localized: 全額請求する
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403591
+    m_Localized: 商品での支払い：報酬の{0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403592
+    m_Localized: 商品での報酬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403593
+    m_Localized: 報酬を選ぼう
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403594
+    m_Localized: 受け取りが終わったら、客を帰らせよう。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403595
+    m_Localized: 残りの報酬
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403596
+    m_Localized: 選択中
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403597
+    m_Localized: '{0}個受け取る'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403598
+    m_Localized: 外側
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403599
+    m_Localized: 内側
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403600
+    m_Localized: 隠し場所
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403601
+    m_Localized: 上級化学ガイド
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403602
+    m_Localized: 木炭のレシピ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403604
+    m_Localized: "・ブレンダーに容器を取り付ける\n・ミールキノコかドリームキノコかニュートリフルーツを数個加える\n・材料を混ぜ合わせる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403605
+    m_Localized: ステップ2：蒸発
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403606
+    m_Localized: "・（任意）ニュートリフルーツのみ：タンパク質の体積と同量の酸性溶液を加えてから、ろ過器で溶液をろ過して大きな汚染物質を除去する\n・容器をエバポレーターにセットする\n・バッテリーで、エバポレーターに電力を供給する\n・蒸発が完了するのを翌日まで待つ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403607
+    m_Localized: ステップ3：炭化
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403608
+    m_Localized: "・（必須）容器が完全に乾燥していること\n・容器を改良した加熱プレートにセットする\n・容器を130～150°Cまで加熱し、植物性物質とでん粉を木炭に変える"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403609
+    m_Localized: 注：木炭は150°Cを超えると燃焼します
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403610
+    m_Localized: 硝石のレシピ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403611
+    m_Localized: 不純物を含む既製の硝石は、制限付きの化学用品に含まれています。
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403613
+    m_Localized: "・ブレンダーに容器を取り付ける\n・動物のフンを数個加える\n・ブレンダーを使い、有機廃棄物を作る"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403614
+    m_Localized: ステップ2：培養
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403615
+    m_Localized: "・有機廃棄物の体積の1/20に相当する触媒培養菌（一般的な化学用品から入手可能）を加える\n・有機廃棄物（水耕栄養タブレット）の体積の1/40に相当するミネラルを加える\n・容器を20～40°Cに保つ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403616
+    m_Localized: 注：70°Cを超える高温、塩素、紫外線は触媒培養菌を死滅させます
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403618
+    m_Localized: "・水を加えてから、ろ過器で溶液をろ過して大きな汚染物質を除去する\n・溶液を100°Cまで加熱し、触媒培養菌を死滅させる\n・容器をエバポレーターにセットし、蒸発が完了するのを翌日まで待つ"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403619
+    m_Localized: 火薬のレシピ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403621
+    m_Localized: "・硝石と木炭を用意する（前のページ参照）\n・硫黄を用意する（一般的な化学用品から入手可能）"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403622
+    m_Localized: ステップ2：混合
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403623
+    m_Localized: "・硝石、木炭、硫黄を75/15/10の比率で容器に加える\n・1セット分：硝石37.5ml、木炭7.5ml、硫黄5ml\n・材料を混ぜ合わせると火薬になる"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403624
+    m_Localized: 注：混合物はろ過しないでください。木炭と硫黄が除去されます
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403625
+    m_Localized: ステップ3：包装
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403626
+    m_Localized: "・（必須）混合物が乾燥していることを確認してから、容器を化学フィニッシャーにセットする\n・火薬のレシピを選ぶ\n・「出力」ボタンを押す\n・1回押すごとに、混合物の50mlが消費される"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403627
+    m_Localized: ステップ4：獲得
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201705094382403628
+    m_Localized: "・純度が高いほど、得られる使用可能な火薬の量が増える\n・化学フィニッシャーは、純度が45%未満の火薬を受け付けない"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056463987556352
+    m_Localized: メモリ内のレシピ：{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722176
+    m_Localized: すべての所持チップをスキャン
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722177
+    m_Localized: アクティブ
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722178
+    m_Localized: 削除
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202056464012722179
+    m_Localized: 不明なレシピ（{0}）
+    m_Metadata:
+      m_Items: []
+  - m_Id: 202434314658168832
+    m_Localized: '{0}：別の専門分野の初回改良費用が、通常価格の{1}%になる。'
     m_Metadata:
       m_Items: []
   references:

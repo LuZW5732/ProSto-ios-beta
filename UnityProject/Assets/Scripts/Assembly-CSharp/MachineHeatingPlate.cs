@@ -57,24 +57,28 @@ public class MachineHeatingPlate
 				state.Enable().SetInt(index);
 			});
 		};
-		int num = machine.GetTagReadonly("HEATING_PLATE_STATE").GetInt();
+		int num = machine.ReadTagInt("HEATING_PLATE_STATE");
 		modes.Select((num == 1 || num == 2) ? num : 0);
 		machine.onOneSecondItemFunc = (GameItem gameItem, GameInventory inventory, SlotMarker slot) =>
 		{
-			int num2 = machine.GetTagReadonly("HEATING_PLATE_STATE").GetInt();
+			int num2 = machine.ReadTagInt("HEATING_PLATE_STATE");
 			if (num2 >= 0 && num2 <= 2 && modes.selected != num2)
 			{
 				modes.Select(num2);
 			}
-			if (MachineBlender.GetUpgradeCount(machine) < 2)
+			bool flag = !ChemicalHelper.IsNightSimulationRunning;
+			if (flag)
 			{
-				buttonMinus.Hide();
-				buttonPlus.Hide();
-			}
-			else
-			{
-				buttonMinus.Show();
-				buttonPlus.Show();
+				if (MachineBlender.GetUpgradeCount(machine) < 2)
+				{
+					buttonMinus.Hide();
+					buttonPlus.Hide();
+				}
+				else
+				{
+					buttonMinus.Show();
+					buttonPlus.Show();
+				}
 			}
 			int fixedTarget = MachineBlender.GetUpgradeCount(machine) switch
 			{
@@ -82,21 +86,24 @@ public class MachineHeatingPlate
 				1 => 160, 
 				_ => -1, 
 			};
-			if (fixedTarget >= 0 && machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt() != fixedTarget)
+			if (fixedTarget >= 0 && machine.ReadTagInt("CURRENT_TARGET_TEMP") != fixedTarget)
 			{
 				machine.ModifyTag("CURRENT_TARGET_TEMP", (TagState state) =>
 				{
 					state.Enable().SetInt(fixedTarget);
 				}, skipValidate: true);
 			}
-			tempControl.SetText(MetaHelper.FormatTemperature(machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt()));
-			if (containerSlot.childItem != null && itemWindow.IsVisible())
+			if (flag)
 			{
-				tempLabel.SetText(MetaHelper.FormatTemperature((int)containerSlot.childItem.GetTagReadonly("CONTAINER_TEMP_TAG").GetDouble()));
-			}
-			else
-			{
-				tempLabel.SetText(LocHelper.GetLocalizedMechanic("mech_heating_plate_temp_na"));
+				tempControl.SetText(MetaHelper.FormatTemperature(machine.ReadTagInt("CURRENT_TARGET_TEMP")));
+				if (containerSlot.childItem != null && itemWindow.IsVisible())
+				{
+					tempLabel.SetText(MetaHelper.FormatTemperature((int)containerSlot.childItem.ReadTagDouble("CONTAINER_TEMP_TAG")));
+				}
+				else
+				{
+					tempLabel.SetText(LocHelper.GetLocalizedMechanic("mech_heating_plate_temp_na"));
+				}
 			}
 			if (num2 != 0 && containerSlot.childItem != null && !WaterHelper.IsEmpty(containerSlot.childItem))
 			{
@@ -105,17 +112,17 @@ public class MachineHeatingPlate
 		};
 		buttonMinus.SetCallback(() =>
 		{
-			int targetTemp = machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt() - 5;
+			int targetTemp = machine.ReadTagInt("CURRENT_TARGET_TEMP") - 5;
 			targetTemp = Math.Max(targetTemp, 26);
 			machine.ModifyTag("CURRENT_TARGET_TEMP", (TagState state) =>
 			{
 				state.Enable().SetInt(targetTemp);
 			});
-			tempControl.SetText(MetaHelper.FormatTemperature(machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt()));
+			tempControl.SetText(MetaHelper.FormatTemperature(machine.ReadTagInt("CURRENT_TARGET_TEMP")));
 		});
 		buttonPlus.SetCallback(() =>
 		{
-			int targetTemp = machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt() + 5;
+			int targetTemp = machine.ReadTagInt("CURRENT_TARGET_TEMP") + 5;
 			if (MachineBlender.GetUpgradeCount(machine) == 0)
 			{
 				targetTemp = Math.Min(targetTemp, 99);
@@ -128,7 +135,7 @@ public class MachineHeatingPlate
 			{
 				state.Enable().SetInt(targetTemp);
 			});
-			tempControl.SetText(MetaHelper.FormatTemperature(machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt()));
+			tempControl.SetText(MetaHelper.FormatTemperature(machine.ReadTagInt("CURRENT_TARGET_TEMP")));
 		});
 		return machine;
 	}
@@ -163,9 +170,9 @@ public class MachineHeatingPlate
 		{
 			num = 30.0;
 		}
-		double currentTemp = containerSlot.childItem.GetTagReadonly("CONTAINER_TEMP_TAG").GetDouble();
+		double currentTemp = containerSlot.childItem.ReadTagDouble("CONTAINER_TEMP_TAG");
 		int totalVolume = WaterHelper.GetTotalVolume(containerSlot.childItem);
-		int num2 = machine.GetTagReadonly("CURRENT_TARGET_TEMP").GetInt();
+		int num2 = machine.ReadTagInt("CURRENT_TARGET_TEMP");
 		if (MachineBlender.GetUpgradeCount(machine) == 3)
 		{
 			num *= 4.0;

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: _PartialBlit
-  m_Shader: {fileID: 4800000, guid: 80d671595460ef1468469e59f35a5343, type: 3}
+  m_Shader: {fileID: 4800000, guid: ff5126557659862419b83b2ee10d3071, type: 3}
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4

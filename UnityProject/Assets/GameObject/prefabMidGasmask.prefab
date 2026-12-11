@@ -47,10 +47,10 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   frames:
-  - {fileID: 21300000, guid: 2aac20c78bf81254c9e6c4dfadc587b4, type: 2}
-  - {fileID: 21300000, guid: d2e87818ffc92f149ac9498c7478e3d8, type: 2}
-  - {fileID: 21300000, guid: e9e4404ac7eb77e4b9c792fe94416acf, type: 2}
-  - {fileID: 21300000, guid: 6d59d2936c2763c46b66b191f6eba1e7, type: 2}
+  - {fileID: 21300000, guid: b71f271552c5e2948997727e5f9f05b1, type: 2}
+  - {fileID: 21300000, guid: dc22e127d12b752438e890189c851ac9, type: 2}
+  - {fileID: 21300000, guid: a9e5fdcb764213e42a60bd19a5eb7086, type: 2}
+  - {fileID: 21300000, guid: dcd5df41c3e1f6145a00a4ba53938d1a, type: 2}
   frameRate: 0.15
 --- !u!212 &212618682377417806
 SpriteRenderer:
@@ -93,7 +93,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 2aac20c78bf81254c9e6c4dfadc587b4, type: 2}
+  m_Sprite: {fileID: 21300000, guid: b71f271552c5e2948997727e5f9f05b1, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

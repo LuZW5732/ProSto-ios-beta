@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -50,7 +49,7 @@ public class BannerLocationElement : SelectableElement
 		{
 			if (text != null)
 			{
-				return text.Count() > 0;
+				return text.Length > 0;
 			}
 			return false;
 		}

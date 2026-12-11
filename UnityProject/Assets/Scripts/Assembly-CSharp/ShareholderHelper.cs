@@ -73,6 +73,29 @@ public static class ShareholderHelper
 		return baseDiscount + -15;
 	}
 
+	public static void AnnounceDividends()
+	{
+		if (StoreStation.Instance == null || PlayerStore.Instance == null)
+		{
+			return;
+		}
+		int num = StoreStation.Instance.dayCounter % 7;
+		foreach (Dividend dividend in dividends)
+		{
+			if (dividend.weekday == num && NetworkUpgrade.IsUnlocked(dividend.upgradeId))
+			{
+				PlayerStore.Instance.AddNightLog(Message(dividend));
+				PlayerStore.Instance.storeClientData.dividendAnnouncedDay = StoreStation.Instance.dayCounter;
+			}
+		}
+	}
+
+	private static string Message(Dividend dividend)
+	{
+		string text = (PlayerStore.Instance.networkUpgrade.TryGetValue(dividend.supplierUpgradeId, out var value) ? value.GetLocalizedTitle() : dividend.supplierUpgradeId);
+		return LocHelper.GetLocalizedMechanic("mech_nightlog_dividend", text);
+	}
+
 	public static void HandleDividends()
 	{
 		if (StoreStation.Instance == null || PlayerStore.Instance == null)
@@ -103,8 +126,15 @@ public static class ShareholderHelper
 					PlayerStore.Instance.AddDirectSellingItemToTable(item, isOwend: true);
 				}
 			}
-			string text = (PlayerStore.Instance.networkUpgrade.TryGetValue(dividend.supplierUpgradeId, out var value) ? value.GetLocalizedTitle() : dividend.supplierUpgradeId);
-			PlayerStore.Instance.AddNightLog(LocHelper.GetLocalizedMechanic("mech_nightlog_dividend", text));
+			StoreClientData storeClientData = PlayerStore.Instance.storeClientData;
+			if (storeClientData.dividendAnnouncedDay != StoreStation.Instance.dayCounter)
+			{
+				storeClientData.dividendAnnouncedDay = StoreStation.Instance.dayCounter;
+				if (StoreUIManager.Instance != null)
+				{
+					StoreUIManager.Instance.Notify(Message(dividend));
+				}
+			}
 		}
 	}
 

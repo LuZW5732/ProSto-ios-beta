@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pixelary SDF
   m_EditorClassIdentifier:
   hashCode: 126823635
-  material: {fileID: 2100000, guid: 3669266358709c843bb5fdff93edb9a6, type: 2}
+  material: {fileID: 2100000, guid: 80b53d66e14262b439fb3f960fdaa268, type: 2}
   materialHashCode: -820071405
   m_Version: 1.1.0
   m_SourceFontFileGUID: 049600b9747f8394c9f3db969a5cc730
@@ -1868,7 +1868,7 @@ MonoBehaviour:
     m_GlyphIndex: 99
     m_Scale: 1
   m_AtlasTextures:
-  - {fileID: 2800000, guid: 95515d2b194edc1469c785411545e312, type: 3}
+  - {fileID: 2800000, guid: 98392a5ccb21ee94c8d40ca10060f836, type: 3}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 0
   m_ClearDynamicDataOnBuild: 0

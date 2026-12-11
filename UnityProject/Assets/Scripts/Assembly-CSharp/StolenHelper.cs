@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class StolenHelper
 {
 	public const string STOLEN_TAG = "STOLEN_TAG";
@@ -166,6 +168,33 @@ public class StolenHelper
 				state.SetInt(heat);
 			});
 		}
+	}
+
+	public static int ReduceHeat(GameItem item, int amount)
+	{
+		if (item == null || amount <= 0 || !item.IsTag("STOLEN_TAG"))
+		{
+			return 0;
+		}
+		int num = item.GetTagReadonly("STOLEN_VALUE_INT").GetInt();
+		int num2 = Mathf.Min(num, amount);
+		int left = num - num2;
+		if (left <= 0)
+		{
+			item.DisableTag("STOLEN_TAG");
+			item.ModifyTag("STOLEN_VALUE_INT", (TagState state) =>
+			{
+				state.SetInt(0);
+			});
+		}
+		else
+		{
+			item.ModifyTag("STOLEN_VALUE_INT", (TagState state) =>
+			{
+				state.SetInt(left);
+			});
+		}
+		return Mathf.Max(0, num2);
 	}
 
 	public static void ApplyStolenDiscount(GameItem item)

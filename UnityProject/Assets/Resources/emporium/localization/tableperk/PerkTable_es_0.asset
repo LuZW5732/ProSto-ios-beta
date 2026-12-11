@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   m_LocaleId:
     m_Code: es
-  m_SharedData: {fileID: 11400000, guid: 121ca1bc99fe66246ac98a4fd477ca17, type: 2}
+  m_SharedData: {fileID: 11400000, guid: 8970b163a34c4724783b4075349aba70, type: 2}
   m_Metadata:
     m_Items: []
   m_TableData:
@@ -428,6 +428,42 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 89630520883593230
     m_Localized: La tienda está desconectada permanentemente de la red eléctrica de la estación y los apagones no te afectarán. Empieza con un microrreactor nuclear improvisado del Dr. Jackson que podrás ir mejorando. Genera electricidad para la tienda, pero necesitará reparaciones constantes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108147984357441536
+    m_Localized: La tienda ha perdido {0} puntos de atractivo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355006976000
+    m_Localized: Compartimento secreto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530432
+    m_Localized: Empieza con un minidepósito de contrabandista.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530433
+    m_Localized: Conexiones con proveedores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530434
+    m_Localized: Empiezas con todos los proveedores de Joe Wild desbloqueados, pero no recibirás muestras gratuitas. Todos los pedidos llegarán 1 día antes. Los pedidos de un día para otro solo llegarán en el mismo día si los efectúas antes de abrir la persiana metálica.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530435
+    m_Localized: Trastorno sonámbulo de ingesta indiscriminada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530436
+    m_Localized: De tanto en tanto, ingerirás un artículo con valor calórico al azar mientras duermes. Tomar ZeroChew ayuda a calmar tu apetito.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530437
+    m_Localized: Especialista
+    m_Metadata:
+      m_Items: []
+  - m_Id: 108499355040530438
+    m_Localized: Te permite empezar con {0} más. Empiezas con un neón «Sin existencias». La primera mejora que desbloquees de la red de contactos de Wild relacionada con otra profesión cuesta un {1} % de su precio habitual; el resto de mejoras de esa profesión costarán su precio normal. La primera mejora de otra profesión costará un {2} %, la siguiente un {3} % y así sucesivamente. Unirte a la Asociación de Tasadores cuesta un {4} % de la tasa habitual, excepto si escoges Aprendiz o Sin especialización.
     m_Metadata:
       m_Items: []
   references:

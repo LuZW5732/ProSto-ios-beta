@@ -8,7 +8,7 @@ LightingDataAsset:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: LightingData
-  m_Scene: {fileID: 102900000, guid: bf0520e4557e7b840b6ed28f3a89dfb6, type: 3}
+  m_Scene: {fileID: 102900000, guid: 7f93540b353b01246b7cd1361c1dfd0f, type: 3}
   m_Lightmaps: []
   m_AOTextures: []
   m_LightmapsCacheFiles: []

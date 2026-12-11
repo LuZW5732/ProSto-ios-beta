@@ -60,6 +60,10 @@ public class ModuleDirectory : ItemDirectory
 
 	private const int PRINTER_CHIP_COUNT_INTERNAL_SPRINGS_IMPROVED = 4;
 
+	private const int PRINTER_CHIP_COUNT_EMPTY_BEER_BOTTLE = 7;
+
+	private const int PRINTER_CHIP_COUNT_WINE_BOTTLE = 3;
+
 	protected override void InitDirectory()
 	{
 		Add("blank_module", () => BlankModule());
@@ -102,9 +106,18 @@ public class ModuleDirectory : ItemDirectory
 		Add("printer_chip_makeshift_toy_laser", () => PrinterChipMakeshiftToyLaser());
 		Add("printer_chip_small_bottle", () => PrinterChipSmallBottle());
 		Add("printer_chip_internal_springs_improved", () => PrinterChipInternalSpringsImproved());
+		Add("printer_chip_empty_beer_bottle", () => PrinterChipEmptyBeerBottle());
+		Add("printer_chip_wine_bottle", () => PrinterChipWineBottle());
 		Add("printer_chip_rds", () => PrinterChipRDS());
 		Add("printer_chip_laser_sight", () => PrinterChipLaserSight());
 		Add("printer_chip_silencer", () => PrinterChipSilencer());
+		Add("printer_chip_double_barrel_stock", () => CreateGunModChip("item_printer_chip_double_barrel_stock_name", "3D Printer Chip (x{0} Double Barrel Stock)", "double_barrel_stock", "printer_chip2", 3, 150, 24, (id: "scrap_metal", count: 2), null));
+		Add("printer_chip_double_barrel_pistol_grip", () => CreateGunModChip("item_printer_chip_double_barrel_pistol_grip_name", "3D Printer Chip (x{0} Double Barrel Pistol Grip)", "double_barrel_pistol_grip", "printer_chip2", 3, 150, 24, (id: "scrap_metal", count: 2), null));
+		Add("printer_chip_grip_express", () => CreateGunModChip("item_printer_chip_grip_express_name", "3D Printer Chip (x{0} Express Foregrip)", "grip_express", "printer_chip4", 2, 250, 24, (id: "scrap_metal", count: 1), ("printer_plastic", 2)));
+		Add("printer_chip_scope_compact", () => CreateGunModChip("item_printer_chip_scope_compact_name", "3D Printer Chip (x{0} Compact Scope)", "scope_compact", "printer_chip4", 2, 350, 48, (id: "glass_cullet", count: 1), ("scrap_metal", 4), requiresMetalPrinting: true));
+		Add("printer_chip_scope_variable", () => CreateGunModChip("item_printer_chip_scope_variable_name", "3D Printer Chip (x{0} 1-8x Variable Scope)", "scope_variable", "printer_chip4", 2, 450, 48, (id: "glass_cullet", count: 2), ("scrap_metal", 5), requiresMetalPrinting: false, requiresCnc: true));
+		Add("printer_chip_sight_ar_reflex", () => CreateGunModChip("item_printer_chip_sight_ar_reflex_name", "3D Printer Chip (x{0} HIVEMIND AR Reflex Sight)", "sight_ar_reflex", "printer_chip4", 2, 500, 60, (id: "glass_cullet", count: 1), ("common_electronic", 2), requiresMetalPrinting: false, requiresCnc: true));
+		Add("printer_chip_barrel", () => CreateGunModChip("item_printer_chip_barrel_name", "3D Printer Chip (x{0} Attachable Extended Barrel)", "barrel", "printer_chip4", 2, 350, 48, (id: "scrap_metal", count: 6), null, requiresMetalPrinting: true));
 		Add("printer_chip_22_mag", () => PrinterChip22Mag());
 		Add("printer_chip_22_mag_ext", () => PrinterChip22MagExt());
 		Add("printer_chip_22_mag_high", () => PrinterChip22MagHigh());
@@ -113,8 +126,12 @@ public class ModuleDirectory : ItemDirectory
 		Add("printer_chip_10_mag_high", () => PrinterChip10MagHigh());
 		Add("printer_chip_handmade_pistol_frame", () => PrinterChipHandmadePistolFrame());
 		Add("printer_chip_heavy_handmade_pistol_frame", () => PrinterChipHeavyHandmadePistolFrame());
+		Add("printer_chip_stinger_smg_frame", () => PrinterChipStingerSmgFrame());
+		Add("printer_chip_decker_smg_frame", () => PrinterChipDeckerSmgFrame());
 		Add("printer_chip_gun_part", () => PrinterChipGunPart());
+		Add("printer_chip_double_barrel_shotgun", () => PrinterChipDoubleBarrelShotgun());
 		Add("printer_module_cnc", () => PrinterModuleCNC());
+		Add("programmable_printer_chip", () => ProgrammableChipHelper.Create());
 		MachineProgressHelper.SetMachineTagDisplayName("Metal Printing Module", () => LocHelper.GetLocalizedItem("item_printer_module_metal_name"));
 		MachineProgressHelper.SetMachineTagDisplayName("CNC Module", () => LocHelper.GetLocalizedOrDefault("Item", "item_printer_module_cnc_name", "Computer Numerical Control Module"));
 		Add("printer_chip_box_cutter", () => CreateMeleeChip("item_printer_chip_box_cutter_name", "3D Printer Chip (x{0} Box Cutter)", "box_cutter", 3, 150, 34, (id: "scrap_metal", count: 2), ("printer_plastic", 1)));
@@ -483,6 +500,54 @@ public class ModuleDirectory : ItemDirectory
 		return gameItem;
 	}
 
+	private GameItem PrinterChipEmptyBeerBottle()
+	{
+		return CreateGlassChip("item_printer_chip_empty_beer_bottle_name", "3D Printer Chip (x{0} Empty Beer Bottle)", "empty_beer_bottle", 7, 40, 16);
+	}
+
+	private GameItem PrinterChipWineBottle()
+	{
+		return CreateGlassChip("item_printer_chip_wine_bottle_name", "3D Printer Chip (x{0} Wine Bottle)", "wine_bottle", 3, 60, 24);
+	}
+
+	private GameItem CreateGlassChip(string nameKey, string englishName, string targetId, int count, int price, int progress)
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_tool", "printer_chip7");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", nameKey, englishName, count);
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_printer_chip_desc");
+		gameItem.unitValue = price;
+		gameItem.EnableTag("PRINTER_CHIP_TAG");
+		MachineProgressHelper.SetSingleAdditionalRequiredItem(gameItem, "glass_cullet", 1);
+		MachineProgressHelper.InitProgressSourceItem(gameItem, progress, targetId, useDefaultTooltip: true, count);
+		AudioHelper.InitSmallModule(gameItem);
+		return gameItem;
+	}
+
+	private GameItem CreateGunModChip(string nameKey, string englishName, string targetId, string sprite, int count, int price, int progress, (string id, int count) first, (string id, int count)? second, bool requiresMetalPrinting = false, bool requiresCnc = false)
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_tool", sprite);
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", nameKey, englishName, count);
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_printer_chip_desc");
+		gameItem.unitValue = price;
+		gameItem.EnableTag("PRINTER_CHIP_TAG");
+		if (second.HasValue)
+		{
+			MachineProgressHelper.SetDualAdditionalRequiredItem(gameItem, first, second.Value);
+		}
+		else
+		{
+			MachineProgressHelper.SetSingleAdditionalRequiredItem(gameItem, first.id, first.count);
+		}
+		string requiredMachineTag = (requiresMetalPrinting ? "Metal Printing Module" : (requiresCnc ? "CNC Module" : null));
+		MachineProgressHelper.InitProgressSourceItem(gameItem, progress, targetId, useDefaultTooltip: true, count, requiredMachineTag);
+		if (requiresMetalPrinting & requiresCnc)
+		{
+			MachineProgressHelper.AddRequiredMachineTag(gameItem, "CNC Module");
+		}
+		AudioHelper.InitSmallModule(gameItem);
+		return gameItem;
+	}
+
 	private GameItem PrinterChipMakeshiftRDS()
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_tool", "printer_chip2");
@@ -767,6 +832,33 @@ public class ModuleDirectory : ItemDirectory
 		return gameItem;
 	}
 
+	private GameItem PrinterChipStingerSmgFrame()
+	{
+		GameItem gameItem = CreateCncChip("item_printer_chip_stinger_smg_frame_name", "Stinger SMG Frame 3D Printer Chip", "stinger_smg_frame", 1, 500, 80, framePrint: true, gunPartPrint: false);
+		MachineProgressHelper.SetDualAdditionalRequiredItem(gameItem, (itemID: "metal_ingot", count: 1), (itemID: "scrap_metal", count: 2));
+		return gameItem;
+	}
+
+	private GameItem PrinterChipDeckerSmgFrame()
+	{
+		GameItem gameItem = CreateCncChip("item_printer_chip_decker_smg_frame_name", "Decker Heavy SMG Frame 3D Printer Chip", "decker_smg_frame", 1, 600, 90, framePrint: true, gunPartPrint: false);
+		MachineProgressHelper.SetDualAdditionalRequiredItem(gameItem, (itemID: "metal_ingot", count: 2), (itemID: "scrap_metal", count: 1));
+		return gameItem;
+	}
+
+	private GameItem PrinterChipDoubleBarrelShotgun()
+	{
+		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_tool", "printer_chip_pistol");
+		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_printer_chip_double_barrel_shotgun_name", "Double Barrel Shotgun 3D Printer Chip");
+		gameItem.shortDescription = LocHelper.GetLocalizedItem("item_printer_chip_desc");
+		gameItem.unitValue = 400L;
+		gameItem.EnableTag("PRINTER_CHIP_TAG");
+		MachineProgressHelper.SetDualAdditionalRequiredItem(gameItem, (itemID: "gun_part", count: 1), (itemID: "scrap_metal", count: 3));
+		MachineProgressHelper.InitProgressSourceItem(gameItem, 48, "double_barrel_shotgun", useDefaultTooltip: true, 1, "Metal Printing Module");
+		AudioHelper.InitSmallModule(gameItem);
+		return gameItem;
+	}
+
 	private GameItem PrinterChipGunPart()
 	{
 		GameItem gameItem = CreateCncChip("item_printer_chip_gun_part_name", "Gun Part 3D Printer Chip", "gun_part", 3, 300, 30, framePrint: false, gunPartPrint: true);
@@ -778,7 +870,7 @@ public class ModuleDirectory : ItemDirectory
 	{
 		GameItem gameItem = Empty().SetSpriteAndShape("Items/items_module", "long_module3");
 		gameItem.name = LocHelper.GetLocalizedOrDefault("Item", "item_printer_module_cnc_name", "Computer Numerical Control Module");
-		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_printer_module_cnc_desc", "A module that allows the printer to use gun frame and gun part chips, together with the Metal Printing Module.");
+		gameItem.shortDescription = LocHelper.GetLocalizedOrDefault("Item", "item_printer_module_cnc_desc", "A module that allows the printer to use gun frame and gun part chips, together with the Metal Printer Module.");
 		gameItem.unitValue = 400L;
 		gameItem.SetGameItemType("PRINTER_MODULE");
 		gameItem.onSlotAddItemFunc = (Action<GameItem, GameInventory, SlotMarker>)Delegate.Combine(gameItem.onSlotAddItemFunc, (Action<GameItem, GameInventory, SlotMarker>)((GameItem item, GameInventory inventory, SlotMarker _) =>

@@ -124,6 +124,8 @@ public static class CreditsUI
 		new CreditGroup("credit_pub_sysadmin_devops", "System Administrator / DevOps Engineer", "Valerii Zotov")
 	};
 
+	private static readonly bool SHOW_LOCALIZATION_SECTION = false;
+
 	private static readonly CreditGroup[] LOCALIZATION = new CreditGroup[10]
 	{
 		new CreditGroup("credit_loc_director", "Director & Project Manager", "Marc Eybert-Guillon"),
@@ -233,7 +235,10 @@ public static class CreditsUI
 		Paragraph("Community", "Maslak, Alma Pons, AdrianNumbers, aleksandermg, Cahyo Melki, Ceurelian, Ch3kh0v, Chloroplaste, D E A N, DkRule, Eleanora, Grub, Honeydew81, Honeypot, Jack, Jmanis Catharg, Kingcat, l0v3rm4n69420, Lusatia, McVirusSempai, Ninija159, Persil, Qay, Resident_Neutral, Swat, TTX515, WREN_PL", 22f, TextAlignmentOptions.TopLeft);
 		Paragraph("CommunityNote", LocHelper.GetLocalizedMainMenu("credit_community_note"), 24f, TextAlignmentOptions.Top);
 		CompanySection(LocHelper.GetLocalizedOrDefault("MainMenu", "credit_publishing", "Publishing"), "tinyBuild", PUBLISHING);
-		CompanySection(LocHelper.GetLocalizedOrDefault("MainMenu", "credit_localization", "Localization"), "From the Void", LOCALIZATION);
+		if (SHOW_LOCALIZATION_SECTION)
+		{
+			CompanySection(LocHelper.GetLocalizedOrDefault("MainMenu", "credit_localization", "Localization"), "From the Void", LOCALIZATION);
+		}
 	}
 
 	private static void CompanySection(string title, string company, CreditGroup[] groups)

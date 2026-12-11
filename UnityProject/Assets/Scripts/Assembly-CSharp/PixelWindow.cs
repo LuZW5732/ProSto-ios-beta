@@ -113,7 +113,7 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		{
 			if (titleString != null)
 			{
-				return titleString.Count() > 0;
+				return titleString.Length > 0;
 			}
 			return false;
 		}
@@ -230,12 +230,12 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		topCloseButton.image.sprite = RenderHandler.LoadFromAtlas("Window/elements_outer", "border_top_button_x");
 		topCloseButton.image.SetNativeSize();
 #if UNITY_IOS
-        if (canMove)
-        {
-            topCloseButton.image.type = UnityEngine.UI.Image.Type.Simple;
-            topCloseButton.rectTransform.sizeDelta *= 1.375f;
-            titleHeight = Mathf.CeilToInt(topCloseButton.rectTransform.sizeDelta.y);
-        }
+		if (canMove)
+		{
+			topCloseButton.image.type = UnityEngine.UI.Image.Type.Simple;
+			topCloseButton.rectTransform.sizeDelta *= 1.375f;
+			titleHeight = Mathf.CeilToInt(topCloseButton.rectTransform.sizeDelta.y);
+		}
 #endif
 		topCloseButton.eventHandler.mouseDownFunc.Add((PointerEventData r) =>
 		{
@@ -275,11 +275,11 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		bottomResizeButton.image.sprite = RenderHandler.LoadFromAtlas("Window/elements_outer", "border_bottom_resizable_button");
 		bottomResizeButton.image.SetNativeSize();
 #if UNITY_IOS
-        if (canMove)
-        {
-            bottomResizeButton.image.type = UnityEngine.UI.Image.Type.Simple;
-            bottomResizeButton.rectTransform.sizeDelta *= 1.375f;
-        }
+		if (canMove)
+		{
+			bottomResizeButton.image.type = UnityEngine.UI.Image.Type.Simple;
+			bottomResizeButton.rectTransform.sizeDelta *= 1.375f;
+		}
 #endif
 		bottomResizeButton.eventHandler.mouseEnterFunc.Add((PointerEventData r) =>
 		{
@@ -613,6 +613,15 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		}
 	}
 
+	private void MoveToShowCanvas()
+	{
+		if (canMove)
+		{
+			UIFamilyLayer.BringWindowsToFront(this);
+		}
+		EnsureFloatingDock();
+	}
+
 	public PixelWindow Show()
 	{
 		StallWatchdog.Crumb("window " + CrumbName());
@@ -620,14 +629,10 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		{
 			return this;
 		}
+		MoveToShowCanvas();
 		handler.gameObject.SetActive(value: true);
 		RestoreOwnersContentTabs();
 		focusStamp = NextFocusStamp();
-		if (canMove)
-		{
-			UIFamilyLayer.BringWindowsToFront(this);
-		}
-		EnsureFloatingDock();
 		rectTransform.anchoredPosition = DockAnchorOffset();
 		WindowsHandler.TryAddWindow(this);
 		GraphUtils.FindAllChildrenType<GameInventory>(child).ForEach((GameInventory inv) =>
@@ -651,14 +656,10 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 			return this;
 		}
 		StallWatchdog.Crumb("window " + CrumbName());
+		MoveToShowCanvas();
 		handler.gameObject.SetActive(value: true);
 		RestoreOwnersContentTabs();
 		focusStamp = NextFocusStamp();
-		if (canMove)
-		{
-			UIFamilyLayer.BringWindowsToFront(this);
-		}
-		EnsureFloatingDock();
 		rectTransform.anchoredPosition = (Vector2)rectTransform.parent.InverseTransformPoint(mousePosition) + worldTranslation;
 		if (fixTooltipBounds)
 		{
@@ -990,6 +991,25 @@ public class PixelWindow : PixelElement, GraphNodeWindow, GraphNodeStorage, Mach
 		MachineryStyle.InitText(titleText, 10, MachineryStyle.TITLE_TEXT, HorizontalAlignmentOptions.Center, uppercase: true);
 		titleText.text.overflowMode = TextOverflowModes.Ellipsis;
 		titleText.text.text = titleString ?? "";
+		background.gameObject.AddComponent<MachineryRaycastHoles>().isHole = IsBodyHole;
+	}
+
+	private bool IsBodyHole(Vector2 point)
+	{
+		if (!(childElement is MachineryPanelRow machineryPanelRow))
+		{
+			return false;
+		}
+		int num = Mathf.FloorToInt(point.x) - LeftPadding();
+		int num2 = Mathf.FloorToInt(point.y) - TopPadding();
+		foreach (RectInt emptyArea in machineryPanelRow.EmptyAreas)
+		{
+			if (num >= emptyArea.xMin && num < emptyArea.xMax && num2 >= emptyArea.yMin && num2 < emptyArea.yMax)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private void MachineryValidate()

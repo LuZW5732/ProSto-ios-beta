@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class UseCountHelper
@@ -62,8 +63,8 @@ public class UseCountHelper
 		}
 		if (transferable)
 		{
-			item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => s.identifier.Equals(t.identifier)));
-			item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => s.identifier.Equals(t.identifier)));
+			item.mayThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.mayThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => CanPourInto(s, t)));
+			item.canThisTargetItemFunc = (Func<GameItem, GameItem, bool>)Delegate.Combine(item.canThisTargetItemFunc, (Func<GameItem, GameItem, bool>)((GameItem s, GameItem t) => CanPourInto(s, t)));
 		}
 		item.onThisTargetItemFunc = (Action<GameItem, GameItem>)Delegate.Combine(item.onThisTargetItemFunc, (Action<GameItem, GameItem>)((GameItem s, GameItem t) =>
 		{
@@ -102,6 +103,23 @@ public class UseCountHelper
 				}
 			}
 		}));
+	}
+
+	public static bool CanPourInto(GameItem source, GameItem target)
+	{
+		if (source == null || target == null || source == target)
+		{
+			return false;
+		}
+		if (source.identifier == null || !source.identifier.Equals(target.identifier))
+		{
+			return false;
+		}
+		if (!target.IsTag("USE_COUNT_ITEM_TAG"))
+		{
+			return false;
+		}
+		return target.ReadTagInt("CURRENT_USE_COUNT_INT") < target.ReadTagInt("MAX_USE_COUNT_INT");
 	}
 
 	public static void Use(GameItem item, int charge = 1)
@@ -180,29 +198,31 @@ public class UseCountHelper
 
 	public static void OnNight()
 	{
-		foreach (GameItem allItem in EmporiumEntry.Instance.GetAllItems())
+		List<GameItem> allItems = EmporiumEntry.Instance.GetAllItems();
+		allItems.AddRange(HiddenStashHelper.GetParkedItems());
+		foreach (GameItem item in allItems)
 		{
-			if (allItem == null || !allItem.IsTag("USE_COUNT_ITEM_TAG") || !allItem.IsTag("USE_COUNT_REFILL_DAYS_INT"))
+			if (item == null || !item.IsTag("USE_COUNT_ITEM_TAG") || !item.IsTag("USE_COUNT_REFILL_DAYS_INT"))
 			{
 				continue;
 			}
-			int num = allItem.GetTagReadonly("MAX_USE_COUNT_INT").GetInt();
-			if (allItem.GetTagReadonly("CURRENT_USE_COUNT_INT").GetInt() >= num)
+			int num = item.GetTagReadonly("MAX_USE_COUNT_INT").GetInt();
+			if (item.GetTagReadonly("CURRENT_USE_COUNT_INT").GetInt() >= num)
 			{
-				allItem.ModifyTag("USE_COUNT_REFILL_PROGRESS_INT", (TagState state) =>
+				item.ModifyTag("USE_COUNT_REFILL_PROGRESS_INT", (TagState state) =>
 				{
 					state.Enable().SetInt(0);
 				});
 				continue;
 			}
-			int num2 = Mathf.Max(1, allItem.GetTagReadonly("USE_COUNT_REFILL_DAYS_INT").GetInt());
-			int progress = allItem.GetTagReadonly("USE_COUNT_REFILL_PROGRESS_INT").GetInt() + 1;
+			int num2 = Mathf.Max(1, item.GetTagReadonly("USE_COUNT_REFILL_DAYS_INT").GetInt());
+			int progress = item.GetTagReadonly("USE_COUNT_REFILL_PROGRESS_INT").GetInt() + 1;
 			if (progress >= num2)
 			{
-				ReplenishUseCount(allItem, 1);
+				ReplenishUseCount(item, 1);
 				progress = 0;
 			}
-			allItem.ModifyTag("USE_COUNT_REFILL_PROGRESS_INT", (TagState state) =>
+			item.ModifyTag("USE_COUNT_REFILL_PROGRESS_INT", (TagState state) =>
 			{
 				state.Enable().SetInt(progress);
 			});
