@@ -42,6 +42,10 @@ public static class PortIosExport
         const string nexusSource = "Classes/PSNexusWorkshop.mm";
         const string keyboardHeader = "Classes/PSVirtualKeyboard.h";
         const string keyboardSource = "Classes/PSVirtualKeyboard.mm";
+        const string keymapStoreHeader = "Classes/PSKeymapStore.h";
+        const string keymapStoreSource = "Classes/PSKeymapStore.mm";
+        const string keymapOverlayHeader = "Classes/PSKeymapOverlay.h";
+        const string keymapOverlaySource = "Classes/PSKeymapOverlay.mm";
         CopyWorkshopFile(exportPath, workshopHeader);
         CopyWorkshopFile(exportPath, workshopSource);
         CopyWorkshopFile(exportPath, zstdHeader);
@@ -52,6 +56,10 @@ public static class PortIosExport
         CopyWorkshopFile(exportPath, nexusSource);
         CopyWorkshopFile(exportPath, keyboardHeader);
         CopyWorkshopFile(exportPath, keyboardSource);
+        CopyWorkshopFile(exportPath, keymapStoreHeader);
+        CopyWorkshopFile(exportPath, keymapStoreSource);
+        CopyWorkshopFile(exportPath, keymapOverlayHeader);
+        CopyWorkshopFile(exportPath, keymapOverlaySource);
         var projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(exportPath);
         var project = new UnityEditor.iOS.Xcode.PBXProject();
         project.ReadFromFile(projectPath);
@@ -95,6 +103,22 @@ public static class PortIosExport
         {
             keyboardFile = project.AddFile(keyboardSource, keyboardSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
             project.AddFileToBuildWithFlags(framework, keyboardFile, "-fobjc-arc -fno-objc-exceptions");
+        }
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(keymapStoreHeader)))
+            project.AddFile(keymapStoreHeader, keymapStoreHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var keymapStoreFile = project.FindFileGuidByProjectPath(keymapStoreSource);
+        if (string.IsNullOrEmpty(keymapStoreFile))
+        {
+            keymapStoreFile = project.AddFile(keymapStoreSource, keymapStoreSource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuildWithFlags(framework, keymapStoreFile, "-fobjc-arc -fno-objc-exceptions");
+        }
+        if (string.IsNullOrEmpty(project.FindFileGuidByProjectPath(keymapOverlayHeader)))
+            project.AddFile(keymapOverlayHeader, keymapOverlayHeader, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+        var keymapOverlayFile = project.FindFileGuidByProjectPath(keymapOverlaySource);
+        if (string.IsNullOrEmpty(keymapOverlayFile))
+        {
+            keymapOverlayFile = project.AddFile(keymapOverlaySource, keymapOverlaySource, UnityEditor.iOS.Xcode.PBXSourceTree.Source);
+            project.AddFileToBuildWithFlags(framework, keymapOverlayFile, "-fobjc-arc -fno-objc-exceptions");
         }
         AddArchiveSources(exportPath, project, framework);
         project.AddFrameworkToProject(framework, "Security.framework", false);

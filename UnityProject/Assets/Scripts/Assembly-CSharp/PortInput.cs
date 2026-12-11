@@ -21,15 +21,18 @@ namespace ProbablyStolen.Port
         public static Vector3 mousePosition => Active ? (Vector3)(Frame != null ? Frame.Position : Vector2.zero) : UnityEngine.Input.mousePosition;
 
         private static Vector2 customScroll;
+        private static float pendingKeymapScroll;
+        private static float keymapScroll;
         public static Vector2 mouseScrollDelta
         {
-            get => Active ? customScroll : UnityEngine.Input.mouseScrollDelta;
+            get => Active ? customScroll + new Vector2(0f, keymapScroll) : UnityEngine.Input.mouseScrollDelta;
             set => customScroll = value;
         }
 
         public static void ResetScroll()
         {
             customScroll = Vector2.zero;
+            pendingKeymapScroll = keymapScroll = 0f;
         }
 
         private static bool Mouse(KeyCode key) => key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6;
@@ -42,6 +45,8 @@ namespace ProbablyStolen.Port
         private static readonly HashSet<KeyCode> pendingPulse = new HashSet<KeyCode>();
         private static readonly HashSet<KeyCode> nextKeys = new HashSet<KeyCode>();
         private static readonly HashSet<KeyCode> virtualHeldKeys = new HashSet<KeyCode>();
+        private static readonly HashSet<KeyCode> keymapHeldKeys = new HashSet<KeyCode>();
+        private static readonly HashSet<KeyCode> keymapHeldMouseButtons = new HashSet<KeyCode>();
         private static readonly HashSet<KeyCode> virtualPendingPulse = new HashSet<KeyCode>();
         private static readonly HashSet<KeyCode> virtualSnapshotKeys = new HashSet<KeyCode>();
 
@@ -51,6 +56,12 @@ namespace ProbablyStolen.Port
         [DllImport("__Internal")] private static extern void PSVirtualKeyboardToggle();
         [DllImport("__Internal")] private static extern int PSVirtualKeyboardIsVisible();
         [DllImport("__Internal")] private static extern int PSVirtualKeyboardPollEvent(out int keyCode, out int eventType);
+        [DllImport("__Internal")] private static extern void PSKeymapOverlayShow();
+        [DllImport("__Internal")] private static extern void PSKeymapOverlayHide();
+        [DllImport("__Internal")] private static extern void PSKeymapOverlayToggle();
+        [DllImport("__Internal")] private static extern int PSKeymapOverlayIsVisible();
+        [DllImport("__Internal")] private static extern int PSKeymapPollEvent(out int kind, out int code, out int value);
+        [DllImport("__Internal")] private static extern void PSKeymapClearPendingEvents();
 #endif
 
         public static void ShowVirtualKeyboard()
@@ -91,22 +102,82 @@ namespace ProbablyStolen.Port
 #if UNITY_IOS && !UNITY_EDITOR
             // Limit work per frame if UIKit is producing events on another thread.
             for (int i = 0; i < 128 && PSVirtualKeyboardPollEvent(out int keyCode, out int eventType) != 0; i++)
-            {
-                var key = (KeyCode)keyCode;
-                switch (eventType)
-                {
-                    case 0:
-                        virtualHeldKeys.Remove(key);
-                        break;
-                    case 1:
-                        if (virtualHeldKeys.Add(key)) virtualPendingPulse.Add(key);
-                        break;
-                    case 2:
-                        virtualPendingPulse.Add(key);
-                        break;
-                }
-            }
+                ApplyVirtualKeyEvent(virtualHeldKeys, (KeyCode)keyCode, eventType);
 #endif
+        }
+
+        public static void ShowKeymapOverlay()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            PSKeymapOverlayShow();
+#endif
+        }
+
+        public static void HideKeymapOverlay()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            PSKeymapOverlayHide();
+#endif
+        }
+
+        public static void ToggleKeymapOverlay()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            PSKeymapOverlayToggle();
+#endif
+        }
+
+        public static bool IsKeymapOverlayVisible
+        {
+            get
+            {
+#if UNITY_IOS && !UNITY_EDITOR
+                return PSKeymapOverlayIsVisible() != 0;
+#else
+                return false;
+#endif
+            }
+        }
+
+        public static void PollNativeKeymap()
+        {
+#if UNITY_IOS && !UNITY_EDITOR
+            for (int i = 0; i < 128 && PSKeymapPollEvent(out int kind, out int code, out int value) != 0; i++)
+                InjectVirtualKeymapEvent(kind, code, value);
+#endif
+        }
+
+        internal static void InjectVirtualKeymapEvent(int kind, int code, int value)
+        {
+            switch (kind)
+            {
+                case 0 when code > 0:
+                    ApplyVirtualKeyEvent(keymapHeldKeys, (KeyCode)code, value);
+                    break;
+                case 1 when code >= 0 && code < 3:
+                    // Mouse KeyCodes already share the snapshot with toolbar and touch input.
+                    ApplyVirtualKeyEvent(keymapHeldMouseButtons, KeyCode.Mouse0 + code, value);
+                    break;
+                case 2 when code == 0:
+                    pendingKeymapScroll += value / 100f;
+                    break;
+            }
+        }
+
+        private static void ApplyVirtualKeyEvent(HashSet<KeyCode> source, KeyCode key, int value)
+        {
+            switch (value)
+            {
+                case 0:
+                    source.Remove(key);
+                    break;
+                case 1:
+                    if (source.Add(key)) virtualPendingPulse.Add(key);
+                    break;
+                case 2:
+                    virtualPendingPulse.Add(key);
+                    break;
+            }
         }
 
         // Each UI action owns its hold. Releasing one cannot release another
@@ -141,6 +212,9 @@ namespace ProbablyStolen.Port
 
         public static void SnapshotKeys()
         {
+            keymapScroll = pendingKeymapScroll;
+            pendingKeymapScroll = 0f;
+
             // Cancel toolbar actions during text entry. Preserve the native keyboard
             // and its previous snapshot so its release edges still reach callers.
             if (IsTypingSuppressed?.Invoke() == true)
@@ -153,6 +227,8 @@ namespace ProbablyStolen.Port
 
             virtualSnapshotKeys.Clear();
             virtualSnapshotKeys.UnionWith(virtualHeldKeys);
+            virtualSnapshotKeys.UnionWith(keymapHeldKeys);
+            virtualSnapshotKeys.UnionWith(keymapHeldMouseButtons);
             virtualSnapshotKeys.UnionWith(virtualPendingPulse);
             nextKeys.Clear();
             foreach (var key in requestedHolds.Values) nextKeys.Add(key);
@@ -175,11 +251,18 @@ namespace ProbablyStolen.Port
         {
             // End native holds as well so a reset cannot leave a modifier lit in UIKit.
             HideVirtualKeyboard();
+            HideKeymapOverlay();
+#if UNITY_IOS && !UNITY_EDITOR
+            PSKeymapClearPendingEvents();
+#endif
             PollNativeKeyboard();
             virtualHeldKeys.Clear(); virtualPendingPulse.Clear(); virtualSnapshotKeys.Clear();
+            keymapHeldKeys.Clear();
+            keymapHeldMouseButtons.Clear();
             requestedHolds.Clear(); nextKeys.Clear();
             heldKeys.Clear(); downKeys.Clear(); upKeys.Clear();
-            pendingPulse.Clear(); customScroll = Vector2.zero;
+            pendingPulse.Clear();
+            ResetScroll();
         }
 
         public static bool GetMouseButton(int button)

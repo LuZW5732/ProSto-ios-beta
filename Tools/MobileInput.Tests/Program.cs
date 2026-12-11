@@ -50,6 +50,7 @@ internal static class Program
             TestIndependentHoldOwnersAndSuppression();
             TestVirtualKeyResetClearsAll();
             TestReboundMouseKeySymmetry();
+            TestVirtualKeymapEvents();
 
             // Suite 4: Scroll Delta Lifecycle & Default Zeroing (New Rework Verification)
             TestScrollDeltaZeroingAndMultiFrameLifecycle();
@@ -696,6 +697,77 @@ internal static class Program
         // Frame 3: Next frame without motion
         PortInput.ResetScroll();
         AssertEqual(Vector2.zero, PortInput.mouseScrollDelta, "Scroll F3: scroll delta remains zero across multiple frames");
+    }
+
+    private static void TestVirtualKeymapEvents()
+    {
+        PortInput.ActiveProvider = () => true;
+        PortInput.Reset();
+        const KeyCode key = KeyCode.B;
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 1);
+        for (int button = 0; button < 3; ++button)
+            PortInput.InjectVirtualKeymapEvent(1, button, 1);
+        PortInput.SnapshotKeys();
+        Assert(PortInput.GetKey(key) && PortInput.GetKeyDown(key) && !PortInput.GetKeyUp(key), "Keymap key starts held");
+        for (int button = 0; button < 3; ++button)
+            Assert(PortInput.GetMouseButton(button) && PortInput.GetMouseButtonDown(button) && !PortInput.GetMouseButtonUp(button),
+                $"Keymap button {button} starts held");
+
+        PortInput.SnapshotKeys();
+        Assert(PortInput.GetKey(key) && !PortInput.GetKeyDown(key) && !PortInput.GetKeyUp(key), "Keymap key stays held");
+        for (int button = 0; button < 3; ++button)
+            Assert(PortInput.GetMouseButton(button) && !PortInput.GetMouseButtonDown(button) && !PortInput.GetMouseButtonUp(button),
+                $"Keymap button {button} stays held");
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 0);
+        for (int button = 0; button < 3; ++button)
+            PortInput.InjectVirtualKeymapEvent(1, button, 0);
+        PortInput.SnapshotKeys();
+        Assert(!PortInput.GetKey(key) && !PortInput.GetKeyDown(key) && PortInput.GetKeyUp(key), "Keymap key releases");
+        for (int button = 0; button < 3; ++button)
+            Assert(!PortInput.GetMouseButton(button) && !PortInput.GetMouseButtonDown(button) && PortInput.GetMouseButtonUp(button),
+                $"Keymap button {button} releases");
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 1);
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 0);
+        PortInput.InjectVirtualKeymapEvent(1, 2, 2);
+        PortInput.mouseScrollDelta = new Vector2(1f, 2f);
+        PortInput.InjectVirtualKeymapEvent(2, 0, 175);
+        PortInput.InjectVirtualKeymapEvent(2, 0, -50);
+        PortInput.SnapshotKeys();
+        Assert(PortInput.GetKey(key) && PortInput.GetKeyDown(key), "Keymap quick key tap survives until snapshot");
+        Assert(PortInput.GetMouseButton(2) && PortInput.GetMouseButtonDown(2), "Keymap mouse pulse survives until snapshot");
+        AssertEqual(new Vector2(1f, 3.25f), PortInput.mouseScrollDelta, "Keymap scroll sums and preserves gesture scroll");
+
+        PortInput.ResetScroll();
+        PortInput.SnapshotKeys();
+        Assert(!PortInput.GetKey(key) && PortInput.GetKeyUp(key), "Keymap quick key tap releases on next snapshot");
+        Assert(!PortInput.GetMouseButton(2) && PortInput.GetMouseButtonUp(2), "Keymap mouse pulse releases on next snapshot");
+        AssertEqual(Vector2.zero, PortInput.mouseScrollDelta, "Keymap scroll does not replay next frame");
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 2);
+        PortInput.SnapshotKeys();
+        Assert(PortInput.GetKey(key) && PortInput.GetKeyDown(key), "Keymap key pulse survives until snapshot");
+        PortInput.SnapshotKeys();
+        Assert(!PortInput.GetKey(key) && PortInput.GetKeyUp(key), "Keymap key pulse releases on next snapshot");
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)KeyCode.Mouse0, 1);
+        PortInput.InjectVirtualKeymapEvent(1, 0, 1);
+        PortInput.SnapshotKeys();
+        PortInput.InjectVirtualKeymapEvent(1, 0, 0);
+        PortInput.SnapshotKeys();
+        Assert(PortInput.GetMouseButton(0) && !PortInput.GetMouseButtonUp(0), "Mouse release preserves overlapping key binding");
+
+        PortInput.InjectVirtualKeymapEvent(0, (int)key, 1);
+        PortInput.InjectVirtualKeymapEvent(1, 0, 1);
+        PortInput.SnapshotKeys();
+        PortInput.InjectVirtualKeymapEvent(2, 0, 100);
+        PortInput.Reset();
+        PortInput.SnapshotKeys();
+        Assert(!PortInput.GetKey(key) && !PortInput.GetKeyUp(key), "Reset clears held keymap keys");
+        Assert(!PortInput.GetMouseButton(0) && !PortInput.GetMouseButtonUp(0), "Reset clears held keymap buttons");
+        AssertEqual(Vector2.zero, PortInput.mouseScrollDelta, "Reset clears pending keymap scroll");
     }
 
     private static void TestToolbarLayoutSafeAreaConstraints()

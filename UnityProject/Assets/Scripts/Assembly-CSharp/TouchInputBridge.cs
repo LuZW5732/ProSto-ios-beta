@@ -134,8 +134,9 @@ namespace ProbablyStolen.Port
             // Step 3: Update contextual two-finger navigation (scroll / grid / panel zoom)
             TwoFinger.Update(Gestures, ppp);
 
-            // Step 4: Advance simulated input keys
+            // Step 4: Poll native events before publishing the frame's input.
             PortInput.PollNativeKeyboard();
+            PortInput.PollNativeKeymap();
             PortInput.SnapshotKeys();
         }
 

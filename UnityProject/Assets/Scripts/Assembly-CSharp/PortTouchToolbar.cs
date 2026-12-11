@@ -110,6 +110,12 @@ namespace ProbablyStolen.Port
                 expanded = false;
                 dirty = true;
             });
+            Add(2, "Keymap", "键位", "Keymap", FontLoader.FontRole.Noto_Sans, () =>
+            {
+                PortInput.ToggleKeymapOverlay();
+                expanded = false;
+                dirty = true;
+            });
             AddAction(2, "Sort", "排序", "Sort", FontLoader.FontRole.Noto_Sans, "sort_menu");
             AddAction(2, "Discard", "丢弃", "Discard", FontLoader.FontRole.Noto_Sans, "trash_item");
             AddAction(2, "PinMode", "固定模式", "Pin mode", FontLoader.FontRole.Noto_Sans, "pin_mode");

@@ -3,7 +3,7 @@
 import re
 import sys
 
-from test_nexus_workshop_static import LAUNCHER, ROOT, closing_brace, function_body, location, mask
+from test_nexus_workshop_static import EXPORT, LAUNCHER, ROOT, WORKSHOP, closing_brace, function_body, location, mask
 
 
 SCRIPTS = ROOT / "UnityProject" / "Assets" / "Scripts" / "Assembly-CSharp"
@@ -17,6 +17,33 @@ STATIC_HOOKS_SOURCE = ROOT / "Tools" / "StaticMods" / "PortModRuntime" / "Static
 STATIC_HOOKS_MIRROR = SCRIPTS / "PortMods" / "Runtime" / "StaticModHooks.cs"
 HARMONY_GUARD = r"#if\s+!UNITY_IOS\s*\|\|\s*PROSTO_INTERP"
 HARMONY_CLEAR = r"\bmod\.HarmonyInstance\s*=\s*null\s*;"
+KEYMAP_COMPONENTS = (("keymapStore", "PSKeymapStore"), ("keymapOverlay", "PSKeymapOverlay"))
+KEYMAP_FILES = tuple(WORKSHOP / f"{name}.{ext}" for _, name in KEYMAP_COMPONENTS for ext in ("h", "mm"))
+
+
+def keymap_export_checks(raw):
+    export = mask(raw, keep_literals=True)
+    for path in KEYMAP_FILES:
+        source = mask(path.read_text(encoding="utf-8-sig"))
+        for match in re.finditer(r"@(?:try|catch|finally|throw)\b", source):
+            yield f"{location(path.name, source, match.start())}: {match[0]} is forbidden"
+
+    for prefix, name in KEYMAP_COMPONENTS:
+        header, source, file = (prefix + suffix for suffix in ("Header", "Source", "File"))
+        for variable, extension in ((header, "h"), (source, "mm")):
+            patterns = (
+                rf'\bconst\s+string\s+{variable}\s*=\s*"Classes/{name}\.{extension}"\s*;',
+                rf"\bCopyWorkshopFile\s*\(\s*exportPath\s*,\s*{variable}\s*\)\s*;",
+                rf"\bproject\.AddFile\s*\(\s*{variable}\s*,\s*{variable}\s*,",
+            )
+            if not all(re.search(pattern, export) for pattern in patterns):
+                yield f"{EXPORT.name}: must copy and register Classes/{name}.{extension}"
+        if not re.search(rf"\b{file}\s*=\s*project\.AddFile\s*\(\s*{source}\s*,", export) or not re.search(
+            rf'\bproject\.AddFileToBuildWithFlags\s*\(\s*framework\s*,\s*{file}\s*,\s*'
+            r'"-fobjc-arc\s+-fno-objc-exceptions"\s*\)\s*;',
+            export,
+        ):
+            yield f"{EXPORT.name}: {name}.mm must build in UnityFramework with ARC and Objective-C exceptions disabled"
 
 
 def caller_attribution_checks(loader, interpreted):
@@ -250,7 +277,7 @@ def reverse_patch_checks(static_hooks, il_shim, hooks_raw):
 
 def main():
     sources = (LOADED_MOD, INTERPRETED_MODS, HARMONY_HOOKS, IL_INSPECTION_SHIM, HOOK_BUILD, LAUNCHER, MOD_LOADER)
-    paths = (*sources, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR)
+    paths = (*sources, STATIC_HOOKS_SOURCE, STATIC_HOOKS_MIRROR, EXPORT, *KEYMAP_FILES)
     missing = [str(path.relative_to(ROOT)) for path in paths if not path.is_file()]
     if missing:
         print("Missing source files: " + ", ".join(missing), file=sys.stderr)
@@ -275,11 +302,12 @@ def main():
         *woven_assembly_checks(build, hooks),
         *workshop_checks(launcher),
         *app_update_checks(launcher),
+        *keymap_export_checks(EXPORT.read_text(encoding="utf-8-sig")),
     ]
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1
-    print("Harmony, Workshop prerequisite, and app update static checks passed")
+    print("Harmony, Workshop prerequisite, app update, and keymap static checks passed")
     return 0
 
 

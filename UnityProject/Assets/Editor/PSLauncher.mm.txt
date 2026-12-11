@@ -16,6 +16,7 @@ __asm__(".linker_option \"-lz\"");
 #import "UnityAppController.h"
 #import "PSSteamWorkshop.h"
 #import "PSNexusWorkshop.h"
+#import "PSKeymapStore.h"
 
 #ifndef PS_BUNDLED_WORKSHOP_BASE64
 #define PS_BUNDLED_WORKSHOP_BASE64 @""
@@ -1466,6 +1467,15 @@ API_AVAILABLE(ios(13.0))
 API_AVAILABLE(ios(13.0))
 @interface PSSettingsViewController : UITableViewController
 @property(nonatomic, strong) PSWorkshopStore *store;
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSKeymapManagerViewController : UITableViewController
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSKeymapPresetDetailViewController : UITableViewController
+- (instancetype)initWithPresetId:(NSString *)presetId;
 @end
 
 // The store and UI state are main-thread owned. Download verification runs on the session delegate queue.
@@ -7176,6 +7186,1304 @@ API_AVAILABLE(ios(13.0))
 }
 @end
 
+static BOOL PSKeymapIsValidUnityKeyCode(NSInteger code) {
+    return code == 8 || code == 9 || code == 12 || code == 13 || code == 19 || code == 27 ||
+        (code >= 32 && code <= 64) || (code >= 91 && code <= 127) ||
+        (code >= 256 && code <= 296) || (code >= 300 && code <= 313) ||
+        (code >= 315 && code <= 319) || (code >= 323 && code <= 509);
+}
+
+static NSString *PSKeymapKeyCodeName(NSInteger code) {
+    if (code >= 97 && code <= 122) return [NSString stringWithFormat:@"%c", (char)(code - 32)];
+    if (code >= 48 && code <= 57) return [NSString stringWithFormat:@"%c", (char)code];
+    if (code >= 282 && code <= 293) return [NSString stringWithFormat:@"F%ld", (long)(code - 281)];
+    if (code >= 256 && code <= 265) return [NSString stringWithFormat:@"Num%ld", (long)(code - 256)];
+    switch (code) {
+        case 8: return @"Backspace";
+        case 9: return @"Tab";
+        case 13: return @"Enter";
+        case 27: return @"Esc";
+        case 32: return @"Space";
+        case 45: return @"-";
+        case 61: return @"=";
+        case 91: return @"[";
+        case 93: return @"]";
+        case 96: return @"`";
+        case 273: return @"↑";
+        case 274: return @"↓";
+        case 275: return @"→";
+        case 276: return @"←";
+        case 303: return @"RShift";
+        case 304: return @"LShift";
+        case 305: return @"RCtrl";
+        case 306: return @"LCtrl";
+        case 307: return @"RAlt";
+        case 308: return @"LAlt";
+        default: return [NSString stringWithFormat:@"Key#%ld", (long)code];
+    }
+}
+
+static NSString *PSKeymapKindTitle(PSKeymapControlKind kind) {
+    switch (kind) {
+        case PSKeymapControlKindKey: return @"单键";
+        case PSKeymapControlKindCombo: return @"组合键";
+        case PSKeymapControlKindJoystick: return @"摇杆";
+        case PSKeymapControlKindMouse: return @"鼠标";
+        case PSKeymapControlKindScroll: return @"滚轮";
+    }
+    return @"按键";
+}
+
+API_AVAILABLE(ios(13.0))
+static UIColor *PSKeymapKindTint(PSKeymapControlKind kind) {
+    switch (kind) {
+        case PSKeymapControlKindKey: return UIColor.systemBlueColor;
+        case PSKeymapControlKindCombo: return UIColor.systemPurpleColor;
+        case PSKeymapControlKindJoystick: return UIColor.systemGreenColor;
+        case PSKeymapControlKindMouse: return UIColor.systemOrangeColor;
+        case PSKeymapControlKindScroll: return UIColor.systemTealColor;
+    }
+    return UIColor.systemBlueColor;
+}
+
+static NSString *PSKeymapMouseButtonName(NSInteger button) {
+    if (button == 1) return @"鼠标右键";
+    if (button == 2) return @"鼠标中键";
+    return @"鼠标左键";
+}
+
+static NSString *PSKeymapScrollModeName(NSInteger mode) {
+    if (mode < 0) return @"向上滚轮";
+    if (mode > 0) return @"向下滚轮";
+    return @"双向滚轮";
+}
+
+static NSString *PSKeymapControlBindingSummary(PSKeymapControl *control) {
+    switch (control.kind) {
+        case PSKeymapControlKindKey: {
+            NSInteger code = control.keyCodes.firstObject.integerValue;
+            return PSKeymapKeyCodeName(code);
+        }
+        case PSKeymapControlKindCombo: {
+            NSMutableArray<NSString *> *parts = [NSMutableArray arrayWithCapacity:control.keyCodes.count];
+            for (NSNumber *num in control.keyCodes) [parts addObject:PSKeymapKeyCodeName(num.integerValue)];
+            return parts.count ? [parts componentsJoinedByString:@" + "] : @"未绑定";
+        }
+        case PSKeymapControlKindJoystick: {
+            NSMutableArray<NSString *> *parts = [NSMutableArray arrayWithCapacity:control.keyCodes.count];
+            for (NSNumber *num in control.keyCodes) [parts addObject:PSKeymapKeyCodeName(num.integerValue)];
+            NSString *dirs = parts.count ? [parts componentsJoinedByString:@"/"] : @"WASD";
+            if (control.sprintKeyCode > 0) {
+                return [NSString stringWithFormat:@"%@ · 外圈冲刺(%@)", dirs, PSKeymapKeyCodeName(control.sprintKeyCode)];
+            }
+            return dirs;
+        }
+        case PSKeymapControlKindMouse:
+            return PSKeymapMouseButtonName(control.mouseButton);
+        case PSKeymapControlKindScroll:
+            return PSKeymapScrollModeName(control.scrollMode);
+    }
+    return @"未绑定";
+}
+
+static NSArray<NSDictionary<NSString *, id> *> *PSKeymapCommonKeyChoices(void) {
+    return @[
+        @{@"title": @"E（交互）", @"label": @"E", @"code": @101},
+        @{@"title": @"Space（跳跃 / 确认）", @"label": @"Space", @"code": @32},
+        @{@"title": @"Tab（背包 / 菜单）", @"label": @"Tab", @"code": @9},
+        @{@"title": @"Esc（暂停 / 返回）", @"label": @"Esc", @"code": @27},
+        @{@"title": @"F（拾取 / 功能）", @"label": @"F", @"code": @102},
+        @{@"title": @"Q（快捷功能）", @"label": @"Q", @"code": @113},
+        @{@"title": @"R（装填 / 旋转）", @"label": @"R", @"code": @114},
+        @{@"title": @"G（投掷 / 动作）", @"label": @"G", @"code": @103},
+        @{@"title": @"C（蹲下 / 角色）", @"label": @"C", @"code": @99},
+        @{@"title": @"V / X / Z（动作）", @"label": @"V", @"code": @118},
+        @{@"title": @"B / I / M（背包 / 地图）", @"label": @"M", @"code": @109},
+        @{@"title": @"Left Shift（冲刺）", @"label": @"Shift", @"code": @304},
+        @{@"title": @"Left Ctrl（蹲伏）", @"label": @"Ctrl", @"code": @306},
+        @{@"title": @"Left Alt（副功能）", @"label": @"Alt", @"code": @308},
+        @{@"title": @"Enter（回车）", @"label": @"Enter", @"code": @13},
+        @{@"title": @"1（快捷栏 1）", @"label": @"1", @"code": @49},
+        @{@"title": @"2（快捷栏 2）", @"label": @"2", @"code": @50},
+        @{@"title": @"3（快捷栏 3）", @"label": @"3", @"code": @51},
+        @{@"title": @"4（快捷栏 4）", @"label": @"4", @"code": @52},
+        @{@"title": @"5（快捷栏 5）", @"label": @"5", @"code": @53},
+        @{@"title": @"F1（快捷键 F1）", @"label": @"F1", @"code": @282},
+        @{@"title": @"F2（快捷键 F2）", @"label": @"F2", @"code": @283},
+        @{@"title": @"F5（快速存档）", @"label": @"F5", @"code": @286},
+    ];
+}
+
+static NSString *PSKeymapSanitizedFilename(NSString *name) {
+    NSCharacterSet *invalid = [NSCharacterSet characterSetWithCharactersInString:@"/\\:?%*|\"<>\n\r\t"];
+    NSArray<NSString *> *parts = [[name ?: @"Preset" componentsSeparatedByCharactersInSet:invalid]
+                                  filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"length > 0"]];
+    NSString *clean = parts.count ? [parts componentsJoinedByString:@"-"] : @"Preset";
+    if (clean.length > 36) clean = [clean substringToIndex:36];
+    return [NSString stringWithFormat:@"ProbablyStolen-Keymap-%@-%@.json", clean, PSSaveFilenameTimestamp()];
+}
+
+static void PSKeymapConfigurePopover(UIViewController *presented, UIViewController *host, UIView *anchor, UIBarButtonItem *barButton) {
+    UIPopoverPresentationController *popover = presented.popoverPresentationController;
+    if (!popover) return;
+    if (barButton) {
+        popover.barButtonItem = barButton;
+    } else {
+        UIView *source = anchor ?: host.view;
+        popover.sourceView = source;
+        popover.sourceRect = source.bounds;
+    }
+}
+
+static void PSKeymapPresentPasteImportAlert(UIViewController *host, void (^onImported)(PSKeymapPreset *preset)) {
+    if (!host) return;
+    NSString *pasteboard = [UIPasteboard.generalPasteboard.string
+                            stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    BOOL looksLikeJSON = pasteboard.length >= 2 && [pasteboard hasPrefix:@"{"];
+    NSString *message = looksLikeJSON
+        ? @"已检测到剪贴板中的 JSON 内容并自动填入，确认无误后点击导入。"
+        : @"请粘贴其他玩家分享的模拟键位预设 JSON 文本。";
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"粘贴 JSON 导入预设"
+                                                                   message:message
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"{\"name\": \"...\", \"controls\": [...]}";
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+        field.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+        if (looksLikeJSON) field.text = pasteboard;
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak UIViewController *weakHost = host;
+    [alert addAction:[UIAlertAction actionWithTitle:@"导入" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIViewController *strongHost = weakHost;
+        if (!strongHost) return;
+        NSString *text = [alert.textFields.firstObject.text
+                          stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (!text.length) {
+            PSAlert(strongHost, @"导入失败", @"JSON 内容为空，请粘贴有效的预设 JSON。");
+            return;
+        }
+        NSString *errorMessage = nil;
+        PSKeymapPreset *imported = [[PSKeymapStore sharedStore] importPresetFromJSON:text error:&errorMessage];
+        if (!imported) {
+            PSAlert(strongHost, @"导入失败", errorMessage.length ? errorMessage : @"无法解析该键位预设 JSON。");
+            return;
+        }
+        if (onImported) onImported(imported);
+        NSString *okMsg = [NSString stringWithFormat:@"已导入方案「%@」（共 %lu 个控件）。是否立即切换为当前方案？",
+                           imported.name, (unsigned long)imported.controls.count];
+        UIAlertController *done = [UIAlertController alertControllerWithTitle:@"导入成功"
+                                                                      message:okMsg
+                                                               preferredStyle:UIAlertControllerStyleAlert];
+        [done addAction:[UIAlertAction actionWithTitle:@"稍后" style:UIAlertActionStyleCancel handler:nil]];
+        [done addAction:[UIAlertAction actionWithTitle:@"立即启用" style:UIAlertActionStyleDefault handler:^(UIAlertAction *useAction) {
+            [[PSKeymapStore sharedStore] setActivePresetId:imported.presetId];
+        }]];
+        [strongHost presentViewController:done animated:YES completion:nil];
+    }]];
+    [host presentViewController:alert animated:YES completion:nil];
+}
+
+API_AVAILABLE(ios(13.0))
+@interface PSKeymapImportCoordinator : NSObject <UIDocumentPickerDelegate>
+@property(nonatomic, copy) void (^onImported)(PSKeymapPreset *preset);
+- (instancetype)initWithHostController:(UIViewController *)host;
+- (void)presentImportMenuFromAnchor:(UIView *)anchor;
+- (void)importFromFile;
+- (void)importFromPasteboard;
+- (void)exportPreset:(PSKeymapPreset *)preset fromAnchor:(UIView *)anchor;
+@end
+
+@implementation PSKeymapImportCoordinator {
+    __weak UIViewController *_host;
+    BOOL _busy;
+}
+
+- (instancetype)initWithHostController:(UIViewController *)host {
+    if ((self = [super init])) {
+        _host = host;
+    }
+    return self;
+}
+
+- (void)presentImportMenuFromAnchor:(UIView *)anchor {
+    UIViewController *host = _host;
+    if (!host || host.presentedViewController) return;
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"导入模拟键位预设"
+                                                                   message:@"支持从「文件」选择 .json 预设文件，或直接粘贴 JSON 文本。"
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapImportCoordinator *weakSelf = self;
+    [sheet addAction:[UIAlertAction actionWithTitle:@"选择 JSON 文件" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf importFromFile];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"粘贴 JSON 文本 / 剪贴板" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf importFromPasteboard];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, host, anchor, nil);
+    [host presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)importFromFile {
+    UIViewController *host = _host;
+    if (_busy || !host || host.presentedViewController) return;
+    UIDocumentPickerViewController *picker;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    picker = [[UIDocumentPickerViewController alloc] initWithDocumentTypes:@[
+        @"public.json", @"public.plain-text", @"public.text", @"public.data"
+    ] inMode:UIDocumentPickerModeImport];
+#pragma clang diagnostic pop
+    picker.delegate = self;
+    [host presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)importFromPasteboard {
+    UIViewController *host = _host;
+    if (!host || host.presentedViewController) return;
+    PSKeymapPresentPasteImportAlert(host, self.onImported);
+}
+
+- (void)exportPreset:(PSKeymapPreset *)preset fromAnchor:(UIView *)anchor {
+    UIViewController *host = _host;
+    if (!host || !preset || host.presentedViewController) return;
+    NSString *json = [[PSKeymapStore sharedStore] exportPresetJSONWithId:preset.presetId];
+    if (!json.length) {
+        PSAlert(host, @"导出失败", @"无法生成该方案的 JSON 数据。");
+        return;
+    }
+    NSString *filename = PSKeymapSanitizedFilename(preset.name);
+    NSURL *outputURL = [[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES]
+                        URLByAppendingPathComponent:filename];
+    NSError *writeError = nil;
+    if (![json writeToURL:outputURL atomically:YES encoding:NSUTF8StringEncoding error:&writeError]) {
+        PSAlert(host, @"导出失败", writeError.localizedDescription ?: @"无法写入临时 JSON 文件。");
+        return;
+    }
+    UIActivityViewController *activity = [[UIActivityViewController alloc] initWithActivityItems:@[outputURL]
+                                                                         applicationActivities:nil];
+    PSKeymapConfigurePopover(activity, host, anchor, nil);
+    activity.completionWithItemsHandler = ^(UIActivityType activityType, BOOL completed, NSArray *returnedItems, NSError *activityError) {
+        [NSFileManager.defaultManager removeItemAtURL:outputURL error:NULL];
+    };
+    [host presentViewController:activity animated:YES completion:nil];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    UIViewController *host = _host;
+    NSURL *picked = urls.firstObject;
+    if (!host || !picked || _busy) return;
+    _busy = YES;
+    __weak PSKeymapImportCoordinator *weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSError *readError = nil;
+        NSData *data = nil;
+        BOOL tooLarge = NO;
+        BOOL accessing = [picked startAccessingSecurityScopedResource];
+        NSNumber *fileSize = nil;
+        [picked getResourceValue:&fileSize forKey:NSURLFileSizeKey error:NULL];
+        if (fileSize && fileSize.unsignedLongLongValue > 1024 * 1024) {
+            tooLarge = YES;
+        } else {
+            data = [NSData dataWithContentsOfURL:picked options:0 error:&readError];
+        }
+        if (accessing) [picked stopAccessingSecurityScopedResource];
+
+        NSString *json = data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            PSKeymapImportCoordinator *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            strongSelf->_busy = NO;
+            UIViewController *presenter = strongSelf->_host;
+            if (!presenter || !presenter.viewIfLoaded.window) return;
+            if (tooLarge) {
+                PSAlert(presenter, @"导入失败", @"所选文件过大（超过 1 MB），请确认选择的是键位预设 JSON 文件。");
+                return;
+            }
+            if (!json.length) {
+                PSAlert(presenter, @"导入失败", readError.localizedDescription ?: @"无法以 UTF-8 读取所选 JSON 文件。");
+                return;
+            }
+            NSString *errorMessage = nil;
+            PSKeymapPreset *imported = [[PSKeymapStore sharedStore] importPresetFromJSON:json error:&errorMessage];
+            if (!imported) {
+                PSAlert(presenter, @"导入失败", errorMessage.length ? errorMessage : @"预设 JSON 格式无效。");
+                return;
+            }
+            if (strongSelf.onImported) strongSelf.onImported(imported);
+            NSString *okMsg = [NSString stringWithFormat:@"已导入方案「%@」（共 %lu 个控件）。是否立即切换为当前方案？",
+                               imported.name, (unsigned long)imported.controls.count];
+            UIAlertController *done = [UIAlertController alertControllerWithTitle:@"导入成功"
+                                                                          message:okMsg
+                                                                   preferredStyle:UIAlertControllerStyleAlert];
+            [done addAction:[UIAlertAction actionWithTitle:@"稍后" style:UIAlertActionStyleCancel handler:nil]];
+            [done addAction:[UIAlertAction actionWithTitle:@"立即启用" style:UIAlertActionStyleDefault handler:^(UIAlertAction *useAction) {
+                [[PSKeymapStore sharedStore] setActivePresetId:imported.presetId];
+            }]];
+            [presenter presentViewController:done animated:YES completion:nil];
+        });
+    });
+}
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSKeymapSliderCell : UITableViewCell
+@property(nonatomic, copy) void (^onValueChanged)(float value);
+@property(nonatomic, copy) void (^onValueCommitted)(float value);
+- (void)configureWithTitle:(NSString *)title min:(float)min max:(float)max value:(float)value;
+@end
+
+@implementation PSKeymapSliderCell {
+    UILabel *_titleLabel;
+    UILabel *_valueLabel;
+    UISlider *_slider;
+}
+
+- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
+    if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
+        self.selectionStyle = UITableViewCellSelectionStyleNone;
+        _titleLabel = PSLabel(@"", UIFontTextStyleBody, UIColor.labelColor);
+        _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        _valueLabel = PSLabel(@"", UIFontTextStyleSubheadline, UIColor.secondaryLabelColor);
+        _valueLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        _valueLabel.font = [UIFont monospacedDigitSystemFontOfSize:14 weight:UIFontWeightMedium];
+        _valueLabel.textAlignment = NSTextAlignmentRight;
+
+        _slider = [[UISlider alloc] init];
+        _slider.translatesAutoresizingMaskIntoConstraints = NO;
+        [_slider addTarget:self action:@selector(sliderChanged:) forControlEvents:UIControlEventValueChanged];
+        [_slider addTarget:self action:@selector(sliderCommitted:)
+          forControlEvents:(UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel)];
+
+        [self.contentView addSubview:_titleLabel];
+        [self.contentView addSubview:_valueLabel];
+        [self.contentView addSubview:_slider];
+        [NSLayoutConstraint activateConstraints:@[
+            [_titleLabel.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:12],
+            [_titleLabel.leadingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.leadingAnchor],
+            [_valueLabel.centerYAnchor constraintEqualToAnchor:_titleLabel.centerYAnchor],
+            [_valueLabel.trailingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.trailingAnchor],
+            [_valueLabel.leadingAnchor constraintGreaterThanOrEqualToAnchor:_titleLabel.trailingAnchor constant:8],
+            [_slider.topAnchor constraintEqualToAnchor:_titleLabel.bottomAnchor constant:8],
+            [_slider.leadingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.leadingAnchor],
+            [_slider.trailingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.trailingAnchor],
+            [_slider.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-10],
+        ]];
+    }
+    return self;
+}
+
+- (void)configureWithTitle:(NSString *)title min:(float)min max:(float)max value:(float)value {
+    _titleLabel.text = title;
+    _slider.minimumValue = min;
+    _slider.maximumValue = max;
+    _slider.value = value;
+    _valueLabel.text = [NSString stringWithFormat:@"%d%%", (int)lroundf(value * 100.0f)];
+}
+
+- (void)sliderChanged:(UISlider *)sender {
+    _valueLabel.text = [NSString stringWithFormat:@"%d%%", (int)lroundf(sender.value * 100.0f)];
+    if (self.onValueChanged) self.onValueChanged(sender.value);
+}
+
+- (void)sliderCommitted:(UISlider *)sender {
+    _valueLabel.text = [NSString stringWithFormat:@"%d%%", (int)lroundf(sender.value * 100.0f)];
+    if (self.onValueCommitted) self.onValueCommitted(sender.value);
+}
+@end
+
+API_AVAILABLE(ios(13.0))
+@interface PSKeymapControlCell : UITableViewCell
+- (void)configureWithControl:(PSKeymapControl *)control;
+@end
+
+@implementation PSKeymapControlCell {
+    UIView *_badgeView;
+    UILabel *_badgeLabel;
+    UILabel *_titleLabel;
+    UILabel *_detailLabel;
+}
+
+- (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)reuseIdentifier {
+    if ((self = [super initWithStyle:style reuseIdentifier:reuseIdentifier])) {
+        self.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        _badgeView = [[UIView alloc] init];
+        _badgeView.translatesAutoresizingMaskIntoConstraints = NO;
+        _badgeView.layer.cornerRadius = 7;
+        _badgeView.layer.cornerCurve = kCACornerCurveContinuous;
+
+        _badgeLabel = [[UILabel alloc] init];
+        _badgeLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        _badgeLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightSemibold];
+        _badgeLabel.textAlignment = NSTextAlignmentCenter;
+        [_badgeView addSubview:_badgeLabel];
+
+        _titleLabel = PSLabel(@"", UIFontTextStyleBody, UIColor.labelColor);
+        _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
+        _detailLabel = PSLabel(@"", UIFontTextStyleFootnote, UIColor.secondaryLabelColor);
+        _detailLabel.translatesAutoresizingMaskIntoConstraints = NO;
+
+        [self.contentView addSubview:_badgeView];
+        [self.contentView addSubview:_titleLabel];
+        [self.contentView addSubview:_detailLabel];
+        [NSLayoutConstraint activateConstraints:@[
+            [_badgeView.leadingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.leadingAnchor],
+            [_badgeView.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
+            [_badgeView.widthAnchor constraintGreaterThanOrEqualToConstant:44],
+            [_badgeView.heightAnchor constraintEqualToConstant:24],
+            [_badgeLabel.leadingAnchor constraintEqualToAnchor:_badgeView.leadingAnchor constant:6],
+            [_badgeLabel.trailingAnchor constraintEqualToAnchor:_badgeView.trailingAnchor constant:-6],
+            [_badgeLabel.centerYAnchor constraintEqualToAnchor:_badgeView.centerYAnchor],
+
+            [_titleLabel.topAnchor constraintEqualToAnchor:self.contentView.topAnchor constant:10],
+            [_titleLabel.leadingAnchor constraintEqualToAnchor:_badgeView.trailingAnchor constant:10],
+            [_titleLabel.trailingAnchor constraintEqualToAnchor:self.contentView.layoutMarginsGuide.trailingAnchor],
+
+            [_detailLabel.topAnchor constraintEqualToAnchor:_titleLabel.bottomAnchor constant:2],
+            [_detailLabel.leadingAnchor constraintEqualToAnchor:_titleLabel.leadingAnchor],
+            [_detailLabel.trailingAnchor constraintEqualToAnchor:_titleLabel.trailingAnchor],
+            [_detailLabel.bottomAnchor constraintEqualToAnchor:self.contentView.bottomAnchor constant:-10],
+        ]];
+    }
+    return self;
+}
+
+- (void)configureWithControl:(PSKeymapControl *)control {
+    UIColor *tint = PSKeymapKindTint(control.kind);
+    _badgeView.backgroundColor = [tint colorWithAlphaComponent:0.15];
+    _badgeLabel.textColor = tint;
+    _badgeLabel.text = PSKeymapKindTitle(control.kind);
+
+    NSString *binding = PSKeymapControlBindingSummary(control);
+    _titleLabel.text = control.label.length ? control.label : binding;
+    _detailLabel.text = [NSString stringWithFormat:@"%@ · 位置 (%.0f%%, %.0f%%) · %.1fx",
+                         binding, control.x * 100.0, control.y * 100.0, control.scale];
+}
+@end
+
+@implementation PSKeymapPresetDetailViewController {
+    NSString *_presetId;
+    PSKeymapPreset *_preset;
+}
+
+- (instancetype)initWithPresetId:(NSString *)presetId {
+    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
+        _presetId = [presetId copy];
+    }
+    return self;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
+    self.tableView.estimatedRowHeight = 60;
+    [self.tableView registerClass:PSKeymapControlCell.class forCellReuseIdentifier:@"PSKeymapControlCell"];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemAdd
+                                                                                           target:self
+                                                                                           action:@selector(addControlTapped:)];
+    PSObserve(self, @selector(storeChanged:), PSKeymapStoreDidChangeNotification, nil);
+    [self reloadPreset];
+}
+
+- (void)storeChanged:(NSNotification *)note {
+    [self reloadPreset];
+}
+
+- (void)reloadPreset {
+    _preset = [[PSKeymapStore sharedStore] presetWithId:_presetId];
+    self.title = _preset.name.length ? _preset.name : @"键位列表";
+    [self.tableView reloadData];
+}
+
+- (BOOL)saveCurrentPreset {
+    if (!_preset) return NO;
+    BOOL ok = [[PSKeymapStore sharedStore] savePreset:_preset];
+    if (!ok) {
+        PSAlert(self, @"保存失败", @"无法保存键位预设，请检查参数后重试。");
+        [self reloadPreset];
+    }
+    return ok;
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 1; }
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return (NSInteger)_preset.controls.count;
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    return [NSString stringWithFormat:@"控件列表（%lu / 64）", (unsigned long)_preset.controls.count];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
+    if (!_preset.controls.count) {
+        return @"当前方案暂无控件，点击右上角 + 添加按键、摇杆或鼠标控件。";
+    }
+    return @"点击控件可修改标签、缩放或重新绑定按键；左滑可删除控件。坐标位置可在游戏内悬浮编辑模式直接拖拽微调。";
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    PSKeymapControlCell *cell = [tableView dequeueReusableCellWithIdentifier:@"PSKeymapControlCell" forIndexPath:indexPath];
+    [cell configureWithControl:_preset.controls[(NSUInteger)indexPath.row]];
+    return cell;
+}
+
+- (BOOL)tableView:(UITableView *)tableView canEditRowAtIndexPath:(NSIndexPath *)indexPath {
+    return YES;
+}
+
+- (void)tableView:(UITableView *)tableView commitEditingStyle:(UITableViewCellEditingStyle)editingStyle forRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (editingStyle != UITableViewCellEditingStyleDelete) return;
+    if ((NSUInteger)indexPath.row >= _preset.controls.count) return;
+    [_preset.controls removeObjectAtIndex:(NSUInteger)indexPath.row];
+    [self saveCurrentPreset];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if ((NSUInteger)indexPath.row >= _preset.controls.count) return;
+    [self presentEditSheetForControlAtIndex:(NSUInteger)indexPath.row anchor:[tableView cellForRowAtIndexPath:indexPath]];
+}
+
+- (void)presentEditSheetForControlAtIndex:(NSUInteger)index anchor:(UIView *)anchor {
+    if (index >= _preset.controls.count) return;
+    PSKeymapControl *control = _preset.controls[index];
+    NSString *title = control.label.length ? control.label : PSKeymapControlBindingSummary(control);
+    NSString *subtitle = [NSString stringWithFormat:@"%@ · %@ · 缩放 %.1fx",
+                          PSKeymapKindTitle(control.kind), PSKeymapControlBindingSummary(control), control.scale];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:title
+                                                                   message:subtitle
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [sheet addAction:[UIAlertAction actionWithTitle:@"修改显示标签" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf promptRenameControlAtIndex:index];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"调整控件大小（0.6x–1.6x）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf presentScalePickerForControlAtIndex:index anchor:anchor];
+    }]];
+
+    if (control.kind == PSKeymapControlKindJoystick) {
+        NSString *sprintTitle = control.sprintKeyCode > 0 ? @"关闭外圈冲刺（Shift）" : @"开启外圈冲刺（LeftShift）";
+        [sheet addAction:[UIAlertAction actionWithTitle:sprintTitle style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+            if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+            PSKeymapControl *target = strongSelf->_preset.controls[index];
+            target.sprintKeyCode = target.sprintKeyCode > 0 ? 0 : 304;
+            [strongSelf saveCurrentPreset];
+        }]];
+        BOOL isWASD = control.keyCodes.count == 4 && control.keyCodes[0].integerValue == 119;
+        NSString *dirTitle = isWASD ? @"切换为方向键（↑←↓→）" : @"切换为 WASD";
+        [sheet addAction:[UIAlertAction actionWithTitle:dirTitle style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+            if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+            PSKeymapControl *target = strongSelf->_preset.controls[index];
+            target.keyCodes = isWASD ? @[@273, @276, @274, @275] : @[@119, @97, @115, @100];
+            [strongSelf saveCurrentPreset];
+        }]];
+    } else if (control.kind == PSKeymapControlKindKey) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"重新绑定按键（常用列表）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [weakSelf presentCommonKeyPickerWithAnchor:anchor barButton:nil onPicked:^(NSString *label, NSInteger code) {
+                PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+                if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+                PSKeymapControl *target = strongSelf->_preset.controls[index];
+                target.keyCodes = @[@(code)];
+                if (!target.label.length) target.label = label;
+                [strongSelf saveCurrentPreset];
+            }];
+        }]];
+        [sheet addAction:[UIAlertAction actionWithTitle:@"重新绑定（自定义 KeyCode）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [weakSelf promptCustomKeyCodeForControlAtIndex:index];
+        }]];
+    } else if (control.kind == PSKeymapControlKindCombo) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"编辑组合键 KeyCode" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [weakSelf promptComboKeyCodesForControlAtIndex:index];
+        }]];
+    } else if (control.kind == PSKeymapControlKindMouse) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"切换鼠标按键（左/右/中）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [weakSelf presentMouseButtonPickerWithAnchor:anchor barButton:nil onPicked:^(NSInteger button, NSString *defaultLabel) {
+                PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+                if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+                PSKeymapControl *target = strongSelf->_preset.controls[index];
+                target.mouseButton = button;
+                [strongSelf saveCurrentPreset];
+            }];
+        }]];
+    } else if (control.kind == PSKeymapControlKindScroll) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"切换滚轮方向（上/下/双向）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [weakSelf presentScrollModePickerWithAnchor:anchor barButton:nil onPicked:^(NSInteger mode, NSString *defaultLabel) {
+                PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+                if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+                PSKeymapControl *target = strongSelf->_preset.controls[index];
+                target.scrollMode = mode;
+                [strongSelf saveCurrentPreset];
+            }];
+        }]];
+    }
+
+    [sheet addAction:[UIAlertAction actionWithTitle:@"删除此控件" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+        [strongSelf->_preset.controls removeObjectAtIndex:index];
+        [strongSelf saveCurrentPreset];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, nil);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)promptRenameControlAtIndex:(NSUInteger)index {
+    if (index >= _preset.controls.count) return;
+    PSKeymapControl *control = _preset.controls[index];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"修改控件标签"
+                                                                   message:@"输入显示在屏幕按键上的短文字（可留空使用默认键名）。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.text = control.label;
+        field.placeholder = PSKeymapControlBindingSummary(control);
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+        NSString *text = [alert.textFields.firstObject.text
+                          stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        strongSelf->_preset.controls[index].label = text ?: @"";
+        [strongSelf saveCurrentPreset];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)presentScalePickerForControlAtIndex:(NSUInteger)index anchor:(UIView *)anchor {
+    if (index >= _preset.controls.count) return;
+    CGFloat current = _preset.controls[index].scale;
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"调整控件大小"
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    for (NSNumber *choice in @[@0.6, @0.8, @1.0, @1.2, @1.4, @1.6]) {
+        CGFloat val = choice.doubleValue;
+        BOOL selected = fabs(current - val) < 0.05;
+        NSString *title = [NSString stringWithFormat:@"%.1fx%@", val, selected ? @" ✓" : @""];
+        [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+            if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+            strongSelf->_preset.controls[index].scale = val;
+            [strongSelf saveCurrentPreset];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, nil);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)promptCustomKeyCodeForControlAtIndex:(NSUInteger)index {
+    if (index >= _preset.controls.count) return;
+    PSKeymapControl *control = _preset.controls[index];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"自定义 Unity KeyCode"
+                                                                   message:@"输入 Unity KeyCode 整数值（如 E=101, Space=32, Tab=9, Esc=27, LShift=304）。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.keyboardType = UIKeyboardTypeNumberPad;
+        field.text = control.keyCodes.firstObject ? [NSString stringWithFormat:@"%ld", (long)control.keyCodes.firstObject.integerValue] : @"";
+        field.placeholder = @"例如 101";
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+        NSInteger code = [alert.textFields.firstObject.text integerValue];
+        if (!PSKeymapIsValidUnityKeyCode(code)) {
+            PSAlert(strongSelf, @"无效 KeyCode", @"请输入有效的 UnityEngine.KeyCode 数值。");
+            return;
+        }
+        strongSelf->_preset.controls[index].keyCodes = @[@(code)];
+        [strongSelf saveCurrentPreset];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)promptComboKeyCodesForControlAtIndex:(NSUInteger)index {
+    if (index >= _preset.controls.count) return;
+    PSKeymapControl *control = _preset.controls[index];
+    NSMutableArray<NSString *> *existing = [NSMutableArray array];
+    for (NSNumber *n in control.keyCodes) [existing addObject:n.stringValue];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"编辑组合键（1–4 个 KeyCode）"
+                                                                   message:@"用英文逗号分隔多个 Unity KeyCode（例如 306,99 表示 LCtrl+C）。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
+        field.text = [existing componentsJoinedByString:@","];
+        field.placeholder = @"例如 306,99";
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf || index >= strongSelf->_preset.controls.count) return;
+        NSArray<NSNumber *> *parsed = [strongSelf parseComboKeyCodes:alert.textFields.firstObject.text];
+        if (!parsed) {
+            PSAlert(strongSelf, @"无效组合键", @"请输入 1 至 4 个以逗号分隔的有效 Unity KeyCode。");
+            return;
+        }
+        strongSelf->_preset.controls[index].keyCodes = parsed;
+        [strongSelf saveCurrentPreset];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (NSArray<NSNumber *> *)parseComboKeyCodes:(NSString *)raw {
+    NSArray<NSString *> *tokens = [raw componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@",， "]];
+    NSMutableArray<NSNumber *> *codes = [NSMutableArray array];
+    for (NSString *token in tokens) {
+        if (!token.length) continue;
+        NSInteger code = token.integerValue;
+        if (!PSKeymapIsValidUnityKeyCode(code)) return nil;
+        [codes addObject:@(code)];
+    }
+    if (codes.count < 1 || codes.count > 4) return nil;
+    return codes;
+}
+
+- (void)appendNewControl:(PSKeymapControl *)control {
+    if (!_preset) return;
+    if (_preset.controls.count >= 64) {
+        PSAlert(self, @"已达上限", @"每个方案最多包含 64 个控件。");
+        return;
+    }
+    NSUInteger offset = _preset.controls.count % 5;
+    if (control.kind == PSKeymapControlKindJoystick) {
+        control.x = 0.16;
+        control.y = 0.72;
+    } else {
+        control.x = MIN(0.88, 0.50 + 0.07 * offset);
+        control.y = MIN(0.84, 0.44 + 0.07 * offset);
+    }
+    [_preset.controls addObject:control];
+    [self saveCurrentPreset];
+}
+
+- (void)addControlTapped:(UIBarButtonItem *)sender {
+    if (!_preset) return;
+    if (_preset.controls.count >= 64) {
+        PSAlert(self, @"已达上限", @"每个方案最多包含 64 个控件。");
+        return;
+    }
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"添加模拟控件"
+                                                                   message:@"选择要添加的控件类型"
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [sheet addAction:[UIAlertAction actionWithTitle:@"单键（从常用按键选择）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf presentCommonKeyPickerWithAnchor:nil barButton:sender onPicked:^(NSString *label, NSInteger code) {
+            PSKeymapControl *c = [[PSKeymapControl alloc] init];
+            c.kind = PSKeymapControlKindKey;
+            c.label = label;
+            c.keyCodes = @[@(code)];
+            [weakSelf appendNewControl:c];
+        }];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"单键（自定义 Unity KeyCode）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf promptAddCustomSingleKey];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"组合键（最多 4 键同时触发）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf promptAddComboKey];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"虚拟摇杆（WASD + 外圈 Shift 冲刺）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapControl *c = [[PSKeymapControl alloc] init];
+        c.kind = PSKeymapControlKindJoystick;
+        c.label = @"WASD";
+        c.keyCodes = @[@119, @97, @115, @100];
+        c.sprintKeyCode = 304;
+        [weakSelf appendNewControl:c];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"虚拟摇杆（方向键 ↑←↓→）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapControl *c = [[PSKeymapControl alloc] init];
+        c.kind = PSKeymapControlKindJoystick;
+        c.label = @"方向";
+        c.keyCodes = @[@273, @276, @274, @275];
+        c.sprintKeyCode = 304;
+        [weakSelf appendNewControl:c];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"鼠标按键（左 / 右 / 中键）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf presentMouseButtonPickerWithAnchor:nil barButton:sender onPicked:^(NSInteger button, NSString *defaultLabel) {
+            PSKeymapControl *c = [[PSKeymapControl alloc] init];
+            c.kind = PSKeymapControlKindMouse;
+            c.label = defaultLabel;
+            c.mouseButton = button;
+            [weakSelf appendNewControl:c];
+        }];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"鼠标滚轮（上 / 下 / 双向）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf presentScrollModePickerWithAnchor:nil barButton:sender onPicked:^(NSInteger mode, NSString *defaultLabel) {
+            PSKeymapControl *c = [[PSKeymapControl alloc] init];
+            c.kind = PSKeymapControlKindScroll;
+            c.label = defaultLabel;
+            c.scrollMode = mode;
+            [weakSelf appendNewControl:c];
+        }];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, nil, sender);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)presentCommonKeyPickerWithAnchor:(UIView *)anchor
+                               barButton:(UIBarButtonItem *)barButton
+                                onPicked:(void (^)(NSString *label, NSInteger code))onPicked {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"选择常用按键"
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    for (NSDictionary<NSString *, id> *item in PSKeymapCommonKeyChoices()) {
+        NSString *title = item[@"title"];
+        NSString *label = item[@"label"];
+        NSInteger code = [item[@"code"] integerValue];
+        [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            if (onPicked) onPicked(label, code);
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, barButton);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)presentMouseButtonPickerWithAnchor:(UIView *)anchor
+                                 barButton:(UIBarButtonItem *)barButton
+                                  onPicked:(void (^)(NSInteger button, NSString *defaultLabel))onPicked {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"选择鼠标按键"
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"鼠标左键（LMB）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(0, @"左键");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"鼠标右键（RMB）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(1, @"右键");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"鼠标中键（MMB）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(2, @"中键");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, barButton);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)presentScrollModePickerWithAnchor:(UIView *)anchor
+                                barButton:(UIBarButtonItem *)barButton
+                                 onPicked:(void (^)(NSInteger mode, NSString *defaultLabel))onPicked {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"选择滚轮方向"
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"向上滚轮（Zoom In / 上翻）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(-1, @"滚轮↑");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"向下滚轮（Zoom Out / 下翻）" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(1, @"滚轮↓");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"双向滚轮滑块" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (onPicked) onPicked(0, @"滚轮");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, barButton);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)promptAddCustomSingleKey {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"添加自定义单键"
+                                                                   message:@"输入显示标签与 Unity KeyCode 整数值（如 E=101, Space=32）。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"标签（如 E，可留空）";
+    }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.keyboardType = UIKeyboardTypeNumberPad;
+        field.placeholder = @"Unity KeyCode（如 101）";
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"添加" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        NSString *label = [alert.textFields[0].text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSInteger code = [alert.textFields[1].text integerValue];
+        if (!PSKeymapIsValidUnityKeyCode(code)) {
+            PSAlert(strongSelf, @"无效 KeyCode", @"请输入有效的 UnityEngine.KeyCode 数值。");
+            return;
+        }
+        PSKeymapControl *c = [[PSKeymapControl alloc] init];
+        c.kind = PSKeymapControlKindKey;
+        c.label = label.length ? label : PSKeymapKeyCodeName(code);
+        c.keyCodes = @[@(code)];
+        [strongSelf appendNewControl:c];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)promptAddComboKey {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"添加组合键"
+                                                                   message:@"输入标签及 1–4 个逗号分隔的 Unity KeyCode（如 306,99 表示 LCtrl+C）。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"标签（如 快捷组合）";
+    }];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
+        field.placeholder = @"KeyCode 列表（如 306,99）";
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapPresetDetailViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"添加" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        NSString *label = [alert.textFields[0].text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSArray<NSNumber *> *codes = [strongSelf parseComboKeyCodes:alert.textFields[1].text];
+        if (!codes) {
+            PSAlert(strongSelf, @"无效组合键", @"请输入 1 至 4 个逗号分隔的有效 Unity KeyCode。");
+            return;
+        }
+        PSKeymapControl *c = [[PSKeymapControl alloc] init];
+        c.kind = PSKeymapControlKindCombo;
+        c.label = label.length ? label : @"组合";
+        c.keyCodes = codes;
+        [strongSelf appendNewControl:c];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+@end
+
+@implementation PSKeymapManagerViewController {
+    NSArray<PSKeymapPreset *> *_presets;
+    PSKeymapSettings *_settings;
+    PSKeymapImportCoordinator *_importCoordinator;
+}
+
+- (instancetype)init {
+    return [super initWithStyle:UITableViewStyleInsetGrouped];
+}
+
+- (PSKeymapImportCoordinator *)importCoordinator {
+    if (!_importCoordinator) {
+        _importCoordinator = [[PSKeymapImportCoordinator alloc] initWithHostController:self];
+    }
+    return _importCoordinator;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"模拟键位预设";
+    self.tableView.rowHeight = UITableViewAutomaticDimension;
+    self.tableView.estimatedRowHeight = 56;
+    [self.tableView registerClass:PSKeymapSliderCell.class forCellReuseIdentifier:@"PSKeymapSliderCell"];
+    UILongPressGestureRecognizer *longPress = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(handleLongPress:)];
+    [self.tableView addGestureRecognizer:longPress];
+    PSObserve(self, @selector(storeChanged:), PSKeymapStoreDidChangeNotification, nil);
+    [self reloadStoreState];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self reloadStoreState];
+}
+
+- (void)storeChanged:(NSNotification *)note {
+    [self reloadStoreState];
+}
+
+- (void)reloadStoreState {
+    PSKeymapStore *store = [PSKeymapStore sharedStore];
+    _presets = [store presets];
+    _settings = [store settings];
+    [self.tableView reloadData];
+}
+
+- (void)handleLongPress:(UILongPressGestureRecognizer *)gesture {
+    if (gesture.state != UIGestureRecognizerStateBegan) return;
+    CGPoint pt = [gesture locationInView:self.tableView];
+    NSIndexPath *path = [self.tableView indexPathForRowAtPoint:pt];
+    if (!path || path.section != 0 || (NSUInteger)path.row >= _presets.count) return;
+    [self presentActionsForPreset:_presets[(NSUInteger)path.row] anchor:[self.tableView cellForRowAtIndexPath:path]];
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 2; }
+
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    if (section == 0) return (NSInteger)_presets.count + 3;
+    return 3;
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
+    return section == 0 ? @"键位预设方案" : @"默认显示与反馈设置";
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
+    if (section == 0) {
+        return @"轻点方案即可切换启用；点击右侧信息按钮（或长按方案）可编辑键位列表、导出 JSON、复制、重命名或删除。";
+    }
+    return @"以上设置会立即生效并同步至游戏内悬浮键位层。";
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section == 0) {
+        NSUInteger row = (NSUInteger)indexPath.row;
+        if (row < _presets.count) {
+            PSKeymapPreset *preset = _presets[row];
+            BOOL isActive = [preset.presetId isEqualToString:_settings.activePresetId];
+            NSString *subtitle = [NSString stringWithFormat:@"%@ · %lu 个控件",
+                                  preset.isBuiltIn ? @"内置默认" : @"自定义",
+                                  (unsigned long)preset.controls.count];
+            UITableViewCell *cell = PSPageCell(tableView, preset.name, subtitle, UITableViewCellAccessoryDetailButton);
+            UIImageSymbolConfiguration *cfg = [UIImageSymbolConfiguration configurationWithPointSize:18 weight:UIImageSymbolWeightSemibold];
+            cell.imageView.image = [UIImage systemImageNamed:(isActive ? @"checkmark.circle.fill" : @"circle") withConfiguration:cfg];
+            cell.imageView.tintColor = isActive ? UIColor.systemBlueColor : UIColor.tertiaryLabelColor;
+            return cell;
+        }
+        NSUInteger actionIndex = row - _presets.count;
+        NSString *title = actionIndex == 0 ? @"＋ 新建预设方案"
+                        : actionIndex == 1 ? @"导入预设（选择 JSON 文件）"
+                                           : @"导入预设（粘贴 JSON 文本）";
+        UITableViewCell *cell = PSPageCell(tableView, title, nil, UITableViewCellAccessoryDisclosureIndicator);
+        cell.imageView.image = nil;
+        cell.textLabel.textColor = UIColor.systemBlueColor;
+        return cell;
+    }
+
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    if (indexPath.row == 0) {
+        PSKeymapSliderCell *cell = [tableView dequeueReusableCellWithIdentifier:@"PSKeymapSliderCell" forIndexPath:indexPath];
+        [cell configureWithTitle:@"按键透明度" min:0.15f max:1.00f value:(float)_settings.opacity];
+        cell.onValueChanged = ^(float value) {
+            PSKeymapManagerViewController *strongSelf = weakSelf;
+            if (strongSelf) strongSelf->_settings.opacity = value;
+        };
+        cell.onValueCommitted = ^(float value) {
+            PSKeymapManagerViewController *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            strongSelf->_settings.opacity = value;
+            [[PSKeymapStore sharedStore] updateSettings:strongSelf->_settings];
+        };
+        return cell;
+    }
+    if (indexPath.row == 1) {
+        PSKeymapSliderCell *cell = [tableView dequeueReusableCellWithIdentifier:@"PSKeymapSliderCell" forIndexPath:indexPath];
+        [cell configureWithTitle:@"按键整体缩放" min:0.60f max:1.50f value:(float)_settings.globalScale];
+        cell.onValueChanged = ^(float value) {
+            PSKeymapManagerViewController *strongSelf = weakSelf;
+            if (strongSelf) strongSelf->_settings.globalScale = value;
+        };
+        cell.onValueCommitted = ^(float value) {
+            PSKeymapManagerViewController *strongSelf = weakSelf;
+            if (!strongSelf) return;
+            strongSelf->_settings.globalScale = value;
+            [[PSKeymapStore sharedStore] updateSettings:strongSelf->_settings];
+        };
+        return cell;
+    }
+    UITableViewCell *cell = PSPageCell(tableView, @"点击按键时震动", @"触控按键提供轻微触感反馈", UITableViewCellAccessoryNone);
+    cell.imageView.image = nil;
+    UISwitch *toggle = [[UISwitch alloc] init];
+    toggle.on = _settings.hapticsEnabled;
+    toggle.accessibilityLabel = @"点击按键时震动";
+    [toggle addTarget:self action:@selector(hapticsSwitchChanged:) forControlEvents:UIControlEventValueChanged];
+    cell.accessoryView = toggle;
+    return cell;
+}
+
+- (void)hapticsSwitchChanged:(UISwitch *)toggle {
+    _settings.hapticsEnabled = toggle.on;
+    [[PSKeymapStore sharedStore] updateSettings:_settings];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.section != 0) return;
+    NSUInteger row = (NSUInteger)indexPath.row;
+    if (row < _presets.count) {
+        PSKeymapPreset *preset = _presets[row];
+        if (![preset.presetId isEqualToString:_settings.activePresetId]) {
+            UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+            [haptic impactOccurred];
+            [[PSKeymapStore sharedStore] setActivePresetId:preset.presetId];
+        }
+        return;
+    }
+    NSUInteger actionIndex = row - _presets.count;
+    if (actionIndex == 0) {
+        [self presentCreatePresetMenuFromAnchor:[tableView cellForRowAtIndexPath:indexPath]];
+    } else if (actionIndex == 1) {
+        [self.importCoordinator importFromFile];
+    } else {
+        [self.importCoordinator importFromPasteboard];
+    }
+}
+
+- (void)tableView:(UITableView *)tableView accessoryButtonTappedForRowWithIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _presets.count) return;
+    [self presentActionsForPreset:_presets[(NSUInteger)indexPath.row] anchor:[tableView cellForRowAtIndexPath:indexPath]];
+}
+
+- (void)presentActionsForPreset:(PSKeymapPreset *)preset anchor:(UIView *)anchor {
+    if (!preset) return;
+    BOOL isActive = [preset.presetId isEqualToString:_settings.activePresetId];
+    NSString *subtitle = [NSString stringWithFormat:@"%@ · %lu 个控件",
+                          preset.isBuiltIn ? @"内置默认方案" : @"自定义方案",
+                          (unsigned long)preset.controls.count];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:preset.name
+                                                                   message:subtitle
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    if (!isActive) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"设为当前方案" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            UIImpactFeedbackGenerator *haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+            [haptic impactOccurred];
+            [[PSKeymapStore sharedStore] setActivePresetId:preset.presetId];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"编辑键位列表" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapPresetDetailViewController *detail = [[PSKeymapPresetDetailViewController alloc] initWithPresetId:preset.presetId];
+        [weakSelf.navigationController pushViewController:detail animated:YES];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"导出为 JSON 文件" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf.importCoordinator exportPreset:preset fromAnchor:anchor];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"复制 JSON 到剪贴板" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        NSString *json = [[PSKeymapStore sharedStore] exportPresetJSONWithId:preset.presetId];
+        if (!json.length) {
+            PSAlert(strongSelf, @"复制失败", @"无法导出该方案的 JSON 文本。");
+            return;
+        }
+        UIPasteboard.generalPasteboard.string = json;
+        PSAlert(strongSelf, @"已复制到剪贴板", [NSString stringWithFormat:@"已复制「%@」的 JSON，可直接粘贴分享给其他玩家。", preset.name]);
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"复制为新方案" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        PSKeymapPreset *copy = [[PSKeymapStore sharedStore] duplicatePresetWithId:preset.presetId];
+        if (!copy) PSAlert(strongSelf, @"复制失败", @"无法复制该键位方案。");
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"重命名" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf promptRenamePreset:preset];
+    }]];
+
+    if (preset.isBuiltIn || [preset.presetId isEqualToString:@"builtin-default"]) {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"重置为出厂默认" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            [weakSelf confirmResetBuiltInDefault];
+        }]];
+    } else {
+        [sheet addAction:[UIAlertAction actionWithTitle:@"删除方案" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            [weakSelf confirmDeletePreset:preset];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, nil);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)presentCreatePresetMenuFromAnchor:(UIView *)anchor {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"新建键位预设"
+                                                                   message:@"选择创建方式"
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    [sheet addAction:[UIAlertAction actionWithTitle:@"基于当前方案新建" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        [strongSelf promptNewPresetCopyFromId:strongSelf->_settings.activePresetId];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"新建空白方案" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf promptNewPresetCopyFromId:nil];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    PSKeymapConfigurePopover(sheet, self, anchor, nil);
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)promptNewPresetCopyFromId:(NSString *)sourcePresetId {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"新建键位预设"
+                                                                   message:sourcePresetId ? @"将复制当前启用方案的所有控件作为起点。" : @"创建一个不含任何控件的空白方案。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"输入方案名称（例如：手柄风格）";
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"创建" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        NSString *name = [alert.textFields.firstObject.text
+                          stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (!name.length) name = @"自定义方案";
+        PSKeymapPreset *created = [[PSKeymapStore sharedStore] createPresetWithName:name copyFromPresetId:sourcePresetId];
+        if (!created) {
+            PSAlert(strongSelf, @"创建失败", @"无法创建新的键位方案。");
+            return;
+        }
+        [[PSKeymapStore sharedStore] setActivePresetId:created.presetId];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)promptRenamePreset:(PSKeymapPreset *)preset {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"重命名方案"
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.text = preset.name;
+        field.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"保存" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        NSString *name = [alert.textFields.firstObject.text
+                          stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (!name.length) {
+            PSAlert(strongSelf, @"名称无效", @"方案名称不能为空。");
+            return;
+        }
+        if (![[PSKeymapStore sharedStore] renamePresetWithId:preset.presetId toName:name]) {
+            PSAlert(strongSelf, @"重命名失败", @"无法保存新的方案名称。");
+        }
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)confirmDeletePreset:(PSKeymapPreset *)preset {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"删除方案"
+                                                                   message:[NSString stringWithFormat:@"确认删除键位方案「%@」？此操作不可撤销。", preset.name]
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"删除" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        if (![[PSKeymapStore sharedStore] deletePresetWithId:preset.presetId]) {
+            PSAlert(strongSelf, @"删除失败", @"无法删除该键位方案。");
+        }
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)confirmResetBuiltInDefault {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"重置为出厂默认"
+                                                                   message:@"将把内置默认方案恢复为初始按键布局，自定义方案不受影响。"
+                                                            preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"取消" style:UIAlertActionStyleCancel handler:nil]];
+    __weak PSKeymapManagerViewController *weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:@"重置" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        PSKeymapManagerViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        if (![[PSKeymapStore sharedStore] resetBuiltInDefaultPreset]) {
+            PSAlert(strongSelf, @"重置失败", @"无法恢复出厂默认键位。");
+        }
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+@end
+
 static NSArray<NSString *> *PSWorkshopSources(void) {
     return @[@"国内镜像优先", @"GitHub", @"自定义 HTTPS"];
 }
@@ -7186,11 +8494,17 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     BOOL _testingRepository;
     BOOL _checkingAppUpdate;
     PSSaveTransferCoordinator *_saveTransfer;
+    PSKeymapImportCoordinator *_keymapImport;
 }
 
 - (PSSaveTransferCoordinator *)saveTransfer {
     if (!_saveTransfer) _saveTransfer = [[PSSaveTransferCoordinator alloc] initWithHostController:self];
     return _saveTransfer;
+}
+
+- (PSKeymapImportCoordinator *)keymapImport {
+    if (!_keymapImport) _keymapImport = [[PSKeymapImportCoordinator alloc] initWithHostController:self];
+    return _keymapImport;
 }
 
 - (void)viewDidLoad {
@@ -7202,6 +8516,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     PSObserve(self, @selector(settingsChanged:), PSFilesChanged, nil);
     PSObserve(self, @selector(settingsChanged:), PSSteamAuthChanged, nil);
     PSObserve(self, @selector(settingsChanged:), PSNexusAuthChanged, nil);
+    PSObserve(self, @selector(settingsChanged:), PSKeymapStoreDidChangeNotification, nil);
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -7211,26 +8526,27 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
 
 - (void)settingsChanged:(NSNotification *)note { [self.tableView reloadData]; }
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 8; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView { return 9; }
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     if (section == 0) return 3;
-    if (section == 1 || section == 6 || section == 7) return 2;
-    if (section == 3 || section == 5) return 4;
+    if (section == 1 || section == 2 || section == 7 || section == 8) return 2;
+    if (section == 4 || section == 6) return 4;
     return 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    return @[@"运行环境", @"存档管理", @"Steam 账号与工坊下载", @"Nexus Mods（N 站）账号与下载", @"模组诊断", @"模组仓库", @"清除缓存", @"应用更新"][section];
+    return @[@"运行环境", @"模拟键位", @"存档管理", @"Steam 账号与工坊下载", @"Nexus Mods（N 站）账号与下载", @"模组诊断", @"模组仓库", @"清除缓存", @"应用更新"][section];
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 0) return [NSString stringWithFormat:@"调试器：%@\nMAP_JIT：%@\n运行时：%@\nJIT 后端开发中。",
                                PSAttachStatus(), PSRuntimeMapping(), PSRuntimeBackend()];
-    if (section == 1) return @"规范格式：将 SaveFile.es3、saves_index.es3、save_*.es3 与 save-archive.json 打包为单个 ZIP。导入前会自动备份当前存档至 Documents/SaveBackups。";
-    if (section == 2) return @"国内网络访问 Steam 认证与创意工坊可能受阻，请先启动 Steam 加速器（如 UU 加速器）。账号凭据仅加密存于本机 iOS 钥匙串（不同步 iCloud），绝不上传云端，相关代码完全开源。";
-    if (section == 3) return @"免费账号点击 N 站下载将自动打开内置浏览器并附带中文下载引导，等待 5 秒点击 Slow Download 后自动接管安装；Premium 会员配置 API Key 后支持一键高速直下。API Key 仅存于本机钥匙串。";
-    if (section == 4) return @"启动游戏后按此设置记录模组诊断。";
-    if (section == 5) return self.store.status;
+    if (section == 1) return @"在游戏中可通过悬浮按钮实时拖拽按键位置；在此可管理多套模拟键位预设、编辑键位列表及导入/导出 JSON。";
+    if (section == 2) return @"规范格式：将 SaveFile.es3、saves_index.es3、save_*.es3 与 save-archive.json 打包为单个 ZIP。导入前会自动备份当前存档至 Documents/SaveBackups。";
+    if (section == 3) return @"国内网络访问 Steam 认证与创意工坊可能受阻，请先启动 Steam 加速器（如 UU 加速器）。账号凭据仅加密存于本机 iOS 钥匙串（不同步 iCloud），绝不上传云端，相关代码完全开源。";
+    if (section == 4) return @"免费账号点击 N 站下载将自动打开内置浏览器并附带中文下载引导，等待 5 秒点击 Slow Download 后自动接管安装；Premium 会员配置 API Key 后支持一键高速直下。API Key 仅存于本机钥匙串。";
+    if (section == 5) return @"启动游戏后按此设置记录模组诊断。";
+    if (section == 6) return self.store.status;
     return nil;
 }
 
@@ -7242,6 +8558,18 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         return PSPageCell(tableView, @"重新检测运行环境", nil, disclosure);
     }
     if (path.section == 1) {
+        if (path.row == 0) {
+            PSKeymapStore *store = [PSKeymapStore sharedStore];
+            PSKeymapPreset *active = [store activePreset];
+            NSUInteger count = [store presets].count;
+            NSString *detail = [NSString stringWithFormat:@"%@ · 共 %lu 套",
+                                active.name.length ? active.name : @"默认方案",
+                                (unsigned long)count];
+            return PSPageCell(tableView, @"管理模拟键位预设", detail, disclosure);
+        }
+        return PSPageCell(tableView, @"从文件 / 剪贴板导入预设", @"导入其他玩家分享的键位预设 JSON", disclosure);
+    }
+    if (path.section == 2) {
         if (!path.row) {
             long long totalBytes = 0;
             NSArray<NSURL *> *saves = PSSaveFiles(&totalBytes);
@@ -7252,7 +8580,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         }
         return PSPageCell(tableView, @"导入存档 ZIP", @"选择包含 SaveFile.es3 / saves_index.es3 的 ZIP", disclosure);
     }
-    if (path.section == 2) {
+    if (path.section == 3) {
         PSSteamWorkshopClient *client = [PSSteamWorkshopClient sharedClient];
         if (path.row == 0) {
             NSString *detail = client.isLoggedIn
@@ -7273,7 +8601,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         return PSPageCell(tableView, @"查看 Steam 安全与免责声明",
                           client.hasAcceptedDisclaimer ? @"已阅读并同意" : @"未同意", disclosure);
     }
-    if (path.section == 3) {
+    if (path.section == 4) {
         PSNexusWorkshopClient *nexus = [PSNexusWorkshopClient sharedClient];
         if (path.row == 0) {
             UITableViewCell *cell = PSPageCell(tableView, @"N 站网页登录", @"登录一次即可自动保存状态，下载时免重复登录", disclosure);
@@ -7303,7 +8631,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         cell.accessoryView = toggle;
         return cell;
     }
-    if (path.section == 4) {
+    if (path.section == 5) {
         if (!path.row) {
             UITableViewCell *cell = PSPageCell(tableView, @"记录模组诊断", nil, UITableViewCellAccessoryNone);
             UISwitch *toggle = [[UISwitch alloc] init];
@@ -7320,10 +8648,10 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
                           hasLog ? disclosure : UITableViewCellAccessoryNone);
     }
 
-    if (path.section == 6) {
+    if (path.section == 7) {
         return PSPageCell(tableView, path.row == 0 ? @"清除模组市场缓存" : @"清除游戏启动日志", nil, disclosure);
     }
-    if (path.section == 7) {
+    if (path.section == 8) {
         if (path.row == 1) {
             return PSPageCell(tableView, @"立即检查应用更新", _checkingAppUpdate ? @"正在检查…" : nil,
                               _checkingAppUpdate ? UITableViewCellAccessoryNone : disclosure);
@@ -7373,13 +8701,22 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
     }
     if (path.section == 1) {
         if (path.row == 0) {
+            PSKeymapManagerViewController *manager = [[PSKeymapManagerViewController alloc] init];
+            [self.navigationController pushViewController:manager animated:YES];
+        } else {
+            [self.keymapImport presentImportMenuFromAnchor:[tableView cellForRowAtIndexPath:path]];
+        }
+        return;
+    }
+    if (path.section == 2) {
+        if (path.row == 0) {
             if (PSSaveFiles(NULL).count) [self.saveTransfer exportSavesFromAnchorView:[tableView cellForRowAtIndexPath:path]];
         } else {
             [self.saveTransfer importSaves];
         }
         return;
     }
-    if (path.section == 2) {
+    if (path.section == 3) {
         PSSteamWorkshopClient *client = [PSSteamWorkshopClient sharedClient];
         if (path.row == 1) {
             if (client.isLoggedIn) {
@@ -7400,7 +8737,7 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         }
         return;
     }
-    if (path.section == 3) {
+    if (path.section == 4) {
         if (path.row == 0) {
             __weak PSSettingsViewController *weakSelf = self;
             [[PSNexusWorkshopClient sharedClient] presentAccountLoginFrom:self completion:^{
@@ -7416,16 +8753,16 @@ static NSArray<NSString *> *PSWorkshopSources(void) {
         }
         return;
     }
-    if (path.section == 4) {
+    if (path.section == 5) {
         if (path.row == 1) [self viewLog];
         if (path.row == 2) [self shareLogFromCell:[tableView cellForRowAtIndexPath:path]];
         return;
     }
-    if (path.section == 6) {
+    if (path.section == 7) {
         [self confirmCacheClear:path.row == 0];
         return;
     }
-    if (path.section == 7) {
+    if (path.section == 8) {
         if (path.row == 1 && !_checkingAppUpdate) {
             _checkingAppUpdate = YES;
             [tableView reloadData];
