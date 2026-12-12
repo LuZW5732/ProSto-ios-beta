@@ -448,7 +448,7 @@ internal static class PortHarmonyHooks
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Assembly ResolveEffectiveCaller(Assembly caller, string id = null, Assembly hint = null)
     {
-        if (caller != null && caller != typeof(Harmony).Assembly) return caller;
+        if (caller != null && Scopes.ContainsKey(caller)) return caller;
 
         var frames = new System.Diagnostics.StackTrace(1, false).GetFrames();
         if (frames != null)

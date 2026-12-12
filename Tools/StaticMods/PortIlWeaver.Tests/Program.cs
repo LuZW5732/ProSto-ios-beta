@@ -21,6 +21,7 @@ if (args.Length == 0)
     HarmonyWorkshopAbiTests.Run();
     IlInspectionTests.RunRewrite();
     StaticConstructorTests.Run(scratch.Path);
+    InstanceConstructorTests.Run(scratch.Path);
     LambdaTests.Run(scratch.Path);
 }
 else if (args.Length >= 3 && args[0] == "--real")
@@ -205,6 +206,10 @@ void RunFixture(string directory)
                 Check(target.Value == 21, "unmodified ref return aliases original field");
                 Check(!Method(nameof(Restricted)).IsDefined(typeof(StaticHookTargetAttribute)), "restricted method excluded");
                 Check(!typeof(RestrictedType).GetMethod("Method").IsDefined(typeof(StaticHookTargetAttribute)), "restricted type excluded");
+                Check(typeof(WovenFixture).GetConstructor(Type.EmptyTypes).IsDefined(typeof(StaticHookTargetAttribute)),
+                    "eligible implicit instance constructor is woven");
+                Check(!typeof(RestrictedType).GetConstructor(Type.EmptyTypes).IsDefined(typeof(StaticHookTargetAttribute)),
+                    "restricted type constructor excluded");
                 using (StaticModHooks.Register("fixture", Method(nameof(HandWrapped)), postfix: Callback(nameof(AddOne))))
                     Check(HandWrapped(4) == 6, "hand wrapper executes callback exactly once");
 

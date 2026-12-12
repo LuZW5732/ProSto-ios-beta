@@ -200,8 +200,9 @@ namespace ProbablyStolen.Port.Mods
 
         internal static void EnsureTranspilerTarget(MethodBase target)
         {
-            if (target is ConstructorInfo && target.IsStatic)
-                throw new NotSupportedException("Transpilers on static constructors are not supported.");
+            if (target is ConstructorInfo)
+                throw new NotSupportedException(target.IsStatic ? "Transpilers on static constructors are not supported."
+                    : "Transpilers on instance constructors are not supported.");
         }
 
         public static object InvokeWoven(int slotId, RuntimeMethodHandle methodHandle,
@@ -462,6 +463,9 @@ namespace ProbablyStolen.Port.Mods
             => InvokeCore<object>(target, instance, arguments, null, null, original);
 
         public static bool BeginStaticConstructor(int slot, out object state)
+            => BeginConstructor(slot, null, Array.Empty<object>(), out state);
+
+        public static bool BeginConstructor(int slot, object instance, object[] arguments, out object state)
         {
             state = null;
             if (!IsSlotActive(slot)) return true;
@@ -476,9 +480,9 @@ namespace ProbablyStolen.Port.Mods
             }
             if (snapshot.Length == 0) return true;
 
-            var invocation = new Invocation(snapshot, target, null, Array.Empty<object>(), null);
+            var invocation = new Invocation(snapshot, target, instance, arguments, null);
             state = invocation;
-            try { invocation.RunPrefixes(skipAfterCancellation: false); }
+            try { invocation.RunPrefixes(skipAfterCancellation: !target.IsStatic); }
             catch (Exception error)
             {
                 invocation.Error = error;

@@ -57,9 +57,11 @@ public static class PortIlWeaver
                     foreach (var method in type.Methods.ToArray())
                     {
                         if (restrictedAccessors.Contains(method) || !IsEligibleMethod(method)) continue;
+                        int bodyStart = method.IsInstanceConstructor ? ConstructorBodyStart(method) : 0;
+                        if (bodyStart < 0) continue;
                         int methodSlot = slot;
                         slot = checked(slot + 1);
-                        if (method.IsStaticConstructor) WeaveStaticConstructor(method, methodSlot, runtime);
+                        if (method.IsConstructor) WeaveConstructor(method, methodSlot, runtime, bodyStart);
                         else WeaveMethod(method, methodSlot, runtime);
                         report.WovenMethods++;
                     }
@@ -134,6 +136,11 @@ public static class PortIlWeaver
             method.IsPinvokeImpl || method.IsInternalCall || !method.IsIL || !method.IsManaged ||
             !method.HasBody || method.HasGenericParameters || !method.MethodSig.IsDefault)
             return false;
+        if (method.IsInstanceConstructor)
+            return !method.IsStatic && method.MethodSig.HasThis && !method.MethodSig.ExplicitThis &&
+                method.DeclaringType.IsClass && !method.DeclaringType.IsValueType && !method.DeclaringType.IsDelegate &&
+                method.ReturnType.ElementType == ElementType.Void &&
+                method.MethodSig.Params.All(parameter => IsSupportedType(parameter, allowByRef: true));
         if (method.IsConstructor)
             return method.IsStaticConstructor && method.IsStatic && !method.MethodSig.HasThis &&
                 method.MethodSig.Params.Count == 0 && method.ReturnType.ElementType == ElementType.Void &&
@@ -254,7 +261,49 @@ public static class PortIlWeaver
         method.CustomAttributes.Add(marker);
     }
 
-    private static void WeaveStaticConstructor(MethodDef method, int slot, RuntimeReferences runtime)
+    private static int ConstructorBodyStart(MethodDef method)
+    {
+        var instructions = method.Body.Instructions;
+        var type = method.DeclaringType;
+        var comparer = new SigComparer();
+        int depth = 0, start = -1;
+        bool receiver = false;
+        for (int index = 0; index < instructions.Count; index++)
+        {
+            var instruction = instructions[index];
+            if (instruction.OpCode.Code == Code.Jmp) return -1;
+            if (instruction.OpCode.Code == Code.Call && instruction.Operand is IMethod called &&
+                called.Name == ".ctor" && (comparer.Equals(called.DeclaringType, type) ||
+                    comparer.Equals(called.DeclaringType, type.BaseType)))
+            {
+                if (start >= 0 || !receiver || !called.MethodSig.HasThis || !called.MethodSig.IsDefault ||
+                    depth != called.MethodSig.Params.Count + 1) return -1;
+                start = index + 1;
+            }
+            if (start >= 0) continue;
+            if (instruction.OpCode.FlowControl != FlowControl.Next && instruction.OpCode.FlowControl != FlowControl.Call &&
+                instruction.OpCode.FlowControl != FlowControl.Meta) return -1;
+            if (instruction.OpCode.Code == Code.Tailcall || instruction.OpCode.Code == Code.Starg ||
+                instruction.OpCode.Code == Code.Starg_S) return -1;
+            instruction.CalculateStackUsage(out int pushes, out int pops);
+            if (pops < 0 || pops > depth) return -1;
+            if (depth == pops)
+                receiver = instruction.OpCode.Code == Code.Ldarg_0 ||
+                    (instruction.IsLdarg() && instruction.Operand == method.Parameters[0]);
+            depth += pushes - pops;
+        }
+        if (start < 0 || start >= instructions.Count) return -1;
+        var prologue = new HashSet<Instruction>(instructions.Take(start));
+        foreach (var handler in method.Body.ExceptionHandlers)
+            if (prologue.Contains(handler.TryStart) || prologue.Contains(handler.HandlerStart) ||
+                prologue.Contains(handler.FilterStart)) return -1;
+        foreach (var instruction in instructions.Skip(start))
+            if ((instruction.Operand is Instruction target && prologue.Contains(target)) ||
+                (instruction.Operand is IList<Instruction> targets && targets.Any(prologue.Contains))) return -1;
+        return start;
+    }
+
+    private static void WeaveConstructor(MethodDef method, int slot, RuntimeReferences runtime, int bodyStart)
     {
         MarkHookTarget(method, slot, runtime);
         var body = method.Body;
@@ -265,19 +314,42 @@ public static class PortIlWeaver
         var il = new Emitter(body);
         var state = il.Local(runtime.Object);
         var error = il.Local(runtime.Exception.ToTypeSig());
-        var end = Instruction.CreateLdcI4(slot);
+        var end = Instruction.Create(OpCodes.Nop);
+        var parameters = method.Parameters.Where(parameter => parameter.IsNormalMethodParameter).ToArray();
+        var enter = Instruction.Create(OpCodes.Nop);
+        Local args = null;
 
         instructions.Clear();
+        foreach (var instruction in original.Take(bodyStart)) il.Mark(instruction);
         il.Emit(OpCodes.Ldnull);
         il.Emit(OpCodes.Stloc, error);
-        il.Int(slot);
-        il.Emit(OpCodes.Ldloca, state);
-        il.Emit(OpCodes.Call, runtime.BeginStaticConstructor);
+        if (method.IsInstanceConstructor)
+        {
+            il.Emit(OpCodes.Ldnull);
+            il.Emit(OpCodes.Stloc, state);
+            il.Int(slot);
+            il.Emit(OpCodes.Call, runtime.IsSlotActive);
+            il.Emit(OpCodes.Brfalse, enter);
+            args = EmitArguments(il, parameters, runtime);
+            il.Int(slot);
+            il.Emit(OpCodes.Ldarg_0);
+            il.Emit(OpCodes.Ldloc, args);
+            il.Emit(OpCodes.Ldloca, state);
+            il.Emit(OpCodes.Call, runtime.BeginConstructor);
+            EmitArgumentChanges(il, parameters, args, false);
+        }
+        else
+        {
+            il.Int(slot);
+            il.Emit(OpCodes.Ldloca, state);
+            il.Emit(OpCodes.Call, runtime.BeginStaticConstructor);
+        }
         il.Emit(OpCodes.Brfalse, end);
+        il.Mark(enter);
         var tryStart = il.Emit(OpCodes.Nop);
 
         // Preserve instruction identities for branches, exception regions and debug info.
-        foreach (var instruction in original)
+        foreach (var instruction in original.Skip(bodyStart))
         {
             switch (instruction.OpCode.Code)
             {
@@ -316,11 +388,43 @@ public static class PortIlWeaver
             if (handler.HandlerEnd == null) handler.HandlerEnd = boundary;
         }
         var catchStart = il.Emit(OpCodes.Stloc, error);
+        if (args != null)
+        {
+            var handled = Instruction.Create(OpCodes.Nop);
+            il.Emit(OpCodes.Ldloc, state);
+            il.Emit(OpCodes.Brtrue, handled);
+            il.Emit(OpCodes.Rethrow);
+            il.Mark(handled);
+        }
         il.Emit(OpCodes.Leave, end);
         il.Mark(end);
+        if (args != null)
+        {
+            var active = Instruction.Create(OpCodes.Nop);
+            il.Emit(OpCodes.Ldloc, state);
+            il.Emit(OpCodes.Brtrue, active);
+            il.Emit(OpCodes.Ret);
+            il.Mark(active);
+            for (int index = 0; index < parameters.Length; index++)
+            {
+                var parameter = parameters[index];
+                if (!NeedsWriteBack(parameter)) continue;
+                var element = parameter.Type.RemovePinnedAndModifiers().Next.RemovePinnedAndModifiers();
+                il.Emit(OpCodes.Ldloc, args);
+                il.Int(index);
+                il.Emit(OpCodes.Ldarg, parameter);
+                il.Emit(OpCodes.Ldobj, element.ToTypeDefOrRef());
+                il.Box(element);
+                il.Emit(OpCodes.Stelem_Ref);
+            }
+        }
+        var finish = il.Emit(OpCodes.Nop);
+        il.Int(slot);
         il.Emit(OpCodes.Ldloc, state);
         il.Emit(OpCodes.Ldloc, error);
         il.Emit(OpCodes.Call, runtime.EndStaticConstructor);
+        if (args != null && parameters.Any(NeedsWriteBack))
+            il.Finally(finish, () => EmitArgumentChanges(il, parameters, args, true));
         il.Emit(OpCodes.Ret);
         body.ExceptionHandlers.Add(new ExceptionHandler(ExceptionHandlerType.Catch)
         {
@@ -419,19 +523,30 @@ public static class PortIlWeaver
         parameter.Type.RemovePinnedAndModifiers() is ByRefSig &&
         (parameter.ParamDef?.IsIn != true || parameter.ParamDef.IsOut);
 
-    private static void EmitWrapper(MethodDef method, MethodDef original, MethodDef invoker, FieldDef cache,
-        Parameter[] parameters, int slot, RuntimeReferences runtime)
+    private static void EmitArgumentChanges(Emitter il, Parameter[] parameters, Local args, bool referencesOnly)
     {
-        var il = new Emitter(method.Body);
-        var slow = Instruction.Create(OpCodes.Nop);
-        il.Int(slot);
-        il.Emit(OpCodes.Call, runtime.IsSlotActive);
-        il.Emit(OpCodes.Brtrue, slow);
-        foreach (var parameter in method.Parameters) il.Emit(OpCodes.Ldarg, parameter);
-        il.Emit(OpCodes.Call, original);
-        il.Emit(OpCodes.Ret);
-        il.Mark(slow);
+        for (int index = 0; index < parameters.Length; index++)
+        {
+            var parameter = parameters[index];
+            var type = parameter.Type.RemovePinnedAndModifiers();
+            bool byRef = type is ByRefSig;
+            if (byRef ? !NeedsWriteBack(parameter) : referencesOnly) continue;
+            if (byRef)
+            {
+                type = type.Next.RemovePinnedAndModifiers();
+                il.Emit(OpCodes.Ldarg, parameter);
+            }
+            il.Emit(OpCodes.Ldloc, args);
+            il.Int(index);
+            il.Emit(OpCodes.Ldelem_Ref);
+            il.Cast(type);
+            if (byRef) il.Emit(OpCodes.Stobj, type.ToTypeDefOrRef());
+            else il.Emit(OpCodes.Starg, parameter);
+        }
+    }
 
+    private static Local EmitArguments(Emitter il, Parameter[] parameters, RuntimeReferences runtime)
+    {
         var args = il.Local(runtime.ObjectArray);
         il.Int(parameters.Length);
         il.Emit(OpCodes.Newarr, runtime.Object.TypeDefOrRef);
@@ -448,8 +563,10 @@ public static class PortIlWeaver
                 {
                     if (element.IsValueType)
                     {
-                        // InitLocals zeros this without running an explicit struct constructor.
-                        il.Emit(OpCodes.Ldloc, il.Local(element));
+                        var initial = il.Local(element);
+                        il.Emit(OpCodes.Ldloca, initial);
+                        il.Emit(OpCodes.Initobj, element.ToTypeDefOrRef());
+                        il.Emit(OpCodes.Ldloc, initial);
                         il.Box(element);
                     }
                     else il.Emit(OpCodes.Ldnull);
@@ -468,6 +585,22 @@ public static class PortIlWeaver
             }
             il.Emit(OpCodes.Stelem_Ref);
         }
+        return args;
+    }
+
+    private static void EmitWrapper(MethodDef method, MethodDef original, MethodDef invoker, FieldDef cache,
+        Parameter[] parameters, int slot, RuntimeReferences runtime)
+    {
+        var il = new Emitter(method.Body);
+        var slow = Instruction.Create(OpCodes.Nop);
+        il.Int(slot);
+        il.Emit(OpCodes.Call, runtime.IsSlotActive);
+        il.Emit(OpCodes.Brtrue, slow);
+        foreach (var parameter in method.Parameters) il.Emit(OpCodes.Ldarg, parameter);
+        il.Emit(OpCodes.Call, original);
+        il.Emit(OpCodes.Ret);
+        il.Mark(slow);
+        var args = EmitArguments(il, parameters, runtime);
 
         var type = method.DeclaringType;
         bool boxedReceiver = !method.IsStatic && type.IsValueType;
@@ -520,18 +653,7 @@ public static class PortIlWeaver
                     il.Emit(OpCodes.Unbox_Any, type);
                     il.Emit(OpCodes.Stobj, type);
                 }
-                for (int i = 0; i < parameters.Length; i++)
-                {
-                    var parameter = parameters[i];
-                    if (!NeedsWriteBack(parameter)) continue;
-                    var element = parameter.Type.RemovePinnedAndModifiers().Next.RemovePinnedAndModifiers();
-                    il.Emit(OpCodes.Ldarg, parameter);
-                    il.Emit(OpCodes.Ldloc, args);
-                    il.Int(i);
-                    il.Emit(OpCodes.Ldelem_Ref);
-                    il.Cast(element);
-                    il.Emit(OpCodes.Stobj, element.ToTypeDefOrRef());
-                }
+                EmitArgumentChanges(il, parameters, args, true);
             });
         }
         if (method.ReturnType.RemovePinnedAndModifiers().ElementType != ElementType.Void)
@@ -586,7 +708,7 @@ public static class PortIlWeaver
         public readonly ClassSig InvokerType;
         public readonly ICustomAttributeType HookMarker, FieldMarker;
         public readonly IMethod IsSlotActive, InvokeWoven, PublishInvoker, InvokerConstructor;
-        public readonly IMethod BeginStaticConstructor, EndStaticConstructor;
+        public readonly IMethod BeginStaticConstructor, BeginConstructor, EndStaticConstructor;
         public readonly ITypeDefOrRef Exception;
         public readonly IMethodDefOrRef FieldRefAccess;
         public readonly ITypeDefOrRef FieldRefDelegate;
@@ -623,6 +745,7 @@ public static class PortIlWeaver
             IsSlotActive = importer.Import(runtimeType.FindMethod("IsSlotActive"));
             InvokeWoven = importer.Import(runtimeType.FindMethod("InvokeWoven"));
             BeginStaticConstructor = importer.Import(runtimeType.FindMethod("BeginStaticConstructor"));
+            BeginConstructor = importer.Import(runtimeType.FindMethod("BeginConstructor"));
             var endStaticConstructor = runtimeType.FindMethod("EndStaticConstructor");
             EndStaticConstructor = importer.Import(endStaticConstructor);
             Exception = importer.Import(endStaticConstructor.MethodSig.Params[2].ToTypeDefOrRef());

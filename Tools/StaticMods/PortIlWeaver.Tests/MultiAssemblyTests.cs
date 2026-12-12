@@ -46,10 +46,11 @@ internal static class MultiAssemblyTests
         const int firstSlot = 11;
         var tmpReport = PortIlWeaver.WeaveAssembly(tmpPath, searchDirectories, startSlot: firstSlot);
         var uiReport = PortIlWeaver.WeaveAssembly(uiPath, searchDirectories, startSlot: tmpReport.NextSlot);
-        Check(tmpReport.WovenMethods == 1 && tmpReport.NextSlot == firstSlot + 1,
-            "The TMP fixture allocates one slot from the supplied starting point.");
-        Check(uiReport.WovenMethods == 1 && uiReport.NextSlot == tmpReport.NextSlot + 1,
-            "The UI fixture continues allocating after TMP.");
+        const int slotsPerFixture = 2;
+        Check(tmpReport.WovenMethods == slotsPerFixture && tmpReport.NextSlot == firstSlot + slotsPerFixture,
+            "The TMP fixture allocates both slots from the supplied starting point.");
+        Check(uiReport.WovenMethods == slotsPerFixture && uiReport.NextSlot == tmpReport.NextSlot + slotsPerFixture,
+            "The UI fixture allocates both slots after TMP.");
         var repeated = PortIlWeaver.WeaveAssembly(tmpPath, searchDirectories, startSlot: firstSlot);
         Check(repeated.WovenMethods == 0 && repeated.NextSlot == tmpReport.NextSlot,
             "Reweaving TMP preserves its existing slot range.");
