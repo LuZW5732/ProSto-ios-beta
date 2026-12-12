@@ -517,6 +517,25 @@ namespace HarmonyLib
         public static Patches GetPatchInfo(MethodBase method) => QueryPatchInfo?.Invoke(method);
         public static IEnumerable<MethodBase> GetAllPatchedMethods() =>
             QueryAllPatchedMethods?.Invoke() ?? Array.Empty<MethodBase>();
+
+        public static bool HasAnyPatches(string harmonyID) =>
+            GetAllPatchedMethods().Any(method => GetPatchInfo(method)?.Owners.Contains(harmonyID) == true);
+
+        public static Dictionary<string, Version> VersionInfo(out Version currentVersion)
+        {
+            currentVersion = typeof(Harmony).Assembly.GetName().Version;
+            var versions = new Dictionary<string, Version>(StringComparer.Ordinal);
+            foreach (var method in GetAllPatchedMethods())
+            {
+                var patches = GetPatchInfo(method);
+                if (patches == null) continue;
+                foreach (var owner in patches.Owners)
+                    versions[owner] = currentVersion;
+            }
+            return versions;
+        }
+
+        public static MethodBase GetOriginalMethod(MethodInfo replacement) => null;
     }
 
     public class PatchClassProcessor
@@ -560,6 +579,26 @@ namespace HarmonyLib
 
     public class PatchProcessor
     {
+        internal static Func<MethodBase, int, ILGenerator, List<CodeInstruction>> ReadInstructions;
+
+        public static IEnumerable<KeyValuePair<OpCode, object>> ReadMethodBody(MethodBase method) =>
+            ReadMethodBody(method, null);
+
+        public static IEnumerable<KeyValuePair<OpCode, object>> ReadMethodBody(MethodBase method, ILGenerator generator) =>
+            GetOriginalInstructions(method, generator)
+                .Select(instruction => new KeyValuePair<OpCode, object>(instruction.opcode, instruction.operand)).ToList();
+
+        public static List<CodeInstruction> GetOriginalInstructions(MethodBase original, ILGenerator generator = null) =>
+            GetCurrentInstructions(original, 0, generator);
+
+        public static List<CodeInstruction> GetCurrentInstructions(MethodBase original, int maxTranspilers = int.MaxValue,
+            ILGenerator generator = null)
+        {
+            if (original == null) throw new ArgumentNullException(nameof(original));
+            var read = ReadInstructions ?? throw new InvalidOperationException("The static Harmony IL reader is unavailable.");
+            return read(original, maxTranspilers, generator);
+        }
+
         private readonly Harmony instance;
         private readonly MethodBase original;
         private readonly Assembly caller;
@@ -1034,8 +1073,10 @@ namespace HarmonyLib
     public static class AccessTools
     {
         public delegate ref F FieldRef<in T, F>(T instance);
+        public delegate ref F FieldRef<F>();
 
         internal static Func<Type, string, Type, MethodInfo> FieldRefResolver;
+        internal static Func<FieldInfo, Type, MethodInfo> StaticFieldRefResolver;
 
         public static FieldRef<T, F> FieldRefAccess<T, F>(string fieldName)
         {
@@ -1260,6 +1301,272 @@ namespace HarmonyLib
             var flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly | BindingFlags.ExactBinding |
                 (searchForStatic ? BindingFlags.Static : BindingFlags.Instance);
             return type?.GetConstructor(flags, null, parameters ?? Type.EmptyTypes, null);
+        }
+
+        public static MethodInfo Method(string typeColonName, Type[] parameters = null, Type[] generics = null)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            if (type == null || string.IsNullOrEmpty(name)) return null;
+
+            MethodInfo method;
+            try
+            {
+                method = parameters == null
+                    ? FindIncludingBaseTypes(type, declaring => declaring.GetMethod(name, AnyMember))
+                    : FindIncludingBaseTypes(type, declaring => declaring.GetMethod(name, AnyMember, null, parameters, null));
+            }
+            catch (AmbiguousMatchException) when (parameters == null)
+            {
+                method = FindIncludingBaseTypes(type,
+                    declaring => declaring.GetMethod(name, AnyMember, null, Type.EmptyTypes, null));
+                if (method == null) throw;
+            }
+            return generics == null ? method : method?.MakeGenericMethod(generics);
+        }
+
+        public static FieldInfo Field(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return FindIncludingBaseTypes(type, declaring => declaring.GetField(name, AnyMember));
+        }
+
+        public static PropertyInfo Property(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return FindIncludingBaseTypes(type, declaring => declaring.GetProperty(name, AnyMember));
+        }
+
+        public static PropertyInfo DeclaredProperty(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return type.GetProperty(name, Declared);
+        }
+
+        public static MethodInfo PropertyGetter(string typeColonName) => Property(typeColonName)?.GetGetMethod(true);
+        public static MethodInfo PropertySetter(string typeColonName) => Property(typeColonName)?.GetSetMethod(true);
+        public static MethodInfo DeclaredPropertyGetter(Type type, string name) => DeclaredProperty(type, name)?.GetGetMethod(true);
+        public static MethodInfo DeclaredPropertyGetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetGetMethod(true);
+        public static MethodInfo DeclaredPropertySetter(Type type, string name) => DeclaredProperty(type, name)?.GetSetMethod(true);
+        public static MethodInfo DeclaredPropertySetter(string typeColonName) => DeclaredProperty(typeColonName)?.GetSetMethod(true);
+
+        public static ConstructorInfo Constructor(string typeColonName, Type[] parameters = null, bool searchForStatic = false)
+        {
+            if (typeColonName == null) throw new ArgumentNullException(nameof(typeColonName));
+            var type = typeColonName.IndexOf(':') < 0 ? TypeByName(typeColonName) : ParseMemberName(typeColonName).type;
+            return type == null ? null : FindIncludingBaseTypes(type,
+                declaring => DeclaredConstructor(declaring, parameters, searchForStatic));
+        }
+
+        public static ConstructorInfo DeclaredConstructor(Type type, Type[] parameters = null, bool searchForStatic = false)
+        {
+            var flags = Declared & ~(searchForStatic ? BindingFlags.Instance : BindingFlags.Static);
+            return type?.GetConstructor(flags, null, parameters ?? Type.EmptyTypes, null);
+        }
+
+        public static PropertyInfo Indexer(Type type, Type[] parameters = null) =>
+            type == null ? null : FindIncludingBaseTypes(type, declaring => FindIndexer(declaring, parameters, AnyMember));
+
+        public static PropertyInfo DeclaredIndexer(Type type, Type[] parameters = null) =>
+            type == null ? null : FindIndexer(type, parameters, Declared);
+
+        private static PropertyInfo FindIndexer(Type type, Type[] parameters, BindingFlags flags)
+        {
+            var properties = type.GetProperties(flags);
+            if (parameters != null)
+                return properties.FirstOrDefault(property => property.GetIndexParameters()
+                    .Select(parameter => parameter.ParameterType).SequenceEqual(parameters));
+
+            try
+            {
+                return properties.SingleOrDefault(property => property.GetIndexParameters().Length > 0);
+            }
+            catch (InvalidOperationException error)
+            {
+                throw new AmbiguousMatchException("Multiple possible indexers were found.", error);
+            }
+        }
+
+        public static MethodInfo IndexerGetter(Type type, Type[] parameters = null) => Indexer(type, parameters)?.GetGetMethod(true);
+        public static MethodInfo IndexerSetter(Type type, Type[] parameters = null) => Indexer(type, parameters)?.GetSetMethod(true);
+        public static MethodInfo DeclaredIndexerGetter(Type type, Type[] parameters = null) => DeclaredIndexer(type, parameters)?.GetGetMethod(true);
+        public static MethodInfo DeclaredIndexerSetter(Type type, Type[] parameters) => DeclaredIndexer(type, parameters)?.GetSetMethod(true);
+
+        public static EventInfo Event(Type type, string name) =>
+            type == null || string.IsNullOrEmpty(name) ? null :
+                FindIncludingBaseTypes(type, declaring => declaring.GetEvent(name, AnyMember));
+
+        public static EventInfo Event(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return FindIncludingBaseTypes(type, declaring => declaring.GetEvent(name, AnyMember));
+        }
+
+        public static EventInfo DeclaredEvent(Type type, string name) =>
+            string.IsNullOrEmpty(name) ? null : type?.GetEvent(name, Declared);
+
+        public static EventInfo DeclaredEvent(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return type.GetEvent(name, Declared);
+        }
+
+        public static MethodInfo EventAdder(Type type, string name) => Event(type, name)?.GetAddMethod(true);
+        public static MethodInfo EventAdder(string typeColonName) => Event(typeColonName)?.GetAddMethod(true);
+        public static MethodInfo EventRemover(Type type, string name) => Event(type, name)?.GetRemoveMethod(true);
+        public static MethodInfo EventRemover(string typeColonName) => Event(typeColonName)?.GetRemoveMethod(true);
+        public static MethodInfo DeclaredEventAdder(Type type, string name) => DeclaredEvent(type, name)?.GetAddMethod(true);
+        public static MethodInfo DeclaredEventAdder(string typeColonName) => DeclaredEvent(typeColonName)?.GetAddMethod(true);
+        public static MethodInfo DeclaredEventRemover(Type type, string name) => DeclaredEvent(type, name)?.GetRemoveMethod(true);
+        public static MethodInfo DeclaredEventRemover(string typeColonName) => DeclaredEvent(typeColonName)?.GetRemoveMethod(true);
+
+        public static MethodInfo Finalizer(Type type) => Method(type, "Finalize");
+        public static MethodInfo DeclaredFinalizer(Type type) => DeclaredMethod(type, "Finalize");
+
+        public static MethodInfo EnumeratorMoveNext(MethodBase method)
+        {
+            if (method == null) return null;
+            var stateMachine = method.GetCustomAttribute<IteratorStateMachineAttribute>()?.StateMachineType;
+            if (stateMachine != null)
+                return Method(stateMachine, nameof(System.Collections.IEnumerator.MoveNext));
+
+            var constructors = PatchProcessor.ReadMethodBody(method).Where(instruction => instruction.Key == OpCodes.Newobj)
+                .Take(2).ToArray();
+            if (constructors.Length != 1) return null;
+            var constructor = constructors[0].Value as ConstructorInfo;
+            return Method(constructor?.DeclaringType, nameof(System.Collections.IEnumerator.MoveNext));
+        }
+
+        public static MethodInfo AsyncMoveNext(MethodBase method) =>
+            DeclaredMethod(method?.GetCustomAttribute<AsyncStateMachineAttribute>()?.StateMachineType,
+                nameof(IAsyncStateMachine.MoveNext));
+
+        public static T FindIncludingBaseTypes<T>(Type type, Func<Type, T> func) where T : class
+        {
+            do
+            {
+                var result = func(type);
+                if (result != null) return result;
+                type = type.BaseType;
+            } while (type != null);
+            return null;
+        }
+
+        public static T FindIncludingInnerTypes<T>(Type type, Func<Type, T> func) where T : class
+        {
+            var result = func(type);
+            if (result != null) return result;
+            foreach (var inner in InnerTypes(type))
+            {
+                result = FindIncludingInnerTypes(inner, func);
+                if (result != null) return result;
+            }
+            return null;
+        }
+
+        public static Type GetReturnedType(MethodBase methodOrConstructor) =>
+            methodOrConstructor is ConstructorInfo ? typeof(void) : ((MethodInfo)methodOrConstructor)?.ReturnType;
+
+        public static Type GetUnderlyingType(this MemberInfo member)
+        {
+            switch (member.MemberType)
+            {
+                case MemberTypes.Event: return ((EventInfo)member).EventHandlerType;
+                case MemberTypes.Field: return ((FieldInfo)member).FieldType;
+                case MemberTypes.Method: return ((MethodInfo)member).ReturnType;
+                case MemberTypes.Property: return ((PropertyInfo)member).PropertyType;
+                default: throw new ArgumentException("Member must be an event, field, method or property.", nameof(member));
+            }
+        }
+
+        public static object GetDefaultValue(Type type) => type?.IsValueType == true && !IsVoid(type)
+            ? Activator.CreateInstance(type)
+            : null;
+
+        public static bool IsClass(Type type) => type != null && !type.IsValueType;
+        public static bool IsStruct(Type type) => type?.IsValueType == true && !IsValue(type) && !IsVoid(type);
+        public static bool IsValue(Type type) => type != null && (type.IsPrimitive || type.IsEnum);
+        public static bool IsVoid(Type type) => type == typeof(void);
+        public static bool IsStatic(Type type) => type != null && type.IsAbstract && type.IsSealed;
+        public static bool IsOfNullableType<T>(T instance) => Nullable.GetUnderlyingType(typeof(T)) != null;
+        public static bool IsDeclaredMember<T>(this T member) where T : MemberInfo => member.DeclaringType == member.ReflectedType;
+
+        public static bool IsInteger(Type type)
+        {
+            var code = Type.GetTypeCode(type);
+            return code == TypeCode.Byte || code == TypeCode.SByte || code == TypeCode.UInt16 || code == TypeCode.Int16 ||
+                code == TypeCode.UInt32 || code == TypeCode.Int32 || code == TypeCode.UInt64 || code == TypeCode.Int64;
+        }
+
+        public static bool IsFloatingPoint(Type type)
+        {
+            var code = Type.GetTypeCode(type);
+            return code == TypeCode.Decimal || code == TypeCode.Double || code == TypeCode.Single;
+        }
+
+        public static bool IsNumber(Type type) => IsInteger(type) || IsFloatingPoint(type);
+
+        public static ref F StaticFieldRefAccess<T, F>(string fieldName) => ref StaticFieldRefAccess<F>(typeof(T), fieldName);
+
+        public static ref F StaticFieldRefAccess<F>(string typeColonName)
+        {
+            var (type, name) = ParseMemberName(typeColonName);
+            return ref StaticFieldRefAccess<F>(type, name);
+        }
+
+        public static ref F StaticFieldRefAccess<F>(Type type, string fieldName)
+        {
+            try
+            {
+                var field = Field(type, fieldName) ?? throw new MissingFieldException(type?.Name, fieldName);
+                return ref BindStaticFieldRef<F>(field)();
+            }
+            catch (Exception error)
+            {
+                throw new ArgumentException($"Cannot bind static field {type}.{fieldName} as {typeof(F)}.", error);
+            }
+        }
+
+        public static ref F StaticFieldRefAccess<T, F>(FieldInfo fieldInfo)
+        {
+            if (fieldInfo == null) throw new ArgumentNullException(nameof(fieldInfo));
+            try
+            {
+                return ref BindStaticFieldRef<F>(fieldInfo)();
+            }
+            catch (Exception error)
+            {
+                throw new ArgumentException($"Cannot bind static field {fieldInfo} as {typeof(T)}, {typeof(F)}.", error);
+            }
+        }
+
+        public static FieldRef<F> StaticFieldRefAccess<F>(FieldInfo fieldInfo)
+        {
+            if (fieldInfo == null) throw new ArgumentNullException(nameof(fieldInfo));
+            try
+            {
+                return BindStaticFieldRef<F>(fieldInfo);
+            }
+            catch (Exception error)
+            {
+                throw new ArgumentException($"Cannot bind static field {fieldInfo} as {typeof(F)}.", error);
+            }
+        }
+
+        private static FieldRef<F> BindStaticFieldRef<F>(FieldInfo field)
+        {
+            if (!field.IsStatic) throw new ArgumentException("The field must be static.", nameof(field));
+            var resolve = StaticFieldRefResolver ?? throw new InvalidOperationException("The static FieldRef backend is unavailable.");
+            var accessor = resolve(field, typeof(F));
+            return (FieldRef<F>)Delegate.CreateDelegate(typeof(FieldRef<F>), accessor);
+        }
+
+        private static (Type type, string name) ParseMemberName(string typeColonName)
+        {
+            if (typeColonName == null) throw new ArgumentNullException(nameof(typeColonName));
+            var parts = typeColonName.Split(':');
+            if (parts.Length != 2)
+                throw new ArgumentException("Use the format Namespace.Type:MemberName.", nameof(typeColonName));
+            return (TypeByName(parts[0]), parts[1]);
         }
     }
 }

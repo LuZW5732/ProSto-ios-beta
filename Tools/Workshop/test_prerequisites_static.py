@@ -118,8 +118,12 @@ def harmony_checks(loaded, interpreted, hooks):
 
 
 def transpiler_generator_checks(hooks):
+    for method in ("Compile", "Inspect"):
+        if not re.search(r"\bReadOriginal\s*\(\s*target\s*,\s*generator\b", function_body(hooks, method)):
+            yield f"{HARMONY_HOOKS.name}: {method} must use the shared IL reader"
+
     for method, shim_call in (
-        ("Compile", "DeclareLocal"),
+        ("ReadOriginal", "DeclareLocal"),
         ("Compile", "GetDeclaredLocals"),
         ("ReadBody", "DefineLabel"),
     ):

@@ -18,6 +18,7 @@ if (args.Length == 0)
     TierBTests.Run();
     TranspilerTests.Run();
     HarmonyHelpersTests.Run();
+    HarmonyWorkshopAbiTests.Run();
     IlInspectionTests.RunRewrite();
     StaticConstructorTests.Run(scratch.Path);
     LambdaTests.Run(scratch.Path);

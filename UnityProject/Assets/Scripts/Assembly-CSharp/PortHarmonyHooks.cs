@@ -31,11 +31,11 @@ internal static class PortHarmonyHooks
         typeof(HarmonyFinalizer), typeof(HarmonyTargetMethod), typeof(HarmonyTargetMethods),
         typeof(HarmonyBefore), typeof(HarmonyAfter), typeof(AccessTools), typeof(MethodType),
         typeof(ArgumentType), typeof(HarmonyPatchType), typeof(HarmonyReversePatchType), typeof(Priority),
-        typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>),
+        typeof(Patch), typeof(Patches), typeof(AccessTools.FieldRef<,>), typeof(AccessTools.FieldRef<>),
         typeof(HarmonyTranspiler), typeof(CodeInstruction), typeof(CodeInstructionExtensions),
         typeof(ExceptionBlock), typeof(ExceptionBlockType), typeof(Transpilers),
         typeof(PatchClassProcessor), typeof(PatchProcessor), typeof(Traverse), typeof(Traverse<>),
-        typeof(CodeMatcher), typeof(CodeMatch), typeof(HarmonyPatchCategory), typeof(HarmonyPatchAll),
+        typeof(CodeMatcher), typeof(CodeMatcher.ErrorHandler), typeof(CodeMatch), typeof(HarmonyPatchCategory), typeof(HarmonyPatchAll),
         typeof(HarmonyCleanup), typeof(HarmonyDebug), typeof(HarmonyArgument), typeof(HarmonyDelegate),
         typeof(HarmonyReversePatch), typeof(MethodDispatchType), typeof(SymbolExtensions),
         typeof(GeneralExtensions), typeof(HarmonyLib.CollectionExtensions), typeof(FileLog)
@@ -167,6 +167,7 @@ internal static class PortHarmonyHooks
     static PortHarmonyHooks()
     {
         AccessTools.FieldRefResolver = StaticModHooks.ResolveFieldRefAccessor;
+        AccessTools.StaticFieldRefResolver = ResolveStaticFieldRefAccessor;
         Harmony.PatchAssembly = PatchFromMod;
         Harmony.ProcessClass = ProcessClass;
         Harmony.ProcessCategory = ProcessCategory;
@@ -177,6 +178,34 @@ internal static class PortHarmonyHooks
         Harmony.QueryPatches = PatchedMethods;
         Harmony.QueryPatchInfo = GetPatchInfo;
         Harmony.QueryAllPatchedMethods = StaticModHooks.GetPatchedMethods;
+        PatchProcessor.ReadInstructions = ReadInstructions;
+        CodeMatcher.DefineLabelBackend = PortIlInspectionShim.DefineLabel;
+        CodeMatcher.DeclareLocalBackend = PortIlInspectionShim.DeclareLocal;
+    }
+
+    private static MethodInfo ResolveStaticFieldRefAccessor(FieldInfo field, Type fieldType)
+    {
+        var declaring = field.DeclaringType;
+        if (!field.IsStatic || field.IsInitOnly || field.IsLiteral || field.FieldType != fieldType ||
+            declaring == null || IsRestricted(field))
+            throw new NotSupportedException("Unsupported static FieldRef field: " + field);
+
+        for (var enclosing = declaring; enclosing != null; enclosing = enclosing.DeclaringType)
+            if (IsRestricted(enclosing))
+                throw new NotSupportedException("Restricted static FieldRef type: " + enclosing);
+
+        foreach (var accessor in declaring.GetMethods(DeclaredMembers))
+        {
+            if (accessor.IsPublic && accessor.IsStatic && !accessor.ContainsGenericParameters &&
+                accessor.ReturnType.IsByRef && accessor.ReturnType.GetElementType() == fieldType &&
+                accessor.GetParameters().Length == 0 &&
+                accessor.GetCustomAttribute<PortFieldRefAccessorAttribute>(false)?.FieldName == field.Name)
+                return accessor;
+        }
+        throw new NotSupportedException("No build-time static FieldRef accessor for " + field);
+
+        bool IsRestricted(MemberInfo member) => member.GetCustomAttributesData().Any(attribute =>
+            attribute.AttributeType.FullName == "ModRestrictedAttribute");
     }
 
     internal static void Register(LoadedMod mod)
@@ -431,6 +460,7 @@ internal static class PortHarmonyHooks
             }
         }
 
+#if UNITY_IOS || UNITY_EDITOR
         string stackModId = PortInterpretedMods.TryGetModIdFromStackTrace(UnityEngine.StackTraceUtility.ExtractStackTrace());
         if (!string.IsNullOrEmpty(stackModId))
         {
@@ -439,6 +469,7 @@ internal static class PortHarmonyHooks
                     return entry.Key;
         }
 
+#endif
         if (hint != null && Scopes.ContainsKey(hint)) return hint;
         if (string.IsNullOrEmpty(id)) return caller;
 
@@ -1032,10 +1063,44 @@ internal static class PortHarmonyHooks
     private static Func<object, object[], object> CompileBody(MethodBase target,
         IEnumerable<StaticModHooks.PatchSnapshot> patches)
     {
+        var ordered = OrderedTranspilers(patches);
+        if (ordered.Count == 0) return null;
+        StaticModHooks.EnsureTranspilerTarget(target);
+        compilingTranspilers = true;
+        try { return PortTranspilerEngine.Compile(target, ordered); }
+        finally { compilingTranspilers = false; }
+    }
+
+    private static readonly HashSet<MethodBase> InspectingTranspilers = new HashSet<MethodBase>();
+
+    private static List<CodeInstruction> ReadInstructions(MethodBase target, int maxTranspilers, Emit.ILGenerator generator)
+    {
+        if (maxTranspilers <= 0)
+            return PortTranspilerEngine.Inspect(target, Array.Empty<MethodInfo>(), generator);
+
+        lock (Gate)
+        {
+            var callbacks = OrderedTranspilers(StaticModHooks.GetPatchSnapshot(target)).Take(maxTranspilers).ToArray();
+            if (callbacks.Length == 0)
+                return PortTranspilerEngine.Inspect(target, callbacks, generator);
+            if (!InspectingTranspilers.Add(target))
+                throw new InvalidOperationException("Recursive Harmony transpiler inspection for " + target);
+
+            bool wasCompiling = compilingTranspilers;
+            compilingTranspilers = true;
+            try { return PortTranspilerEngine.Inspect(target, callbacks, generator); }
+            finally
+            {
+                compilingTranspilers = wasCompiling;
+                InspectingTranspilers.Remove(target);
+            }
+        }
+    }
+
+    private static List<MethodInfo> OrderedTranspilers(IEnumerable<StaticModHooks.PatchSnapshot> patches)
+    {
         var remaining = patches.Where(patch => patch.Stage == Stage.Transpiler)
             .OrderByDescending(patch => patch.Priority).ThenBy(patch => patch.Sequence).ToList();
-        if (remaining.Count == 0) return null;
-        StaticModHooks.EnsureTranspilerTarget(target);
         var ordered = new List<MethodInfo>(remaining.Count);
         while (remaining.Count != 0)
         {
@@ -1046,9 +1111,7 @@ internal static class PortHarmonyHooks
             ordered.Add(remaining[next].Method);
             remaining.RemoveAt(next);
         }
-        compilingTranspilers = true;
-        try { return PortTranspilerEngine.Compile(target, ordered); }
-        finally { compilingTranspilers = false; }
+        return ordered;
     }
 
     internal static void Remove(LoadedMod mod)
@@ -1112,23 +1175,9 @@ internal static class PortHarmonyHooks
             {
                 var callbacks = transpilers.ToArray();
                 foreach (var callback in callbacks) ValidateSignature(callback);
-                var context = new OperandResolver(target);
                 var generator = callbacks.Any(callback => callback.GetParameters()
                     .Any(parameter => parameter.ParameterType == typeof(Emit.ILGenerator))) ? CreateLabelGenerator() : null;
-                List<CodeInstruction> instructions;
-                (Type Type, bool Pinned)[] locals;
-                lock (SourceGate)
-                {
-                    var module = GetSource(target.Module.Assembly);
-                    var original = FindOriginal(module, target, context);
-                    if (original == null || !original.HasBody)
-                        throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
-                    locals = original.Body.Variables.Select(local => (context.ResolveType(local.VariableType),
-                        local.VariableType is PinnedType)).ToArray();
-                    var localBuilders = generator == null ? null :
-                        locals.Select(local => PortIlInspectionShim.DeclareLocal(generator, local.Type, local.Pinned)).ToArray();
-                    instructions = ReadBody(original, context, generator, localBuilders);
-                }
+                var instructions = ReadOriginal(target, generator, out var locals, requireBody: true);
                 foreach (var callback in callbacks)
                     instructions = RunTranspiler(callback, target, generator, instructions);
                 var declared = instructions.Select(code => code?.operand).OfType<Emit.LocalBuilder>()
@@ -1145,6 +1194,39 @@ internal static class PortHarmonyHooks
                 PortInterpretedMods.Trace(failure.ToString());
 #endif
                 throw failure;
+            }
+        }
+
+        internal static List<CodeInstruction> Inspect(MethodBase target, MethodInfo[] transpilers, Emit.ILGenerator generator)
+        {
+            generator = generator ?? CreateLabelGenerator();
+            var instructions = ReadOriginal(target, generator, out _, requireBody: false);
+            foreach (var callback in transpilers)
+                instructions = RunTranspiler(callback, target, generator, instructions);
+            return instructions;
+        }
+
+        private static List<CodeInstruction> ReadOriginal(MethodBase target, Emit.ILGenerator generator,
+            out (Type Type, bool Pinned)[] locals, bool requireBody)
+        {
+            var context = new OperandResolver(target);
+            lock (SourceGate)
+            {
+                var module = GetSource(target.Module.Assembly);
+                var original = FindOriginal(module, target, context);
+                if (original == null)
+                    throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
+                if (!original.HasBody)
+                {
+                    if (requireBody)
+                        throw new MissingMethodException("Cannot find original IL for " + target + " in " + module.Name);
+                    locals = Array.Empty<(Type, bool)>();
+                    return new List<CodeInstruction>();
+                }
+                locals = original.Body.Variables.Select(local => (context.ResolveType(local.VariableType), local.IsPinned)).ToArray();
+                var localBuilders = generator == null ? null :
+                    locals.Select(local => PortIlInspectionShim.DeclareLocal(generator, local.Type, local.Pinned)).ToArray();
+                return ReadBody(original, context, generator, localBuilders);
             }
         }
 
