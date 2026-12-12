@@ -1252,6 +1252,64 @@ namespace HarmonyLib
         public static Type FirstInner(Type type, Func<Type, bool> predicate) =>
             predicate == null ? null : type?.GetNestedTypes(AnyMember).FirstOrDefault(predicate);
 
+        public static TDelegate HarmonyDelegate<TDelegate>(object instance = null) where TDelegate : Delegate
+        {
+            // HarmonyDelegate derives from HarmonyPatch, which can also supply MethodType.
+            var attributes = typeof(TDelegate).GetCustomAttributes<HarmonyPatch>(false)
+                .Select(attribute => attribute.info).ToList();
+            var info = HarmonyMethod.Merge(attributes);
+            var method = ResolveDelegateMethod(info, typeof(TDelegate), instance == null);
+            if (method == null)
+                throw new ArgumentException("Delegate target not found for " + typeof(TDelegate).FullName);
+            return MethodDelegate<TDelegate>(method, instance, !info.nonVirtualDelegate, info.argumentTypes);
+        }
+
+        private static MethodInfo ResolveDelegateMethod(HarmonyMethod info, Type delegateType, bool unbound)
+        {
+            var type = info.declaringType;
+            if (type == null) return null;
+            var name = info.methodName;
+            var kind = info.methodType ?? MethodType.Normal;
+            switch (kind)
+            {
+                case MethodType.Normal: break;
+                case MethodType.Getter:
+                case MethodType.Setter:
+                    if (!string.IsNullOrEmpty(name))
+                        return kind == MethodType.Getter ? PropertyGetter(type, name) : PropertySetter(type, name);
+                    var indices = info.argumentTypes;
+                    if (indices == null)
+                    {
+                        var parameters = delegateType.GetMethod("Invoke").GetParameters().Skip(unbound ? 1 : 0);
+                        if (kind == MethodType.Setter) parameters = parameters.SkipLast(1);
+                        indices = parameters.Select(p => p.ParameterType).ToArray();
+                    }
+                    return kind == MethodType.Getter ? IndexerGetter(type, indices) : IndexerSetter(type, indices);
+                case MethodType.EventAdd: return EventAdder(type, name);
+                case MethodType.EventRemove: return EventRemover(type, name);
+                case MethodType.Finalizer: return Finalizer(type);
+                case MethodType.Enumerator:
+                case MethodType.Async:
+                    var original = Method(type, name, info.argumentTypes);
+                    if (original == null) return null;
+                    return kind == MethodType.Async ? AsyncMoveNext(original) : EnumeratorMoveNext(original);
+                default:
+                    if (kind < MethodType.OperatorImplicit || kind > MethodType.OperatorComma) return null;
+                    name = "op_" + kind.ToString().Substring("Operator".Length);
+                    break;
+            }
+
+            if (info.argumentTypes != null) return Method(type, name, info.argumentTypes);
+
+            var signature = delegateType.GetMethod("Invoke").GetParameters().Select(p => p.ParameterType).ToArray();
+            // Only an open instance target consumes the first parameter as its receiver.
+            var method = Method(type, name, signature);
+            if (!unbound || method?.IsStatic == true) return method;
+            if (signature.Length == 0) return null;
+            var open = Method(type, name, signature.Skip(1).ToArray());
+            return open?.IsStatic == false ? open : null;
+        }
+
         public static DelegateType MethodDelegate<DelegateType>(MethodInfo method, object instance = null, bool virtualCall = true)
             where DelegateType : Delegate => MethodDelegate<DelegateType>(method, instance, virtualCall, null);
 

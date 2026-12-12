@@ -971,10 +971,14 @@ internal static class PortHarmonyHooks
                 Parameter: callback.Method.GetParameters().SingleOrDefault(p => p.Name == "__state")))
                 .Where(callback => callback.Parameter != null).ToArray();
             var writers = state.Where(callback => callback.Stage == Stage.Prefix).Select(callback => callback.Parameter).ToArray();
-            if (writers.Any(writer => !writer.IsOut || !writer.ParameterType.IsByRef) ||
+            if (writers.Any(writer => !writer.ParameterType.IsByRef) ||
                 state.Where(callback => callback.Stage != Stage.Prefix).Any(callback =>
-                    callback.Parameter.ParameterType.IsByRef || writers.Length == 0 ||
-                    writers.Any(writer => writer.ParameterType.GetElementType() != callback.Parameter.ParameterType)))
+                {
+                    var readerType = callback.Parameter.ParameterType.IsByRef
+                        ? callback.Parameter.ParameterType.GetElementType()
+                        : callback.Parameter.ParameterType;
+                    return writers.Any(writer => !readerType.IsAssignableFrom(writer.ParameterType.GetElementType()));
+                }))
                 throw new NotSupportedException("Incompatible Harmony __state on " + group.Key);
         }
     }

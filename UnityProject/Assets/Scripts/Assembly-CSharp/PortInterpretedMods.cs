@@ -290,7 +290,8 @@ internal static class PortInterpretedMods
 
         if (mod.Manifest.Assemblies.Count == 0)
         {
-            var folderScan = ModScanner.ScanLocalImages(Array.Empty<KeyValuePair<string, byte[]>>(), null, mod.FolderPath);
+            var folderScan = ModScanner.ScanLocalImages(Array.Empty<KeyValuePair<string, byte[]>>(), null, mod.FolderPath,
+                ModLoader.InactiveAssemblyPaths(mod.FolderPath, mod.Manifest));
             mod.LastScan = folderScan;
             if (folderScan.Refused) throw new InvalidDataException(folderScan.Error ?? folderScan.FormatFindings());
             mod.DllPath = null;
@@ -336,7 +337,8 @@ internal static class PortInterpretedMods
         allowedReferences.UnionWith(seenNames);
         foreach (var image in loadedImages)
             allowedReferences.Add(Path.GetFileNameWithoutExtension(image.Key));
-        var scan = ModScanner.ScanLocalImages(loadedImages, allowedReferences, mod.FolderPath);
+        var scan = ModScanner.ScanLocalImages(loadedImages, allowedReferences, mod.FolderPath,
+            ModLoader.InactiveAssemblyPaths(mod.FolderPath, mod.Manifest));
         mod.LastScan = scan;
         if (scan.Refused) throw new InvalidDataException(scan.Error ?? scan.FormatFindings());
         var undeclared = ModCapability.Undeclared(scan.Capabilities, mod.Manifest.Capabilities);

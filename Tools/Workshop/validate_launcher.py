@@ -14,7 +14,7 @@ WORKSHOP_INDEX_URLS = {
     "proxy": "https://modmirror.sakurakouji-luna.com/workshop-index.json",
 }
 WORKSHOP_COUNT_FIELDS = (
-    "sizeBytes", "downloadCount", "feedbackCount",
+    "sizeBytes", "downloadCount", "feedbackCount", "brokenCount",
     "steamPopularity", "steamDownloads", "nexusPopularity", "nexusDownloads",
 )
 ABI = {
@@ -302,6 +302,7 @@ def check_workshop_controls(source, code, pairs, errors):
     store = implementation(code, "PSWorkshopStore")
     for selector in (
         "downloadCountForEntry", "feedbackCountForEntry", "hasFeedbackForEntry",
+        "brokenCountForEntry", "hasBrokenFeedbackForEntry",
         "isFeedbackPendingForEntry", "feedbackNoteForEntry", "toggleFeedbackForEntry",
         "reportDownloadForEntry", "ensureLiveRankingForSort", "liveRankForEntry",
         "liveRankingStatusForSort", "effectiveNexusPopularityForEntry",
@@ -313,6 +314,18 @@ def check_workshop_controls(source, code, pairs, errors):
 
     card = implementation(code, "PSWorkshopCard")
     detail = implementation(code, "PSWorkshopDetailViewController")
+    feedback_button = implementation(code, "PSWorkshopFeedbackButton")
+    for section, receiver in (
+        (feedback_button, r"(?:self|super)"),
+        (detail, r"(?:self\s*\.\s*)?_(?:brokenFeedback|feedback)"),
+    ):
+        if re.search(rf"\b{receiver}\s*\.\s*selected\s*=(?!=)|"
+                     rf"\[\s*{receiver}\s+setSelected\s*:", section):
+            errors.append("Launcher: Workshop feedback buttons must use their custom submitted state")
+    if re.search(r"\bUIButtonTypeSystem\b", feedback_button) or re.search(
+        r"\[\s*PSWorkshopFeedbackButton\s+buttonWithType\s*:\s*UIButtonTypeSystem\b", detail,
+    ):
+        errors.append("Launcher: Workshop feedback buttons must use a custom button type")
     require_patterns(card, (
         (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
         (r"\bupdateMetricsForEntry\s*:[^;{}]*\bstore\s*:[^;{}]*\{[^{}]*\bdownloadCountForEntry\s*:"
@@ -325,8 +338,9 @@ def check_workshop_controls(source, code, pairs, errors):
     require_patterns(detail, (
         (r"\bPSWorkshopTitleRow\s*\(", "the shared title row"),
         (r"\btoggleFeedbackForEntry\s*:", "the feedback toggle"),
-        (r"\bhasFeedbackForEntry\s*:.*?\bvoted\s*\?\s*UIColor\.systemGreenColor\b",
-         "the green feedback-selected state"),
+        (r"\bhasFeedbackForEntry\s*:", "the working feedback-selected state"),
+        (r"\bhasBrokenFeedbackForEntry\s*:", "the broken feedback-selected state"),
+        (r"\bbrokenCountForEntry\s*:", "the broken feedback count"),
         (r"\bworkshopChanged\s*:[^{}]*\{[^{}]*\[\s*self\s+updateSourceMetrics\s*\]",
          "updating source metrics when the store changes"),
         (r"\bPSWorkshopSourceMetricsGrid\s*\(\s*self\.entry\s*,\s*self\.store\s*\)",

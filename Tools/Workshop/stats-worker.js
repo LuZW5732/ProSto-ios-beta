@@ -13,9 +13,14 @@
 // This API accepts client-generated device IDs as deduplication keys, so it
 // does not authenticate users or prevent someone from submitting more IDs.
 
+// POST /v1/feedback { modId, deviceId, action } accepts add/remove (working)
+// and addBroken/removeBroken. Adding replaces the device's opposite vote.
+// Feedback responses and GET /v1/stats entries include downloadCount,
+// feedbackCount and brokenCount. Legacy records have zero broken votes.
 const keyPrefix = "mod:";
 const modIdPattern = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
 const deviceIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const feedbackActions = new Set(["add", "remove", "addBroken", "removeBroken"]);
 const writeIntervalMs = 1050;
 const maxQueueWaitMs = 5000;
 const inProgress = new Set();
@@ -46,6 +51,7 @@ async function listStats(kv) {
                 mods[key.name.slice(keyPrefix.length)] = {
                     downloadCount: key.metadata.downloadCount,
                     feedbackCount: key.metadata.feedbackCount,
+                    brokenCount: key.metadata.brokenCount ?? 0,
                 };
             }
         }
@@ -68,7 +74,7 @@ async function updateStats(request, kv, isFeedback) {
     if (typeof input.deviceId !== "string" || !deviceIdPattern.test(input.deviceId)) {
         return json({ error: "Invalid deviceId" }, 400);
     }
-    if (isFeedback && input.action !== "add" && input.action !== "remove") {
+    if (isFeedback && !feedbackActions.has(input.action)) {
         return json({ error: "Invalid feedback action" }, 400);
     }
 
@@ -86,10 +92,29 @@ async function updateStats(request, kv, isFeedback) {
     try {
         const stats = await kv.get(key, "json") ?? { downloadCount: 0, feedback: [] };
         const deviceIds = new Set(stats.feedback);
+        const brokenDeviceIds = new Set(stats.broken);
         const deviceId = input.deviceId.toLowerCase();
-        const add = input.action === "add";
-        if (isFeedback && deviceIds.has(deviceId) === add) {
-            return json({ downloadCount: stats.downloadCount, feedbackCount: deviceIds.size });
+        const add = input.action === "add" || input.action === "addBroken";
+        const broken = input.action === "addBroken" || input.action === "removeBroken";
+        const votes = broken ? brokenDeviceIds : deviceIds;
+        const oppositeVotes = broken ? deviceIds : brokenDeviceIds;
+        const unchanged = isFeedback && votes.has(deviceId) === add && (!add || !oppositeVotes.has(deviceId));
+        if (!isFeedback) {
+            stats.downloadCount++;
+        } else if (add) {
+            votes.add(deviceId);
+            oppositeVotes.delete(deviceId);
+        } else {
+            votes.delete(deviceId);
+        }
+
+        const counts = {
+            downloadCount: stats.downloadCount,
+            feedbackCount: deviceIds.size,
+            brokenCount: brokenDeviceIds.size,
+        };
+        if (unchanged) {
+            return json(counts);
         }
 
         const now = Date.now();
@@ -106,18 +131,8 @@ async function updateStats(request, kv, isFeedback) {
             await delay(readyAt - now);
         }
 
-        if (isFeedback) {
-            if (add) {
-                deviceIds.add(deviceId);
-            } else {
-                deviceIds.delete(deviceId);
-            }
-        } else {
-            stats.downloadCount++;
-        }
-
-        const counts = { downloadCount: stats.downloadCount, feedbackCount: deviceIds.size };
         stats.feedback = [...deviceIds];
+        stats.broken = [...brokenDeviceIds];
         await kv.put(key, JSON.stringify(stats), { metadata: counts });
         lastWrites.set(key, Date.now());
         return json(isFeedback ? counts : { downloadCount: counts.downloadCount });

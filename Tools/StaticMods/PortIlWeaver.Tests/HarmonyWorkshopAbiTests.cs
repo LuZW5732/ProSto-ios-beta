@@ -24,7 +24,26 @@ internal static class HarmonyWorkshopAbiTests
                 private int Doubled { get => count * 2; set => count = value / 2; }
                 private int Add(int delta) => count + delta;
                 private int Add() => count;
+                private static int Scale(State state, int factor) => state.count * factor;
             }
+
+            [HarmonyDelegate(typeof(State))]
+            [HarmonyDelegate("Scale")]
+            private delegate int StaticScale(State state, int factor);
+
+            [HarmonyDelegate(typeof(State), "Add")]
+            private delegate int ClosedAdd(int delta);
+
+            [HarmonyDelegate(typeof(State), "Add")]
+            private delegate int OpenAdd(State state, int delta);
+
+            [HarmonyDelegate(typeof(State), "Add", new Type[] { })]
+            private delegate int OpenRead(State state);
+
+            public static int StaticBinding() => AccessTools.HarmonyDelegate<StaticScale>()(new State(), 4);
+            public static int ClosedBinding() => AccessTools.HarmonyDelegate<ClosedAdd>(new State())(3);
+            public static int OpenBinding() => AccessTools.HarmonyDelegate<OpenAdd>()(new State(), 5);
+            public static int ExplicitBinding() => AccessTools.HarmonyDelegate<OpenRead>()(new State());
 
             public static bool LookUp()
             {
@@ -268,6 +287,10 @@ internal static class HarmonyWorkshopAbiTests
             CheckStockBehavior(image, Path.GetFullPath(stockPath));
         var assembly = AssemblyLoadContext.Default.LoadFromStream(image);
         var fixture = assembly.GetType("WorkshopAbiFixture", throwOnError: true);
+        Check(Bind<Func<int>>("StaticBinding")() == 8, "Static delegate merges attributes and keeps parameter zero");
+        Check(Bind<Func<int>>("ClosedBinding")() == 5, "Closed delegate binds the supplied receiver");
+        Check(Bind<Func<int>>("OpenBinding")() == 7, "Open delegate excludes the receiver from overload lookup");
+        Check(Bind<Func<int>>("ExplicitBinding")() == 2, "Explicit empty signature selects the parameterless overload");
 
         var mod = new LoadedMod(assembly, "workshop-abi-fixture");
         var original = typeof(TranspilerDispatchTarget).GetMethod(nameof(TranspilerDispatchTarget.Value));

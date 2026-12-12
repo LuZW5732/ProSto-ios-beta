@@ -2397,9 +2397,9 @@ public static class ModScanner
 			: ScanLocalImages(new[] { new KeyValuePair<string, byte[]>(dllPath, image) }, null, folderPath);
 	}
 
-	internal static ModScanResult ScanLocalImages(IReadOnlyList<KeyValuePair<string, byte[]>> images, IEnumerable<string> allowedReferences, string folderPath)
+	internal static ModScanResult ScanLocalImages(IReadOnlyList<KeyValuePair<string, byte[]>> images, IEnumerable<string> allowedReferences, string folderPath, IEnumerable<string> inactiveDllPaths = null)
 	{
-		return ScanCore(images.Select(image => image.Key), allowedReferences, folderPath, true, images, null);
+		return ScanCore(images.Select(image => image.Key), allowedReferences, folderPath, true, images, inactiveDllPaths);
 	}
 
 	private static ModScanResult ScanCore(IEnumerable<string> dllPaths, IEnumerable<string> allowedReferences, string folderPath, bool localFolder, IReadOnlyList<KeyValuePair<string, byte[]>> preloadedImages, IEnumerable<string> inactiveDllPaths)
